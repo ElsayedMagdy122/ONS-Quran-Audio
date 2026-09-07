@@ -29,3 +29,7 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+include(":designSystem")
+include(":data")
+include(":domain")
+include(":presentation")
