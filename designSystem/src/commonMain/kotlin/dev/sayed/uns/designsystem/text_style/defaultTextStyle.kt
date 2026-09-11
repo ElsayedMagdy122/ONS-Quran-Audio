@@ -119,5 +119,10 @@ val defaultTextStyle = UNSTextStyle(
             fontWeight = FontWeight.Normal,
             fontSize = 10.sp
         )
+    ),
+    quran = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.Normal,
+        fontSize = 24.sp
     )
 )

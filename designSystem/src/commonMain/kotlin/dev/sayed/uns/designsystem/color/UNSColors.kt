@@ -24,6 +24,7 @@ data class Brand(
 @Immutable
 data class Gradients(
     val primary: List<Color>,
+    val logo: List<Color>,
 )
 
 @Immutable

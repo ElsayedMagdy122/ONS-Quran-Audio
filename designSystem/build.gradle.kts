@@ -10,6 +10,9 @@ kotlin {
         namespace = "dev.sayed.uns.designsystem"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        androidResources {
+            enable = true
+        }
     }
 
     val xcfName = "designSystemKit"
@@ -24,27 +27,22 @@ kotlin {
     }
 
     sourceSets {
-        androidMain.dependencies {
-            api(libs.compose.uiToolingPreview)
-            api(libs.compose.uiTooling)
-            implementation(libs.androidx.core.ktx)
-            implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.appcompat)
-        }
         commonMain.dependencies {
             api(libs.compose.material3)
             api(libs.compose.ui)
             api(libs.compose.foundation)
+            implementation(libs.compose.icons.core)
             implementation(libs.compose.runtime)
             implementation(libs.compose.components.resources)
+            implementation(libs.compose.uiToolingPreview)
+            implementation(libs.coil.compose)
         }
-
+        
+        androidMain.dependencies {
+            implementation(libs.compose.uiTooling)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.appcompat)
+        }
     }
-
-}
-
-compose.resources {
-    publicResClass = true
-    packageOfResClass = "dev.sayed.uns.designsystem.generated.resources"
-    generateResClass = always
 }
