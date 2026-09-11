@@ -45,6 +45,7 @@ data class UNSTextStyle(
     val title: TitleTextStyle,
     val label: LabelTextStyle,
     val body: BodyTextStyle,
+    val quran: TextStyle = TextStyle.Default
 )
 
-internal val LocalUNSTextStyle = staticCompositionLocalOf { defaultTextStyle }
+val LocalUNSTextStyle = staticCompositionLocalOf { defaultTextStyle }
