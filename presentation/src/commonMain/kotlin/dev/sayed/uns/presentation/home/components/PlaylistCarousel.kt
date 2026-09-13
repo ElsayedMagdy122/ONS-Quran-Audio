@@ -28,26 +28,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.home.model.AlbumUiState
-import dev.sayed.uns.presentation.home.model.previewAlbums
+import dev.sayed.uns.presentation.home.model.PlaylistUiState
+import dev.sayed.uns.presentation.home.model.previewPlaylists
 import kotlinx.coroutines.delay
 import kotlin.math.absoluteValue
-
 
 internal val ActiveCardWidth = 200.dp
 internal val ActiveCardHeight = 260.dp
 internal val InactiveCardWidth = 180.dp
 internal val InactiveCardHeight = 240.dp
 
-
 @Composable
-fun AlbumCarousel(
-    albums: List<AlbumUiState>,
+fun PlaylistCarousel(
+    playlists: List<PlaylistUiState>,
     pagerState: PagerState,
     modifier: Modifier = Modifier,
-    onAlbumSelected: (Int) -> Unit = {}
+    onPlaylistSelected: (Int) -> Unit = {}
 ) {
-    AutoScrollingPager(pagerState, albums.size)
+    AutoScrollingPager(pagerState, playlists.size)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -63,12 +61,12 @@ fun AlbumCarousel(
                     .fillMaxWidth()
                     .height(ActiveCardHeight),
                 contentPadding = PaddingValues(horizontal = dynamicContentPadding),
-                pageSize = PageSize.Fixed(ActiveCardWidth), // every slot is always 244dp, independent of screen width
+                pageSize = PageSize.Fixed(ActiveCardWidth),
                 pageSpacing = 16.dp,
                 verticalAlignment = Alignment.Bottom
             ) { page ->
-                val albumIndex = page % albums.size
-                val album = albums[albumIndex]
+                val playlistIndex = page % playlists.size
+                val playlist = playlists[playlistIndex]
                 val pageOffsetProvider = remember(page) {
                     {
                         ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
@@ -83,11 +81,11 @@ fun AlbumCarousel(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    AlbumCard(
-                        album = album,
+                    PlaylistCard(
+                        playlist = playlist,
                         isActive = isActive,
                         pageOffsetProvider = pageOffsetProvider,
-                        onClick = { onAlbumSelected(albumIndex) },
+                        onClick = { onPlaylistSelected(playlistIndex) },
                         onPlayClick = {}
                     )
                 }
@@ -96,32 +94,28 @@ fun AlbumCarousel(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        CarouselCaption(pagerState = pagerState, albums = albums)
+        CarouselCaption(pagerState = pagerState, playlists = playlists)
     }
 }
 
-/**
- * Isolated so that a page change only recomposes this small Text block —
- * not the pager or the Box constraints.
- */
 @Composable
 private fun CarouselCaption(
     pagerState: PagerState,
-    albums: List<AlbumUiState>
+    playlists: List<PlaylistUiState>
 ) {
-    val currentAlbum by remember(pagerState, albums) {
-        derivedStateOf { albums.getOrNull(pagerState.currentPage % albums.size) }
+    val currentPlaylist by remember(pagerState, playlists) {
+        derivedStateOf { playlists.getOrNull(pagerState.currentPage % playlists.size) }
     }
 
-    currentAlbum?.let { album ->
+    currentPlaylist?.let { playlist ->
         Text(
-            text = album.title,
+            text = playlist.title,
             style = Theme.textStyle.display.largeBold18,
             color = Theme.color.surfaces.onSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "${album.reciterName} • ${album.riwayaName}",
+            text = "${playlist.reciterName} • ${playlist.riwayaName}",
             style = Theme.textStyle.body.mediumMedium14,
             color = Theme.color.surfaces.onSurfaceVariant
         )
@@ -164,11 +158,11 @@ private fun AutoScrollingPager(
 
 @Preview
 @Composable
-private fun AlbumCarouselPreview() {
-    val pagerState = rememberPagerState(pageCount = { previewAlbums.size })
+private fun PlaylistCarouselPreview() {
+    val pagerState = rememberPagerState(pageCount = { previewPlaylists.size })
     UNSTheme {
-        AlbumCarousel(
-            albums = previewAlbums,
+        PlaylistCarousel(
+            playlists = previewPlaylists,
             pagerState = pagerState
         )
     }

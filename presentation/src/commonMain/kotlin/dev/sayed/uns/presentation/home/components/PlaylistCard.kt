@@ -6,16 +6,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -27,16 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import dev.sayed.uns.designsystem.color.LocalUNSColors
 import dev.sayed.uns.designsystem.components.Image
-import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.modifiers.dropShadow
-import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.home.model.AlbumUiState
-import dev.sayed.uns.presentation.home.model.previewAlbums
+import dev.sayed.uns.presentation.home.model.PlaylistUiState
+import dev.sayed.uns.presentation.home.model.previewPlaylists
 
 @Composable
-fun AlbumCard(
-    album: AlbumUiState,
+fun PlaylistCard(
+    playlist: PlaylistUiState,
     isActive: Boolean,
     onPlayClick: () -> Unit,
     pageOffsetProvider: () -> Float,
@@ -65,8 +59,8 @@ fun AlbumCard(
                 }
         ) {
             Image(
-                model = album.imageUrl,
-                contentDescription = album.title,
+                model = playlist.imageUrl,
+                contentDescription = playlist.title,
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(8.dp))
@@ -96,10 +90,10 @@ fun AlbumCard(
 
 @Preview
 @Composable
-private fun AlbumCardPreview() {
+private fun PlaylistCardPreview() {
     UNSTheme {
-        AlbumCard(
-            album = previewAlbums[0],
+        PlaylistCard(
+            playlist = previewPlaylists[0],
             isActive = true,
             onPlayClick = {},
             pageOffsetProvider = { 0f }
@@ -109,10 +103,10 @@ private fun AlbumCardPreview() {
 
 @Preview
 @Composable
-private fun AlbumCardInactivePreview() {
+private fun PlaylistCardInactivePreview() {
     UNSTheme {
-        AlbumCard(
-            album = previewAlbums[0],
+        PlaylistCard(
+            playlist = previewPlaylists[0],
             isActive = false,
             onPlayClick = {},
             pageOffsetProvider = { 1f }
