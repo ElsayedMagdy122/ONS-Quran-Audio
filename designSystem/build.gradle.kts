@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+compose {
+    resources {
+        publicResClass = true
+    }
+}
+
 kotlin {
     android {
         namespace = "dev.sayed.uns.designsystem"

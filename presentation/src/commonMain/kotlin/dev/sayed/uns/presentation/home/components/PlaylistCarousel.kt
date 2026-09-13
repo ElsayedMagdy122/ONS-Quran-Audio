@@ -115,7 +115,7 @@ private fun CarouselCaption(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "${playlist.reciterName} • ${playlist.riwayaName}",
+            text = playlist.description,
             style = Theme.textStyle.body.mediumMedium14,
             color = Theme.color.surfaces.onSurfaceVariant
         )
