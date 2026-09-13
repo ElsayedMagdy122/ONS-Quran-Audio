@@ -17,6 +17,7 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.designsystem.color.LocalUNSColors
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.modifiers.adaptiveBlur
+import dev.sayed.uns.designsystem.theme.Theme
 
 @Composable
 fun BlurredBackground(
@@ -24,7 +25,7 @@ fun BlurredBackground(
     modifier: Modifier = Modifier,
     height: Dp = 376.dp
 ) {
-    val backgroundColor = LocalUNSColors.current.surfaces.surface
+    val backgroundColor =Theme.color.surfaces.surface
 
     Box(
         modifier = modifier
@@ -37,23 +38,22 @@ fun BlurredBackground(
             modifier = Modifier
                 .fillMaxSize()
                 .adaptiveBlur(
-                    radius = 15.dp,
-                    fallbackColor = Color.Black.copy(alpha = 0.64f)
+                    radius = 20.dp,
+                    fallbackColor = Color.Black.copy(alpha = 0.45f)
                 )
                 .drawWithContent {
                     drawContent()
                     drawRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
+                                Color.Black.copy(alpha = 0.2f),
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.3f),
-                                backgroundColor.copy(alpha = 0.8f),
-                                backgroundColor
+                                backgroundColor,
                             )
                         )
                     )
                 },
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.FillBounds
         )
     }
 }
