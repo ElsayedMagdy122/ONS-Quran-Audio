@@ -1,0 +1,52 @@
+package dev.sayed.uns.presentation.home.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.Box
+import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.modifiers.dropShadow
+import dev.sayed.uns.designsystem.theme.Theme
+import org.jetbrains.compose.resources.painterResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_play
+
+@Composable
+fun PlayButton(
+    onPlayClick: () -> Unit,
+    modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .dropShadow(
+                shape = CircleShape,
+                color = Color(0x61FFFFFF),
+                blur = 28.dp,
+                spread = 2.dp,
+                alpha = 0.80f,
+                offsetX = 0.dp,
+                offsetY = 0.dp
+            )
+            .clickable(
+                onClick = onPlayClick,
+                interactionSource = remember { MutableInteractionSource() }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_play),
+            contentDescription = null,
+            tint = Theme.color.brand.onPrimary,
+            modifier = Modifier.size(14.dp)
+        )
+    }
+}
