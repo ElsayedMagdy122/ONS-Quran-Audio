@@ -78,14 +78,14 @@ fun HomeScreen(navController: NavController) {
 
     val tracks = remember {
         listOf(
-            "As It Was" to "Harry Styles" to "5:33",
-            "God Did" to "DJ Khaled" to "3:43",
-            "Stay" to "Justin Bieber" to "2:21",
-            "Heat Waves" to "Glass Animals" to "3:58",
-            "Shivers" to "Ed Sheeran" to "3:27",
-            "Cold Heart" to "Elton John" to "3:22",
-            "Bad Habits" to "Ed Sheeran" to "3:51",
-            "Industry Baby" to "Lil Nas X" to "3:32",
+            "سورة الفاتحة" to "مشاري راشد العفاسي" to "0:45",
+            "سورة البقرة" to "مشاري راشد العفاسي" to "120:00",
+            "سورة آل عمران" to "مشاري راشد العفاسي" to "80:00",
+            "سورة النساء" to "مشاري راشد العفاسي" to "90:00",
+            "سورة المائدة" to "مشاري راشد العفاسي" to "75:00",
+            "سورة الأنعام" to "مشاري راشد العفاسي" to "85:00",
+            "سورة الأعراف" to "مشاري راشد العفاسي" to "95:00",
+            "سورة الأنفال" to "مشاري راشد العفاسي" to "40:00",
         )
     }
 
