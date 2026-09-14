@@ -48,6 +48,7 @@ kotlin {
                 
                 implementation(libs.navigation.compose)
                 implementation(libs.kotlinx.serialization.json)
+                implementation(libs.koin.compose)
             }
         }
 

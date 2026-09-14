@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.player.AudioMetadata
 import dev.sayed.uns.presentation.home.components.BlurredBackground
 import dev.sayed.uns.presentation.home.components.ReciterCard
 import dev.sayed.uns.presentation.home.components.SectionTitle
@@ -23,8 +24,13 @@ import uns.presentation.generated.resources.ic_arrow
 
 import dev.sayed.uns.presentation.home.components.TrackItem
 
+import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.player.AudioSource
+import org.koin.compose.koinInject
+
 @Composable
 fun HomeScreen(navController: NavController) {
+    val audioPlayer: AudioPlayer = koinInject()
     val playlists = remember {
         listOf(
             PlaylistUiState(
@@ -143,10 +149,27 @@ fun HomeScreen(navController: NavController) {
                             for (i in 0 until 4) {
                                 val trackIndex = (baseIndex + i) % tracks.size
                                 val track = tracks[trackIndex]
+                                val trackTitle = track.first.first
+                                val trackArtist = track.first.second
+                                val trackDuration = track.second
+                                val trackUrl = "https://server8.mp3quran.net/afs/${(trackIndex + 1).toString().padStart(3, '0')}.mp3"
+
                                 TrackItem(
-                                    title = track.first.first,
-                                    subtitle = track.first.second,
-                                    duration = track.second
+                                    title = trackTitle,
+                                    subtitle = trackArtist,
+                                    duration = trackDuration,
+                                    onClick = {
+                                        audioPlayer.play(
+                                            AudioSource.RemoteUrl(
+                                                url = trackUrl,
+                                                metadata = AudioMetadata(
+                                                    title = trackTitle,
+                                                    artist = trackArtist,
+                                                    imageUrl = "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
+                                                )
+                                            )
+                                        )
+                                    }
                                 )
                             }
                         }
@@ -165,11 +188,28 @@ fun HomeScreen(navController: NavController) {
 
             items(tracks.size) { index ->
                 val track = tracks[index]
+                val trackTitle = track.first.first
+                val trackArtist = track.first.second
+                val trackDuration = track.second
+                val trackUrl = "https://server8.mp3quran.net/afs/${(index + 1).toString().padStart(3, '0')}.mp3"
+
                 TrackItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    title = track.first.first,
-                    subtitle = track.first.second,
-                    duration = track.second
+                    title = trackTitle,
+                    subtitle = trackArtist,
+                    duration = trackDuration,
+                    onClick = {
+                        audioPlayer.play(
+                            AudioSource.RemoteUrl(
+                                url = trackUrl,
+                                metadata = AudioMetadata(
+                                    title = trackTitle,
+                                    artist = trackArtist,
+                                    imageUrl = "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
+                                )
+                            )
+                        )
+                    }
                 )
             }
         }

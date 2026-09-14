@@ -31,12 +31,15 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.ktor.client.core)
                 implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.koin.core)
             }
         }
 
         androidMain {
             dependencies {
                 implementation(libs.ktor.client.okhttp)
+                implementation(libs.androidx.media3.exoplayer)
+                implementation(libs.koin.android)
             }
         }
 
