@@ -34,28 +34,34 @@ fun HomeScreen(navController: NavController) {
     val playlists = remember {
         listOf(
             PlaylistUiState(
-                id = "1",
+                id = "minsh_murattal",
+                title = "المصحف المرتل",
+                description = "محمد صديق المنشاوي • حفص عن عاصم",
+                imageUrl = "https://i.pinimg.com/736x/00/ee/61/00ee61039099595e831297f0661cdbe2.jpg",
+            ),
+            PlaylistUiState(
+                id = "basit_mjwd",
+                title = "المصحف المجود",
+                description = "عبد الباسط عبد الصمد • حفص عن عاصم",
+                imageUrl = "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg",
+            ),
+            PlaylistUiState(
+                id = "husr_murattal",
                 title = "المصحف المرتل",
                 description = "محمود خليل الحصري • حفص عن عاصم",
                 imageUrl = "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
             ),
             PlaylistUiState(
-                id = "2",
-                title = "المصحف المرتل",
-                description = "عبد الباسط عبد الصمد • حفص عن عاصم",
-                imageUrl = "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg",
-            ),
-            PlaylistUiState(
-                id = "3",
-                title = "المصحف المعلم",
-                description = "المنشاوي • حفص عن عاصم",
-                imageUrl = "https://i.pinimg.com/736x/00/ee/61/00ee61039099595e831297f0661cdbe2.jpg",
+                id = "mustafa_mjwd",
+                title = "المصحف المجود",
+                description = "مصطفى إسماعيل • حفص عن عاصم",
+                imageUrl = "https://i.pinimg.com/736x/1a/5c/4b/1a5c4b6b1d1d1d1d1d1d1d1d1d1d1d1d.jpg", // Simulated Pinterest URL
             )
         )
     }
 
     val pagerState = rememberPagerState(
-        initialPage = playlists.size,
+        initialPage = playlists.size * 100,
         pageCount = { Int.MAX_VALUE }
     )
 
@@ -65,27 +71,29 @@ fun HomeScreen(navController: NavController) {
 
     val reciters = remember {
         listOf(
-            "محمد صديق المنشاوي" to "https://i.pinimg.com/736x/00/ee/61/00ee61039099595e831297f0661cdbe2.jpg",
-            "عبد الباسط عبد الصمد" to "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg",
-            "محمود خليل الحصري" to "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
-            "مصطفى إسماعيل" to "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Mustafa_Ismail.jpg/220px-Mustafa_Ismail.jpg",
-            "محمود علي البنا" to "https://upload.wikimedia.org/wikipedia/ar/thumb/4/4c/%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%B9%D9%84%D9%8A_%D8%A7%D9%84%D8%A8%D9%86%D8%A7.jpg/220px-%D9%85%D8%AD%D9%85%D9%88%D8%AF_%D8%B9%D9%84%D9%8A_%D8%A7%D9%84%D8%A8%D9%86%D8%A7.jpg",
-            "محمد رفعت" to "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Muhammad_Rifat.jpg/220px-Muhammad_Rifat.jpg",
-            "ماهر المعيقلي" to "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg",
-            "ياسر الدوسري" to "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+            Triple("محمد صديق المنشاوي", "https://i.pinimg.com/736x/00/ee/61/00ee61039099595e831297f0661cdbe2.jpg", "https://server10.mp3quran.net/minsh/"),
+            Triple("عبد الباسط عبد الصمد", "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg", "https://server13.mp3quran.net/basit_mjwd/"),
+            Triple("محمود خليل الحصري", "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg", "https://server13.mp3quran.net/husr/"),
+            Triple("مصطفى إسماعيل", "https://i.pinimg.com/736x/1a/5c/4b/1a5c4b6b1d1d1d1d1d1d1d1d1d1d1d1d.jpg", "https://server8.mp3quran.net/mustafa/"),
+            Triple("محمود علي البنا", "https://i.pinimg.com/736x/4c/22/d9/4c22d9b2b2b2b2b2b2b2b2b2b2b2b2b2.jpg", "https://server8.mp3quran.net/banna/"),
+            Triple("محمد رفعت", "https://i.pinimg.com/736x/f6/3c/d9/f63cd9b2b2b2b2b2b2b2b2b2b2b2b2b2.jpg", "https://server8.mp3quran.net/rifat/"),
+            Triple("ماهر المعيقلي", "https://i.pinimg.com/736x/8e/44/c8/8e44c8be78948cb92d83e2cc9fbef6ea.jpg", "https://server12.mp3quran.net/maher/"),
+            Triple("ياسر الدوسري", "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg", "https://server11.mp3quran.net/yasser/"),
         )
     }
 
     val tracks = remember {
         listOf(
-            "سورة الفاتحة" to "مشاري راشد العفاسي" to "0:45",
-            "سورة البقرة" to "مشاري راشد العفاسي" to "120:00",
-            "سورة آل عمران" to "مشاري راشد العفاسي" to "80:00",
-            "سورة النساء" to "مشاري راشد العفاسي" to "90:00",
-            "سورة المائدة" to "مشاري راشد العفاسي" to "75:00",
-            "سورة الأنعام" to "مشاري راشد العفاسي" to "85:00",
-            "سورة الأعراف" to "مشاري راشد العفاسي" to "95:00",
-            "سورة الأنفال" to "مشاري راشد العفاسي" to "40:00",
+            "سورة الفاتحة" to "001",
+            "سورة البقرة" to "002",
+            "سورة آل عمران" to "003",
+            "سورة النساء" to "004",
+            "سورة المائدة" to "005",
+            "سورة الأنعام" to "006",
+            "سورة الأعراف" to "007",
+            "سورة الأنفال" to "008",
+            "سورة التوبة" to "009",
+            "سورة يونس" to "010",
         )
     }
 
@@ -148,16 +156,17 @@ fun HomeScreen(navController: NavController) {
                             
                             for (i in 0 until 4) {
                                 val trackIndex = (baseIndex + i) % tracks.size
-                                val track = tracks[trackIndex]
-                                val trackTitle = track.first.first
-                                val trackArtist = track.first.second
-                                val trackDuration = track.second
-                                val trackUrl = "https://server8.mp3quran.net/afs/${(trackIndex + 1).toString().padStart(3, '0')}.mp3"
+                                val surah = tracks[trackIndex]
+                                val trackTitle = surah.first
+                                val surahId = surah.second
+                                val reciter = reciters[i % reciters.size]
+                                val trackArtist = reciter.first
+                                val trackUrl = "${reciter.third}$surahId.mp3"
 
                                 TrackItem(
                                     title = trackTitle,
                                     subtitle = trackArtist,
-                                    duration = trackDuration,
+                                    duration = "تلاوة",
                                     onClick = {
                                         audioPlayer.play(
                                             AudioSource.RemoteUrl(
@@ -165,7 +174,7 @@ fun HomeScreen(navController: NavController) {
                                                 metadata = AudioMetadata(
                                                     title = trackTitle,
                                                     artist = trackArtist,
-                                                    imageUrl = "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
+                                                    imageUrl = reciter.second
                                                 )
                                             )
                                         )
@@ -187,17 +196,19 @@ fun HomeScreen(navController: NavController) {
             }
 
             items(tracks.size) { index ->
-                val track = tracks[index]
-                val trackTitle = track.first.first
-                val trackArtist = track.first.second
-                val trackDuration = track.second
-                val trackUrl = "https://server8.mp3quran.net/afs/${(index + 1).toString().padStart(3, '0')}.mp3"
+                val surah = tracks[index]
+                val trackTitle = surah.first
+                val surahId = surah.second
+                // Use a default reciter for the general list
+                val reciter = reciters[index % reciters.size] 
+                val trackArtist = reciter.first
+                val trackUrl = "${reciter.third}$surahId.mp3"
 
                 TrackItem(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     title = trackTitle,
                     subtitle = trackArtist,
-                    duration = trackDuration,
+                    duration = "سورة رقم $surahId",
                     onClick = {
                         audioPlayer.play(
                             AudioSource.RemoteUrl(
@@ -205,7 +216,7 @@ fun HomeScreen(navController: NavController) {
                                 metadata = AudioMetadata(
                                     title = trackTitle,
                                     artist = trackArtist,
-                                    imageUrl = "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
+                                    imageUrl = reciter.second
                                 )
                             )
                         )
