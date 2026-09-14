@@ -1,0 +1,47 @@
+package dev.sayed.uns.presentation.home.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.theme.Theme
+
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
+
+@Composable
+fun ReciterCard(
+    reciterImageUrl: String,
+    reciterName: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 6.5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Image(
+            modifier = Modifier.size(88.dp).clip(CircleShape),
+            model = reciterImageUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop
+        )
+        Text(
+            modifier= Modifier.padding(top = 8.dp),
+            style = Theme.textStyle.body.mediumMedium14,
+            color = Theme.color.surfaces.onSurface,
+            text = reciterName,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
