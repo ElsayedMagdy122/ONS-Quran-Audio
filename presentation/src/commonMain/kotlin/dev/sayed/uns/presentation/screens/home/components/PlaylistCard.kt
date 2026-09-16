@@ -1,11 +1,9 @@
-package dev.sayed.uns.presentation.home.components
+package dev.sayed.uns.presentation.screens.home.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -17,16 +15,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.tooling.preview.Preview
 import dev.sayed.uns.designsystem.color.LocalUNSColors
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.modifiers.dropShadow
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.home.model.PlaylistUiState
-import dev.sayed.uns.presentation.home.model.previewPlaylists
+import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
+
+val ActiveCardWidth = 200.dp
+val ActiveCardHeight = 260.dp
+val InactiveCardWidth = 180.dp
+val InactiveCardHeight = 240.dp
 
 @Composable
 fun PlaylistCard(
@@ -38,7 +40,7 @@ fun PlaylistCard(
     onClick: () -> Unit = {}
 ) {
     Column(
-        modifier = modifier.clickable(interactionSource = remember { MutableInteractionSource() }) { onClick() },
+        modifier = modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClick() },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -93,23 +95,15 @@ fun PlaylistCard(
 private fun PlaylistCardPreview() {
     UNSTheme {
         PlaylistCard(
-            playlist = previewPlaylists[0],
+            playlist = PlaylistUiState(
+                id = "1",
+                title = "قائمة التشغيل",
+                description = "وصف القائمة",
+                imageUrl = ""
+            ),
             isActive = true,
             onPlayClick = {},
             pageOffsetProvider = { 0f }
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PlaylistCardInactivePreview() {
-    UNSTheme {
-        PlaylistCard(
-            playlist = previewPlaylists[0],
-            isActive = false,
-            onPlayClick = {},
-            pageOffsetProvider = { 1f }
         )
     }
 }

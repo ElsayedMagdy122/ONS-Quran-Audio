@@ -1,4 +1,4 @@
-package dev.sayed.uns.presentation.home.components
+package dev.sayed.uns.presentation.screens.home.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import dev.sayed.uns.designsystem.components.Box
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.modifiers.dropShadow
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_play
@@ -48,5 +50,13 @@ fun PlayButton(
             tint = Theme.color.brand.onPrimary,
             modifier = Modifier.size(14.dp)
         )
+    }
+}
+
+@Preview
+@Composable
+private fun PlayButtonPreview() {
+    UNSTheme {
+        PlayButton(onPlayClick = {})
     }
 }
