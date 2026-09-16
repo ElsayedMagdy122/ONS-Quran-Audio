@@ -3,8 +3,8 @@ package dev.sayed.uns.designsystem.modifiers
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
-import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,6 +28,9 @@ actual fun Modifier.adaptiveBlur(
             }
         }
     } else {
-        this.background(fallbackColor)
+        this.drawWithContent {
+            drawContent()
+            drawRect(color = fallbackColor)
+        }
     }
 }
