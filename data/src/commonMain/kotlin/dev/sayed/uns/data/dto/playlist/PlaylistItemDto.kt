@@ -1,5 +1,6 @@
-package dev.sayed.uns.data.dto
+package dev.sayed.uns.data.dto.playlist
 
+import dev.sayed.uns.data.dto.track.SurahTrackDto
 import kotlinx.serialization.Serializable
 
 @Serializable

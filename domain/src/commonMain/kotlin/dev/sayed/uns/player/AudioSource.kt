@@ -1,12 +1,15 @@
 package dev.sayed.uns.player
 
+import dev.sayed.uns.entity.VerseTiming
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class AudioMetadata(
     val title: String,
     val artist: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val surahId: Int? = null,
+    val verseTimings: List<VerseTiming> = emptyList()
 )
 
 @Serializable

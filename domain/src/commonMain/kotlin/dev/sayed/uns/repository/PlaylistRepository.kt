@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
  * Manages user-created and system-curated playlists.
  */
 interface PlaylistRepository {
-    fun getPlaylists(): Flow<List<Playlist>>
+    fun getPlaylists(page: Int = 1, pageSize: Int = 20): Flow<List<Playlist>>
     fun getPlaylistById(id: String): Flow<Playlist?>
     suspend fun createPlaylist(title: String, description: String?): Result<Playlist>
     suspend fun updatePlaylist(playlist: Playlist): Result<Unit>

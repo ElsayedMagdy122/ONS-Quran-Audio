@@ -1,4 +1,4 @@
-package dev.sayed.uns.data.dto
+package dev.sayed.uns.data.dto.track
 
 import kotlinx.serialization.Serializable
 
