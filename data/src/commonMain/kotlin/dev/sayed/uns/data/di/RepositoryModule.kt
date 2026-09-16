@@ -1,0 +1,20 @@
+package dev.sayed.uns.data.di
+
+import dev.sayed.uns.data.repository.AlbumRepositoryImpl
+import dev.sayed.uns.data.repository.PlaylistRepositoryImpl
+import dev.sayed.uns.data.repository.ReciterRepositoryImpl
+import dev.sayed.uns.data.repository.TrackRepositoryImpl
+import dev.sayed.uns.repository.AlbumRepository
+import dev.sayed.uns.repository.PlaylistRepository
+import dev.sayed.uns.repository.ReciterRepository
+import dev.sayed.uns.repository.TrackRepository
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+val repositoryModule = module {
+    singleOf(::AlbumRepositoryImpl) { bind<AlbumRepository>() }
+    singleOf(::TrackRepositoryImpl) { bind<TrackRepository>() }
+    singleOf(::ReciterRepositoryImpl) { bind<ReciterRepository>() }
+    singleOf(::PlaylistRepositoryImpl) { bind<PlaylistRepository>() }
+}

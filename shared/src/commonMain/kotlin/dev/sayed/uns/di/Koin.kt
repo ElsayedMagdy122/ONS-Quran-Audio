@@ -1,14 +1,22 @@
 package dev.sayed.uns.di
 
-import dev.sayed.uns.data.di.playerModule
+import dev.sayed.uns.data.di.audioModule
+import dev.sayed.uns.data.di.networkModule
+import dev.sayed.uns.data.di.remoteDataSourceModule
+import dev.sayed.uns.data.di.repositoryModule
 import org.koin.core.context.startKoin
-import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
 
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
     startKoin {
         appDeclaration()
-        modules(playerModule)
+        modules(
+            networkModule,
+            remoteDataSourceModule,
+            repositoryModule,
+            audioModule,
+            dev.sayed.uns.presentation.di.presentationModule
+        )
     }
 
 // For iOS
