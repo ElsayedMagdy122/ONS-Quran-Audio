@@ -9,12 +9,25 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 
 class RecitationRemoteDataSource(
-    private val quranService: QuranService,
     private val supabaseClient: SupabaseClient
 ) {
     suspend fun getVerseTimings(surahId: Int, reciterName: String): List<VerseTiming> {
         return safeCall {
-            quranService.getVerseTimings(surahId, reciterName)
+            val tracks = supabaseClient.postgrest.from("tracks")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        eq("surahNumber", surahId)
+                    }
+                }
+                .decodeList<SurahTrackDto>()
+            val trackDto = tracks.firstOrNull()
+            trackDto?.verseTimings?.map {
+                VerseTiming(
+                    verseNumber = it.verseNumber,
+                    startTimeMs = it.startTimeMs,
+                    endTimeMs = it.endTimeMs
+                )
+            } ?: emptyList()
         }
     }
 

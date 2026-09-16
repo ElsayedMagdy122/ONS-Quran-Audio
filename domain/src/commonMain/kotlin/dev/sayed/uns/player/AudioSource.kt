@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class AudioMetadata(
     val title: String,
     val artist: String,
+    val albumId: String? = null,
     val imageUrl: String? = null,
     val surahId: Int? = null,
     val verseTimings: List<VerseTiming> = emptyList()

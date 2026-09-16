@@ -19,4 +19,10 @@ sealed interface Route {
 
     @Serializable
     data object More : Route
+
+    @Serializable
+    data object Player : Route
+
+    @Serializable
+    data object Lyrics : Route
 }

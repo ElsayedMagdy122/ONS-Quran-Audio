@@ -1,12 +1,11 @@
 package dev.sayed.uns.presentation.navigation
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,10 +20,16 @@ import dev.sayed.uns.designsystem.components.BottomNavigationItem
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.components.MiniPlayer
+import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.presentation.home.HomeScreen
+import dev.sayed.uns.presentation.screens.home.HomeScreen
+import dev.sayed.uns.presentation.screens.player.PlayerScreen
+import dev.sayed.uns.presentation.screens.player.mapper.toUiState
+import dev.sayed.uns.presentation.screens.lyrics.LyricsScreen
+import dev.sayed.uns.presentation.screens.search.SearchScreen
+import dev.sayed.uns.presentation.screens.library.LibraryScreen
+import dev.sayed.uns.presentation.screens.more.MoreScreen
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.koinInject
 import uns.designsystem.generated.resources.Res
@@ -60,6 +65,40 @@ fun AppNavigation() {
                 audioPlayer = audioPlayer
             )
         }
+
+        composable<Route.Player>(
+            enterTransition = {
+                slideInVertically(initialOffsetY = { it }) + fadeIn()
+            },
+            exitTransition = {
+                slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            },
+            popEnterTransition = {
+                slideInVertically(initialOffsetY = { -it }) + fadeIn()
+            },
+            popExitTransition = {
+                slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            }
+        ) {
+            PlayerScreen(navController)
+        }
+
+        composable<Route.Lyrics>(
+            enterTransition = {
+                slideInVertically(initialOffsetY = { it }) + fadeIn()
+            },
+            exitTransition = {
+                slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            },
+            popEnterTransition = {
+                slideInVertically(initialOffsetY = { -it }) + fadeIn()
+            },
+            popExitTransition = {
+                slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            }
+        ) {
+            LyricsScreen(navController, audioPlayer)
+        }
     }
 }
 
@@ -70,7 +109,8 @@ fun MainContainer(
     modifier: Modifier = Modifier
 ) {
     val bottomNavController = rememberNavController()
-    val playerState by audioPlayer.playerState.collectAsState()
+    val playerStateDomain by audioPlayer.playerState.collectAsState()
+    val playerState = remember(playerStateDomain) { playerStateDomain.toUiState() }
 
     val navItems = listOf(
         Route.Home,
@@ -107,6 +147,7 @@ fun MainContainer(
 
     UNSTheme(isDarkTheme = true) {
         Scaffold(
+            fullScreen = true,
             bottomBar = {
                 BottomNavigation {
                     bottomItems.forEachIndexed { index, item ->
@@ -138,7 +179,7 @@ fun MainContainer(
                     .background(Theme.color.surfaces.surface)
                     .padding(paddingValues)
             ) {
-                val isPlayerVisible = playerState.currentSource != null
+                val isPlayerVisible = playerState.currentTrack != null
                 
                 NavHost(
                     navController = bottomNavController,
@@ -162,6 +203,9 @@ fun MainContainer(
                             } else {
                                 audioPlayer.resume()
                             }
+                        },
+                        onClick = {
+                            rootNavController.navigate(Route.Player)
                         },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
