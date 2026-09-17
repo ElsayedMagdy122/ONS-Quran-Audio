@@ -6,6 +6,7 @@ import dev.sayed.uns.entity.VerseTiming
 data class LyricsUiState(
     val currentSurah: Surah? = null,
     val verseTimings: List<VerseTiming> = emptyList(),
+    val activeVerseNumber: Int = -1,
     val isSurahLoading: Boolean = false,
     val error: String? = null
 )

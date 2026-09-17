@@ -23,6 +23,29 @@ class LyricsViewModel(
 
     init {
         observeCurrentSource()
+        observeActiveVerse()
+    }
+
+    private fun observeActiveVerse() {
+        combine(playerState, screenState) { pState, sState ->
+            val timings = sState.verseTimings
+            val currentPos = pState.currentPositionMs
+
+            if (timings.isNotEmpty()) {
+                val activeTiming = timings.find {
+                    currentPos in it.startTimeMs..it.endTimeMs
+                } ?: timings.filter { 
+                    it.startTimeMs <= currentPos 
+                }.maxByOrNull { it.startTimeMs }
+
+                activeTiming?.verseNumber ?: -1
+            } else -1
+        }
+        .distinctUntilChanged()
+        .onEach { verseNumber ->
+            updateState { it.copy(activeVerseNumber = verseNumber) }
+        }
+        .launchIn(viewModelScope)
     }
 
     private fun observeCurrentSource() {
@@ -31,18 +54,18 @@ class LyricsViewModel(
             .onEach { source ->
                 val metadata = source?.metadata
                 val surahId = metadata?.surahId
-                val reciterName = metadata?.artist
+                val albumId = metadata?.albumId
                 val timings = metadata?.verseTimings ?: emptyList()
 
                 if (surahId != null) {
                     loadSurah(surahId)
                     if (timings.isNotEmpty()) {
                         updateState { it.copy(verseTimings = timings) }
-                    } else if (reciterName != null) {
-                        fetchTimings(surahId, reciterName)
+                    } else if (albumId != null) {
+                        fetchTimings(surahId, albumId)
                     }
                 } else {
-                    updateState { it.copy(currentSurah = null, verseTimings = emptyList(), isSurahLoading = false) }
+                    updateState { it.copy(currentSurah = null, verseTimings = emptyList(), activeVerseNumber = -1, isSurahLoading = false) }
                 }
             }
             .launchIn(viewModelScope)
@@ -61,9 +84,9 @@ class LyricsViewModel(
         }
     }
 
-    private fun fetchTimings(surahId: Int, reciterName: String) {
+    private fun fetchTimings(surahId: Int, albumId: String) {
         tryToCall(
-            block = { trackRepository.getVerseTimings(surahId, reciterName).first() },
+            block = { trackRepository.getVerseTimings(surahId, albumId).first() },
             onSuccess = { timings ->
                 updateState { it.copy(verseTimings = timings) }
             },

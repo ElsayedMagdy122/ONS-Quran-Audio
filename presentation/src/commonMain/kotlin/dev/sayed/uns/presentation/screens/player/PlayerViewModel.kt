@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 data class PlayerUiState(
     val verseTimings: List<VerseTiming> = emptyList(),
+    val activeVerseNumber: Int = -1,
     val activeVerseText: String? = null,
     val error: String? = null
 )
@@ -47,23 +48,21 @@ class PlayerViewModel(
 
             if (timings.isNotEmpty() && surahId != null && surah?.id == surahId) {
                 val activeTiming = timings.find {
-                    val startMs = if (it.startTimeMs < 100000) it.startTimeMs * 1000 else it.startTimeMs
-                    val endMs = if (it.endTimeMs < 100000) it.endTimeMs * 1000 else it.endTimeMs
-                    currentPos in startMs..endMs
+                    currentPos in it.startTimeMs..it.endTimeMs
                 } ?: timings.filter { 
-                    val startMs = if (it.startTimeMs < 100000) it.startTimeMs * 1000 else it.startTimeMs
-                    startMs <= currentPos 
+                    it.startTimeMs <= currentPos 
                 }.maxByOrNull { it.startTimeMs }
 
                 if (activeTiming != null) {
                     val verse = surah.verses.find { it.aya_no == activeTiming.verseNumber }
-                    verse?.text?.replace(Regex("\\(\\d+\\)"), "")?.trim()
-                } else null
-            } else null
+                    val text = verse?.text?.replace(Regex("\\(\\d+\\)"), "")?.trim()
+                    activeTiming.verseNumber to text
+                } else -1 to null
+            } else -1 to null
         }
         .distinctUntilChanged()
-        .onEach { verseText ->
-            updateState { it.copy(activeVerseText = verseText) }
+        .onEach { (verseNumber, verseText) ->
+            updateState { it.copy(activeVerseNumber = verseNumber, activeVerseText = verseText) }
         }
         .launchIn(viewModelScope)
     }
@@ -74,7 +73,7 @@ class PlayerViewModel(
             .onEach { source ->
                 val metadata = source?.metadata
                 val surahId = metadata?.surahId
-                val reciterName = metadata?.artist
+                val albumId = metadata?.albumId
                 val timings = metadata?.verseTimings ?: emptyList()
 
                 if (surahId != null) {
@@ -83,20 +82,20 @@ class PlayerViewModel(
                     
                     if (timings.isNotEmpty()) {
                         updateState { it.copy(verseTimings = timings) }
-                    } else if (reciterName != null) {
-                        fetchTimings(surahId, reciterName)
+                    } else if (albumId != null) {
+                        fetchTimings(surahId, albumId)
                     }
                 } else {
                     currentSurah.value = null
-                    updateState { it.copy(verseTimings = emptyList()) }
+                    updateState { it.copy(verseTimings = emptyList(), activeVerseNumber = -1, activeVerseText = null) }
                 }
             }
             .launchIn(viewModelScope)
     }
 
-    private fun fetchTimings(surahId: Int, reciterName: String) {
+    private fun fetchTimings(surahId: Int, albumId: String) {
         tryToCall(
-            block = { trackRepository.getVerseTimings(surahId, reciterName).first() },
+            block = { trackRepository.getVerseTimings(surahId, albumId).first() },
             onSuccess = { timings ->
                 updateState { it.copy(verseTimings = timings) }
             },
