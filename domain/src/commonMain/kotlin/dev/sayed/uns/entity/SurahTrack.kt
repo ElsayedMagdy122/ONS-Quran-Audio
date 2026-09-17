@@ -22,6 +22,7 @@ data class SurahTrack(
     val audioUrl: String,
     val durationMs: Long,
     val hasVerseTiming: Boolean,
-    val verseTimings: List<VerseTiming>?
+    val verseTimings: List<VerseTiming>?,
+    val album: RecitationAlbum? = null
 )
 

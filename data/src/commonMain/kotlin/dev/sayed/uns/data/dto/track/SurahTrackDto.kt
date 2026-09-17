@@ -1,5 +1,6 @@
 package dev.sayed.uns.data.dto.track
 
+import dev.sayed.uns.data.dto.album.RecitationAlbumDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -12,6 +13,8 @@ data class SurahTrackDto(
     @SerialName("surahNameEnglish") val surahNameEnglish: String,
     @SerialName("audioUrl") val audioUrl: String,
     @SerialName("durationMs") val durationMs: Long,
+    @SerialName("playCount") val playCount: Long = 0,
     @SerialName("hasVerseTiming") val hasVerseTiming: Boolean,
-    @SerialName("verse_timings") val verseTimings: List<VerseTimingDto>? = null
+    @SerialName("verse_timings") val verseTimings: List<VerseTimingDto>? = null,
+    @SerialName("albums") val album: RecitationAlbumDto? = null
 )

@@ -10,6 +10,7 @@ package dev.sayed.uns.entity
  * @property titleEnglish Title of the album in English (e.g., "Murattal Recitation").
  * @property coverImageUrl URL to the album's cover image.
  * @property surahsCount Total number of Surahs available in this album.
+ * @property type The type of recitation (e.g., "مرتل", "مجود").
  * @property serverApiId External ID for synchronization with providers like MP3Quran.
  */
 data class RecitationAlbum(
@@ -20,5 +21,7 @@ data class RecitationAlbum(
     val titleEnglish: String,
     val coverImageUrl: String,
     val surahsCount: Int,
-    val serverApiId: String?
+    val type: String,
+    val serverApiId: String?,
+    val reciter: Reciter? = null
 )

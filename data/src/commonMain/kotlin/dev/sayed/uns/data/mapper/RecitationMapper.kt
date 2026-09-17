@@ -5,7 +5,11 @@ import dev.sayed.uns.data.dto.reciter.ReciterDto
 import dev.sayed.uns.data.dto.track.RiwayaDto
 import dev.sayed.uns.data.dto.track.SurahTrackDto
 import dev.sayed.uns.data.dto.track.VerseTimingDto
-import dev.sayed.uns.entity.*
+import dev.sayed.uns.entity.RecitationAlbum
+import dev.sayed.uns.entity.Reciter
+import dev.sayed.uns.entity.Riwaya
+import dev.sayed.uns.entity.SurahTrack
+import dev.sayed.uns.entity.VerseTiming
 
 fun RiwayaDto?.toEntity(): Riwaya? {
     if (this == null) return null
@@ -41,7 +45,9 @@ fun RecitationAlbumDto?.toEntity(): RecitationAlbum? {
         titleEnglish = titleEnglish,
         coverImageUrl = coverImageUrl,
         surahsCount = surahsCount,
-        serverApiId = serverApiId
+        type = type,
+        serverApiId = serverApiId,
+        reciter = reciter.toEntity()
     )
 }
 
@@ -56,7 +62,8 @@ fun SurahTrackDto?.toEntity(): SurahTrack? {
         audioUrl = audioUrl,
         durationMs = durationMs,
         hasVerseTiming = hasVerseTiming,
-        verseTimings = verseTimings?.mapNotNull { it.toEntity() } ?: emptyList()
+        verseTimings = verseTimings?.mapNotNull { it.toEntity() } ?: emptyList(),
+        album = album.toEntity()
     )
 }
 
