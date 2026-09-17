@@ -14,8 +14,12 @@ val localProperties = Properties().apply {
     }
 }
 
-val supabaseUrl: String = localProperties.getProperty("SUPABASE_URL") ?: ""
-val supabaseKey: String = localProperties.getProperty("SUPABASE_KEY") ?: ""
+val supabaseUrl: String = System.getenv("SUPABASE_URL") 
+    ?: localProperties.getProperty("SUPABASE_URL") 
+    ?: ""
+val supabaseKey: String = System.getenv("SUPABASE_KEY") 
+    ?: localProperties.getProperty("SUPABASE_KEY") 
+    ?: ""
 
 buildkonfig {
     packageName = "dev.sayed.uns.data"
