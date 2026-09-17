@@ -13,20 +13,16 @@ class TrackRepositoryImpl(
 ) : TrackRepository {
 
     override fun getTracksByAlbum(albumId: String, page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
-        val dtos = remoteDataSource.fetchTracks(albumId, page, pageSize)
+        val dtos = remoteDataSource.fetchTracksByAlbum(albumId, page, pageSize)
         emit(dtos.mapNotNull { it.toEntity() })
     }
 
-    override fun getAllTracks(page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
-        val dtos = remoteDataSource.fetchAllTracks(page, pageSize)
+    override fun getTrendingTracks(page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
+        val dtos = remoteDataSource.fetchTrendingTracks(page, pageSize)
         emit(dtos.mapNotNull { it.toEntity() })
     }
 
-    override fun getTrackById(id: String): Flow<SurahTrack?> = flow {
-        emit(null) // TODO: Implement if needed
-    }
-
-    override fun getVerseTimings(surahId: Int, reciterName: String): Flow<List<VerseTiming>> = flow {
-        emit(remoteDataSource.getVerseTimings(surahId, reciterName))
+    override fun getVerseTimings(surahId: Int, albumId: String): Flow<List<VerseTiming>> = flow {
+        emit(remoteDataSource.getVerseTimings(surahId, albumId))
     }
 }

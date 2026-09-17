@@ -11,18 +11,8 @@ import kotlinx.coroutines.flow.flow
 class ReciterRepositoryImpl(
     private val remoteDataSource: ReciterRemoteDataSource
 ) : ReciterRepository {
-    override fun getReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
-        val dtos = remoteDataSource.fetchReciters(page, pageSize)
-        emit(dtos.mapNotNull { it.toEntity() })
-    }
-
-    override fun getReciterById(id: String): Flow<Reciter?> = flow {
-        val dtos = remoteDataSource.fetchReciters(1, 100) // Fallback for ID search
-        emit(dtos.find { it.id == id }.toEntity())
-    }
-
-    override fun getRiwayas(page: Int, pageSize: Int): Flow<List<Riwaya>> = flow {
-        val dtos = remoteDataSource.fetchRiwayas(page, pageSize)
+    override fun getTrendingReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
+        val dtos = remoteDataSource.fetchTrendingReciters(page, pageSize)
         emit(dtos.mapNotNull { it.toEntity() })
     }
 }

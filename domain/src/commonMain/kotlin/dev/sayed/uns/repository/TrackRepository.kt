@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface TrackRepository {
     fun getTracksByAlbum(albumId: String, page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
-    fun getAllTracks(page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
-    fun getTrackById(id: String): Flow<SurahTrack?>
-    fun getVerseTimings(surahId: Int, reciterName: String): Flow<List<VerseTiming>>
+    fun getTrendingTracks(page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
+    fun getVerseTimings(surahId: Int, albumId: String): Flow<List<VerseTiming>>
 }
