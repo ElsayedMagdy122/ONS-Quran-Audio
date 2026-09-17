@@ -23,12 +23,22 @@ fun Playlist.toUiState(): PlaylistUiState = PlaylistUiState(
     imageUrl = coverImageUrl ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
 )
 
-fun RecitationAlbum.toUiState(reciter: Reciter?): AlbumUiState = AlbumUiState(
+fun RecitationAlbum.toUiState(): AlbumUiState = AlbumUiState(
     id = id,
     title = titleArabic,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.nameArabic ?: titleArabic
+    reciterName = reciter?.nameArabic ?: titleArabic,
+    riwayaName = riwaya.nameArabic,
+    recitationType = type
 )
+
+fun SurahTrack.toUiState(): TrackUiState {
+    val reciter = album?.reciter
+    return toUiState(
+        reciterName = reciter?.nameArabic ?: album?.titleArabic ?: "قارئ غير معروف",
+        reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
+    )
+}
 
 fun SurahTrack.toUiState(reciterName: String, reciterImage: String): TrackUiState = TrackUiState(
     id = id,

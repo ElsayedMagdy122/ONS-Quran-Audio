@@ -27,6 +27,8 @@ fun PlaylistCarousel(
     modifier: Modifier = Modifier,
     onPlaylistSelected: (Int) -> Unit = {}
 ) {
+    if (playlists.isEmpty()) return
+
     AutoScrollingPager(pagerState, playlists.size)
 
     Column(
@@ -55,9 +57,6 @@ fun PlaylistCarousel(
                             .absoluteValue
                     }
                 }
-                val isActive by remember(page) {
-                    derivedStateOf { pageOffsetProvider().coerceIn(0f, 1f) < 0.5f }
-                }
 
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -65,10 +64,8 @@ fun PlaylistCarousel(
                 ) {
                     PlaylistCard(
                         playlist = playlist,
-                        isActive = isActive,
                         pageOffsetProvider = pageOffsetProvider,
-                        onClick = { onPlaylistSelected(playlistIndex) },
-                        onPlayClick = {}
+                        onClick = { onPlaylistSelected(playlistIndex) }
                     )
                 }
             }

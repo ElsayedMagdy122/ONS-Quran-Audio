@@ -25,16 +25,14 @@ import dev.sayed.uns.designsystem.modifiers.dropShadow
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
 
-val ActiveCardWidth = 200.dp
-val ActiveCardHeight = 260.dp
-val InactiveCardWidth = 180.dp
-val InactiveCardHeight = 240.dp
+val ActiveCardWidth = 160.dp
+val ActiveCardHeight = 220.dp
+val InactiveCardWidth = 140.dp
+val InactiveCardHeight = 200.dp
 
 @Composable
 fun PlaylistCard(
     playlist: PlaylistUiState,
-    isActive: Boolean,
-    onPlayClick: () -> Unit,
     pageOffsetProvider: () -> Float,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
@@ -78,14 +76,6 @@ fun PlaylistCard(
                     .background(LocalUNSColors.current.surfaces.surface),
                 contentScale = ContentScale.Crop
             )
-
-            if (isActive) {
-                PlayButton(
-                    onPlayClick = onPlayClick,
-                    modifier = Modifier
-                        .align(Alignment.Center),
-                )
-            }
         }
     }
 }
@@ -101,8 +91,6 @@ private fun PlaylistCardPreview() {
                 description = "وصف القائمة",
                 imageUrl = ""
             ),
-            isActive = true,
-            onPlayClick = {},
             pageOffsetProvider = { 0f }
         )
     }

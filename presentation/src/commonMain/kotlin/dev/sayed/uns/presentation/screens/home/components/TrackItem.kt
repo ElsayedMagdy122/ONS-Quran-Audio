@@ -57,7 +57,7 @@ fun TrackItem(
                 Icon(
                     painter = painterResource(Res.drawable.ic_play),
                     contentDescription = "Play",
-                    tint = Theme.color.surfaces.onSurface,
+                    tint = Theme.color.brand.onPrimary,
                     modifier = Modifier.size(16.dp)
                 )
             }

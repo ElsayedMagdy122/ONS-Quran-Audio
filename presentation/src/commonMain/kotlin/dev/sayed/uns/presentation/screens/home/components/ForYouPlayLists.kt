@@ -32,7 +32,7 @@ fun LazyListScope.forYouPlayLists(
             currentPlaylist?.let { playlist ->
                 BlurredBackground(
                     imageUrl = playlist.imageUrl,
-                    height = 440.dp
+                    height = 360.dp
                 )
             }
             PlaylistCarousel(
@@ -42,7 +42,7 @@ fun LazyListScope.forYouPlayLists(
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
                     .padding(top = 64.dp)
-                    .height(340.dp)
+                    .height(280.dp)
             )
             HomeHeader(
                 modifier = Modifier
