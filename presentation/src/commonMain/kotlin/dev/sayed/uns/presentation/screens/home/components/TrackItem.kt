@@ -5,10 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,8 +17,7 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_heart_not_selected
-import uns.presentation.generated.resources.ic_heart_selected
+import uns.presentation.generated.resources.ic_more_horizantal
 import uns.presentation.generated.resources.ic_play
 
 @Composable
@@ -96,14 +91,13 @@ fun TrackItem(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        var isFavourite by remember { mutableStateOf(false) }
         Icon(
-            painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
-            contentDescription = "Favorite",
-            tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurfaceVariant,
+            painter = painterResource(Res.drawable.ic_more_horizantal),
+            contentDescription = "More",
+            tint = Theme.color.surfaces.onSurfaceVariant,
             modifier = Modifier
                 .size(20.dp)
-                .clickable { isFavourite = !isFavourite }
+                .clickable { /* TODO: Add options menu */ }
         )
     }
 }

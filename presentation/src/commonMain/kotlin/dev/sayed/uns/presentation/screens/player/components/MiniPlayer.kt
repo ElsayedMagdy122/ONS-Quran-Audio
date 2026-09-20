@@ -2,11 +2,19 @@ package dev.sayed.uns.presentation.screens.player.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.Icon
@@ -27,20 +36,22 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
-import uns.presentation.generated.resources.ic_play
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.tooling.preview.Preview
+import uns.presentation.generated.resources.ic_pause_24
+import uns.presentation.generated.resources.ic_play_24
+import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
 fun MiniPlayer(
     state: AudioPlayerUiState,
     onPlayPause: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    defaultImage: DrawableResource = Res.drawable.uns_app_icon
 ) {
     val currentTrack = state.currentTrack ?: return
 
@@ -63,9 +74,12 @@ fun MiniPlayer(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(8.dp)),
-                model = currentTrack.imageUrl.takeIf { it.isNotEmpty() } ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                model = currentTrack.imageUrl.takeIf { it.isNotEmpty() },
                 contentDescription = null,
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.Fit,
+                error = painterResource(defaultImage),
+                placeholder = painterResource(defaultImage),
+                fallback = painterResource(defaultImage)
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -82,7 +96,8 @@ fun MiniPlayer(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (state.status == AudioPlayerStatus.ERROR) (state.errorMessage ?: "Playback Error") else currentTrack.artist,
+                    text = if (state.status == AudioPlayerStatus.ERROR) (state.errorMessage
+                        ?: "Playback Error") else currentTrack.artist,
                     style = Theme.textStyle.body.mediumMedium12,
                     color = if (state.status == AudioPlayerStatus.ERROR) Theme.color.system.error else Theme.color.surfaces.onSurfaceVariant,
                     maxLines = 1,
@@ -107,38 +122,46 @@ fun MiniPlayer(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .clickable(enabled = state.status != AudioPlayerStatus.BUFFERING, onClick = onPlayPause)
+                    .clickable(
+                        enabled = state.status != AudioPlayerStatus.BUFFERING,
+                        onClick = onPlayPause
+                    )
             ) {
                 when (state.status) {
                     AudioPlayerStatus.BUFFERING -> {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(24.dp),
                             color = Theme.color.brand.primary,
                             strokeWidth = 2.dp
                         )
                     }
+
                     AudioPlayerStatus.ERROR -> {
                         Icon(
                             imageVector = Icons.Default.ErrorOutline,
                             contentDescription = "Error",
                             tint = Theme.color.system.error,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
+
                     else -> {
                         CircularProgressIndicator(
                             progress = { state.progress },
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(32.dp),
                             color = Theme.color.brand.primary,
                             strokeWidth = 2.dp,
                             trackColor = Theme.color.surfaces.outline.copy(alpha = 0.3f)
                         )
-                        val painter = if (state.status == AudioPlayerStatus.PLAYING) rememberVectorPainter(Icons.Default.Pause) else painterResource(Res.drawable.ic_play)
+                        val painter =
+                            if (state.status == AudioPlayerStatus.PLAYING) painterResource(Res.drawable.ic_pause_24) else painterResource(
+                                Res.drawable.ic_play_24
+                            )
                         Icon(
                             painter = painter,
                             contentDescription = "Play/Pause",
                             tint = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -149,29 +172,71 @@ fun MiniPlayer(
 
 @Preview
 @Composable
-private fun MiniPlayerPreview() {
+private fun MiniPlayerPreviews() {
     UNSTheme {
-        MiniPlayer(
-            state = AudioPlayerUiState(
-                currentTrack = TrackUiState(
-                    id = "1",
-                    albumId = "1",
-                    surahNumber = 2,
-                    title = "Surah Al-Baqarah",
-                    artist = "Mishary Al-Afasy",
-                    imageUrl = "",
-                    audioUrl = "",
-                    durationText = "20:00",
-                    durationMs = 20000,
-                    verseTimings = emptyList()
-                ),
-                status = AudioPlayerStatus.PLAYING,
-                currentPositionMs = 5000,
+        Column(
+            modifier = Modifier
+                .background(Theme.color.surfaces.surface)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            val baseTrack = TrackUiState(
+                id = "1",
+                albumId = "1",
+                surahNumber = 2,
+                title = "Surah Al-Baqarah",
+                artist = "Mishary Al-Afasy",
+                imageUrl = "",
+                audioUrl = "",
+                durationText = "20:00",
                 durationMs = 20000,
-                progress = 0.25f
-            ),
-            onPlayPause = {},
-            onClick = {}
-        )
+                verseTimings = emptyList()
+            )
+
+            Text("Playing State", style = Theme.textStyle.label.mediumMedium12)
+            MiniPlayer(
+                state = AudioPlayerUiState(
+                    currentTrack = baseTrack,
+                    status = AudioPlayerStatus.PLAYING,
+                    progress = 0.4f
+                ),
+                onPlayPause = {},
+                onClick = {}
+            )
+
+            Text("Paused State", style = Theme.textStyle.label.mediumMedium12)
+            MiniPlayer(
+                state = AudioPlayerUiState(
+                    currentTrack = baseTrack,
+                    status = AudioPlayerStatus.PAUSED,
+                    progress = 0.7f
+                ),
+                onPlayPause = {},
+                onClick = {}
+            )
+
+            Text("Buffering State", style = Theme.textStyle.label.mediumMedium12)
+            MiniPlayer(
+                state = AudioPlayerUiState(
+                    currentTrack = baseTrack,
+                    status = AudioPlayerStatus.BUFFERING,
+                    progress = 0.2f
+                ),
+                onPlayPause = {},
+                onClick = {}
+            )
+
+            Text("Error State", style = Theme.textStyle.label.mediumMedium12)
+            MiniPlayer(
+                state = AudioPlayerUiState(
+                    currentTrack = baseTrack,
+                    status = AudioPlayerStatus.ERROR,
+                    errorMessage = "Failed to load audio stream"
+                ),
+                onPlayPause = {},
+                onClick = {}
+            )
+        }
     }
 }
+
