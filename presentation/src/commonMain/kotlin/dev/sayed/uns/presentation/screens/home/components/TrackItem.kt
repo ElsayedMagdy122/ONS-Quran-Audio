@@ -18,13 +18,13 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_more_horizantal
-import uns.presentation.generated.resources.ic_play
 
 @Composable
 fun TrackItem(
     title: String,
     subtitle: String,
     duration: String,
+    trackNumber: String,
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false
@@ -49,11 +49,10 @@ fun TrackItem(
             if (isPlaying) {
                 AudioWaveIndicator(modifier = Modifier.size(16.dp))
             } else {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_play),
-                    contentDescription = "Play",
-                    tint = Theme.color.brand.onPrimary,
-                    modifier = Modifier.size(16.dp)
+                Text(
+                    text = trackNumber,
+                    style = Theme.textStyle.label.mediumMedium14,
+                    color = Theme.color.surfaces.onSurfaceVariant
                 )
             }
         }
@@ -67,7 +66,7 @@ fun TrackItem(
             Text(
                 text = title,
                 style = Theme.textStyle.title.mediumMedium14,
-                color = if (isPlaying) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
+                color =  Theme.color.surfaces.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -107,7 +106,8 @@ fun TrackItem(
 private fun TrackItemPreview() {
     UNSTheme {
         TrackItem(
-            title = "1. Surah Al-Baqarah",
+            title = "Surah Al-Baqarah",
+            trackNumber = "2",
             subtitle = "Mishary Al-Afasy",
             duration = "20:00"
         )

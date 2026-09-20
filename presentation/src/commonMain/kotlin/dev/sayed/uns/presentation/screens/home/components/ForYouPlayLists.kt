@@ -32,7 +32,7 @@ fun LazyListScope.forYouPlayLists(
             currentPlaylist?.let { playlist ->
                 BlurredBackground(
                     imageUrl = playlist.imageUrl,
-                    height = 360.dp
+                    height = 320.dp
                 )
             }
             PlaylistCarousel(
@@ -41,15 +41,15 @@ fun LazyListScope.forYouPlayLists(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 64.dp)
+                    .padding(top = 24.dp)
                     .height(280.dp)
             )
-            HomeHeader(
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .align(Alignment.TopCenter)
-            )
+//            HomeHeader(
+//                modifier = Modifier
+//                    .statusBarsPadding()
+//                    .padding(horizontal = 16.dp, vertical = 8.dp)
+//                    .align(Alignment.TopCenter)
+//            )
         }
     }
 }
