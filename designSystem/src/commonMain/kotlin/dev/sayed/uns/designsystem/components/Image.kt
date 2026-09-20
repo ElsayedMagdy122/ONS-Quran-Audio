@@ -40,7 +40,10 @@ fun Image(
     alignment: Alignment = Alignment.Center,
     contentScale: ContentScale = ContentScale.Fit,
     alpha: Float = DefaultAlpha,
-    colorFilter: ColorFilter? = null
+    colorFilter: ColorFilter? = null,
+    placeholder: Painter? = null,
+    error: Painter? = null,
+    fallback: Painter? = null
 ) {
     AsyncImage(
         model = model,
@@ -49,7 +52,10 @@ fun Image(
         alignment = alignment,
         contentScale = contentScale,
         alpha = alpha,
-        colorFilter = colorFilter
+        colorFilter = colorFilter,
+        placeholder = placeholder,
+        error = error,
+        fallback = fallback
     )
 }
 
