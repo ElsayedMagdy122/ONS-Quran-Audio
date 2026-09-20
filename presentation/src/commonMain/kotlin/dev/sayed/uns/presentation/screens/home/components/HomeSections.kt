@@ -131,7 +131,8 @@ fun LazyListScope.trendingTracksSection(
         items(tracks) { track ->
             TrackItem(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                title = "${track.surahNumber}. ${track.title}",
+                title = track.title,
+                trackNumber = track.surahNumber.toString(),
                 subtitle = track.artist,
                 duration = track.durationText,
                 isPlaying = currentAudioUrl == track.audioUrl && isAudioPlaying,
