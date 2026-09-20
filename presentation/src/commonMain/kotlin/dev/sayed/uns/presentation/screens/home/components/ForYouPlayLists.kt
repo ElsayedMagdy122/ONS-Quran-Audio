@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -15,12 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
 
-fun LazyListScope.forYouPlayLists(
+fun LazyStaggeredGridScope.forYouPlayLists(
     pagerState: PagerState,
     playlists: List<PlaylistUiState>,
     modifier: Modifier = Modifier
 ) {
-    item {
+    item(span = StaggeredGridItemSpan.FullLine) {
         val currentPlaylist by remember(pagerState, playlists) {
             derivedStateOf {
                 if (playlists.isEmpty()) null

@@ -1,9 +1,11 @@
 package dev.sayed.uns.presentation.screens.home.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -14,99 +16,103 @@ import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_arrow
 
-fun LazyListScope.recitersSection(
+fun LazyStaggeredGridScope.recitersSection(
     reciters: List<ReciterUiState>,
     isLoading: Boolean
 ) {
-    item {
-        SectionTitle(
-            modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-            title = "Trend Reciters",
-            trailingText = "See all",
-            trailingIcon = Res.drawable.ic_arrow,
-        )
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            SectionTitle(
+                modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
+                title = "Trend Reciters",
+                trailingText = "See all",
+                trailingIcon = Res.drawable.ic_arrow,
+            )
 
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxWidth().height(120.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-            }
-        } else {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                items(reciters) { reciter ->
-                    ReciterCard(
-                        reciterName = reciter.name,
-                        reciterImageUrl = reciter.imageUrl
-                    )
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(120.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                }
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    items(reciters) { reciter ->
+                        ReciterCard(
+                            reciterName = reciter.name,
+                            reciterImageUrl = reciter.imageUrl
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-fun LazyListScope.recommendedAlbumsSection(
+fun LazyStaggeredGridScope.recommendedAlbumsSection(
     albums: List<AlbumUiState>,
     isLoading: Boolean,
     onAlbumClick: (AlbumUiState) -> Unit
 ) {
-    item {
-        SectionTitle(
-            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-            title = "Recommended Albums",
-            trailingText = "See all",
-            trailingIcon = Res.drawable.ic_arrow,
-        )
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            SectionTitle(
+                modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                title = "Recommended Albums",
+                trailingText = "See all",
+                trailingIcon = Res.drawable.ic_arrow,
+            )
 
-        if (isLoading) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-            ) {
-                items(5) {
-                    Box(
-                        modifier = Modifier.size(140.dp, 200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+            if (isLoading) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(5) {
+                        Box(
+                            modifier = Modifier.size(140.dp, 200.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
                 }
-            }
-        } else {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-            ) {
-                items(albums) { album ->
-                    QuranAlbumCard(
-                        albumTitle = album.title,
-                        reciterName = album.reciterName,
-                        imageUrl = album.imageUrl,
-                        riwayaName = album.riwayaName,
-                        recitationType = album.recitationType,
-                        onClick = { onAlbumClick(album) }
-                    )
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(albums) { album ->
+                        QuranAlbumCard(
+                            albumTitle = album.title,
+                            reciterName = album.reciterName,
+                            imageUrl = album.imageUrl,
+                            riwayaName = album.riwayaName,
+                            recitationType = album.recitationType,
+                            onClick = { onAlbumClick(album) }
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-fun LazyListScope.trendingTracksSection(
+fun LazyStaggeredGridScope.trendingTracksSection(
     tracks: List<TrackUiState>,
     isLoading: Boolean,
     currentAudioUrl: String?,
     isAudioPlaying: Boolean,
     onTrackClick: (TrackUiState) -> Unit
 ) {
-    item {
+    item(span = StaggeredGridItemSpan.FullLine) {
         SectionTitle(
             modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
             title = "Trending Surahs",
@@ -128,7 +134,7 @@ fun LazyListScope.trendingTracksSection(
             }
         }
     } else {
-        items(tracks) { track ->
+        staggeredItems(tracks) { track ->
             TrackItem(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 title = track.title,

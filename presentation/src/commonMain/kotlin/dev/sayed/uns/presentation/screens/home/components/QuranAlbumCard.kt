@@ -30,11 +30,10 @@ fun QuranAlbumCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    println("QuranAlbumCard  ${recitationType}")
-    println("QuranAlbumCard  ${riwayaName}")
+
     Column(
         modifier = modifier
-            .width(140.dp)
+            .width(120.dp)
             .clickable(
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },
@@ -42,22 +41,15 @@ fun QuranAlbumCard(
             ),
         horizontalAlignment = Alignment.Start
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp)
-        ) {
             Image(
                 model = imageUrl,
                 contentDescription = albumTitle,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(32.dp)),
+                    .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
-        }
-
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
