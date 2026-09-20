@@ -1,4 +1,4 @@
-package dev.sayed.uns.presentation.base
+package dev.sayed.uns.presentation.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
