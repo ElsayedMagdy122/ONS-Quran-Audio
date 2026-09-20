@@ -6,17 +6,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
-import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.designsystem.components.Image
-import dev.sayed.uns.designsystem.modifiers.adaptiveBlur
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.designsystem.theme.UNSTheme
 
 @Composable
 fun BlurredBackground(
@@ -36,10 +36,7 @@ fun BlurredBackground(
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
-                .adaptiveBlur(
-                    radius = 20.dp,
-                    fallbackColor = Color.Black.copy(alpha = 0.45f)
-                )
+                .blur(radius = 20.dp)
                 .drawWithContent {
                     drawContent()
                     drawRect(
