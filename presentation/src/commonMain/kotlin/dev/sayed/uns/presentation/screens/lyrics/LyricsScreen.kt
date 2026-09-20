@@ -61,19 +61,7 @@ fun LyricsScreen(
     val currentSource = playerState.currentSource
     val metadata = currentSource?.metadata
 
-    // Find the active verse number based on current audio playback position with unit safeguard
-    val currentPositionMs = playerState.currentPositionMs
-    val activeVerseTiming = remember(verseTimings, currentPositionMs) {
-        verseTimings.find {
-            val startMs = if (it.startTimeMs < 100000) it.startTimeMs * 1000 else it.startTimeMs
-            val endMs = if (it.endTimeMs < 100000) it.endTimeMs * 1000 else it.endTimeMs
-            currentPositionMs in startMs..endMs
-        } ?: verseTimings.filter { 
-            val startMs = if (it.startTimeMs < 100000) it.startTimeMs * 1000 else it.startTimeMs
-            startMs <= currentPositionMs 
-        }.maxByOrNull { it.startTimeMs }
-    }
-    val activeVerseNumber = activeVerseTiming?.verseNumber ?: -1
+    val activeVerseNumber = state.activeVerseNumber
 
     val lazyListState = rememberLazyListState()
 
@@ -203,8 +191,8 @@ fun LyricsScreen(
                                         .clickable {
                                             val timing = verseTimings.find { it.verseNumber == verse.aya_no }
                                             if (timing != null) {
-                                                val seekMs = if (timing.startTimeMs < 100000) timing.startTimeMs * 1000 else timing.startTimeMs
-                                                audioPlayer.seekTo(seekMs)
+                                                println("[LyricsScreenUI] Clicked verse: ${verse.aya_no}, seeking to: ${timing.startTimeMs} ms")
+                                                audioPlayer.seekTo(timing.startTimeMs)
                                             }
                                         }
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -361,21 +349,21 @@ fun LyricsScreen(
                         Icon(
                             imageVector = Icons.Default.Repeat,
                             contentDescription = "Repeat",
-                            tint = Theme.color.surfaces.onSurfaceVariant,
+                            tint = Theme.color.surfaces.onSurfaceContainer,
                             modifier = Modifier.size(24.dp)
                         )
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
                             contentDescription = "Previous",
-                            tint = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.size(32.dp)
+                            tint = Theme.color.surfaces.onSurfaceContainer,
+                            modifier = Modifier.size(24.dp)
                         )
 
                         Box(
                             modifier = Modifier
-                                .size(60.dp)
+                                .size(56.dp)
                                 .clip(CircleShape)
-                                .background(Theme.color.brand.primary)
+                                .background(Brush.linearGradient(Theme.color.gradients.primary))
                                 .clickable {
                                     if (playerState.status == AudioPlayerStatus.PLAYING) {
                                         audioPlayer.pause()
@@ -394,20 +382,20 @@ fun LyricsScreen(
                                 painter = painter,
                                 contentDescription = "Play/Pause",
                                 tint = Theme.color.brand.onPrimary,
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
 
                         Icon(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = "Next",
-                            tint = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.size(32.dp)
+                            tint = Theme.color.surfaces.onSurfaceContainer,
+                            modifier = Modifier.size(24.dp)
                         )
                         Icon(
                             imageVector = Icons.Default.Shuffle,
                             contentDescription = "Shuffle",
-                            tint = Theme.color.surfaces.onSurfaceVariant,
+                            tint = Theme.color.surfaces.onSurfaceContainer,
                             modifier = Modifier.size(24.dp)
                         )
                     }

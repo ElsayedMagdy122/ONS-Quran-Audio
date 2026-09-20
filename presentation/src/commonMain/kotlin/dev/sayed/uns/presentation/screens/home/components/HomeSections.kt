@@ -140,6 +140,7 @@ fun LazyStaggeredGridScope.trendingTracksSection(
                 title = track.title,
                 trackNumber = track.surahNumber.toString(),
                 subtitle = track.artist,
+                albumName = track.albumName,
                 duration = track.durationText,
                 isPlaying = currentAudioUrl == track.audioUrl && isAudioPlaying,
                 onClick = { onTrackClick(track) }

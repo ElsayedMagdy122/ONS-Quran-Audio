@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.presentation.screens.lyrics.LyricsScreen
 import dev.sayed.uns.presentation.screens.player.PlayerScreen
+import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.koin.compose.koinInject
 
 
@@ -24,73 +25,75 @@ fun AppNavigation() {
 
     val startDestination = Route.AppRoute
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination
-    ) {
-        composable<Route.AppRoute> {
-            MainContainer(
-                rootNavController = navController,
-                audioPlayer = audioPlayer
-            )
-        }
-
-        composable<Route.Player>(
-            enterTransition = {
-                slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseOutCubic)
-                ) + fadeIn(animationSpec = tween(400))
-            },
-            exitTransition = {
-                slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseInCubic)
-                ) + fadeOut(animationSpec = tween(400))
-            },
-            popEnterTransition = {
-                slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseOutCubic)
-                ) + fadeIn(animationSpec = tween(400))
-            },
-            popExitTransition = {
-                slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseInCubic)
-                ) + fadeOut(animationSpec = tween(400))
-            }
+    UNSTheme {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination
         ) {
-            PlayerScreen(navController)
-        }
-
-        composable<Route.Lyrics>(
-            enterTransition = {
-                slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseOutCubic)
-                ) + fadeIn(animationSpec = tween(400))
-            },
-            exitTransition = {
-                slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseInCubic)
-                ) + fadeOut(animationSpec = tween(400))
-            },
-            popEnterTransition = {
-                slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseOutCubic)
-                ) + fadeIn(animationSpec = tween(400))
-            },
-            popExitTransition = {
-                slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = tween(400, easing = EaseInCubic)
-                ) + fadeOut(animationSpec = tween(400))
+            composable<Route.AppRoute> {
+                MainContainer(
+                    rootNavController = navController,
+                    audioPlayer = audioPlayer
+                )
             }
-        ) {
-            LyricsScreen(navController, audioPlayer)
+
+            composable<Route.Player>(
+                enterTransition = {
+                    slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseOutCubic)
+                    ) + fadeIn(animationSpec = tween(400))
+                },
+                exitTransition = {
+                    slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseInCubic)
+                    ) + fadeOut(animationSpec = tween(400))
+                },
+                popEnterTransition = {
+                    slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseOutCubic)
+                    ) + fadeIn(animationSpec = tween(400))
+                },
+                popExitTransition = {
+                    slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseInCubic)
+                    ) + fadeOut(animationSpec = tween(400))
+                }
+            ) {
+                PlayerScreen(navController)
+            }
+
+            composable<Route.Lyrics>(
+                enterTransition = {
+                    slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseOutCubic)
+                    ) + fadeIn(animationSpec = tween(400))
+                },
+                exitTransition = {
+                    slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseInCubic)
+                    ) + fadeOut(animationSpec = tween(400))
+                },
+                popEnterTransition = {
+                    slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseOutCubic)
+                    ) + fadeIn(animationSpec = tween(400))
+                },
+                popExitTransition = {
+                    slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = tween(400, easing = EaseInCubic)
+                    ) + fadeOut(animationSpec = tween(400))
+                }
+            ) {
+                LyricsScreen(navController, audioPlayer)
+            }
         }
     }
 }

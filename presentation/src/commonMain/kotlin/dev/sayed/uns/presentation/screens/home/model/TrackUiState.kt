@@ -12,5 +12,6 @@ data class TrackUiState(
     val audioUrl: String,
     val durationText: String,
     val durationMs: Long,
+    val albumName: String? = null,
     val verseTimings: List<VerseTiming>
 )

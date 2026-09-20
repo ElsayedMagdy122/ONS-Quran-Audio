@@ -50,5 +50,6 @@ fun SurahTrack.toUiState(reciterName: String, reciterImage: String): TrackUiStat
     audioUrl = audioUrl,
     durationText = formatTime(durationMs),
     durationMs = durationMs,
+    albumName = album?.titleArabic,
     verseTimings = verseTimings ?: emptyList()
 )

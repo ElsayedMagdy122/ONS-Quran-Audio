@@ -25,6 +25,7 @@ fun TrackItem(
     subtitle: String,
     duration: String,
     trackNumber: String,
+    albumName: String? = null,
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false
@@ -66,12 +67,13 @@ fun TrackItem(
             Text(
                 text = title,
                 style = Theme.textStyle.title.mediumMedium14,
-                color =  Theme.color.surfaces.onSurface,
+                color = if (isPlaying) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val fullSubtitle = if (albumName != null) "$subtitle - $albumName" else subtitle
             Text(
-                text = subtitle,
+                text = fullSubtitle,
                 style = Theme.textStyle.body.mediumMedium12,
                 color = Theme.color.surfaces.onSurfaceVariant,
                 maxLines = 1,
@@ -109,6 +111,7 @@ private fun TrackItemPreview() {
             title = "Surah Al-Baqarah",
             trackNumber = "2",
             subtitle = "Mishary Al-Afasy",
+            albumName = "Complete Mushaf",
             duration = "20:00"
         )
     }

@@ -3,31 +3,20 @@ package dev.sayed.uns.presentation.screens.player
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.entity.VerseTiming
 import dev.sayed.uns.player.AudioPlayer
-import dev.sayed.uns.player.AudioPlayerState
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
+import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-
-data class PlayerUiState(
-    val verseTimings: List<VerseTiming> = emptyList(),
-    val activeVerseNumber: Int = -1,
-    val activeVerseText: String? = null,
-    val error: String? = null
-)
-
-sealed interface PlayerUiEffect {
-    data class ShowError(val message: String) : PlayerUiEffect
-}
 
 class PlayerViewModel(
     private val audioPlayer: AudioPlayer,
     private val trackRepository: TrackRepository,
     private val quranRepository: QuranRepository
-) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()) {
+) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
         .map { it.toUiState() }
@@ -105,7 +94,11 @@ class PlayerViewModel(
         )
     }
 
-    fun playPause() {
+    override fun onBackClick() {
+        sendEffect(PlayerUiEffect.NavigateBack)
+    }
+
+    override fun onPlayPauseClick() {
         val state = playerState.value
         if (state.status == dev.sayed.uns.player.AudioPlayerStatus.PLAYING) {
             audioPlayer.pause()
@@ -114,7 +107,38 @@ class PlayerViewModel(
         }
     }
 
-    fun seekTo(positionMs: Long) {
+    override fun onSeek(positionMs: Long) {
         audioPlayer.seekTo(positionMs)
+    }
+
+    override fun onNextClick() {
+        // TODO: Implement next
+    }
+
+    override fun onPreviousClick() {
+        // TODO: Implement previous
+    }
+
+    override fun onRepeatClick() {
+        // TODO: Implement repeat logic in AudioPlayer
+    }
+
+    override fun onShuffleClick() {
+        // TODO: Implement shuffle logic in AudioPlayer
+    }
+
+    override fun onFavoriteClick(trackId: String) {
+        // TODO: Implement favorite logic
+    }
+
+    override fun onVerseClick(verseNumber: Int) {
+        val timing = screenState.value.verseTimings.find { it.verseNumber == verseNumber }
+        timing?.let {
+            audioPlayer.seekTo(it.startTimeMs)
+        }
+    }
+
+    override fun onExpandLyrics() {
+        sendEffect(PlayerUiEffect.ExpandLyrics)
     }
 }

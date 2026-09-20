@@ -17,7 +17,7 @@ class RecitationRemoteDataSource(
     suspend fun getVerseTimings(surahId: Int, albumId: String): List<VerseTiming> {
         return safeCall {
             val tracks = supabaseClient.postgrest.from("tracks")
-                .select(columns = Columns.raw("id")) {
+                .select(columns = Columns.ALL) {
                     filter {
                         eq("surahNumber", surahId)
                         eq("albumId", albumId)

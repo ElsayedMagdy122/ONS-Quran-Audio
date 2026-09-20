@@ -84,7 +84,7 @@ fun MainContainer(
     val currentBackStack by bottomNavController.currentBackStackEntryAsState()
     val currentDestination = currentBackStack?.destination
 
-    UNSTheme(isDarkTheme = true) {
+    UNSTheme {
         Scaffold(
             fullScreen = true,
             bottomBar = {
