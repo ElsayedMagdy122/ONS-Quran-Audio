@@ -1,6 +1,7 @@
 package dev.sayed.uns.di
 
 import dev.sayed.uns.data.di.audioModule
+import dev.sayed.uns.data.di.databaseModule
 import dev.sayed.uns.data.di.networkModule
 import dev.sayed.uns.data.di.remoteDataSourceModule
 import dev.sayed.uns.data.di.repositoryModule
@@ -11,6 +12,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
     startKoin {
         appDeclaration()
         modules(
+            databaseModule,
             networkModule,
             remoteDataSourceModule,
             repositoryModule,

@@ -2,6 +2,7 @@ package dev.sayed.uns.repository
 
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya
+
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -9,4 +10,5 @@ import kotlinx.coroutines.flow.Flow
  */
 interface ReciterRepository {
     fun getTrendingReciters(page: Int = 1, pageSize: Int = 20): Flow<List<Reciter>>
+    fun searchReciters(query: String, page: Int, pageSize: Int): Flow<List<Reciter>>
 }
