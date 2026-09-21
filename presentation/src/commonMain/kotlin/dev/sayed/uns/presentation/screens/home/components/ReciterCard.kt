@@ -11,21 +11,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 
 @Composable
 fun ReciterCard(
     reciterImageUrl: String,
     reciterName: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     Column(
-        modifier = modifier.padding(horizontal = 6.5.dp),
+        modifier = modifier
+            .noRippleClickable { onClick() }
+            .padding(horizontal = 6.5.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -36,7 +40,7 @@ fun ReciterCard(
             contentScale = ContentScale.Crop
         )
         Text(
-            modifier= Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 8.dp),
             style = Theme.textStyle.body.mediumMedium14,
             color = Theme.color.surfaces.onSurface,
             text = reciterName,
