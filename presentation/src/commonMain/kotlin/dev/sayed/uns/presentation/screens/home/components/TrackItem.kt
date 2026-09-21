@@ -71,7 +71,7 @@ fun TrackItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val fullSubtitle = if (albumName != null) "$subtitle - $albumName" else subtitle
+            val fullSubtitle = albumName ?: subtitle
             Text(
                 text = fullSubtitle,
                 style = Theme.textStyle.body.mediumMedium12,
