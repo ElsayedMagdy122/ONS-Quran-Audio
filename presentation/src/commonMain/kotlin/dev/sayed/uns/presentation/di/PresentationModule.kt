@@ -5,6 +5,7 @@ import dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel
 import dev.sayed.uns.presentation.screens.home.HomeViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepositoryImpl
+import dev.sayed.uns.presentation.screens.search.SearchViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -15,4 +16,5 @@ val presentationModule = module {
     viewModelOf(::PlayerViewModel)
     viewModelOf(::LyricsViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::SearchViewModel)
 }
