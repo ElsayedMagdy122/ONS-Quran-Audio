@@ -9,6 +9,9 @@ import dev.sayed.uns.designsystem.color.darkThemeColors
 import dev.sayed.uns.designsystem.color.lightThemeColors
 import dev.sayed.uns.designsystem.text_style.LocalUNSTextStyle
 import dev.sayed.uns.designsystem.text_style.defaultTextStyle
+import androidx.compose.ui.text.font.FontFamily
+import uns.designsystem.generated.resources.Res
+import uns.designsystem.generated.resources.hafs
 
 @Composable
 fun UNSTheme(
@@ -16,10 +19,14 @@ fun UNSTheme(
     content: @Composable () -> Unit
 ) {
     val theme = if (isDarkTheme) darkThemeColors else lightThemeColors
+    val quranFontFamily = FontFamily(org.jetbrains.compose.resources.Font(uns.designsystem.generated.resources.Res.font.hafs))
+    val typography = defaultTextStyle.copy(
+        quran = defaultTextStyle.quran.copy(fontFamily = quranFontFamily)
+    )
 
     CompositionLocalProvider(
         LocalUNSColors provides theme,
-        LocalUNSTextStyle provides defaultTextStyle,
+        LocalUNSTextStyle provides typography,
         LocalIsDark provides isDarkTheme
     ) {
         UpdateStatusBarIconsForTheme(isDarkTheme)

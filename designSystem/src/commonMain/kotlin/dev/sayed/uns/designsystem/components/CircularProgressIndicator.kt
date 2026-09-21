@@ -15,11 +15,30 @@ fun CircularProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = Theme.color.brand.primary,
     strokeWidth: Dp = 2.dp,
+    trackColor: Color = Color.Transparent,
 ) {
     CircularProgressIndicator(
         modifier = modifier,
         color = color,
-        strokeWidth = strokeWidth
+        strokeWidth = strokeWidth,
+        trackColor = trackColor
+    )
+}
+
+@Composable
+fun CircularProgressIndicator(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    color: Color = Theme.color.brand.primary,
+    strokeWidth: Dp = 2.dp,
+    trackColor: Color = Color.Transparent,
+) {
+    CircularProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        color = color,
+        strokeWidth = strokeWidth,
+        trackColor = trackColor
     )
 }
 

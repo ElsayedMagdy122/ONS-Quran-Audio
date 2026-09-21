@@ -1,0 +1,28 @@
+package dev.sayed.uns.presentation.navigation
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+sealed interface Route {
+
+    @Serializable
+    data object AppRoute : Route
+
+    @Serializable
+    data object Home : Route
+
+    @Serializable
+    data object Search : Route
+
+    @Serializable
+    data object Library : Route
+
+    @Serializable
+    data object More : Route
+
+    @Serializable
+    data object Player : Route
+
+    @Serializable
+    data object Lyrics : Route
+}

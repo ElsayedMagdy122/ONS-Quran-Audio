@@ -71,6 +71,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 16F2590F8C076F499CBD565B /* Build configuration list for PBXNativeTarget "iosApp" */;
 			buildPhases = (
+				32F1A2B3C4D5E6F700000000 /* Fix AppIcon Size */,
 				B46A5965DC437D4AFD79F9AE /* Compile Kotlin Framework */,
 				7578B0C95E3FCD3DC28F79A2 /* Sources */,
 				0D9DE642F9FC8E3DB5E3AFF2 /* Frameworks */,
@@ -135,6 +136,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		32F1A2B3C4D5E6F700000000 /* Fix AppIcon Size */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+			);
+			name = "Fix AppIcon Size";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "echo \"Resizing AppIcon to 1024x1024...\"\nsips -z 1024 1024 \"$SRCROOT/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png\"\n";
+		};
 		B46A5965DC437D4AFD79F9AE /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

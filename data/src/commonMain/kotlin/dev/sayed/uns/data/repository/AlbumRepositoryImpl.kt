@@ -1,0 +1,18 @@
+package dev.sayed.uns.data.repository
+
+import dev.sayed.uns.data.mapper.toEntity
+import dev.sayed.uns.data.remote.RecitationRemoteDataSource
+import dev.sayed.uns.entity.RecitationAlbum
+import dev.sayed.uns.repository.AlbumRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+class AlbumRepositoryImpl(
+    private val remoteDataSource: RecitationRemoteDataSource
+) : AlbumRepository {
+    override fun getRecommendedAlbums(page: Int, pageSize: Int): Flow<List<RecitationAlbum>> =
+        flow {
+            val dtos = remoteDataSource.fetchRecommendedAlbums(pageSize)
+            emit(dtos.mapNotNull { it.toEntity() })
+        }
+}
