@@ -20,4 +20,22 @@ class ReciterRemoteDataSource(
             }).decodeList<ReciterDto>()
         }
     }
+
+    suspend fun searchReciters(query: String, page: Int, pageSize: Int): List<ReciterDto> {
+        val from = (page - 1) * pageSize
+        val to = from + pageSize - 1
+        return safeCall {
+            supabaseClient.postgrest.from("reciters")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        or {
+                            ilike("nameArabic", "%$query%")
+                            ilike("nameEnglish", "%$query%")
+                        }
+                    }
+                    range(from.toLong(), to.toLong())
+                }
+                .decodeList<ReciterDto>()
+        }
+    }
 }

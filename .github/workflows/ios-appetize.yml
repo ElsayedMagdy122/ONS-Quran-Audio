@@ -3,7 +3,7 @@ name: iOS Appetize Deployment
 on:
   workflow_dispatch:
   push:
-    branches: [ main, develop,feature/implement-home-screen ]
+    branches: [ main, develop,feature/implement-search-screen ]
     paths:
       - 'iosApp/**'
       - 'shared/**'
