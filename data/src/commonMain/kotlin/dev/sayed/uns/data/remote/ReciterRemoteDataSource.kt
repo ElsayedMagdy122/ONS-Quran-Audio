@@ -38,4 +38,16 @@ class ReciterRemoteDataSource(
                 .decodeList<ReciterDto>()
         }
     }
+
+    suspend fun fetchReciterById(reciterId: String): ReciterDto? {
+        return safeCall {
+            supabaseClient.postgrest.from("reciters")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        eq("id", reciterId)
+                    }
+                }
+                .decodeSingleOrNull<ReciterDto>()
+        }
+    }
 }

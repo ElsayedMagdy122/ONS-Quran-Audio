@@ -20,4 +20,9 @@ class AlbumRepositoryImpl(
         val dtos = remoteDataSource.searchAlbums(query, page, pageSize)
         emit(dtos.mapNotNull { it.toEntity() })
     }
+
+    override fun getAlbumsByReciter(reciterId: String, page: Int, pageSize: Int): Flow<List<RecitationAlbum>> = flow {
+        val dtos = remoteDataSource.fetchAlbumsByReciter(reciterId, page, pageSize)
+        emit(dtos.mapNotNull { it.toEntity() })
+    }
 }

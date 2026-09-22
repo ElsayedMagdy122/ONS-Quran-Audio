@@ -22,4 +22,9 @@ class ReciterRepositoryImpl(
             val dtos = remoteDataSource.searchReciters(query, page, pageSize)
             emit(dtos.mapNotNull { it.toDomainEntity() })
         }
+
+    override fun getReciterDetails(reciterId: String): Flow<Reciter?> = flow {
+        val dto = remoteDataSource.fetchReciterById(reciterId)
+        emit(dto?.toDomainEntity())
+    }
 }
