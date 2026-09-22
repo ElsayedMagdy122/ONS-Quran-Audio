@@ -1,8 +1,6 @@
 package dev.sayed.uns.presentation.screens.search
 
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.sayed.uns.presentation.base.BaseViewModel
@@ -10,6 +8,7 @@ import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiEffect
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.ScreenStatus
+import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.ReciterRepository
 import dev.sayed.uns.repository.SearchHistoryRepository
@@ -46,30 +45,22 @@ class SearchViewModel(
 
         updateState {
             it.copy(
-                tracksPagingFlow = createSearchFlow(trimmedQueryFlow) { query ->
-                    createSearchPager(
-                        query = query,
-                        fetchData = { page, size -> trackRepository.searchTracks(query, page, size).first() },
-                        mapToUiState = { track -> track.toUiState() },
-                        onFirstPageLoaded = {
-                            searchHistoryRepository.addToSearchHistory(query)
-                        }
-                    )
-                },
-                albumsPagingFlow = createSearchFlow(trimmedQueryFlow) { query ->
-                    createSearchPager(
-                        query = query,
-                        fetchData = { page, size -> albumRepository.searchAlbums(query, page, size).first() },
-                        mapToUiState = { album -> album.toUiState() }
-                    )
-                },
-                recitersPagingFlow = createSearchFlow(trimmedQueryFlow) { query ->
-                    createSearchPager(
-                        query = query,
-                        fetchData = { page, size -> reciterRepository.searchReciters(query, page, size).first() },
-                        mapToUiState = { reciter -> reciter.toUiState() }
-                    )
-                }
+                tracksPagingFlow = createSearchPagingFlow(
+                    queryFlow = trimmedQueryFlow,
+                    fetchData = { query, page, size -> trackRepository.searchTracks(query, page, size).first() },
+                    mapToUiState = { track -> track.toUiState() },
+                    onFirstPageLoaded = { query, _ -> searchHistoryRepository.addToSearchHistory(query) }
+                ),
+                albumsPagingFlow = createSearchPagingFlow(
+                    queryFlow = trimmedQueryFlow,
+                    fetchData = { query, page, size -> albumRepository.searchAlbums(query, page, size).first() },
+                    mapToUiState = { album -> album.toUiState() }
+                ),
+                recitersPagingFlow = createSearchPagingFlow(
+                    queryFlow = trimmedQueryFlow,
+                    fetchData = { query, page, size -> reciterRepository.searchReciters(query, page, size).first() },
+                    mapToUiState = { reciter -> reciter.toUiState() }
+                )
             )
         }
     }
@@ -140,53 +131,36 @@ class SearchViewModel(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
-    private fun <R : Any> createSearchFlow(
+    private fun <T : Any, R : Any> createSearchPagingFlow(
         queryFlow: Flow<String>,
-        createPager: (String) -> Pager<Int, R>
+        fetchData: suspend (query: String, page: Int, pageSize: Int) -> List<T>,
+        mapToUiState: (T) -> R,
+        onFirstPageLoaded: (suspend (query: String, List<T>) -> Unit)? = null
     ): Flow<PagingData<R>> {
         return queryFlow
             .debounce(500)
             .flatMapLatest { query ->
                 if (query.isBlank()) emptyFlow()
-                else createPager(query).flow
-            }.cachedIn(viewModelScope)
-    }
-
-    private fun <T : Any, R : Any> createSearchPager(
-        query: String,
-        fetchData: suspend (page: Int, loadSize: Int) -> List<T>,
-        mapToUiState: (T) -> R,
-        onFirstPageLoaded: (suspend (List<T>) -> Unit)? = null
-    ): Pager<Int, R> {
-        return Pager(
-            config = PagingConfig(pageSize = 20, enablePlaceholders = false),
-            pagingSourceFactory = {
-                object : androidx.paging.PagingSource<Int, R>() {
-                    override fun getRefreshKey(state: androidx.paging.PagingState<Int, R>): Int? = null
-                    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, R> {
-                        val page = params.key ?: 1
-                        return try {
+                else createPagingFlow(
+                    pageSize = 20,
+                    fetchData = { page, size ->
+                        try {
                             updateState { it.copy(status = if (page == 1) ScreenStatus.LOADING else it.status, isNetworkError = false) }
-                            val data = fetchData(page, params.loadSize)
-
-                            if (page == 1 && data.isNotEmpty() && query.isNotBlank()) {
-                                onFirstPageLoaded?.invoke(data)
-                            }
-
-                            val uiData = data.map(mapToUiState)
+                            val data = fetchData(query, page, size)
                             updateState { it.copy(status = ScreenStatus.RESULT) }
-                            LoadResult.Page(
-                                data = uiData,
-                                prevKey = if (page == 1) null else page - 1,
-                                nextKey = if (data.isEmpty()) null else page + 1
-                            )
+                            data
                         } catch (t: Throwable) {
                             updateState { it.copy(status = if (page == 1) ScreenStatus.FAILED else it.status, isNetworkError = page == 1) }
-                            LoadResult.Error(t)
+                            throw t
+                        }
+                    },
+                    mapToUiState = mapToUiState,
+                    onPageLoaded = { page, items ->
+                        if (page == 1 && items.isNotEmpty() && query.isNotBlank()) {
+                            onFirstPageLoaded?.invoke(query, items)
                         }
                     }
-                }
-            }
-        )
+                )
+            }.cachedIn(viewModelScope)
     }
 }

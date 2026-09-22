@@ -3,12 +3,7 @@ package dev.sayed.uns.presentation.screens.album_detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
-import androidx.paging.cachedIn
 import dev.sayed.uns.player.AudioMetadata
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerStatus
@@ -19,6 +14,7 @@ import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
 import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
@@ -104,39 +100,16 @@ class AlbumDetailViewModel(
     }
 
     private fun createTracksPagingFlow(albumId: String): Flow<PagingData<TrackUiState>> {
-        return Pager(
-            config = PagingConfig(pageSize = 20, enablePlaceholders = false),
-            pagingSourceFactory = {
-                object : PagingSource<Int, TrackUiState>() {
-                    override fun getRefreshKey(state: PagingState<Int, TrackUiState>): Int? = null
-
-                    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, TrackUiState> {
-                        val page = params.key ?: 1
-                        return try {
-                            val tracks = trackRepository.getTracksByAlbum(
-                                albumId = albumId,
-                                page = page,
-                                pageSize = params.loadSize
-                            ).first()
-
-                            val uiTracks = tracks.map { it.toUiState() }
-
-                            if (page == 1 && uiTracks.isNotEmpty()) {
-                                firstLoadedTrack = uiTracks.first()
-                            }
-
-                            LoadResult.Page(
-                                data = uiTracks,
-                                prevKey = if (page == 1) null else page - 1,
-                                nextKey = if (tracks.isEmpty()) null else page + 1
-                            )
-                        } catch (t: Throwable) {
-                            LoadResult.Error(t)
-                        }
-                    }
+        return createPagingFlow(
+            pageSize = 20,
+            fetchData = { page, size -> trackRepository.getTracksByAlbum(albumId, page, size).first() },
+            mapToUiState = { track -> track.toUiState() },
+            onPageLoaded = { page, tracks ->
+                if (page == 1 && tracks.isNotEmpty()) {
+                    firstLoadedTrack = tracks.first().toUiState()
                 }
             }
-        ).flow.cachedIn(viewModelScope)
+        )
     }
 
     fun onTrackClick(track: TrackUiState) {
