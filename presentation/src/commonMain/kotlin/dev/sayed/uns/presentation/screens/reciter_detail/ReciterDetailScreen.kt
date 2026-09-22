@@ -40,7 +40,7 @@ fun ReciterDetailScreen(
                 navController.popBackStack()
             }
             is ReciterDetailUiEffect.NavigateToAlbum -> {
-                // Future album detail route navigation
+                navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(effect.albumId))
             }
         }
     }

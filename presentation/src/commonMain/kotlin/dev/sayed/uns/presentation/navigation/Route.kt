@@ -28,4 +28,7 @@ sealed interface Route {
 
     @Serializable
     data class ReciterDetail(val reciterId: String) : Route
+
+    @Serializable
+    data class AlbumDetail(val albumId: String) : Route
 }

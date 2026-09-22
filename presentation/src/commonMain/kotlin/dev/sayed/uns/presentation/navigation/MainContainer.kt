@@ -84,30 +84,36 @@ fun MainContainer(
     val currentBackStack by bottomNavController.currentBackStackEntryAsState()
     val currentDestination = currentBackStack?.destination
 
+    val isBottomBarVisible = navItems.any { route ->
+        currentDestination?.hasRoute(route::class) == true
+    }
+
     UNSTheme {
         Scaffold(
             fullScreen = true,
             bottomBar = {
-                BottomNavigation {
-                    bottomItems.forEachIndexed { index, item ->
-                        val route = navItems[index]
-                        val isSelected = currentDestination?.hasRoute(route::class) == true
+                if (isBottomBarVisible) {
+                    BottomNavigation {
+                        bottomItems.forEachIndexed { index, item ->
+                            val route = navItems[index]
+                            val isSelected = currentDestination?.hasRoute(route::class) == true
 
-                        BottomNavigationItem(
-                            selected = isSelected,
-                            onClick = {
-                                bottomNavController.navigate(route) {
-                                    popUpTo(bottomNavController.graph.startDestinationId) {
-                                        saveState = true
+                            BottomNavigationItem(
+                                selected = isSelected,
+                                onClick = {
+                                    bottomNavController.navigate(route) {
+                                        popUpTo(bottomNavController.graph.startDestinationId) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            unColoredIcon = item.unselectedIcon,
-                            coloredIcon = item.selectedIcon,
-                            label = item.title
-                        )
+                                },
+                                unColoredIcon = item.unselectedIcon,
+                                coloredIcon = item.selectedIcon,
+                                label = item.title
+                            )
+                        }
                     }
                 }
             }
@@ -127,10 +133,16 @@ fun MainContainer(
                         .fillMaxSize()
                         .padding(bottom = if (isPlayerVisible) 80.dp else 0.dp)
                 ) {
-                    composable<Route.Home> { HomeScreen(rootNavController) }
-                    composable<Route.Search> { SearchScreen(rootNavController) }
-                    composable<Route.Library> { LibraryScreen(rootNavController) }
-                    composable<Route.More> { MoreScreen(rootNavController) }
+                    composable<Route.Home> { HomeScreen(bottomNavController) }
+                    composable<Route.Search> { SearchScreen(bottomNavController) }
+                    composable<Route.Library> { LibraryScreen(bottomNavController) }
+                    composable<Route.More> { MoreScreen(bottomNavController) }
+                    composable<Route.ReciterDetail> {
+                        dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(bottomNavController)
+                    }
+                    composable<Route.AlbumDetail> {
+                        dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(bottomNavController)
+                    }
                 }
 
                 if (isPlayerVisible) {

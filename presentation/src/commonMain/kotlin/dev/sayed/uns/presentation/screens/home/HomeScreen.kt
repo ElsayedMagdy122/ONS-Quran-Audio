@@ -73,7 +73,7 @@ fun HomeScreen(
             )
         },
         onAlbumClick = { album ->
-            // TODO: Navigate to album details
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(album.id))
         }
     )
 }

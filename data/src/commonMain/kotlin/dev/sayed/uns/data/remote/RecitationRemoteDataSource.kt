@@ -135,4 +135,16 @@ class RecitationRemoteDataSource(
                 .decodeList<RecitationAlbumDto>()
         }
     }
+
+    suspend fun fetchAlbumById(albumId: String): RecitationAlbumDto? {
+        return safeCall {
+            supabaseClient.postgrest.from("albums")
+                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                    filter {
+                        eq("id", albumId)
+                    }
+                }
+                .decodeSingleOrNull<RecitationAlbumDto>()
+        }
+    }
 }
