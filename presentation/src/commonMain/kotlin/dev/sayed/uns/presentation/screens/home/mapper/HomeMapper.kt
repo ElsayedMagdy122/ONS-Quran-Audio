@@ -29,7 +29,7 @@ fun RecitationAlbum.toUiState(): AlbumUiState = AlbumUiState(
     imageUrl = coverImageUrl,
     reciterName = reciter?.nameArabic ?: titleArabic,
     riwayaName = riwaya.nameArabic,
-    recitationType = type
+    recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
 
 fun SurahTrack.toUiState(): TrackUiState {

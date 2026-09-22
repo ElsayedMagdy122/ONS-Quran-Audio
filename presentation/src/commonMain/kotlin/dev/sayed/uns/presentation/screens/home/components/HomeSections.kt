@@ -18,7 +18,8 @@ import uns.presentation.generated.resources.ic_arrow
 
 fun LazyStaggeredGridScope.recitersSection(
     reciters: List<ReciterUiState>,
-    isLoading: Boolean
+    isLoading: Boolean,
+    onReciterClick: (ReciterUiState) -> Unit = {}
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
@@ -45,7 +46,8 @@ fun LazyStaggeredGridScope.recitersSection(
                     items(reciters) { reciter ->
                         ReciterCard(
                             reciterName = reciter.name,
-                            reciterImageUrl = reciter.imageUrl
+                            reciterImageUrl = reciter.imageUrl,
+                            onClick = { onReciterClick(reciter) }
                         )
                     }
                 }

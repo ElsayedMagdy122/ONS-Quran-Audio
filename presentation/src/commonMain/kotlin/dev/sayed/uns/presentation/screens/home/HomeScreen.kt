@@ -54,6 +54,9 @@ fun HomeScreen(
         state = state,
         currentAudioUrl = currentAudioUrl,
         isAudioPlaying = isActuallyPlaying,
+        onReciterClick = { reciter ->
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.ReciterDetail(reciter.id))
+        },
         onTrackClick = { track ->
             audioPlayer.play(
                 AudioSource.RemoteUrl(
@@ -81,6 +84,7 @@ fun HomeScreenContent(
     currentAudioUrl: String?,
     isAudioPlaying: Boolean,
     onTrackClick: (TrackUiState) -> Unit,
+    onReciterClick: (dev.sayed.uns.presentation.screens.home.model.ReciterUiState) -> Unit = {},
     onAlbumClick: (AlbumUiState) -> Unit = {}
 ) {
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
@@ -123,7 +127,8 @@ fun HomeScreenContent(
             // 2. Trending Reciters
             recitersSection(
                 reciters = state.trendingReciters,
-                isLoading = state.isTrendingRecitersLoading
+                isLoading = state.isTrendingRecitersLoading,
+                onReciterClick = onReciterClick
             )
 
             // 3. Recommended Albums

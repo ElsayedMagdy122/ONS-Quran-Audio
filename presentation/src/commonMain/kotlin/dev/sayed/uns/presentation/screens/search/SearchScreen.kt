@@ -94,7 +94,8 @@ fun SearchScreen(
             is SearchUiEffect.NavigateToAlbum -> { /* TODO */
             }
 
-            is SearchUiEffect.NavigateToReciter -> { /* TODO */
+            is SearchUiEffect.NavigateToReciter -> {
+                navController.navigate(dev.sayed.uns.presentation.navigation.Route.ReciterDetail(effect.reciterId))
             }
 
             is SearchUiEffect.NavigateToTrack -> { /* TODO */
