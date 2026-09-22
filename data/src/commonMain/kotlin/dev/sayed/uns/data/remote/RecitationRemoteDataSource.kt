@@ -120,4 +120,31 @@ class RecitationRemoteDataSource(
                 .decodeList<SurahTrackDto>()
         }
     }
+
+    suspend fun fetchAlbumsByReciter(reciterId: String, page: Int, pageSize: Int): List<RecitationAlbumDto> {
+        val from = (page - 1) * pageSize
+        val to = from + pageSize - 1
+        return safeCall {
+            supabaseClient.postgrest.from("albums")
+                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                    filter {
+                        eq("reciterId", reciterId)
+                    }
+                    range(from.toLong(), to.toLong())
+                }
+                .decodeList<RecitationAlbumDto>()
+        }
+    }
+
+    suspend fun fetchAlbumById(albumId: String): RecitationAlbumDto? {
+        return safeCall {
+            supabaseClient.postgrest.from("albums")
+                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                    filter {
+                        eq("id", albumId)
+                    }
+                }
+                .decodeSingleOrNull<RecitationAlbumDto>()
+        }
+    }
 }

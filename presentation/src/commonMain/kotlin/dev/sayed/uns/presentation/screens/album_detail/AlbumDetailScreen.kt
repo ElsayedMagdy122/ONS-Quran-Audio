@@ -1,0 +1,149 @@
+package dev.sayed.uns.presentation.screens.album_detail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.components.LoadingContainer
+import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
+import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
+import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
+import dev.sayed.uns.presentation.screens.home.components.TrackItem
+import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.presentation.utils.CollectEffect
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun AlbumDetailScreen(
+    navController: NavController,
+    viewModel: AlbumDetailViewModel = koinViewModel()
+) {
+    val state by viewModel.screenState.collectAsState()
+    val lazyTracks = state.tracksPagingFlow.collectAsLazyPagingItems()
+
+    CollectEffect(viewModel.effect) { effect ->
+        when (effect) {
+            is AlbumDetailUiEffect.NavigateBack -> {
+                navController.popBackStack()
+            }
+            is AlbumDetailUiEffect.ShowMessage -> {
+                // Toast or snackbar message
+            }
+        }
+    }
+
+    AlbumDetailContent(
+        state = state,
+        lazyTracks = lazyTracks,
+        onBackClick = { viewModel.onBackClick() },
+        onPlayAllClick = { viewModel.onPlayAllClick() },
+        onShuffleClick = { viewModel.onShuffleClick() },
+        onTrackClick = { track -> viewModel.onTrackClick(track) }
+    )
+}
+
+@Composable
+fun AlbumDetailContent(
+    state: AlbumDetailUiState,
+    lazyTracks: LazyPagingItems<TrackUiState>,
+    onBackClick: () -> Unit,
+    onPlayAllClick: () -> Unit,
+    onShuffleClick: () -> Unit,
+    onTrackClick: (TrackUiState) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Theme.color.surfaces.surface)
+    ) {
+        AppBar(
+            onBackClick = onBackClick,
+            title = state.album?.title
+        )
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (state.isLoading && lazyTracks.itemCount == 0) {
+                LoadingContainer(modifier = Modifier.align(Alignment.Center))
+                return@Box
+            }
+
+            if (state.errorMessage != null && lazyTracks.itemCount == 0) {
+                dev.sayed.uns.designsystem.components.Text(
+                    text = state.errorMessage,
+                    style = Theme.textStyle.headline.mediumMedium16,
+                    color = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                return@Box
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 32.dp)
+            ) {
+                // Album Header Section
+                item {
+                    state.album?.let { album ->
+                        AlbumHeaderSection(
+                            imageUrl = album.imageUrl,
+                            title = album.title,
+                            reciterName = album.reciterName,
+                            riwayaName = album.riwayaName,
+                            surahsCount = state.surahsCount,
+                            recitationType = album.recitationType,
+                            onPlayAllClick = onPlayAllClick,
+                            onShuffleClick = onShuffleClick
+                        )
+                    }
+                }
+
+                // Paginated Tracks (20 items per page)
+                items(lazyTracks.itemCount) { index ->
+                    lazyTracks[index]?.let { track ->
+                        val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                        TrackItem(
+                            title = track.title,
+                            subtitle = track.artist,
+                            duration = track.durationText,
+                            trackNumber = track.surahNumber.toString().padStart(2, '0'),
+                            albumName = track.albumName,
+                            isPlaying = isPlaying,
+                            onClick = { onTrackClick(track) }
+                        )
+                    }
+                }
+
+                // Page Loading Indicator at Bottom
+                if (lazyTracks.loadState.append is LoadState.Loading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LoadingContainer()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

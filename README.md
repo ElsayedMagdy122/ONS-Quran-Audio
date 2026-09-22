@@ -1,219 +1,267 @@
-# SaloAleh (UNS)
+# أُنْس (UNS App) — Quran & Audio Recitations App
 
 ---
 
-## Screenshots
+## اللقطات الشاشية (Screenshots)
 
-<!-- Replace each placeholder with the actual screenshot once captured.
-     Recommended tool: Android Studio (Android) / Xcode simulator (iOS).
-     Save files to docs/screenshots/ at the paths shown below. -->
-
-| Screen | Android | iOS |
-|--------|---------|-----|
-| Main counter | <!-- Replace --> `docs/screenshots/android-main.png` | <!-- Replace --> `docs/screenshots/ios-main.png` |
-| Leaderboard sheet | <!-- Replace --> `docs/screenshots/android-leaderboard.png` | <!-- Replace --> `docs/screenshots/ios-leaderboard.png` |
-| Achievements | <!-- Replace --> `docs/screenshots/android-achievements.png` | <!-- Replace --> `docs/screenshots/ios-achievements.png` |
+| الشاشة | أندرويد (Android) | آيفون (iOS) |
+|--------|------------------|------------|
+| الرئيسية (Home) | `docs/screenshots/android-home.png` | `docs/screenshots/ios-home.png` |
+| مشغل الصوت (Player & Waveform) | `docs/screenshots/android-player.png` | `docs/screenshots/ios-player.png` |
+| تصفح القراء والألبومات (Reciter & Album Detail) | `docs/screenshots/android-reciter.png` | `docs/screenshots/ios-reciter.png` |
+| تزامن الآيات (Lyrics & Verse Timing) | `docs/screenshots/android-lyrics.png` | `docs/screenshots/ios-lyrics.png` |
 
 ---
 
-## Features
+## الميزات الرئيسية (Features)
 
-### Core
+### 1. الاستماع والتلاوات (Audio Playback)
+- **مشغل صوتيات متكامل (Audio Player Engine)**: تشغيل التلاوات القرآنية مع أدوات تحكم كاملة (تشغيل، إيقاف، تقديم، تأخير، وتكرار).
+- **المشغل المصغر (Mini Player)**: شريط تشغيل مصغر متاح في أسفل جميع الشاشات مع التبديل إلى شاشة المشغل الكاملة.
+- **عرض الرسم الموجي للصوت (Waveform Progress)**: مؤشر تقدم تفاعلي يعرض الرسم الموجي للتلاوة الحالية.
+- **دعم التشغيل الخلفي والمنصي**: مشغل صوتي أصلي مبني باستخدام ExoPlayer/Media3 على أندرويد و AVPlayer على iOS.
 
-- **Weekly salawat counter** — tap to send salawat, count accumulates for the active competition round
-- **Friday bonus** — 2× score multiplier on Fridays (Cairo timezone, `Africa/Cairo`)
-- **Competition rounds** — weekly cycles; round resets every Friday at midnight Cairo time; round key format `YYYY-WW`
+### 2. التصفح والقراء (Reciters & Albums)
+- **قائمة القراء والروايات**: عرض القراء مع دعم الروايات المختلفة (حفص، ورش، قالون... إلخ).
+- **ألبومات التلاوات (Recitation Albums)**: تصفح ألبومات التلاوة لكل قارئ مع استعراض معلومات الألبوم والسور.
+- **قوائم التشغيل (Playlists)**: قوائم مخصصة "لك أنت" وقوائم مقترحة للتلاوات.
 
-### Leaderboard
+### 3. تزامن النص القرآني (Lyrics & Verse Timing)
+- **مزامنة الآيات والكلمات**: عرض النص القرآني متزامناً لحظياً مع التلاوة الصوتية مع إبراز الآية الحالية (`VerseTiming`).
 
-- Top 10 players globally, ranked by score for the current round
-- Anonymous display tag: `{COUNTRY} • {last-6-of-hashed-id}` (e.g. `EG • A3F9C2`)
-- Country code detected per platform (network SIM → locale fallback on Android; `NSLocale` on iOS)
-- Refreshes every 30 minutes (note shown in leaderboard sheet)
-- Real-time sync via Firebase Realtime Database
+### 4. البحث والتكشيف (Search & History)
+- **بحث سريع وشامل**: البحث عن القراء، السور، الألبومات والتلاوات.
+- **سجل البحث المحلي (Search History)**: حفظ عمليات البحث الأخيرة محلياً باستخدام قاعدة بيانات Room.
 
-### Achievements
-
-- **Streak badges** — 7-day streak (`STREAK_7`), 30-day streak (`STREAK_30`)
-- **Rank badges** — earned for finishing 1st–10th place in a completed round (10 distinct badge assets)
-- Achievement celebration dialog shown on first unlock
-- Achievements history screen shows all earned badges with earned date
-
-### Engagement
-
-- Daily open streak tracking (increments once per calendar day)
-- Notification opt-in with rationale dialog (no forced permission request)
+### 5. المكتبة والمفضلة (Library & Favorites)
+- **التلاوات المفضلة (Favorite Tracks)**: إمكانية إضافية وحفظ السور والتلاوات المفضلة للوصول السريع.
+- **آخر التلاوات المستمع إليها (Last Played)**: تسجيل تلقائي لآخر التلاوات التي تم تشغيلها لسهولة المتابعة.
 
 ---
 
-## Project Structure
+## هيكل المشروع (Project Structure)
 
-This project follows a modular Kotlin Multiplatform architecture:
+يعتمد تطبيق **أُنْس** على معمارية متعددة المنصات نموذجية (Modular Kotlin Multiplatform Architecture):
 
-- **[:androidApp](file:///E:/UNS-App/androidApp)**: Android-specific application code and configuration.
-- **[iosApp](file:///E:/UNS-App/iosApp)**: Native iOS application (Xcode project) that consumes the shared modules.
-- **[:shared](file:///E:/UNS-App/shared)**: The core KMP module that stitches together the feature layers.
-- **[:data](file:///E:/UNS-App/data)**: Implementation of data sources (Firebase, Local Settings, Time Providers).
-- **[:domain](file:///E:/UNS-App/domain)**: Pure business logic, repository interfaces, and entity models.
-- **[:presentation](file:///E:/UNS-App/presentation)**: ViewModels and UI state logic using Compose Multiplatform.
-- **[:designSystem](file:///E:/UNS-App/designSystem)**: Shared UI components, themes, and branding assets.
+- **[:androidApp](file:///E:/UNS-App/androidApp)**: التطبيق الخاص بآندرويد، يحتوي على `MainActivity` وإعدادات المنصة الأصيلة.
+- **[iosApp](file:///E:/UNS-App/iosApp)**: مشروع Xcode الأصلي لمنصة iOS الذي يستهلك المكتبات المشتركة.
+- **[:shared](file:///E:/UNS-App/shared)**: النواة المشتركة لـ KMP التي تجمع طبقات التطبيق وتوفر مدخل `App.kt` وتهيئة Koin DI.
+- **[:presentation](file:///E:/UNS-App/presentation)**: طبقة العرض وتتضمن الـ ViewModels، واجهات المستخدم المبنية بـ Compose Multiplatform، وأدوات التصفح والتصفح المصفح (`UnsPagingSource` و `createPagingFlow`).
+- **[:domain](file:///E:/UNS-App/domain)**: طبقة منطق العمل المستقلة (Pure Kotlin)، تحتوي على الكيانات (Entities)، واجهات الـ Repositories، وتجريدات مشغل الصوت (`AudioPlayer`).
+- **[:data](file:///E:/UNS-App/data)**: طبقة البيانات وتتضمن الربط بـ REST APIs عبر Ktor Client، قاعدة البيانات المحلية عبر Room SQLite، وتطبيقات المشغل الصوتي لمنصتي Android و iOS.
+- **[:designSystem](file:///E:/UNS-App/designSystem)**: نظام التصميم المشترك ويحتوي على الألوان، الخطوط، الثيمات، والمكونات البصرية الموحدة.
 
 ---
 
-## Architecture
+## البنية المعمارية (Architecture)
 
-SaloAleh uses a strict unidirectional layer dependency: `UI → Presentation → Domain → Data`. Platform-specific behaviour is injected via interfaces (`NetworkTimeProvider`, `CountryCodeProvider`) using Koin DI.
+يتبع تطبيق **أُنْس** بنية المعمارية النظيفة (Clean Architecture) مع تدفق البيانات أحادي الاتجاه (Unidirectional Data Flow / MVI):
+
+`UI (Compose) → Presentation (ViewModels & UiState) → Domain (Entities & Contracts) → Data (Ktor & Room)`
 
 ```mermaid
 graph TD
-    subgraph UI["UI Layer — Compose Multiplatform"]
-        MLS["MohamedLoversScreen"]
-        AS["AchievementsScreen"]
-        Dialogs["AchievementCelebrationDialog\nNotificationRationaleDialog"]
-    end
-    subgraph Presentation["Presentation Layer"]
-        MLVM["MohamedLoversViewModel"]
-        AVM["AchievementsViewModel"]
-    end
-    subgraph Domain["Domain Layer"]
-        Repo["MohamedLoversRepository"]
-        Models["MohamedLoversModels\nEngagementModels"]
-    end
-    subgraph Data["Data Layer"]
-        FBC["MohamedLoversFirebaseClient"]
-        SS["MohamedLoversSessionStore"]
-        ES["EngagementStore"]
-        NTP["NetworkTimeProvider ⟨interface⟩"]
-        CC["CountryCodeProvider ⟨interface⟩"]
-        SHA["Sha256"]
-        CWU["CompetitionWindowUtils"]
+    subgraph UI["طبقة واجهة المستخدم — Compose Multiplatform"]
+        HS["HomeScreen"]
+        RDS["ReciterDetailScreen"]
+        ADS["AlbumDetailScreen"]
+        PS["PlayerScreen / MiniPlayer"]
+        SS["SearchScreen"]
+        LS["LyricsScreen"]
     end
 
-    MLS --> MLVM
-    AS --> AVM
-    MLVM --> Repo
-    AVM --> ES
-    Repo --> FBC
-    Repo --> SS
-    Repo --> NTP
-    Repo --> CC
-    FBC --> SHA
+    subgraph Presentation["طبقة العرض (Presentation Layer)"]
+        HVM["HomeViewModel"]
+        RDVM["ReciterDetailViewModel"]
+        ADVM["AlbumDetailViewModel"]
+        PVM["PlayerViewModel"]
+        SVM["SearchViewModel"]
+        LVM["LyricsViewModel"]
+        Paging["UnsPagingSource & createPagingFlow"]
+    end
+
+    subgraph Domain["طبقة المجال (Domain Layer)"]
+        Repos["المصادر البرمجية (Repository Interfaces)\nReciterRepository · AlbumRepository\nTrackRepository · PlaybackRepository"]
+        Entities["الكيانات (Entities)\nReciter · RecitationAlbum\nSurahTrack · VerseTiming"]
+        AudioEngine["مشغل الصوتيات المجرد (AudioPlayer)"]
+    end
+
+    subgraph Data["طبقة البيانات (Data Layer)"]
+        RepoImpl["تطبيق المصادر (Repository Implementations)"]
+        Remote["المصادر الخارجية (Remote Data Sources)\nReciterRemoteDataSource (Ktor)"]
+        Local["قاعدة البيانات المحلية (Room DB)\nUnsDatabase · FavoriteTrackDao"]
+        AudioImpl["تطبيق المشغل المنصي\nAndroidAudioPlayer (Media3/ExoPlayer)\nIosAudioPlayer (AVPlayer)"]
+    end
+
+    HS --> HVM
+    RDS --> RDVM
+    ADS --> ADVM
+    PS --> PVM
+    SS --> SVM
+    LS --> LVM
+
+    HVM --> Repos
+    RDVM --> Repos
+    ADVM --> Repos
+    PVM --> AudioEngine
+    PVM --> Repos
+    SVM --> Repos
+    LVM --> Repos
+
+    RepoImpl --> Remote
+    RepoImpl --> Local
+    AudioImpl -.->|"implements"| AudioEngine
+    Repos -.->|"implemented by"| RepoImpl
 ```
 
 ---
 
-## C4 Models
+## نماذج C4 (C4 Models)
 
-### C1 — System Context
+### C1 — سياق النظام (System Context)
 
 ```mermaid
 graph LR
-    User["👤 User\n(Android or iOS)"]
-    App["SaloAleh\n(KMP App)"]
-    Firebase[("Firebase RTDB\n(Leaderboard)")]
-    NTP["NTP Server\n(Android: Kronos)"]
+    User["👤 المستخدم\n(Android / iOS)"]
+    App["أُنْس (UNS App)\nتطبيق KMP"]
+    AudioServer[("سيرفر API والتلاوات\n(REST API / Audio Streams)")]
+    LocalStorage[("قاعدة البيانات المحلية\n(Room SQLite)")]
 
-    User -->|"taps, views leaderboard"| App
-    App -->|"read/write leaderboard entries"| Firebase
-    App -->|"sync competition window time"| NTP
+    User -->|"استماع للتلاوات، البحث، وإنشاء قوائم التشغيل"| App
+    App -->|"جلب القراء، الألبومات، والتلاوات"| AudioServer
+    App -->|"حفظ المفضلة، آخر المشغلات، وسجل البحث"| LocalStorage
 ```
 
-### C2 — Container
+### C2 — الحاويات (Container)
 
 ```mermaid
 graph TD
-    subgraph Clients["Client Devices"]
-        Android["Android App\nMainActivity\nKoin: androidModule"]
-        iOS["iOS App\nMainViewController\nKoin: iosModule"]
+    subgraph Clients["تطبيقات المنصات (Client Applications)"]
+        Android["تطبيق أندرويد (Android App)\nMainActivity\nKoin: androidModule"]
+        iOS["تطبيق آيفون (iOS App)\nMainViewController\nKoin: iosModule"]
     end
 
-    subgraph KMP["KMP Shared Module — app/src/commonMain"]
-        UIL["UI\nCompose Multiplatform screens"]
-        PL["Presentation\nViewModels + UiState"]
-        DL["Domain\nRepository + Models"]
-        DAL["Data\nFirebase · Session · Time · Country · Crypto"]
+    subgraph KMP["وحدات KMP المشتركة (Shared KMP Modules)"]
+        Shared[":shared — مدخل التطبيق وتكوين Koin"]
+        Presentation[":presentation — ViewModels وواجهات Compose"]
+        DesignSystem[":designSystem — التصميم، الألوان والأشكال"]
+        Domain[":domain — كيانات العمل وواجهات Repository"]
+        Data[":data — Ktor Client، Room DB وتطبيق المشغل"]
     end
 
-    Storage[("Device Storage\nmultiplatform-settings\nSharedPrefs / NSUserDefaults")]
-    RTDB[("Firebase RTDB\nLeaderboard data")]
+    Storage[("التخزين المحلي\nRoom UnsDatabase\nSQLite")]
+    REST[("سيرفر التلاوات الخارجي\nKtor REST Client")]
 
-    Android -->|"embeds KMP as AAR"| KMP
-    iOS -->|"embeds KMP as XCFramework"| KMP
-    DAL --> Storage
-    DAL --> RTDB
+    Android --> Shared
+    iOS --> Shared
+    Shared --> Presentation
+    Presentation --> DesignSystem
+    Presentation --> Domain
+    Data --> Domain
+    Data --> Storage
+    Data --> REST
 ```
 
-### C3 — Component (KMP Shared Module)
+### C3 — المكونات (Component - KMP Shared Modules)
 
 ```mermaid
 graph TD
-    MLS["MohamedLoversScreen"] --> MLVM["MohamedLoversViewModel"]
-    AS["AchievementsScreen"] --> AVM["AchievementsViewModel"]
-    MLVM --> Repo["MohamedLoversRepository"]
-    AVM --> ES["EngagementStore"]
-    Repo --> FBC["MohamedLoversFirebaseClient"]
-    Repo --> SS["MohamedLoversSessionStore"]
-    Repo --> NTP["NetworkTimeProvider\n⟨platform impl⟩"]
-    Repo --> CC["CountryCodeProvider\n⟨platform impl⟩"]
-    FBC --> SHA["Sha256\ndevice identity hashing"]
-    SS --> Settings["multiplatform-settings"]
-    ES --> Settings
-    AppModule["AppModule\nKoin wiring"] -.->|"provides"| Repo
-    AppModule -.->|"provides"| FBC
-    AppModule -.->|"provides"| SS
-    AppModule -.->|"provides"| ES
+    subgraph Presentation[":presentation Module"]
+        HVM["HomeViewModel"]
+        PVM["PlayerViewModel"]
+        SVM["SearchViewModel"]
+        PagingUtils["UnsPagingSource"]
+    end
+
+    subgraph Domain[":domain Module"]
+        ReciterRepo["ReciterRepository ⟨interface⟩"]
+        AlbumRepo["AlbumRepository ⟨interface⟩"]
+        PlaybackRepo["PlaybackRepository ⟨interface⟩"]
+        AudioPlayerInterface["AudioPlayer ⟨interface⟩"]
+    end
+
+    subgraph Data[":data Module"]
+        ReciterRepoImpl["ReciterRepositoryImpl"]
+        AlbumRepoImpl["AlbumRepositoryImpl"]
+        RemoteDS["ReciterRemoteDataSource (Ktor)"]
+        RoomDB["UnsDatabase (Room)"]
+        AndroidAudio["AndroidAudioPlayer (ExoPlayer)"]
+        IosAudio["IosAudioPlayer (AVPlayer)"]
+    end
+
+    HVM --> ReciterRepo
+    PVM --> AudioPlayerInterface
+    PVM --> PlaybackRepo
+    SVM --> ReciterRepo
+
+    ReciterRepoImpl -.-> ReciterRepo
+    AlbumRepoImpl -.-> AlbumRepo
+    ReciterRepoImpl --> RemoteDS
+    ReciterRepoImpl --> RoomDB
+    AndroidAudio -.-> AudioPlayerInterface
+    IosAudio -.-> AudioPlayerInterface
 ```
 
 ---
 
-## Architecture Decision Records
-
-Summary of key technical decisions. Each ADR is a permanent record — superseded decisions are marked.
+## سجلات قرارات المعمارية (Architecture Decision Records - ADRs)
 
 ---
 
-### ADR-0001 — Kotlin Multiplatform over separate Android and iOS codebases
+### ADR-0001 — استخدام Kotlin Multiplatform (KMP) و Compose Multiplatform
 
-**Status:** Accepted
+**الحالة:** مقترن ومقبول (Accepted)
 
-**Context:** App targets both Android and iOS. Maintaining two separate codebases doubles logic bugs and diverges UX over time.
+**السياق:** يستهدف التطبيق منصتي Android و iOS. كتابة كود مستقل لكل منصة يتسبب في تكرار منطق مشغل الصوتيات، قواعد البيانات، والشبكات.
 
-**Decision:** Use Kotlin Multiplatform (KMP) with Compose Multiplatform for shared UI. One `app/` module compiles to Android AAR and iOS XCFramework. Platform-specific code limited to `androidMain` / `iosMain` source sets.
+**القرار:** استخدام Kotlin Multiplatform مع Compose Multiplatform لكتابة واجهات المستخدم ومنطق العمل بشكل مشترك بنسبة تزيد عن 90%، مع إبقاء الكود الخاص بكل منصة محصوراً في مجلدات `androidMain` و `iosMain`.
 
-**Consequences:** Single source of truth for business logic, UI, and data flow. Trade-off: iOS build requires Xcode + CocoaPods; KMP ecosystem is younger than native iOS tooling.
-
----
-
-### ADR-0002 — Koin over Hilt for dependency injection
-
-**Status:** Accepted
-
-**Context:** Hilt is Android-only (`javax.inject` annotations, Gradle plugin). KMP shared module cannot depend on Hilt.
-
-**Decision:** Use Koin (`koin-core`, `koin-compose`, `koin-compose-viewmodel`). DI configured in `commonMain/di/AppModule.kt`; platform modules (`androidModule`, `iosModule`) provide platform-specific bindings.
-
-**Consequences:** DI works identically on both platforms. Trade-off: Koin uses runtime resolution (no compile-time verification like Hilt/Dagger).
+**النتائج:** توحيد منطق التشغيل، البيانات، والواجهات. تقليل الأخطاء وسرعة تطوير الميزات لكلتا المنصتين بآن واحد.
 
 ---
 
-### ADR-0003 — SHA-256 hashed UUID over Firebase Anonymous Authentication
+### ADR-0002 — اعتماد Koin لـ Dependency Injection
 
-**Status:** Accepted
+**الحالة:** مقترن ومقبول (Accepted)
 
-**Context:** Firebase Anonymous Auth incurs per-user cost at scale and requires network calls at app launch. App needs only a stable anonymous identity for leaderboard entries.
+**السياق:** مكتبات DI التقليدية مثل Hilt مخصصة لأندرويد فقط ولا يمكن استخدامها في الكود المشترك لـ KMP.
 
-**Decision:** Generate a random UUID on first launch, persist it via `multiplatform-settings`, and SHA-256 hash it (`data/crypto/Sha256.kt`) before sending to Firebase. No Firebase Auth used.
+**القرار:** استخدام Koin (`koin-core`, `koin-compose`, `koin-compose-viewmodel`) لتزويد التبعيات عبر الوحدات المشتركة (`databaseModule`, `networkModule`, `repositoryModule`, `audioModule`, `presentationModule`).
 
-**Consequences:** Zero auth cost. Identity is device-local — uninstall loses it. Leaderboard tag is last-6-chars of hash, so collisions are negligible at current scale.
+**النتائج:** محرك DI موحد ويعمل بسلاسة على Android و iOS دون الحاجة لمكتبات معقدة في أوقات التجميع.
 
 ---
 
-### ADR-0004 — No UseCase layer — Repository as orchestrator
+### ADR-0003 — استخدام Room KMP و Ktor Client
 
-**Status:** Accepted
+**الحالة:** مقترن ومقبول (Accepted)
 
-**Context:** Standard clean architecture adds a UseCase layer between ViewModel and Repository. For this app, the Repository already orchestrates non-trivially: `bootstrap()` merges 4 data sources; `flushPendingSession()` has retry/guard logic.
+**السياق:** التطبيق يحتاج للتواصل مع REST APIs واسترجاع التلاوات عبر الشبكة، مع التخزين المحلي للمفضلة وسجل البحث وآخر المستمعات.
 
-**Decision:** ViewModel calls Repository directly. Repository is the orchestrator. No UseCase classes.
+**القرار:** استخدام **Ktor Client** لإدارة طلبات الشبكة في الكود المشترك، و **Room KMP (SQLite)** كقاعدة بيانات محلية تدعم التجميع والتحديث عبر الكود المشترك بالكامل.
 
-**Consequences:** Fewer files and less indirection. Trade-off: if use cases multiply, Repository may become a god object — revisit if it exceeds ~300 lines of substantive logic.
+**النتائج:** أداء ممتاز للتخزين المحلي والشبكات مع أمان عالي للبيانات وإدارة متكاملة للـ Caching.
+
+---
+
+### ADR-0004 — تجريد مشغل الصوتيات (Platform Audio Engine with Expect/Actual)
+
+**الحالة:** مقترن ومقبول (Accepted)
+
+**السياق:** تشغيل الصوتيات والخلفية يختلف جذرياً في أندرويد (ExoPlayer/Media3) عنه في آيفون (AVPlayer/AVFoundation).
+
+**القرار:** إنشاء واجهة مجردة `AudioPlayer` في طبقة الـ Domain، وتطبيقها منصياً باستخدام `AndroidAudioPlayer` في `androidMain` و `IosAudioPlayer` في `iosMain`.
+
+**النتائج:** واجهات المستخدم والـ ViewModels تتعامل مع `AudioPlayer` موحد عبر Flow و Data States دون معرفة التفاصيل الداخلية للمنصة.
+
+---
+
+### ADR-0005 — التصفح المصفح المخصص `UnsPagingSource` و `createPagingFlow`
+
+**الحالة:** مقترن ومقبول (Accepted)
+
+**السياق:** إدارة القوائم الطويلة للتلاوات والسور محتاجة إلى Paging سلس وتخزين مؤقت بدون تعقيد الكود في طبقة العرض.
+
+**القرار:** بناء `UnsPagingSource` ودالة تمديد `createPagingFlow` المخصصة لتغليف `Jetpack Paging KMP` وتوفير أداء سلس وموحد أثناء تحميل التلاوات في القوائم.
+
+**النتائج:** تجربة تصفح سريعة وخفيفة على الذاكرة في كافة القوائم الكبيرة.

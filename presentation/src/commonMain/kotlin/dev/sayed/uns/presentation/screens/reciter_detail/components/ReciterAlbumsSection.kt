@@ -1,0 +1,71 @@
+package dev.sayed.uns.presentation.screens.reciter_detail.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
+
+@Composable
+fun ReciterAlbumsSection(
+    albums: List<AlbumUiState>,
+    onAlbumClick: (AlbumUiState) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "Known For"
+) {
+    if (albums.isEmpty()) return
+
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // Section Title
+        Text(
+            text = title,
+            style = Theme.textStyle.headline.largeBold16,
+            color = Theme.color.surfaces.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Horizontal Carousel
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            items(albums) { album ->
+                AlbumPosterCard(
+                    imageUrl = album.imageUrl,
+                    title = album.title,
+                    recitationType = album.recitationType.ifEmpty { "مرتل" },
+                    onClick = { onAlbumClick(album) }
+                )
+            }
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+private fun ReciterAlbumsSectionPreview() {
+    dev.sayed.uns.designsystem.theme.UNSTheme {
+        ReciterAlbumsSection(
+            albums = listOf(
+                AlbumUiState("1", "المصحف المرتل", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مرتل"),
+                AlbumUiState("2", "المصحف المجود", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مجود"),
+                AlbumUiState("3", "مصحف ورش", "", "الشيخ محمود خليل الحصري", "ورش عن نافع", "مرتل")
+            ),
+            onAlbumClick = {}
+        )
+    }
+}

@@ -66,6 +66,7 @@ data class UNSSystem(
 
 @Immutable
 data class UNSWarning(
+    val warning: Color,
     val onWarning: Color
 )
 

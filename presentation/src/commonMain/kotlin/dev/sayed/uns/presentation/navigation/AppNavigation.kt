@@ -94,6 +94,10 @@ fun AppNavigation() {
             ) {
                 LyricsScreen(navController, audioPlayer)
             }
+
+            composable<Route.ReciterDetail> {
+                dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(navController)
+            }
         }
     }
 }

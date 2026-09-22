@@ -1,0 +1,6 @@
+package dev.sayed.uns.presentation.screens.reciter_detail.model
+
+sealed interface ReciterDetailUiEffect {
+    data object NavigateBack : ReciterDetailUiEffect
+    data class NavigateToAlbum(val albumId: String) : ReciterDetailUiEffect
+}

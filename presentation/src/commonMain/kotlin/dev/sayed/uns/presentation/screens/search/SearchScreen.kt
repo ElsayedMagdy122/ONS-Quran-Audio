@@ -91,10 +91,12 @@ fun SearchScreen(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             SearchUiEffect.HideKeyboard -> keyboardController?.hide()
-            is SearchUiEffect.NavigateToAlbum -> { /* TODO */
+            is SearchUiEffect.NavigateToAlbum -> {
+                navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(effect.albumId))
             }
 
-            is SearchUiEffect.NavigateToReciter -> { /* TODO */
+            is SearchUiEffect.NavigateToReciter -> {
+                navController.navigate(dev.sayed.uns.presentation.navigation.Route.ReciterDetail(effect.reciterId))
             }
 
             is SearchUiEffect.NavigateToTrack -> { /* TODO */
