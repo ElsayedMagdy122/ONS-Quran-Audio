@@ -43,7 +43,8 @@ val darkThemeColors = UNSColors(
         defaultImageBackground = Color(0xFF252E3C)
     ),
     warning = UNSWarning(
-        onWarning = Color(0xFFFFFEF9)
+        onWarning = Color(0xFFFFFEF9),
+        warning = Color(0xFFDDBD2D)
     ),
     gradients = Gradients(
         primary = listOf(Color(0xFFB7A4FB), Color(0xFF663EF6)),
