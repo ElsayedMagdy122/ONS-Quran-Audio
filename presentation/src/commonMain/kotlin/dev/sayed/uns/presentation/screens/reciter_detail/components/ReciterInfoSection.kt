@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Icon
@@ -99,7 +100,8 @@ fun ReciterInfoSection(
                     style = Theme.textStyle.label.smallRegular12,
                     color = Theme.color.surfaces.onSurface.copy(alpha = 0.8f),
                     maxLines = if (isBioExpanded) Int.MAX_VALUE else 3,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Start
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
