@@ -10,16 +10,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
-import dev.sayed.uns.presentation.screens.home.model.ReciterUiState
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_arrow
 
 fun LazyStaggeredGridScope.recitersSection(
-    reciters: List<ReciterUiState>,
+    reciters: List<HomeReciterUiState>,
     isLoading: Boolean,
-    onReciterClick: (ReciterUiState) -> Unit = {}
+    onReciterClick: (HomeReciterUiState) -> Unit = {}
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
@@ -57,9 +57,9 @@ fun LazyStaggeredGridScope.recitersSection(
 }
 
 fun LazyStaggeredGridScope.recommendedAlbumsSection(
-    albums: List<AlbumUiState>,
+    albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onAlbumClick: (AlbumUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
@@ -108,11 +108,11 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
 }
 
 fun LazyStaggeredGridScope.trendingTracksSection(
-    tracks: List<TrackUiState>,
+    tracks: List<HomeTrackUiState>,
     isLoading: Boolean,
     currentAudioUrl: String?,
     isAudioPlaying: Boolean,
-    onTrackClick: (TrackUiState) -> Unit
+    onTrackClick: (HomeTrackUiState) -> Unit
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         SectionTitle(

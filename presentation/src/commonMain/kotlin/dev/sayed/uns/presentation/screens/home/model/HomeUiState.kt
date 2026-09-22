@@ -2,10 +2,10 @@ package dev.sayed.uns.presentation.screens.home.model
 
 data class HomeUiState(
     // Sections
-    val trendingReciters: List<ReciterUiState> = emptyList(),
-    val recommendedAlbums: List<AlbumUiState> = emptyList(),
-    val trendingTracks: List<TrackUiState> = emptyList(),
-    val playlists: List<PlaylistUiState> = emptyList(),
+    val trendingReciters: List<HomeReciterUiState> = emptyList(),
+    val recommendedAlbums: List<HomeAlbumUiState> = emptyList(),
+    val trendingTracks: List<HomeTrackUiState> = emptyList(),
+    val playlists: List<HomePlaylistUiState> = emptyList(),
 
     // Loading states per section
     val isTrendingRecitersLoading: Boolean = true,

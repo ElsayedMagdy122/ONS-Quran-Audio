@@ -14,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
+import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 
 fun LazyStaggeredGridScope.forYouPlayLists(
     pagerState: PagerState,
-    playlists: List<PlaylistUiState>,
+    playlists: List<HomePlaylistUiState>,
     modifier: Modifier = Modifier
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
@@ -45,12 +45,6 @@ fun LazyStaggeredGridScope.forYouPlayLists(
                     .padding(top = 24.dp)
                     .height(280.dp)
             )
-//            HomeHeader(
-//                modifier = Modifier
-//                    .statusBarsPadding()
-//                    .padding(horizontal = 16.dp, vertical = 8.dp)
-//                    .align(Alignment.TopCenter)
-//            )
         }
     }
 }

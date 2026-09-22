@@ -24,9 +24,10 @@ import dev.sayed.uns.presentation.screens.home.components.forYouPlayLists
 import dev.sayed.uns.presentation.screens.home.components.recitersSection
 import dev.sayed.uns.presentation.screens.home.components.recommendedAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.trendingTracksSection
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeUiState
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -66,8 +67,7 @@ fun HomeScreen(
                         artist = track.artist,
                         albumId = track.albumId,
                         imageUrl = track.imageUrl,
-                        surahId = track.surahNumber,
-                        verseTimings = track.verseTimings
+                        surahId = track.surahNumber
                     )
                 )
             )
@@ -83,9 +83,9 @@ fun HomeScreenContent(
     state: HomeUiState,
     currentAudioUrl: String?,
     isAudioPlaying: Boolean,
-    onTrackClick: (TrackUiState) -> Unit,
-    onReciterClick: (dev.sayed.uns.presentation.screens.home.model.ReciterUiState) -> Unit = {},
-    onAlbumClick: (AlbumUiState) -> Unit = {}
+    onTrackClick: (HomeTrackUiState) -> Unit,
+    onReciterClick: (HomeReciterUiState) -> Unit = {},
+    onAlbumClick: (HomeAlbumUiState) -> Unit = {}
 ) {
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
             state.isRecommendedAlbumsLoading
