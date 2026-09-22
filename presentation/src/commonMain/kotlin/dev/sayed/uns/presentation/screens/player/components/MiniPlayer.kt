@@ -34,8 +34,8 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
+import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
@@ -180,7 +180,7 @@ private fun MiniPlayerPreviews() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val baseTrack = TrackUiState(
+            val baseTrack = PlayerTrackUiState(
                 id = "1",
                 albumId = "1",
                 surahNumber = 2,
@@ -239,4 +239,3 @@ private fun MiniPlayerPreviews() {
         }
     }
 }
-

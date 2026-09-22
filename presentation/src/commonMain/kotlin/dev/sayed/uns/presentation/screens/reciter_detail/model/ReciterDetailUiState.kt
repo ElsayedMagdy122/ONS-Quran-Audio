@@ -1,7 +1,5 @@
 package dev.sayed.uns.presentation.screens.reciter_detail.model
 
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
-
 data class ReciterDetailUiState(
     val isLoading: Boolean = true,
     val reciterId: String = "",
@@ -12,6 +10,6 @@ data class ReciterDetailUiState(
     val country: String? = null,
     val bio: String? = null,
     val isBioExpanded: Boolean = false,
-    val albums: List<AlbumUiState> = emptyList(),
+    val albums: List<ReciterDetailAlbumUiState> = emptyList(),
     val errorMessage: String? = null
 )

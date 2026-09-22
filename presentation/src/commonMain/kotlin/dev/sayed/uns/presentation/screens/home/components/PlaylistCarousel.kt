@@ -29,13 +29,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
+import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import kotlinx.coroutines.delay
 import kotlin.math.absoluteValue
 
 @Composable
 fun PlaylistCarousel(
-    playlists: List<PlaylistUiState>,
+    playlists: List<HomePlaylistUiState>,
     pagerState: PagerState,
     modifier: Modifier = Modifier,
     onPlaylistSelected: (Int) -> Unit = {}
@@ -93,7 +93,7 @@ fun PlaylistCarousel(
 @Composable
 private fun CarouselCaption(
     pagerState: PagerState,
-    playlists: List<PlaylistUiState>
+    playlists: List<HomePlaylistUiState>
 ) {
     val currentPlaylist by remember(pagerState, playlists) {
         derivedStateOf { playlists.getOrNull(pagerState.currentPage % playlists.size) }
@@ -124,8 +124,8 @@ private fun PlaylistCarouselPreview() {
     UNSTheme {
         PlaylistCarousel(
             playlists = listOf(
-                PlaylistUiState("1", "Playlist 1", "Desc 1", ""),
-                PlaylistUiState("2", "Playlist 2", "Desc 2", "")
+                HomePlaylistUiState("1", "Playlist 1", "Desc 1", ""),
+                HomePlaylistUiState("2", "Playlist 2", "Desc 2", "")
             ),
             pagerState = rememberPagerState(pageCount = { 2 })
         )

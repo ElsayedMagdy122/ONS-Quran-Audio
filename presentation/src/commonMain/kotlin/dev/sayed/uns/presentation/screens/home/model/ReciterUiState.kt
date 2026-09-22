@@ -1,7 +1,4 @@
 package dev.sayed.uns.presentation.screens.home.model
 
-data class ReciterUiState(
-    val id: String,
-    val name: String,
-    val imageUrl: String
-)
+@Deprecated("Use HomeReciterUiState instead", ReplaceWith("HomeReciterUiState"))
+typealias ReciterUiState = HomeReciterUiState

@@ -1,4 +1,5 @@
 package dev.sayed.uns.presentation.screens.search
+
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,9 +62,9 @@ import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCard
 import dev.sayed.uns.presentation.screens.home.components.ReciterCard
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
-import dev.sayed.uns.presentation.screens.home.model.ReciterUiState
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.presentation.screens.search.model.SearchAlbumUiState
+import dev.sayed.uns.presentation.screens.search.model.SearchReciterUiState
+import dev.sayed.uns.presentation.screens.search.model.SearchTrackUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiEffect
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.ScreenStatus
@@ -376,9 +377,9 @@ private fun SearchHistoryItem(
 @Composable
 private fun SearchResultsPagingList(
     category: SearchCategory,
-    lazyTracks: LazyPagingItems<TrackUiState>,
-    lazyAlbums: LazyPagingItems<AlbumUiState>,
-    lazyReciters: LazyPagingItems<ReciterUiState>,
+    lazyTracks: LazyPagingItems<SearchTrackUiState>,
+    lazyAlbums: LazyPagingItems<SearchAlbumUiState>,
+    lazyReciters: LazyPagingItems<SearchReciterUiState>,
     onTrackClick: (String) -> Unit,
     onAlbumClick: (String) -> Unit,
     onReciterClick: (String) -> Unit
@@ -426,10 +427,10 @@ private fun SearchResultsPagingList(
                         QuranAlbumCard(
                             albumTitle = album.title,
                             reciterName = album.reciterName,
-                            imageUrl = album.imageUrl ?: "",
+                            imageUrl = album.imageUrl,
                             riwayaName = album.riwayaName,
                             recitationType = album.recitationType,
-                            onClick = { onAlbumClick(album.id ?: "") })
+                            onClick = { onAlbumClick(album.id) })
                     }
                 }
 
@@ -457,7 +458,7 @@ private fun SearchResultsPagingList(
                 items(lazyReciters.itemCount) { index ->
                     lazyReciters[index]?.let { reciter ->
                         ReciterCard(
-                            reciterImageUrl = reciter.imageUrl ?: "",
+                            reciterImageUrl = reciter.imageUrl,
                             reciterName = reciter.name,
                             onClick = { onReciterClick(reciter.id) })
                     }

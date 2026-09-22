@@ -23,7 +23,7 @@ import dev.sayed.uns.designsystem.color.LocalUNSColors
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.modifiers.dropShadow
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.screens.home.model.PlaylistUiState
+import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 
 val ActiveCardWidth = 160.dp
 val ActiveCardHeight = 220.dp
@@ -32,7 +32,7 @@ val InactiveCardHeight = 200.dp
 
 @Composable
 fun PlaylistCard(
-    playlist: PlaylistUiState,
+    playlist: HomePlaylistUiState,
     pageOffsetProvider: () -> Float,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
@@ -85,7 +85,7 @@ fun PlaylistCard(
 private fun PlaylistCardPreview() {
     UNSTheme {
         PlaylistCard(
-            playlist = PlaylistUiState(
+            playlist = HomePlaylistUiState(
                 id = "1",
                 title = "قائمة التشغيل",
                 description = "وصف القائمة",

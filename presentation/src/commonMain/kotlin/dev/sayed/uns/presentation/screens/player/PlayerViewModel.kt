@@ -1,16 +1,15 @@
 package dev.sayed.uns.presentation.screens.player
 
 import androidx.lifecycle.viewModelScope
-import dev.sayed.uns.entity.VerseTiming
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
+import dev.sayed.uns.presentation.screens.player.mapper.toPlayerVerseTimingUiState
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 
 class PlayerViewModel(
     private val audioPlayer: AudioPlayer,
@@ -70,7 +69,7 @@ class PlayerViewModel(
                     currentSurah.value = surah
                     
                     if (timings.isNotEmpty()) {
-                        updateState { it.copy(verseTimings = timings) }
+                        updateState { it.copy(verseTimings = timings.map { t -> t.toPlayerVerseTimingUiState() }) }
                     } else if (albumId != null) {
                         fetchTimings(surahId, albumId)
                     }
@@ -86,7 +85,7 @@ class PlayerViewModel(
         tryToCall(
             block = { trackRepository.getVerseTimings(surahId, albumId).first() },
             onSuccess = { timings ->
-                updateState { it.copy(verseTimings = timings) }
+                updateState { it.copy(verseTimings = timings.map { t -> t.toPlayerVerseTimingUiState() }) }
             },
             onError = { e ->
                 sendEffect(PlayerUiEffect.ShowError(e.message ?: "Failed to fetch timings"))
