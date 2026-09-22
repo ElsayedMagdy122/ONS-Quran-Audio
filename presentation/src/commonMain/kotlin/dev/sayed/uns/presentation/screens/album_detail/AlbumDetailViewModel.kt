@@ -10,10 +10,11 @@ import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.navigation.Route
+import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailAlbumUiState
+import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailTrackUiState
+import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
-import dev.sayed.uns.presentation.screens.home.mapper.toUiState
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.TrackRepository
@@ -29,7 +30,7 @@ class AlbumDetailViewModel(
     private val audioPlayer: AudioPlayer
 ) : BaseViewModel<AlbumDetailUiState, AlbumDetailUiEffect>(AlbumDetailUiState()) {
 
-    private var firstLoadedTrack: TrackUiState? = null
+    private var firstLoadedTrack: AlbumDetailTrackUiState? = null
 
     init {
         val route: Route.AlbumDetail? = try {
@@ -84,7 +85,7 @@ class AlbumDetailViewModel(
                 if (album != null) {
                     updateState { state ->
                         state.copy(
-                            album = album.toUiState(),
+                            album = album.toAlbumDetailAlbumUiState(),
                             surahsCount = album.surahsCount,
                             isLoading = false
                         )
@@ -99,20 +100,20 @@ class AlbumDetailViewModel(
         )
     }
 
-    private fun createTracksPagingFlow(albumId: String): Flow<PagingData<TrackUiState>> {
+    private fun createTracksPagingFlow(albumId: String): Flow<PagingData<AlbumDetailTrackUiState>> {
         return createPagingFlow(
             pageSize = 20,
             fetchData = { page, size -> trackRepository.getTracksByAlbum(albumId, page, size).first() },
-            mapToUiState = { track -> track.toUiState() },
+            mapToUiState = { track -> track.toAlbumDetailTrackUiState() },
             onPageLoaded = { page, tracks ->
                 if (page == 1 && tracks.isNotEmpty()) {
-                    firstLoadedTrack = tracks.first().toUiState()
+                    firstLoadedTrack = tracks.first().toAlbumDetailTrackUiState()
                 }
             }
         )
     }
 
-    fun onTrackClick(track: TrackUiState) {
+    fun onTrackClick(track: AlbumDetailTrackUiState) {
         audioPlayer.play(
             AudioSource.RemoteUrl(
                 url = track.audioUrl,
@@ -121,8 +122,7 @@ class AlbumDetailViewModel(
                     artist = track.artist,
                     albumId = track.albumId,
                     imageUrl = track.imageUrl,
-                    surahId = track.surahNumber,
-                    verseTimings = track.verseTimings
+                    surahId = track.surahNumber
                 )
             )
         )
