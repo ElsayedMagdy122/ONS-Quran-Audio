@@ -1,11 +1,11 @@
 package dev.sayed.uns.presentation.screens.lyrics
 
 import androidx.lifecycle.viewModelScope
-import dev.sayed.uns.entity.Surah
-import dev.sayed.uns.entity.VerseTiming
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerState
 import dev.sayed.uns.presentation.base.BaseViewModel
+import dev.sayed.uns.presentation.screens.lyrics.mapper.toLyricsSurahUiState
+import dev.sayed.uns.presentation.screens.lyrics.mapper.toLyricsVerseTimingUiState
 import dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiEffect
 import dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
@@ -60,7 +60,7 @@ class LyricsViewModel(
                 if (surahId != null) {
                     loadSurah(surahId)
                     if (timings.isNotEmpty()) {
-                        updateState { it.copy(verseTimings = timings) }
+                        updateState { it.copy(verseTimings = timings.map { t -> t.toLyricsVerseTimingUiState() }) }
                     } else if (albumId != null) {
                         fetchTimings(surahId, albumId)
                     }
@@ -76,7 +76,7 @@ class LyricsViewModel(
             try {
                 updateState { it.copy(isSurahLoading = true) }
                 val surah = quranRepository.getSurahById(surahId)
-                updateState { it.copy(currentSurah = surah, isSurahLoading = false) }
+                updateState { it.copy(currentSurah = surah?.toLyricsSurahUiState(), isSurahLoading = false) }
             } catch (e: Exception) {
                 e.printStackTrace()
                 updateState { it.copy(isSurahLoading = false) }
@@ -88,7 +88,7 @@ class LyricsViewModel(
         tryToCall(
             block = { trackRepository.getVerseTimings(surahId, albumId).first() },
             onSuccess = { timings ->
-                updateState { it.copy(verseTimings = timings) }
+                updateState { it.copy(verseTimings = timings.map { t -> t.toLyricsVerseTimingUiState() }) }
             },
             onError = { e ->
                 sendEffect(LyricsUiEffect.ShowError(e.message ?: "Failed to fetch timings"))

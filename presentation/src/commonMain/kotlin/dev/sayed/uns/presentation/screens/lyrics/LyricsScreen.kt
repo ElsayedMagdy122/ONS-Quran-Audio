@@ -67,7 +67,7 @@ fun LyricsScreen(
 
     // Automatically scroll to the active verse item smoothly centered in viewport
     if (currentSurah != null && activeVerseNumber != -1) {
-        val activeIndex = currentSurah.verses.indexOfFirst { it.aya_no == activeVerseNumber }
+        val activeIndex = currentSurah.verses.indexOfFirst { it.verseNumber == activeVerseNumber }
         if (activeIndex != -1) {
             LaunchedEffect(activeVerseNumber) {
                 lazyListState.animateScrollToItem(activeIndex, scrollOffset = -350)
@@ -178,7 +178,7 @@ fun LyricsScreen(
                             contentPadding = PaddingValues(top = 16.dp, bottom = 40.dp)
                         ) {
                             itemsIndexed(currentSurah.verses) { _, verse ->
-                                val isActive = verse.aya_no == activeVerseNumber
+                                val isActive = verse.verseNumber == activeVerseNumber
 
                                 Row(
                                     modifier = Modifier
@@ -189,9 +189,9 @@ fun LyricsScreen(
                                             else Color.Transparent
                                         )
                                         .clickable {
-                                            val timing = verseTimings.find { it.verseNumber == verse.aya_no }
+                                            val timing = verseTimings.find { it.verseNumber == verse.verseNumber }
                                             if (timing != null) {
-                                                println("[LyricsScreenUI] Clicked verse: ${verse.aya_no}, seeking to: ${timing.startTimeMs} ms")
+                                                println("[LyricsScreenUI] Clicked verse: ${verse.verseNumber}, seeking to: ${timing.startTimeMs} ms")
                                                 audioPlayer.seekTo(timing.startTimeMs)
                                             }
                                         }
