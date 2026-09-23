@@ -13,8 +13,13 @@ import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.featured_reciters
 import uns.presentation.generated.resources.ic_arrow
+import uns.presentation.generated.resources.recommended_albums
+import uns.presentation.generated.resources.recently_played_tracks
+import uns.presentation.generated.resources.see_all
 
 fun LazyStaggeredGridScope.recitersSection(
     reciters: List<HomeReciterUiState>,
@@ -25,8 +30,8 @@ fun LazyStaggeredGridScope.recitersSection(
         Column {
             SectionTitle(
                 modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-                title = "Trend Reciters",
-                trailingText = "See all",
+                title = stringResource(Res.string.featured_reciters),
+                trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
             )
 
@@ -65,8 +70,8 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
         Column {
             SectionTitle(
                 modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                title = "Recommended Albums",
-                trailingText = "See all",
+                title = stringResource(Res.string.recommended_albums),
+                trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
             )
 
@@ -117,8 +122,8 @@ fun LazyStaggeredGridScope.trendingTracksSection(
     item(span = StaggeredGridItemSpan.FullLine) {
         SectionTitle(
             modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-            title = "Trending Surahs",
-            trailingText = "See all",
+            title = stringResource(Res.string.recently_played_tracks),
+            trailingText = stringResource(Res.string.see_all),
             trailingIcon = Res.drawable.ic_arrow,
         )
     }

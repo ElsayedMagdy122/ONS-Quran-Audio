@@ -10,8 +10,11 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.featured_playlists
 import uns.presentation.generated.resources.ic_arrow
+import uns.presentation.generated.resources.see_all
 
 fun LazyStaggeredGridScope.forYouPlayLists(
     pagerState: PagerState,
@@ -30,8 +33,8 @@ fun LazyStaggeredGridScope.forYouPlayLists(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(top = 12.dp, bottom = 12.dp),
-                title = "Handpicked by System",
-                trailingText = "See all",
+                title = stringResource(Res.string.featured_playlists),
+                trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow
             )
 

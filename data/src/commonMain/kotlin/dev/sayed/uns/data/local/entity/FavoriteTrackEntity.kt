@@ -1,12 +1,14 @@
 package dev.sayed.uns.data.local.entity
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import dev.sayed.uns.entity.SurahTrack
 
-@Entity(tableName = "favorite_tracks")
+@Entity(
+    tableName = "favorite_tracks",
+    primaryKeys = ["trackId", "albumId"]
+)
 data class FavoriteTrackEntity(
-    @PrimaryKey val trackId: String,
+    val trackId: String,
     val albumId: String,
     val surahNumber: Int,
     val surahNameArabic: String,

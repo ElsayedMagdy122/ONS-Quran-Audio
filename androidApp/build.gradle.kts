@@ -32,26 +32,26 @@ android {
         applicationId = "dev.sayed.uns"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.0"
     }
-    androidResources {
-        localeFilters += setOf("en", "ar")
-    }
-    packaging {
-        resources {
-            excludes += setOf(
-                "/META-INF/{AL2.0,LGPL2.1}",
-                "/META-INF/*.version",
-                "META-INF/licenses/**",
-                "META-INF/NOTICE",
-                "META-INF/NOTICE.txt",
-                "META-INF/LICENSE",
-                "META-INF/LICENSE.txt",
-                "META-INF/DEPENDENCIES",
-            )
-        }
-    }
+//    androidResources {
+//        localeFilters += setOf("en", "ar")
+//    }
+//    packaging {
+//        resources {
+//            excludes += setOf(
+//                "/META-INF/{AL2.0,LGPL2.1}",
+//                "/META-INF/*.version",
+//                "META-INF/licenses/**",
+//                "META-INF/NOTICE",
+//                "META-INF/NOTICE.txt",
+//                "META-INF/LICENSE",
+//                "META-INF/LICENSE.txt",
+//                "META-INF/DEPENDENCIES",
+//            )
+//        }
+//    }
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -70,7 +70,7 @@ android {
             enableSplit = true
         }
         language {
-            enableSplit = true
+            enableSplit = false
         }
     }
     compileOptions {

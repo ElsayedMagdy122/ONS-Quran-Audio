@@ -2,19 +2,25 @@ package dev.sayed.uns.presentation.screens.player
 
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
 import dev.sayed.uns.presentation.screens.player.mapper.toPlayerVerseTimingUiState
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
+import dev.sayed.uns.repository.FavoriteRepository
+import dev.sayed.uns.repository.PlaybackRepository
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 class PlayerViewModel(
     private val audioPlayer: AudioPlayer,
     private val trackRepository: TrackRepository,
-    private val quranRepository: QuranRepository
+    private val quranRepository: QuranRepository,
+    private val playbackRepository: PlaybackRepository,
+    private val favoriteRepository: FavoriteRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -56,17 +62,48 @@ class PlayerViewModel(
     }
 
     private fun observeCurrentSource() {
-        audioPlayer.playerState.map { it.currentSource }
-            .distinctUntilChanged()
-            .onEach { source ->
+        audioPlayer.playerState
+            .distinctUntilChangedBy { it.currentSource to (it.durationMs > 0) }
+            .onEach { playerState ->
+                val source = playerState.currentSource
                 val metadata = source?.metadata
                 val surahId = metadata?.surahId
                 val albumId = metadata?.albumId
                 val timings = metadata?.verseTimings ?: emptyList()
 
-                if (surahId != null) {
+                if (metadata != null && surahId != null) {
                     val surah = quranRepository.getSurahById(surahId)
                     currentSurah.value = surah
+
+                    val audioUrl = when (source) {
+                        is AudioSource.RemoteUrl -> source.url
+                        is AudioSource.LocalFile -> source.path
+                        is AudioSource.LocalResource -> source.name
+                        null -> ""
+                    }
+                    val trackId = metadata.id ?: surahId.toString()
+                    val albumIdVal = metadata.albumId ?: ""
+                    val durationMs = playerState.durationMs
+
+                    val track = dev.sayed.uns.entity.SurahTrack(
+                        id = trackId,
+                        albumId = albumIdVal,
+                        surahNumber = surahId,
+                        surahNameArabic = metadata.title,
+                        surahNameEnglish = metadata.artist,
+                        audioUrl = audioUrl,
+                        durationMs = durationMs,
+                        hasVerseTiming = false,
+                        verseTimings = null,
+                        album = null
+                    )
+                    playbackRepository.saveLastPlayedTrack(track, durationMs)
+
+                    favoriteRepository.isFavorite(trackId, albumIdVal)
+                        .onEach { isFav ->
+                            updateState { it.copy(isFavorite = isFav) }
+                        }
+                        .launchIn(viewModelScope)
                     
                     if (timings.isNotEmpty()) {
                         updateState { it.copy(verseTimings = timings.map { t -> t.toPlayerVerseTimingUiState() }) }
@@ -75,7 +112,7 @@ class PlayerViewModel(
                     }
                 } else {
                     currentSurah.value = null
-                    updateState { it.copy(verseTimings = emptyList(), activeVerseNumber = -1, activeVerseText = null) }
+                    updateState { it.copy(verseTimings = emptyList(), activeVerseNumber = -1, activeVerseText = null, isFavorite = false) }
                 }
             }
             .launchIn(viewModelScope)
@@ -127,11 +164,39 @@ class PlayerViewModel(
     }
 
     override fun onFavoriteClick(trackId: String) {
-        // TODO: Implement favorite logic
+        viewModelScope.launch {
+            val state = playerState.value
+            val metadata = audioPlayer.playerState.value.currentSource?.metadata
+            val audioUrl = when (val source = audioPlayer.playerState.value.currentSource) {
+                is AudioSource.RemoteUrl -> source.url
+                is AudioSource.LocalFile -> source.path
+                is AudioSource.LocalResource -> source.name
+                null -> ""
+            }
+            val id = metadata?.id ?: trackId
+            val albumIdVal = metadata?.albumId ?: ""
+            val track = dev.sayed.uns.entity.SurahTrack(
+                id = id,
+                albumId = albumIdVal,
+                surahNumber = metadata?.surahId ?: 1,
+                surahNameArabic = metadata?.title ?: "",
+                surahNameEnglish = metadata?.artist ?: "",
+                audioUrl = audioUrl,
+                durationMs = state.durationMs,
+                hasVerseTiming = false,
+                verseTimings = null,
+                album = null
+            )
+            if (screenState.value.isFavorite) {
+                favoriteRepository.removeFromFavorites(id, albumIdVal)
+            } else {
+                favoriteRepository.addToFavorites(track)
+            }
+        }
     }
 
     override fun onVerseClick(verseNumber: Int) {
-        val timing = screenState.value.verseTimings.find { it.verseNumber == verseNumber }
+        val timing = screenState.value.verseTimings.find { t -> t.verseNumber == verseNumber }
         timing?.let {
             audioPlayer.seekTo(it.startTimeMs)
         }

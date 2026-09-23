@@ -27,10 +27,12 @@ import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.presentation.screens.home.HomeScreen
 import dev.sayed.uns.presentation.screens.library.LibraryScreen
 import dev.sayed.uns.presentation.screens.more.MoreScreen
+import dev.sayed.uns.presentation.screens.player.PlayerViewModel
 import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.search.SearchScreen
 import org.jetbrains.compose.resources.DrawableResource
+import org.koin.compose.viewmodel.koinViewModel
 import uns.designsystem.generated.resources.Res
 import uns.designsystem.generated.resources.ic_home_not_selected
 import uns.designsystem.generated.resources.ic_home_selected
@@ -48,6 +50,9 @@ fun MainContainer(
     modifier: Modifier = Modifier
 ) {
     val bottomNavController = rememberNavController()
+    val playerViewModel: PlayerViewModel = koinViewModel()
+    val playerUiState by playerViewModel.screenState.collectAsState()
+
     val playerStateDomain by audioPlayer.playerState.collectAsState()
     val playerState = remember(playerStateDomain) { playerStateDomain.toUiState() }
 
@@ -148,6 +153,12 @@ fun MainContainer(
                 if (isPlayerVisible) {
                     MiniPlayer(
                         state = playerState,
+                        isFavorite = playerUiState.isFavorite,
+                        onFavoriteClick = {
+                            playerState.currentTrack?.let { track ->
+                                playerViewModel.onFavoriteClick(track.id)
+                            }
+                        },
                         onPlayPause = {
                             if (playerState.status == AudioPlayerStatus.PLAYING) {
                                 audioPlayer.pause()

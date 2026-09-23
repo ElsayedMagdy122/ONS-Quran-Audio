@@ -19,8 +19,8 @@ class FavoriteRepositoryImpl(
         }
     }
 
-    override fun isFavorite(trackId: String): Flow<Boolean> {
-        return database.favoriteTrackDao().isFavorite(trackId)
+    override fun isFavorite(trackId: String, albumId: String): Flow<Boolean> {
+        return database.favoriteTrackDao().isFavorite(trackId, albumId)
     }
 
     override suspend fun addToFavorites(track: SurahTrack) {
@@ -29,8 +29,8 @@ class FavoriteRepositoryImpl(
         )
     }
 
-    override suspend fun removeFromFavorites(trackId: String) {
-        database.favoriteTrackDao().deleteFavoriteTrack(trackId)
+    override suspend fun removeFromFavorites(trackId: String, albumId: String) {
+        database.favoriteTrackDao().deleteFavoriteTrack(trackId, albumId)
     }
 
     override suspend fun getFavoriteTracksPage(page: Int, pageSize: Int): List<SurahTrack> {

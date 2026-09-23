@@ -63,6 +63,7 @@ fun HomeScreen(
                 AudioSource.RemoteUrl(
                     url = track.audioUrl,
                     metadata = AudioMetadata(
+                        id = track.id,
                         title = track.title,
                         artist = track.artist,
                         albumId = track.albumId,

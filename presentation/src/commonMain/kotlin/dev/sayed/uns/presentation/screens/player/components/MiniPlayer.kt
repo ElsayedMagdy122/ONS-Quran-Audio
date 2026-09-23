@@ -16,10 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +44,8 @@ import uns.presentation.generated.resources.uns_app_icon
 @Composable
 fun MiniPlayer(
     state: AudioPlayerUiState,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onPlayPause: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -105,14 +103,13 @@ fun MiniPlayer(
                 )
             }
 
-            var isFavourite by remember(currentTrack.id) { mutableStateOf(false) }
             Icon(
                 modifier = Modifier
                     .size(20.dp)
-                    .clickable { isFavourite = !isFavourite },
-                painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                    .clickable(onClick = onFavoriteClick),
+                painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                 contentDescription = "Favorite",
-                tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurfaceVariant
+                tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -200,6 +197,8 @@ private fun MiniPlayerPreviews() {
                     status = AudioPlayerStatus.PLAYING,
                     progress = 0.4f
                 ),
+                isFavorite = false,
+                onFavoriteClick = {},
                 onPlayPause = {},
                 onClick = {}
             )
@@ -211,6 +210,8 @@ private fun MiniPlayerPreviews() {
                     status = AudioPlayerStatus.PAUSED,
                     progress = 0.7f
                 ),
+                isFavorite = true,
+                onFavoriteClick = {},
                 onPlayPause = {},
                 onClick = {}
             )
@@ -222,6 +223,8 @@ private fun MiniPlayerPreviews() {
                     status = AudioPlayerStatus.BUFFERING,
                     progress = 0.2f
                 ),
+                isFavorite = false,
+                onFavoriteClick = {},
                 onPlayPause = {},
                 onClick = {}
             )
@@ -233,6 +236,8 @@ private fun MiniPlayerPreviews() {
                     status = AudioPlayerStatus.ERROR,
                     errorMessage = "Failed to load audio stream"
                 ),
+                isFavorite = false,
+                onFavoriteClick = {},
                 onPlayPause = {},
                 onClick = {}
             )

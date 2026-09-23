@@ -82,6 +82,7 @@ fun PlayerScreen(
     lyricsViewModel: dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel = koinViewModel()
 ) {
     val state by viewModel.playerState.collectAsState()
+    val screenState by viewModel.screenState.collectAsState()
     val lyricsState by lyricsViewModel.screenState.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
@@ -129,6 +130,7 @@ fun PlayerScreen(
     ) {
         PlayerScreenContent(
             state = state,
+            isFavorite = screenState.isFavorite,
             lyricsState = lyricsState,
             swipeFraction = swipeFractionAnim.value,
             listener = viewModel
@@ -139,6 +141,7 @@ fun PlayerScreen(
 @Composable
 fun PlayerScreenContent(
     state: dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState,
+    isFavorite: Boolean,
     lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
     swipeFraction: Float,
     listener: PlayerInteractionListener
@@ -297,15 +300,13 @@ fun PlayerScreenContent(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                var isFavourite by remember(currentTrack.id) { mutableStateOf(false) }
                                 Icon(
-                                    painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                                    painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                                     contentDescription = "Favorite",
-                                    tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clickable { 
-                                            isFavourite = !isFavourite
                                             listener.onFavoriteClick(currentTrack.id)
                                         }
                                 )
@@ -463,15 +464,13 @@ fun PlayerScreenContent(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        var isFavourite by remember(currentTrack.id) { mutableStateOf(false) }
                         Icon(
-                            painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                            painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                             contentDescription = "Favorite",
-                            tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                            tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
                             modifier = Modifier
                                 .size(24.dp)
                                 .clickable { 
-                                    isFavourite = !isFavourite
                                     listener.onFavoriteClick(currentTrack.id)
                                 }
                         )
