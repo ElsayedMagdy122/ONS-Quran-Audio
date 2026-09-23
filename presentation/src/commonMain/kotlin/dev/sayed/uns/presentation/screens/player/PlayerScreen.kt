@@ -151,7 +151,7 @@ fun PlayerScreenContent(
 
     if (lyricsState.currentSurah != null && lyricsState.activeVerseNumber != -1) {
         val activeIndex =
-            lyricsState.currentSurah.verses.indexOfFirst { it.aya_no == lyricsState.activeVerseNumber }
+            lyricsState.currentSurah.verses.indexOfFirst { it.verseNumber == lyricsState.activeVerseNumber }
         if (activeIndex != -1) {
             LaunchedEffect(lyricsState.activeVerseNumber) {
                 val viewportHeight = lazyListState.layoutInfo.viewportSize.height
@@ -383,13 +383,13 @@ fun PlayerScreenContent(
                                 ) {
                                     if (lyricsState.currentSurah != null) {
                                         itemsIndexed(lyricsState.currentSurah.verses) { _, verse ->
-                                            val isActive = verse.aya_no == lyricsState.activeVerseNumber
+                                            val isActive = verse.verseNumber == lyricsState.activeVerseNumber
                                             val cleanedText = verse.text.replace(Regex("\\(\\d+\\)"), "").trim()
                                             
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .clickable { listener.onVerseClick(verse.aya_no) }
+                                                    .clickable { listener.onVerseClick(verse.verseNumber) }
                                                     .padding(horizontal = 16.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.End
