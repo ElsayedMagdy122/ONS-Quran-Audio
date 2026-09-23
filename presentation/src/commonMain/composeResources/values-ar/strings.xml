@@ -1,0 +1,8 @@
+<resources>
+    <string name="featured_playlists">مختارات أنس</string>
+    <string name="featured_reciters">كبار القراء</string>
+    <string name="recommended_albums">المصاحف الكاملة</string>
+    <string name="recently_played_tracks">المشغلة مؤخراً</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="no_recently_played">لا توجد تلاوات مشغلة مؤخراً</string>
+</resources>

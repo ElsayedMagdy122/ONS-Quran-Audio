@@ -1,0 +1,8 @@
+<resources>
+    <string name="featured_playlists">Featured Playlists</string>
+    <string name="featured_reciters">Popular Reciters</string>
+    <string name="recommended_albums">Complete Recitations</string>
+    <string name="recently_played_tracks">Recently Played</string>
+    <string name="see_all">See all</string>
+    <string name="no_recently_played">No recently played tracks</string>
+</resources>
