@@ -17,7 +17,7 @@ fun AudioPlayerState.toUiState(): AudioPlayerUiState {
     val currentTrack = currentSource?.let { source ->
         val metadata = source.metadata
         PlayerTrackUiState(
-            id = "",
+            id = metadata.id ?: metadata.surahId?.toString() ?: "",
             albumId = metadata.albumId ?: "",
             surahNumber = metadata.surahId ?: 0,
             title = metadata.title,
@@ -40,6 +40,8 @@ fun AudioPlayerState.toUiState(): AudioPlayerUiState {
         currentPositionMs = currentPositionMs,
         durationMs = durationMs,
         progress = if (durationMs > 0) currentPositionMs.toFloat() / durationMs else 0f,
-        errorMessage = errorMessage
+        errorMessage = errorMessage,
+        shuffleEnabled = shuffleEnabled,
+        repeatMode = repeatMode
     )
 }

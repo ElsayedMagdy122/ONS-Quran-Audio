@@ -525,10 +525,13 @@ fun PlaybackControls(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val repeatTint = if (state.repeatMode != dev.sayed.uns.player.RepeatMode.OFF) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer
+        val shuffleTint = if (state.shuffleEnabled) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer
+
         Icon(
             painter = painterResource(Res.drawable.ic_repeat_24),
             contentDescription = "Repeat",
-            tint = Theme.color.surfaces.onSurfaceContainer,
+            tint = repeatTint,
             modifier = Modifier.size(24.dp).clickable { listener.onRepeatClick() }
         )
         Icon(
@@ -568,7 +571,7 @@ fun PlaybackControls(
         Icon(
             painter = painterResource(Res.drawable.ic_shuffle_24),
             contentDescription = "Shuffle",
-            tint = Theme.color.surfaces.onSurfaceContainer,
+            tint = shuffleTint,
             modifier = Modifier.size(24.dp).clickable { listener.onShuffleClick() }
         )
     }

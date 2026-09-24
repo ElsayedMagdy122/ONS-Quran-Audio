@@ -96,20 +96,40 @@ class PlaylistDetailViewModel(
     }
 
     fun onTrackClick(track: HomeTrackUiState) {
-        audioPlayer.play(
+        val tracks = screenState.value.tracks
+        val startIndex = tracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+        val sources = tracks.map { t ->
             AudioSource.RemoteUrl(
-                url = track.audioUrl,
+                url = t.audioUrl,
                 metadata = AudioMetadata(
-                    id = track.id,
-                    title = track.title,
-                    artist = track.artist,
-                    albumId = track.albumId,
-                    albumName = track.albumName,
-                    imageUrl = track.imageUrl,
-                    surahId = track.surahNumber
+                    id = t.id,
+                    title = t.title,
+                    artist = t.artist,
+                    albumId = t.albumId,
+                    albumName = t.albumName,
+                    imageUrl = t.imageUrl,
+                    surahId = t.surahNumber
                 )
             )
-        )
+        }
+        if (sources.isNotEmpty()) {
+            audioPlayer.play(sources, startIndex)
+        } else {
+            audioPlayer.play(
+                AudioSource.RemoteUrl(
+                    url = track.audioUrl,
+                    metadata = AudioMetadata(
+                        id = track.id,
+                        title = track.title,
+                        artist = track.artist,
+                        albumId = track.albumId,
+                        albumName = track.albumName,
+                        imageUrl = track.imageUrl,
+                        surahId = track.surahNumber
+                    )
+                )
+            )
+        }
     }
 
     fun onPlayAllClick() {

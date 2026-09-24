@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.player.AudioMetadata
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioSource
+import dev.sayed.uns.player.RepeatMode
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
 import dev.sayed.uns.presentation.screens.player.mapper.toPlayerVerseTimingUiState
@@ -169,19 +170,26 @@ class PlayerViewModel(
     }
 
     override fun onNextClick() {
-        // TODO: Implement next
+        audioPlayer.next()
     }
 
     override fun onPreviousClick() {
-        // TODO: Implement previous
+        audioPlayer.previous()
     }
 
     override fun onRepeatClick() {
-        // TODO: Implement repeat logic in AudioPlayer
+        val currentMode = audioPlayer.playerState.value.repeatMode
+        val nextMode = when (currentMode) {
+            RepeatMode.OFF -> RepeatMode.ALL
+            RepeatMode.ALL -> RepeatMode.ONE
+            RepeatMode.ONE -> RepeatMode.OFF
+        }
+        audioPlayer.setRepeatMode(nextMode)
     }
 
     override fun onShuffleClick() {
-        // TODO: Implement shuffle logic in AudioPlayer
+        val currentShuffle = audioPlayer.playerState.value.shuffleEnabled
+        audioPlayer.setShuffleEnabled(!currentShuffle)
     }
 
     override fun onFavoriteClick(trackId: String) {

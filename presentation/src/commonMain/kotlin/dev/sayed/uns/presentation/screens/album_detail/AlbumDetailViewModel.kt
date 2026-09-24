@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 class AlbumDetailViewModel(
     savedStateHandle: SavedStateHandle,
@@ -114,6 +115,36 @@ class AlbumDetailViewModel(
     }
 
     fun onTrackClick(track: AlbumDetailTrackUiState) {
+        viewModelScope.launch {
+            try {
+                val albumTracks = trackRepository.getTracksByAlbum(track.albumId, 1, 100).first()
+                val sources = albumTracks.map { t ->
+                    AudioSource.RemoteUrl(
+                        url = t.audioUrl,
+                        metadata = AudioMetadata(
+                            id = t.id,
+                            title = t.title,
+                            artist = t.album?.reciter?.name ?: track.artist,
+                            albumId = t.albumId,
+                            albumName = t.album?.titleArabic ?: track.albumName,
+                            imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
+                            surahId = t.surahNumber
+                        )
+                    )
+                }
+                val startIndex = sources.indexOfFirst { it.metadata.id == track.id }.coerceAtLeast(0)
+                if (sources.isNotEmpty()) {
+                    audioPlayer.play(sources, startIndex)
+                } else {
+                    playSingle(track)
+                }
+            } catch (e: Exception) {
+                playSingle(track)
+            }
+        }
+    }
+
+    private fun playSingle(track: AlbumDetailTrackUiState) {
         audioPlayer.play(
             AudioSource.RemoteUrl(
                 url = track.audioUrl,
