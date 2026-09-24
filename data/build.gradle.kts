@@ -74,6 +74,7 @@ kotlin {
                 implementation(libs.androidx.room.paging)
                 implementation(libs.androidx.sqlite.bundled)
                 implementation(libs.androidx.paging.common)
+                implementation(libs.androidx.datastore.preferences.core)
             }
         }
 
