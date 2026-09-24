@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "2b83d49af39b0316880838b631febe93",
+    "identityHash": "be2509ed86f35f832aa435666faa67e0",
     "entities": [
       {
         "tableName": "search_history",
@@ -109,7 +109,18 @@
           "columnNames": [
             "id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_last_played_tracks_trackId",
+            "unique": true,
+            "columnNames": [
+              "trackId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_last_played_tracks_trackId` ON `${TABLE_NAME}` (`trackId`)"
+          }
+        ]
       },
       {
         "tableName": "favorite_tracks",
@@ -169,7 +180,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2b83d49af39b0316880838b631febe93')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'be2509ed86f35f832aa435666faa67e0')"
     ]
   }
 }

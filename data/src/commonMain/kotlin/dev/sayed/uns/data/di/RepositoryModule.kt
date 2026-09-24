@@ -2,14 +2,12 @@ package dev.sayed.uns.data.di
 
 import dev.sayed.uns.data.repository.AlbumRepositoryImpl
 import dev.sayed.uns.data.repository.FavoriteRepositoryImpl
-import dev.sayed.uns.data.repository.PlaybackRepositoryImpl
 import dev.sayed.uns.data.repository.PlaylistRepositoryImpl
 import dev.sayed.uns.data.repository.ReciterRepositoryImpl
 import dev.sayed.uns.data.repository.SearchHistoryRepositoryImpl
 import dev.sayed.uns.data.repository.TrackRepositoryImpl
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.FavoriteRepository
-import dev.sayed.uns.repository.PlaybackRepository
 import dev.sayed.uns.repository.PlaylistRepository
 import dev.sayed.uns.repository.ReciterRepository
 import dev.sayed.uns.repository.SearchHistoryRepository
@@ -24,6 +22,5 @@ val repositoryModule = module {
     singleOf(::ReciterRepositoryImpl) { bind<ReciterRepository>() }
     singleOf(::PlaylistRepositoryImpl) { bind<PlaylistRepository>() }
     singleOf(::SearchHistoryRepositoryImpl) { bind<SearchHistoryRepository>() }
-    singleOf(::PlaybackRepositoryImpl) { bind<PlaybackRepository>() }
     singleOf(::FavoriteRepositoryImpl) { bind<FavoriteRepository>() }
 }

@@ -2,9 +2,9 @@
     <string name="featured_playlists">Handpicked for You</string>
     <string name="featured_reciters">Popular Reciters</string>
     <string name="recommended_albums">Complete Recitations</string>
-    <string name="recently_played_tracks">Recently Played</string>
+    <string name="murattal_albums">Murattal Recitations</string>
+    <string name="mujawwad_albums">Mujawwad Recitations</string>
     <string name="see_all">See all</string>
-    <string name="no_recently_played">No recently played tracks</string>
     <string name="retry">Retry</string>
     <string name="welcome_greeting">Assalamu Alaikum</string>
     <string name="app_welcome_title">Welcome to Uns - Your Quran Companion</string>

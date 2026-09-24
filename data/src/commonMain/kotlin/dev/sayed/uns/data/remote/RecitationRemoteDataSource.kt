@@ -57,6 +57,20 @@ class RecitationRemoteDataSource(
         }
     }
 
+    suspend fun fetchAlbumsByType(type: String, limit: Int): List<RecitationAlbumDto> {
+        return safeCall {
+            supabaseClient.postgrest.from("albums")
+                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                    filter {
+                        ilike("type", "%$type%")
+                    }
+                    order("play_count", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                    limit(limit.toLong())
+                }
+                .decodeList<RecitationAlbumDto>()
+        }
+    }
+
     suspend fun fetchTrendingTracks(page: Int, pageSize: Int): List<SurahTrackDto> {
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
@@ -79,6 +93,7 @@ class RecitationRemoteDataSource(
                     filter {
                         eq("albumId", albumId)
                     }
+                    order("surahNumber", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<SurahTrackDto>()
@@ -115,6 +130,7 @@ class RecitationRemoteDataSource(
                             ilike("surahNameEnglish", "%$query%")
                         }
                     }
+                    order("surahNumber", io.github.jan.supabase.postgrest.query.Order.ASCENDING)
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<SurahTrackDto>()

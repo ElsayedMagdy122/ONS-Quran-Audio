@@ -43,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
+import dev.sayed.uns.presentation.screens.player.components.PlayerPlayPauseButton
 
 @Composable
 fun LyricsScreen(
@@ -359,32 +360,16 @@ fun LyricsScreen(
                             modifier = Modifier.size(24.dp)
                         )
 
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(Theme.color.gradients.primary))
-                                .clickable {
-                                    if (playerState.status == AudioPlayerStatus.PLAYING) {
-                                        audioPlayer.pause()
-                                    } else {
-                                        audioPlayer.resume()
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val painter = if (playerState.status == AudioPlayerStatus.PLAYING) {
-                                rememberVectorPainter(Icons.Default.Pause)
-                            } else {
-                                painterResource(Res.drawable.ic_play)
+                        PlayerPlayPauseButton(
+                            isPlaying = playerState.status == AudioPlayerStatus.PLAYING,
+                            onClick = {
+                                if (playerState.status == AudioPlayerStatus.PLAYING) {
+                                    audioPlayer.pause()
+                                } else {
+                                    audioPlayer.resume()
+                                }
                             }
-                            Icon(
-                                painter = painter,
-                                contentDescription = "Play/Pause",
-                                tint = Theme.color.brand.onPrimary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        )
 
                         Icon(
                             imageVector = Icons.Default.SkipNext,

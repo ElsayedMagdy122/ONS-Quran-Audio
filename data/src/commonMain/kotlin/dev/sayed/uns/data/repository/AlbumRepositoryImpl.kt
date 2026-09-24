@@ -18,6 +18,16 @@ class AlbumRepositoryImpl(
             emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })
         }
 
+    override fun getMurattalAlbums(limit: Int): Flow<List<RecitationAlbum>> = flow {
+        val dtos = remoteDataSource.fetchAlbumsByType("مرتل", limit)
+        emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })
+    }
+
+    override fun getMujawwadAlbums(limit: Int): Flow<List<RecitationAlbum>> = flow {
+        val dtos = remoteDataSource.fetchAlbumsByType("مجود", limit)
+        emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })
+    }
+
     override fun searchAlbums(query: String, page: Int, pageSize: Int): Flow<List<RecitationAlbum>> = flow {
         val dtos = remoteDataSource.searchAlbums(query, page, pageSize)
         emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })

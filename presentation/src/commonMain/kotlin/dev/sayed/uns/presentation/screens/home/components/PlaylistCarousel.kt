@@ -64,10 +64,10 @@ fun PlaylistCarousel(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(216.dp),
+                    .height(230.dp),
                 contentPadding = PaddingValues(horizontal = dynamicContentPadding),
                 pageSize = PageSize.Fixed(ActiveCardWidth),
-                pageSpacing = 12.dp,
+                pageSpacing = (-16).dp,
                 verticalAlignment = Alignment.CenterVertically
             ) { page ->
                 val playlistIndex = page % playlists.size
@@ -89,7 +89,7 @@ fun PlaylistCarousel(
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         AnimatedContent(
             targetState = currentPlaylist,

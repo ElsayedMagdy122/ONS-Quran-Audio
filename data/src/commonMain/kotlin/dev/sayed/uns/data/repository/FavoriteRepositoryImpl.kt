@@ -1,5 +1,6 @@
 package dev.sayed.uns.data.repository
 
+import dev.sayed.uns.data.local.PreferencesManager
 import dev.sayed.uns.data.local.UnsDatabase
 import dev.sayed.uns.data.local.entity.toDomain
 import dev.sayed.uns.data.local.entity.toFavoriteEntity
@@ -7,15 +8,20 @@ import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.FavoriteRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class FavoriteRepositoryImpl(
-    private val database: UnsDatabase
+    private val database: UnsDatabase,
+    private val preferencesManager: PreferencesManager
 ) : FavoriteRepository {
 
     override fun getFavoriteTracks(): Flow<List<SurahTrack>> {
-        return database.favoriteTrackDao().getFavoriteTracks().map { list ->
-            list.map { it.toDomain() }
+        return combine(
+            database.favoriteTrackDao().getFavoriteTracks(),
+            preferencesManager.isArabicFlow
+        ) { list, isArabic ->
+            list.map { it.toDomain(isArabic) }
         }
     }
 
@@ -36,8 +42,9 @@ class FavoriteRepositoryImpl(
     override suspend fun getFavoriteTracksPage(page: Int, pageSize: Int): List<SurahTrack> {
         val limit = pageSize
         val offset = (page - 1) * pageSize
+        val isArabic = preferencesManager.isArabic()
         return database.favoriteTrackDao().getFavoriteTracksPage(limit, offset).map {
-            it.toDomain()
+            it.toDomain(isArabic)
         }
     }
 }

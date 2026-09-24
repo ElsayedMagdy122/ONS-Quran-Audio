@@ -24,10 +24,10 @@ fun RiwayaDto?.toEntity(isArabic: Boolean = true): Riwaya? {
 
 fun ReciterDto?.toEntity(isArabic: Boolean = true): Reciter? {
     if (this == null) return null
-    val chosenName = if (isArabic) nameArabic.ifEmpty { nameEnglish } else nameEnglish.ifEmpty { nameArabic }
     return Reciter(
         id = id,
-        name = chosenName,
+        nameArabic = nameArabic.ifEmpty { nameEnglish },
+        nameEnglish = nameEnglish.ifEmpty { nameArabic },
         photoUrl = photoUrl,
         bio = bio,
         country = country
@@ -54,12 +54,12 @@ fun RecitationAlbumDto?.toEntity(isArabic: Boolean = true): RecitationAlbum? {
 
 fun SurahTrackDto?.toEntity(isArabic: Boolean = true): SurahTrack? {
     if (this == null) return null
-    val trackTitle = if (isArabic) surahNameArabic.ifEmpty { surahNameEnglish } else surahNameEnglish.ifEmpty { surahNameArabic }
     return SurahTrack(
         id = id,
         albumId = albumId,
         surahNumber = surahNumber,
-        title = trackTitle,
+        titleArabic = surahNameArabic.ifEmpty { surahNameEnglish },
+        titleEnglish = surahNameEnglish.ifEmpty { surahNameArabic },
         audioUrl = audioUrl,
         durationMs = durationMs,
         hasVerseTiming = hasVerseTiming,

@@ -12,7 +12,6 @@ import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
 import dev.sayed.uns.repository.FavoriteRepository
-import dev.sayed.uns.repository.PlaybackRepository
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -21,7 +20,6 @@ class PlayerViewModel(
     private val audioPlayer: AudioPlayer,
     private val trackRepository: TrackRepository,
     private val quranRepository: QuranRepository,
-    private val playbackRepository: PlaybackRepository,
     private val favoriteRepository: FavoriteRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
@@ -30,7 +28,6 @@ class PlayerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlayerUiState())
 
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
-    private var lastSavedTrackId: String? = null
 
     init {
         observeCurrentSource()
@@ -78,48 +75,8 @@ class PlayerViewModel(
                     val surah = quranRepository.getSurahById(surahId)
                     currentSurah.value = surah
 
-                    val audioUrl = when (source) {
-                        is AudioSource.RemoteUrl -> source.url
-                        is AudioSource.LocalFile -> source.path
-                        is AudioSource.LocalResource -> source.name
-                        null -> ""
-                    }
                     val trackId = metadata.id ?: surahId.toString()
                     val albumIdVal = metadata.albumId ?: ""
-                    val durationMs = playerState.durationMs
-
-                    if (lastSavedTrackId != trackId || durationMs > 0) {
-                        val track = dev.sayed.uns.entity.SurahTrack(
-                            id = trackId,
-                            albumId = albumIdVal,
-                            surahNumber = surahId,
-                            title = metadata.title,
-                            audioUrl = audioUrl,
-                            durationMs = durationMs,
-                            hasVerseTiming = false,
-                            verseTimings = null,
-                            album = dev.sayed.uns.entity.RecitationAlbum(
-                                id = albumIdVal,
-                                reciterId = "",
-                                riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
-                                titleArabic = metadata.albumName ?: metadata.title,
-                                titleEnglish = "",
-                                coverImageUrl = metadata.imageUrl ?: "",
-                                surahsCount = 114,
-                                type = "",
-                                serverApiId = null,
-                                reciter = dev.sayed.uns.entity.Reciter(
-                                    id = "",
-                                    name = metadata.artist,
-                                    photoUrl = metadata.imageUrl ?: "",
-                                    bio = null,
-                                    country = null
-                                )
-                            )
-                        )
-                        playbackRepository.saveLastPlayedTrack(track)
-                        lastSavedTrackId = trackId
-                    }
 
                     favoriteRepository.isFavorite(trackId, albumIdVal)
                         .onEach { isFav ->
@@ -208,7 +165,8 @@ class PlayerViewModel(
                 id = id,
                 albumId = albumIdVal,
                 surahNumber = metadata?.surahId ?: 1,
-                title = metadata?.title ?: "",
+                titleArabic = metadata?.title ?: "",
+                titleEnglish = metadata?.title ?: "",
                 audioUrl = audioUrl,
                 durationMs = state.durationMs,
                 hasVerseTiming = false,
@@ -218,14 +176,15 @@ class PlayerViewModel(
                     reciterId = "",
                     riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
                     titleArabic = metadata?.albumName ?: (metadata?.title ?: ""),
-                    titleEnglish = "",
+                    titleEnglish = metadata?.albumName ?: (metadata?.title ?: ""),
                     coverImageUrl = metadata?.imageUrl ?: "",
                     surahsCount = 114,
                     type = "",
                     serverApiId = null,
                     reciter = dev.sayed.uns.entity.Reciter(
                         id = "",
-                        name = metadata?.artist ?: "",
+                        nameArabic = metadata?.artist ?: "",
+                        nameEnglish = metadata?.artist ?: "",
                         photoUrl = metadata?.imageUrl ?: "",
                         bio = null,
                         country = null
