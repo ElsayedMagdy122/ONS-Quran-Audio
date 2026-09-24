@@ -14,12 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
+import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbumUiState
 
 @Composable
 fun ReciterAlbumsSection(
-    albums: List<AlbumUiState>,
-    onAlbumClick: (AlbumUiState) -> Unit,
+    albums: List<ReciterDetailAlbumUiState>,
+    onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
     modifier: Modifier = Modifier,
     title: String = "Known For"
 ) {
@@ -61,9 +61,9 @@ private fun ReciterAlbumsSectionPreview() {
     dev.sayed.uns.designsystem.theme.UNSTheme {
         ReciterAlbumsSection(
             albums = listOf(
-                AlbumUiState("1", "المصحف المرتل", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مرتل"),
-                AlbumUiState("2", "المصحف المجود", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مجود"),
-                AlbumUiState("3", "مصحف ورش", "", "الشيخ محمود خليل الحصري", "ورش عن نافع", "مرتل")
+                ReciterDetailAlbumUiState("1", "المصحف المرتل", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مرتل"),
+                ReciterDetailAlbumUiState("2", "المصحف المجود", "", "الشيخ محمود خليل الحصري", "حفص عن عاصم", "مجود"),
+                ReciterDetailAlbumUiState("3", "مصحف ورش", "", "الشيخ محمود خليل الحصري", "ورش عن نافع", "مرتل")
             ),
             onAlbumClick = {}
         )

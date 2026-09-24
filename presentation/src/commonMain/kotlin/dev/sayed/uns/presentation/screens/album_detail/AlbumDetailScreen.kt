@@ -22,10 +22,10 @@ import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
+import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -61,11 +61,11 @@ fun AlbumDetailScreen(
 @Composable
 fun AlbumDetailContent(
     state: AlbumDetailUiState,
-    lazyTracks: LazyPagingItems<TrackUiState>,
+    lazyTracks: LazyPagingItems<AlbumDetailTrackUiState>,
     onBackClick: () -> Unit,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
-    onTrackClick: (TrackUiState) -> Unit,
+    onTrackClick: (AlbumDetailTrackUiState) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(

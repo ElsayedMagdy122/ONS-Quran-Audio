@@ -8,6 +8,7 @@ import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepositoryImpl
 import dev.sayed.uns.presentation.screens.search.SearchViewModel
 import dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailViewModel
 import dev.sayed.uns.presentation.screens.album_detail.AlbumDetailViewModel
+import dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -21,4 +22,5 @@ val presentationModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::ReciterDetailViewModel)
     viewModelOf(::AlbumDetailViewModel)
+    viewModelOf(::PlaylistDetailViewModel)
 }

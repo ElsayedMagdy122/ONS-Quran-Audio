@@ -43,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
+import dev.sayed.uns.presentation.screens.player.components.PlayerPlayPauseButton
 
 @Composable
 fun LyricsScreen(
@@ -67,7 +68,7 @@ fun LyricsScreen(
 
     // Automatically scroll to the active verse item smoothly centered in viewport
     if (currentSurah != null && activeVerseNumber != -1) {
-        val activeIndex = currentSurah.verses.indexOfFirst { it.aya_no == activeVerseNumber }
+        val activeIndex = currentSurah.verses.indexOfFirst { it.verseNumber == activeVerseNumber }
         if (activeIndex != -1) {
             LaunchedEffect(activeVerseNumber) {
                 lazyListState.animateScrollToItem(activeIndex, scrollOffset = -350)
@@ -178,7 +179,7 @@ fun LyricsScreen(
                             contentPadding = PaddingValues(top = 16.dp, bottom = 40.dp)
                         ) {
                             itemsIndexed(currentSurah.verses) { _, verse ->
-                                val isActive = verse.aya_no == activeVerseNumber
+                                val isActive = verse.verseNumber == activeVerseNumber
 
                                 Row(
                                     modifier = Modifier
@@ -189,9 +190,9 @@ fun LyricsScreen(
                                             else Color.Transparent
                                         )
                                         .clickable {
-                                            val timing = verseTimings.find { it.verseNumber == verse.aya_no }
+                                            val timing = verseTimings.find { it.verseNumber == verse.verseNumber }
                                             if (timing != null) {
-                                                println("[LyricsScreenUI] Clicked verse: ${verse.aya_no}, seeking to: ${timing.startTimeMs} ms")
+                                                println("[LyricsScreenUI] Clicked verse: ${verse.verseNumber}, seeking to: ${timing.startTimeMs} ms")
                                                 audioPlayer.seekTo(timing.startTimeMs)
                                             }
                                         }
@@ -359,32 +360,16 @@ fun LyricsScreen(
                             modifier = Modifier.size(24.dp)
                         )
 
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(Theme.color.gradients.primary))
-                                .clickable {
-                                    if (playerState.status == AudioPlayerStatus.PLAYING) {
-                                        audioPlayer.pause()
-                                    } else {
-                                        audioPlayer.resume()
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val painter = if (playerState.status == AudioPlayerStatus.PLAYING) {
-                                rememberVectorPainter(Icons.Default.Pause)
-                            } else {
-                                painterResource(Res.drawable.ic_play)
+                        PlayerPlayPauseButton(
+                            isPlaying = playerState.status == AudioPlayerStatus.PLAYING,
+                            onClick = {
+                                if (playerState.status == AudioPlayerStatus.PLAYING) {
+                                    audioPlayer.pause()
+                                } else {
+                                    audioPlayer.resume()
+                                }
                             }
-                            Icon(
-                                painter = painter,
-                                contentDescription = "Play/Pause",
-                                tint = Theme.color.brand.onPrimary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        )
 
                         Icon(
                             imageVector = Icons.Default.SkipNext,

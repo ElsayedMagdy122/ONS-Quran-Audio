@@ -1,16 +1,17 @@
 package dev.sayed.uns.data.repository
 
-
+import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.mapper.toEntity as toDomainEntity
 import dev.sayed.uns.data.remote.RecitationRemoteDataSource
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.entity.VerseTiming
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import dev.sayed.uns.data.mapper.toEntity as toDomainEntity
 
 class TrackRepositoryImpl(
     private val remoteDataSource: RecitationRemoteDataSource,
+    private val preferencesManager: PreferencesManager
 ) : TrackRepository {
 
     override fun getTracksByAlbum(
@@ -19,13 +20,12 @@ class TrackRepositoryImpl(
         pageSize: Int
     ): Flow<List<SurahTrack>> = flow {
         val dtos = remoteDataSource.fetchTracksByAlbum(albumId, page, pageSize)
-        emit(dtos.mapNotNull { it.toDomainEntity() })
+        emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
     }
-
 
     override fun getTrendingTracks(page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
         val dtos = remoteDataSource.fetchTrendingTracks(page, pageSize)
-        emit(dtos.mapNotNull { it.toDomainEntity() })
+        emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
     }
 
     override fun getVerseTimings(surahId: Int, albumId: String): Flow<List<VerseTiming>> = flow {
@@ -35,6 +35,6 @@ class TrackRepositoryImpl(
     override fun searchTracks(query: String, page: Int, pageSize: Int): Flow<List<SurahTrack>> =
         flow {
             val dtos = remoteDataSource.searchTracks(query, page, pageSize)
-            emit(dtos.mapNotNull { it.toDomainEntity() })
+            emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
         }
 }

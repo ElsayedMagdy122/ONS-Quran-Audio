@@ -4,7 +4,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.sayed.uns.presentation.base.BaseViewModel
-import dev.sayed.uns.presentation.screens.home.mapper.toUiState
+import dev.sayed.uns.presentation.screens.search.mapper.toSearchAlbumUiState
+import dev.sayed.uns.presentation.screens.search.mapper.toSearchReciterUiState
+import dev.sayed.uns.presentation.screens.search.mapper.toSearchTrackUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiEffect
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.ScreenStatus
@@ -48,18 +50,18 @@ class SearchViewModel(
                 tracksPagingFlow = createSearchPagingFlow(
                     queryFlow = trimmedQueryFlow,
                     fetchData = { query, page, size -> trackRepository.searchTracks(query, page, size).first() },
-                    mapToUiState = { track -> track.toUiState() },
+                    mapToUiState = { track -> track.toSearchTrackUiState() },
                     onFirstPageLoaded = { query, _ -> searchHistoryRepository.addToSearchHistory(query) }
                 ),
                 albumsPagingFlow = createSearchPagingFlow(
                     queryFlow = trimmedQueryFlow,
                     fetchData = { query, page, size -> albumRepository.searchAlbums(query, page, size).first() },
-                    mapToUiState = { album -> album.toUiState() }
+                    mapToUiState = { album -> album.toSearchAlbumUiState() }
                 ),
                 recitersPagingFlow = createSearchPagingFlow(
                     queryFlow = trimmedQueryFlow,
                     fetchData = { query, page, size -> reciterRepository.searchReciters(query, page, size).first() },
-                    mapToUiState = { reciter -> reciter.toUiState() }
+                    mapToUiState = { reciter -> reciter.toSearchReciterUiState() }
                 )
             )
         }

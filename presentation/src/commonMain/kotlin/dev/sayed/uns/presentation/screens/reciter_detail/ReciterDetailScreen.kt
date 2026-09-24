@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterAlbumsSection
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterHeader
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterInfoSection
+import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbumUiState
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiEffect
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
@@ -30,7 +30,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ReciterDetailScreen(
     navController: NavController,
     viewModel: ReciterDetailViewModel = koinViewModel(),
-    onAlbumClick: ((AlbumUiState) -> Unit)? = null
+    onAlbumClick: ((ReciterDetailAlbumUiState) -> Unit)? = null
 ) {
     val state by viewModel.screenState.collectAsState()
 
@@ -64,7 +64,7 @@ fun ReciterDetailContent(
     state: ReciterDetailUiState,
     onBackClick: () -> Unit,
     onToggleBioExpansion: () -> Unit,
-    onAlbumClick: (AlbumUiState) -> Unit,
+    onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -139,9 +139,9 @@ private fun ReciterDetailContentPreview() {
                 bio = "Keanu Charles Reeves is a Canadian actor. Reeves is known for his roles in Bill & Ted's Excellent Adventure, Speed, Point Break, and The Matrix franchise as Neo. He has collaborated with major directors such as Stephen...",
                 isBioExpanded = false,
                 albums = listOf(
-                    AlbumUiState("1", "Spider-Man: Into the Spider-Verse", "", "Keanu Reeves", "Hafs", "Murattal"),
-                    AlbumUiState("2", "The Dark Knight", "", "Keanu Reeves", "Hafs", "Murattal"),
-                    AlbumUiState("3", "Grave of the Fireflies", "", "Keanu Reeves", "Hafs", "Murattal")
+                    ReciterDetailAlbumUiState("1", "Spider-Man: Into the Spider-Verse", "", "Keanu Reeves", "Hafs", "Murattal"),
+                    ReciterDetailAlbumUiState("2", "The Dark Knight", "", "Keanu Reeves", "Hafs", "Murattal"),
+                    ReciterDetailAlbumUiState("3", "Grave of the Fireflies", "", "Keanu Reeves", "Hafs", "Murattal")
                 )
             ),
             onBackClick = {},

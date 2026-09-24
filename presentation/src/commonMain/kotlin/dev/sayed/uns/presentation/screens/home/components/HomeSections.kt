@@ -5,28 +5,34 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
-import dev.sayed.uns.presentation.screens.home.model.AlbumUiState
-import dev.sayed.uns.presentation.screens.home.model.ReciterUiState
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.featured_reciters
 import uns.presentation.generated.resources.ic_arrow
+import uns.presentation.generated.resources.recommended_albums
+import uns.presentation.generated.resources.murattal_albums
+import uns.presentation.generated.resources.mujawwad_albums
+import uns.presentation.generated.resources.see_all
 
 fun LazyStaggeredGridScope.recitersSection(
-    reciters: List<ReciterUiState>,
+    reciters: List<HomeReciterUiState>,
     isLoading: Boolean,
-    onReciterClick: (ReciterUiState) -> Unit = {}
+    onReciterClick: (HomeReciterUiState) -> Unit = {}
 ) {
+    if (!isLoading && reciters.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
             SectionTitle(
                 modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-                title = "Trend Reciters",
-                trailingText = "See all",
+                title = stringResource(Res.string.featured_reciters),
+                trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
             )
 
@@ -57,16 +63,18 @@ fun LazyStaggeredGridScope.recitersSection(
 }
 
 fun LazyStaggeredGridScope.recommendedAlbumsSection(
-    albums: List<AlbumUiState>,
+    albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onAlbumClick: (AlbumUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit
 ) {
+    if (!isLoading && albums.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
             SectionTitle(
                 modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                title = "Recommended Albums",
-                trailingText = "See all",
+                title = stringResource(Res.string.recommended_albums),
+                trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
             )
 
@@ -107,46 +115,108 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
     }
 }
 
-fun LazyStaggeredGridScope.trendingTracksSection(
-    tracks: List<TrackUiState>,
+fun LazyStaggeredGridScope.murattalAlbumsSection(
+    albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    currentAudioUrl: String?,
-    isAudioPlaying: Boolean,
-    onTrackClick: (TrackUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit
 ) {
-    item(span = StaggeredGridItemSpan.FullLine) {
-        SectionTitle(
-            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-            title = "Trending Surahs",
-            trailingText = "See all",
-            trailingIcon = Res.drawable.ic_arrow,
-        )
-    }
+    if (!isLoading && albums.isEmpty()) return
 
-    if (isLoading) {
-        items(3) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            SectionTitle(
+                modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                title = stringResource(Res.string.murattal_albums),
+                trailingText = stringResource(Res.string.see_all),
+                trailingIcon = Res.drawable.ic_arrow,
+            )
+
+            if (isLoading) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(5) {
+                        Box(
+                            modifier = Modifier.size(140.dp, 200.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                }
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(albums) { album ->
+                        QuranAlbumCard(
+                            albumTitle = album.title,
+                            reciterName = album.reciterName,
+                            imageUrl = album.imageUrl,
+                            riwayaName = album.riwayaName,
+                            recitationType = album.recitationType,
+                            onClick = { onAlbumClick(album) }
+                        )
+                    }
+                }
             }
         }
-    } else {
-        staggeredItems(tracks) { track ->
-            TrackItem(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                title = track.title,
-                trackNumber = track.surahNumber.toString(),
-                subtitle = track.artist,
-                albumName = track.albumName,
-                duration = track.durationText,
-                isPlaying = currentAudioUrl == track.audioUrl && isAudioPlaying,
-                onClick = { onTrackClick(track) }
+    }
+}
+
+fun LazyStaggeredGridScope.mujawwadAlbumsSection(
+    albums: List<HomeAlbumUiState>,
+    isLoading: Boolean,
+    onAlbumClick: (HomeAlbumUiState) -> Unit
+) {
+    if (!isLoading && albums.isEmpty()) return
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            SectionTitle(
+                modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                title = stringResource(Res.string.mujawwad_albums),
+                trailingText = stringResource(Res.string.see_all),
+                trailingIcon = Res.drawable.ic_arrow,
             )
+
+            if (isLoading) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(5) {
+                        Box(
+                            modifier = Modifier.size(140.dp, 200.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                }
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                ) {
+                    items(albums) { album ->
+                        QuranAlbumCard(
+                            albumTitle = album.title,
+                            reciterName = album.reciterName,
+                            imageUrl = album.imageUrl,
+                            riwayaName = album.riwayaName,
+                            recitationType = album.recitationType,
+                            onClick = { onAlbumClick(album) }
+                        )
+                    }
+                }
+            }
         }
     }
 }

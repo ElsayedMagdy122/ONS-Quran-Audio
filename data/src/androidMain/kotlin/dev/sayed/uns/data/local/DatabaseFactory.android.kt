@@ -12,8 +12,6 @@ actual class DatabaseFactory(private val context: Context) {
         return Room.databaseBuilder<UnsDatabase>(
             context = appContext,
             name = dbFile.absolutePath
-        )
+        ).fallbackToDestructiveMigration()
     }
 }
-
-

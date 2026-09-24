@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -21,13 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
@@ -57,23 +57,23 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.modifiers.smartBlur
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.presentation.utils.CollectEffect
+import dev.sayed.uns.presentation.screens.player.components.PlayerPlayPauseButton
 import dev.sayed.uns.presentation.screens.player.components.WaveformProgress
+import dev.sayed.uns.presentation.utils.CollectEffect
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.hafs
 import uns.presentation.generated.resources.ic_arrow_left_24
+import uns.presentation.generated.resources.ic_heart_not_selected
+import uns.presentation.generated.resources.ic_heart_selected
 import uns.presentation.generated.resources.ic_more_horizantal
 import uns.presentation.generated.resources.ic_next_24
-import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
 import uns.presentation.generated.resources.ic_previous_24
 import uns.presentation.generated.resources.ic_repeat_24
 import uns.presentation.generated.resources.ic_shuffle_24
-import uns.presentation.generated.resources.ic_heart_not_selected
-import uns.presentation.generated.resources.ic_heart_selected
 
 @Composable
 fun PlayerScreen(
@@ -82,6 +82,7 @@ fun PlayerScreen(
     lyricsViewModel: dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel = koinViewModel()
 ) {
     val state by viewModel.playerState.collectAsState()
+    val screenState by viewModel.screenState.collectAsState()
     val lyricsState by lyricsViewModel.screenState.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
@@ -98,7 +99,9 @@ fun PlayerScreen(
                 offsetY = -dragThreshold
                 coroutineScope.launch { swipeFractionAnim.animateTo(1f, spring()) }
             }
-            is PlayerUiEffect.ShowError -> { /* TODO: Show snackbar */ }
+
+            is PlayerUiEffect.ShowError -> { /* TODO: Show snackbar */
+            }
         }
     }
 
@@ -129,6 +132,7 @@ fun PlayerScreen(
     ) {
         PlayerScreenContent(
             state = state,
+            isFavorite = screenState.isFavorite,
             lyricsState = lyricsState,
             swipeFraction = swipeFractionAnim.value,
             listener = viewModel
@@ -139,6 +143,7 @@ fun PlayerScreen(
 @Composable
 fun PlayerScreenContent(
     state: dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState,
+    isFavorite: Boolean,
     lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
     swipeFraction: Float,
     listener: PlayerInteractionListener
@@ -151,13 +156,16 @@ fun PlayerScreenContent(
 
     if (lyricsState.currentSurah != null && lyricsState.activeVerseNumber != -1) {
         val activeIndex =
-            lyricsState.currentSurah.verses.indexOfFirst { it.aya_no == lyricsState.activeVerseNumber }
+            lyricsState.currentSurah.verses.indexOfFirst { it.verseNumber == lyricsState.activeVerseNumber }
         if (activeIndex != -1) {
             LaunchedEffect(lyricsState.activeVerseNumber) {
                 val viewportHeight = lazyListState.layoutInfo.viewportSize.height
                 if (viewportHeight > 0) {
                     // Offset by roughly half the viewport to center the item
-                    lazyListState.animateScrollToItem(activeIndex, scrollOffset = -(viewportHeight / 2))
+                    lazyListState.animateScrollToItem(
+                        activeIndex,
+                        scrollOffset = -(viewportHeight / 2)
+                    )
                 } else {
                     // Initial fallback
                     lazyListState.animateScrollToItem(activeIndex, scrollOffset = -400)
@@ -223,7 +231,7 @@ fun PlayerScreenContent(
                             .size(24.dp)
                             .clickable { listener.onBackClick() }
                     )
-                    
+
                     // Animated Title: Centers when expanded, hidden/small when collapsed
                     Box(
                         modifier = Modifier.weight(1f),
@@ -233,7 +241,12 @@ fun PlayerScreenContent(
                             text = currentTrack.title,
                             style = Theme.textStyle.title.largeBold16,
                             color = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.graphicsLayer(alpha = (swipeFraction * 2f - 1f).coerceIn(0f, 1f)),
+                            modifier = Modifier.graphicsLayer(
+                                alpha = (swipeFraction * 2f - 1f).coerceIn(
+                                    0f,
+                                    1f
+                                )
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -241,7 +254,12 @@ fun PlayerScreenContent(
                             text = "Now playing",
                             style = Theme.textStyle.title.largeBold16,
                             color = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.graphicsLayer(alpha = (1f - swipeFraction * 2f).coerceIn(0f, 1f))
+                            modifier = Modifier.graphicsLayer(
+                                alpha = (1f - swipeFraction * 2f).coerceIn(
+                                    0f,
+                                    1f
+                                )
+                            )
                         )
                     }
 
@@ -260,13 +278,17 @@ fun PlayerScreenContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .graphicsLayer(alpha = mainAlpha, translationY = -swipeFraction * 100f),
+                                .graphicsLayer(
+                                    alpha = mainAlpha,
+                                    translationY = -swipeFraction * 100f
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Spacer(modifier = Modifier.height(32.dp))
-                            
+
                             Image(
-                                model = currentTrack.imageUrl.takeIf { it.isNotEmpty() } ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                                model = currentTrack.imageUrl.takeIf { it.isNotEmpty() }
+                                    ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
                                 contentDescription = null,
                                 modifier = Modifier
                                     .fillMaxWidth(0.85f)
@@ -297,15 +319,13 @@ fun PlayerScreenContent(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                var isFavourite by remember(currentTrack.id) { mutableStateOf(false) }
                                 Icon(
-                                    painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                                    painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                                     contentDescription = "Favorite",
-                                    tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
                                     modifier = Modifier
                                         .size(28.dp)
-                                        .clickable { 
-                                            isFavourite = !isFavourite
+                                        .clickable {
                                             listener.onFavoriteClick(currentTrack.id)
                                         }
                                 )
@@ -335,7 +355,7 @@ fun PlayerScreenContent(
                                     color = Theme.color.surfaces.onSurfaceVariant
                                 )
                             }
-                            
+
                             Spacer(modifier = Modifier.weight(1f))
 
                             // Playback Controls (Standard Player Size)
@@ -372,7 +392,10 @@ fun PlayerScreenContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .graphicsLayer(alpha = lyricsAlpha, translationY = (1f - swipeFraction) * 100f)
+                                .graphicsLayer(
+                                    alpha = lyricsAlpha,
+                                    translationY = (1f - swipeFraction) * 100f
+                                )
                         ) {
                             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                 LazyColumn(
@@ -383,13 +406,15 @@ fun PlayerScreenContent(
                                 ) {
                                     if (lyricsState.currentSurah != null) {
                                         itemsIndexed(lyricsState.currentSurah.verses) { _, verse ->
-                                            val isActive = verse.aya_no == lyricsState.activeVerseNumber
-                                            val cleanedText = verse.text.replace(Regex("\\(\\d+\\)"), "").trim()
-                                            
+                                            val isActive =
+                                                verse.verseNumber == lyricsState.activeVerseNumber
+                                            val cleanedText =
+                                                verse.text.replace(Regex("\\(\\d+\\)"), "").trim()
+
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .clickable { listener.onVerseClick(verse.aya_no) }
+                                                    .clickable { listener.onVerseClick(verse.verseNumber) }
                                                     .padding(horizontal = 16.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.End
@@ -399,14 +424,17 @@ fun PlayerScreenContent(
                                                         painter = painterResource(Res.drawable.ic_play_24),
                                                         contentDescription = null,
                                                         tint = Theme.color.brand.primary,
-                                                        modifier = Modifier.size(20.dp).padding(end = 12.dp)
+                                                        modifier = Modifier.size(20.dp)
+                                                            .padding(end = 12.dp)
                                                     )
                                                 }
                                                 Text(
                                                     text = cleanedText,
                                                     fontSize = if (isActive) 30.sp else 24.sp,
                                                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (isActive) Theme.color.brand.primary else Theme.color.surfaces.onSurface.copy(alpha = 0.45f),
+                                                    color = if (isActive) Theme.color.brand.primary else Theme.color.surfaces.onSurface.copy(
+                                                        alpha = 0.45f
+                                                    ),
                                                     textAlign = TextAlign.Right,
                                                     style = Theme.textStyle.quran.copy(fontFamily = hafsFontFamily),
                                                     modifier = Modifier.weight(1f)
@@ -420,7 +448,7 @@ fun PlayerScreenContent(
                     }
                 }
             }
-            
+
             // --- Compact Lyrics Controller (Bottom Panel) ---
             val compactAlpha = ((swipeFraction - 0.6f) * 5f).coerceIn(0f, 1f)
             if (compactAlpha > 0f) {
@@ -428,7 +456,10 @@ fun PlayerScreenContent(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .graphicsLayer(alpha = compactAlpha, translationY = (1f - swipeFraction) * 150f)
+                        .graphicsLayer(
+                            alpha = compactAlpha,
+                            translationY = (1f - swipeFraction) * 150f
+                        )
                         .background(
                             color = Theme.color.surfaces.surfaceContainer,
                             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
@@ -440,7 +471,8 @@ fun PlayerScreenContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Image(
-                            model = currentTrack.imageUrl.takeIf { it.isNotEmpty() } ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                            model = currentTrack.imageUrl.takeIf { it.isNotEmpty() }
+                                ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
                             contentDescription = null,
                             modifier = Modifier
                                 .size(48.dp)
@@ -463,15 +495,13 @@ fun PlayerScreenContent(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        var isFavourite by remember(currentTrack.id) { mutableStateOf(false) }
                         Icon(
-                            painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                            painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                             contentDescription = "Favorite",
-                            tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                            tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
                             modifier = Modifier
                                 .size(24.dp)
-                                .clickable { 
-                                    isFavourite = !isFavourite
+                                .clickable {
                                     listener.onFavoriteClick(currentTrack.id)
                                 }
                         )
@@ -485,7 +515,7 @@ fun PlayerScreenContent(
                         trackId = currentTrack.id,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -526,10 +556,15 @@ fun PlaybackControls(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val repeatTint =
+            if (state.repeatMode != dev.sayed.uns.player.RepeatMode.OFF) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer
+        val shuffleTint =
+            if (state.shuffleEnabled) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer
+
         Icon(
             painter = painterResource(Res.drawable.ic_repeat_24),
             contentDescription = "Repeat",
-            tint = Theme.color.surfaces.onSurfaceContainer,
+            tint = repeatTint,
             modifier = Modifier.size(24.dp).clickable { listener.onRepeatClick() }
         )
         Icon(
@@ -539,26 +574,10 @@ fun PlaybackControls(
             modifier = Modifier.size(24.dp).clickable { listener.onPreviousClick() }
         )
 
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Brush.linearGradient(Theme.color.gradients.primary))
-                .clickable { listener.onPlayPauseClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            val painter = if (state.status == AudioPlayerStatus.PLAYING) {
-                painterResource(Res.drawable.ic_pause_24)
-            } else {
-                painterResource(Res.drawable.ic_play_24)
-            }
-            Icon(
-                painter = painter,
-                contentDescription = "Play/Pause",
-                tint = Theme.color.brand.onPrimary,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        PlayerPlayPauseButton(
+            isPlaying = state.status == AudioPlayerStatus.PLAYING,
+            onClick = { listener.onPlayPauseClick() }
+        )
 
         Icon(
             painter = painterResource(Res.drawable.ic_next_24),
@@ -569,7 +588,7 @@ fun PlaybackControls(
         Icon(
             painter = painterResource(Res.drawable.ic_shuffle_24),
             contentDescription = "Shuffle",
-            tint = Theme.color.surfaces.onSurfaceContainer,
+            tint = shuffleTint,
             modifier = Modifier.size(24.dp).clickable { listener.onShuffleClick() }
         )
     }

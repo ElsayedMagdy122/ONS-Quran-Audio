@@ -26,14 +26,14 @@ fun QuranAlbumCard(
     reciterName: String,
     imageUrl: String,
     riwayaName: String,
-    recitationType: String,
+    recitationType: String = "",
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
 
     Column(
         modifier = modifier
-            .width(120.dp)
+            .width(136.dp)
             .clickable(
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },
@@ -46,7 +46,7 @@ fun QuranAlbumCard(
                 contentDescription = albumTitle,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
+                    .height(160.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
@@ -62,7 +62,7 @@ fun QuranAlbumCard(
         )
 
         Text(
-            text = "$recitationType - $riwayaName",
+            text = riwayaName,
             style = Theme.textStyle.body.mediumMedium14,
             color = Theme.color.surfaces.onSurfaceVariant,
             maxLines = 1,
@@ -82,7 +82,6 @@ private fun QuranAlbumCardPreview() {
                 reciterName = "مشاري راشد العفاسي",
                 imageUrl = "",
                 riwayaName = "حفص عن عاصم",
-                recitationType = "مرتل",
                 onClick = {}
             )
         }

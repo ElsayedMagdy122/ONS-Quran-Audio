@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.navigation.Route
-import dev.sayed.uns.presentation.screens.home.mapper.toUiState
+import dev.sayed.uns.presentation.screens.reciter_detail.mapper.toReciterDetailAlbumUiState
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiEffect
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiState
 import dev.sayed.uns.repository.AlbumRepository
@@ -42,7 +42,7 @@ class ReciterDetailViewModel(
                 if (reciter != null) {
                     updateState { state ->
                         state.copy(
-                            reciterName = reciter.nameArabic.ifEmpty { reciter.nameEnglish },
+                            reciterName = reciter.name,
                             photoUrl = reciter.photoUrl,
                             country = reciter.country,
                             bio = reciter.bio,
@@ -65,7 +65,7 @@ class ReciterDetailViewModel(
             onSuccess = { albums ->
                 updateState { state ->
                     state.copy(
-                        albums = albums.map { it.toUiState() }
+                        albums = albums.map { it.toReciterDetailAlbumUiState() }
                     )
                 }
             },

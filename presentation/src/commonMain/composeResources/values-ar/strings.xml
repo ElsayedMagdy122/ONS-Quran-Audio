@@ -1,0 +1,11 @@
+<resources>
+    <string name="featured_playlists">مختارات لك</string>
+    <string name="featured_reciters">كبار القراء</string>
+    <string name="recommended_albums">المصاحف الكاملة</string>
+    <string name="murattal_albums">المصحف المرتل</string>
+    <string name="mujawwad_albums">المصحف المجود</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="retry">حاول مجدداً</string>
+    <string name="welcome_greeting">السلام عليكم ورحمة الله وبركاته</string>
+    <string name="app_welcome_title">أهلاً بك في أنس - رفيقك مع القرآن الكريم</string>
+</resources>

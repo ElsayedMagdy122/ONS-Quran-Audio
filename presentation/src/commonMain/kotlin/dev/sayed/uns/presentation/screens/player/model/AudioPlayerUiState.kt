@@ -1,13 +1,15 @@
 package dev.sayed.uns.presentation.screens.player.model
 
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.presentation.screens.home.model.TrackUiState
+import dev.sayed.uns.player.RepeatMode
 
 data class AudioPlayerUiState(
-    val currentTrack: TrackUiState? = null,
+    val currentTrack: PlayerTrackUiState? = null,
     val status: AudioPlayerStatus = AudioPlayerStatus.IDLE,
     val currentPositionMs: Long = 0L,
     val durationMs: Long = 0L,
     val progress: Float = 0f,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val shuffleEnabled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.OFF
 )

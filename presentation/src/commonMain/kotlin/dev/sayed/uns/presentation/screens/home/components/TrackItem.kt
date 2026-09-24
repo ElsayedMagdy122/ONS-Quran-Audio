@@ -71,7 +71,7 @@ fun TrackItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val fullSubtitle = albumName ?: subtitle
+            val fullSubtitle = subtitle.takeIf { it.isNotEmpty() } ?: albumName ?: ""
             Text(
                 text = fullSubtitle,
                 style = Theme.textStyle.body.mediumMedium12,

@@ -8,8 +8,19 @@ data class AudioPlayerState(
     val status: AudioPlayerStatus = AudioPlayerStatus.IDLE,
     val currentPositionMs: Long = 0L,
     val durationMs: Long = 0L,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val playlist: List<AudioSource> = emptyList(),
+    val currentIndex: Int = -1,
+    val shuffleEnabled: Boolean = false,
+    val repeatMode: RepeatMode = RepeatMode.OFF
 )
+
+@Serializable
+enum class RepeatMode {
+    OFF,
+    ONE,
+    ALL
+}
 
 @Serializable
 enum class AudioPlayerStatus {
