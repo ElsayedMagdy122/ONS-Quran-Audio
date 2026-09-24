@@ -1,14 +1,18 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
@@ -19,8 +23,12 @@ import uns.presentation.generated.resources.see_all
 fun LazyStaggeredGridScope.forYouPlayLists(
     pagerState: PagerState,
     playlists: List<HomePlaylistUiState>,
-    modifier: Modifier = Modifier
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {}
 ) {
+    if (!isLoading && playlists.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         Column(
             modifier = modifier
@@ -29,20 +37,30 @@ fun LazyStaggeredGridScope.forYouPlayLists(
         ) {
             HomeHeader()
 
-            SectionTitle(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 12.dp, bottom = 12.dp),
-                title = stringResource(Res.string.featured_playlists),
-                trailingText = stringResource(Res.string.see_all),
-                trailingIcon = Res.drawable.ic_arrow
-            )
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                SectionTitle(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 12.dp, bottom = 12.dp),
+                    title = stringResource(Res.string.featured_playlists),
+                    trailingText = stringResource(Res.string.see_all),
+                    trailingIcon = Res.drawable.ic_arrow
+                )
 
-            PlaylistCarousel(
-                playlists = playlists,
-                pagerState = pagerState,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
+                PlaylistCarousel(
+                    playlists = playlists,
+                    pagerState = pagerState,
+                    onPlaylistSelected = onPlaylistSelected,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+            }
         }
     }
 }

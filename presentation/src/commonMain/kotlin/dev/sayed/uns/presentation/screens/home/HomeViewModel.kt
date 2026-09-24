@@ -27,6 +27,18 @@ class HomeViewModel(
         observeRecentlyPlayedTracks()
     }
 
+    fun retry() {
+        updateState { it.copy(
+            error = null,
+            isPlaylistsLoading = true,
+            isTrendingRecitersLoading = true,
+            isRecommendedAlbumsLoading = true,
+            isTrendingTracksLoading = true
+        ) }
+        loadHomeData()
+        observeRecentlyPlayedTracks()
+    }
+
     private fun loadHomeData() {
         fetchTrendingReciters()
         fetchRecommendedAlbums()
@@ -53,7 +65,12 @@ class HomeViewModel(
                     isTrendingRecitersLoading = false
                 ) }
             },
-            onError = { updateState { it.copy(isTrendingRecitersLoading = false) } },
+            onError = { error ->
+                updateState { it.copy(
+                    isTrendingRecitersLoading = false,
+                    error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
+                ) }
+            },
             onStart = { updateState { it.copy(isTrendingRecitersLoading = true) } }
         )
     }
@@ -67,7 +84,12 @@ class HomeViewModel(
                     isRecommendedAlbumsLoading = false
                 ) }
             },
-            onError = { updateState { it.copy(isRecommendedAlbumsLoading = false) } },
+            onError = { error ->
+                updateState { it.copy(
+                    isRecommendedAlbumsLoading = false,
+                    error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
+                ) }
+            },
             onStart = { updateState { it.copy(isRecommendedAlbumsLoading = true) } }
         )
     }
@@ -81,8 +103,12 @@ class HomeViewModel(
                     isPlaylistsLoading = false
                 ) }
             },
-            onError = {
-                updateState { it.copy(isPlaylistsLoading = false) } },
+            onError = { error ->
+                updateState { it.copy(
+                    isPlaylistsLoading = false,
+                    error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
+                ) }
+            },
             onStart = {
                 updateState { it.copy(isPlaylistsLoading = true) } }
         )

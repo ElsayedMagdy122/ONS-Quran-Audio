@@ -17,7 +17,7 @@ import dev.sayed.uns.data.local.entity.SearchHistoryEntity
         LastPlayedTrackEntity::class,
         FavoriteTrackEntity::class
     ],
-    version = 1
+    version = 3
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {

@@ -12,8 +12,8 @@ fun RecitationAlbum.toAlbumDetailAlbumUiState(): AlbumDetailAlbumUiState = Album
     id = id,
     title = titleArabic,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.nameArabic ?: titleArabic,
-    riwayaName = riwaya.nameArabic,
+    reciterName = reciter?.name ?: titleArabic,
+    riwayaName = riwaya.name,
     recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
 
@@ -26,7 +26,7 @@ fun VerseTiming.toAlbumDetailVerseTimingUiState(): AlbumDetailVerseTimingUiState
 fun SurahTrack.toAlbumDetailTrackUiState(): AlbumDetailTrackUiState {
     val reciter = album?.reciter
     return toAlbumDetailTrackUiState(
-        reciterName = reciter?.nameArabic ?: album?.titleArabic ?: "قارئ غير معروف",
+        reciterName = reciter?.name ?: album?.titleArabic ?: "قارئ غير معروف",
         reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
     )
 }
@@ -35,7 +35,7 @@ fun SurahTrack.toAlbumDetailTrackUiState(reciterName: String, reciterImage: Stri
     id = id,
     albumId = albumId,
     surahNumber = surahNumber,
-    title = surahNameArabic,
+    title = title,
     artist = reciterName,
     imageUrl = reciterImage,
     audioUrl = audioUrl,

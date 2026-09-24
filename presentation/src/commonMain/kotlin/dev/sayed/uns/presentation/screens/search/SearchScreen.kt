@@ -395,7 +395,7 @@ private fun SearchResultsPagingList(
                             title = track.title,
                             subtitle = track.artist,
                             duration = track.durationText,
-                            trackNumber = (index + 1).toString(),
+                            trackNumber = track.surahNumber.toString(),
                             albumName = track.albumName,
                             onClick = { onTrackClick(track.id) })
                     }

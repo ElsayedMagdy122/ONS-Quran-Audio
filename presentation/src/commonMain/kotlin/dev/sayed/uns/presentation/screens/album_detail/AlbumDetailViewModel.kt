@@ -122,6 +122,7 @@ class AlbumDetailViewModel(
                     title = track.title,
                     artist = track.artist,
                     albumId = track.albumId,
+                    albumName = track.albumName,
                     imageUrl = track.imageUrl,
                     surahId = track.surahNumber
                 )

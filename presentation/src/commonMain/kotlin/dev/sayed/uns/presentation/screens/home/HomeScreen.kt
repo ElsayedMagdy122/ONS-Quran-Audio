@@ -11,25 +11,32 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioMetadata
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioSource
-import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.screens.home.components.forYouPlayLists
 import dev.sayed.uns.presentation.screens.home.components.recitersSection
 import dev.sayed.uns.presentation.screens.home.components.recommendedAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.trendingTracksSection
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeUiState
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.retry
 
 @Composable
 fun HomeScreen(
@@ -55,8 +62,12 @@ fun HomeScreen(
         state = state,
         currentAudioUrl = currentAudioUrl,
         isAudioPlaying = isActuallyPlaying,
+        onRetryClick = { viewModel.retry() },
         onReciterClick = { reciter ->
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.ReciterDetail(reciter.id))
+        },
+        onPlaylistClick = { playlist ->
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.PlaylistDetail(playlist.id))
         },
         onTrackClick = { track ->
             audioPlayer.play(
@@ -67,6 +78,7 @@ fun HomeScreen(
                         title = track.title,
                         artist = track.artist,
                         albumId = track.albumId,
+                        albumName = track.albumName,
                         imageUrl = track.imageUrl,
                         surahId = track.surahNumber
                     )
@@ -84,8 +96,10 @@ fun HomeScreenContent(
     state: HomeUiState,
     currentAudioUrl: String?,
     isAudioPlaying: Boolean,
+    onRetryClick: () -> Unit = {},
     onTrackClick: (HomeTrackUiState) -> Unit,
     onReciterClick: (HomeReciterUiState) -> Unit = {},
+    onPlaylistClick: (HomePlaylistUiState) -> Unit = {},
     onAlbumClick: (HomeAlbumUiState) -> Unit = {}
 ) {
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
@@ -96,7 +110,32 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            LoadingContainer()
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.trendingTracks.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = state.error,
+                    style = Theme.textStyle.headline.mediumMedium16,
+                    color = Theme.color.surfaces.onSurface,
+                    textAlign = TextAlign.Center
+                )
+                Button(
+                    text = stringResource(Res.string.retry),
+                    onClick = onRetryClick,
+                    modifier = Modifier.width(200.dp)
+                )
+            }
         }
         return
     }
@@ -109,21 +148,12 @@ fun HomeScreenContent(
             modifier = Modifier.fillMaxSize()
         ) {
             // 1. Playlists (Featured / System Curated)
-            if (state.isPlaylistsLoading) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-            } else {
-                forYouPlayLists(
-                    pagerState = pagerState,
-                    playlists = state.playlists
-                )
-            }
+            forYouPlayLists(
+                pagerState = pagerState,
+                playlists = state.playlists,
+                isLoading = state.isPlaylistsLoading,
+                onPlaylistSelected = onPlaylistClick
+            )
 
             // 2. Trending Reciters
             recitersSection(

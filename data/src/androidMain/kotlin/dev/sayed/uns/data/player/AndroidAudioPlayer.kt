@@ -89,7 +89,6 @@ class AndroidAudioPlayer(
     }
 
     override fun play(source: AudioSource, startPositionMs: Long) {
-       // println("AudioPlayer: Playing source: ${source.metadata.title} - ${source.metadata.imageUrl}")
         val uri = when (source) {
             is AudioSource.RemoteUrl -> source.url.toUri()
             is AudioSource.LocalFile -> Uri.fromFile(File(source.path))
@@ -119,6 +118,36 @@ class AndroidAudioPlayer(
         exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
         exoPlayer.prepare()
         exoPlayer.play()
+    }
+
+    override fun prepare(source: AudioSource, startPositionMs: Long) {
+        val uri = when (source) {
+            is AudioSource.RemoteUrl -> source.url.toUri()
+            is AudioSource.LocalFile -> Uri.fromFile(File(source.path))
+            is AudioSource.LocalResource -> {
+                val resId = context.resources.getIdentifier(source.name, "raw", context.packageName)
+                if (resId != 0) RawResourceDataSource.buildRawResourceUri(resId) else null
+            }
+        }
+
+        if (uri == null) return
+
+        _playerState.update { 
+            it.copy(
+                currentSource = source, 
+                status = AudioPlayerStatus.PAUSED,
+                currentPositionMs = startPositionMs,
+                errorMessage = null
+            ) 
+        }
+
+        exoPlayer.stop()
+        exoPlayer.clearMediaItems()
+        exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
+        exoPlayer.prepare()
+        if (startPositionMs > 0) {
+            exoPlayer.seekTo(startPositionMs)
+        }
     }
 
     override fun pause() {

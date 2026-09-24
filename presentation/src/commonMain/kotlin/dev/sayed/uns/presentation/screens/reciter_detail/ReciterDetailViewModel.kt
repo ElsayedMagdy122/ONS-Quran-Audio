@@ -42,7 +42,7 @@ class ReciterDetailViewModel(
                 if (reciter != null) {
                     updateState { state ->
                         state.copy(
-                            reciterName = reciter.nameArabic.ifEmpty { reciter.nameEnglish },
+                            reciterName = reciter.name,
                             photoUrl = reciter.photoUrl,
                             country = reciter.country,
                             bio = reciter.bio,

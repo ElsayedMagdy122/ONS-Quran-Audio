@@ -43,7 +43,7 @@ fun PlaylistCarousel(
     playlists: List<HomePlaylistUiState>,
     pagerState: PagerState,
     modifier: Modifier = Modifier,
-    onPlaylistSelected: (Int) -> Unit = {}
+    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {}
 ) {
     if (playlists.isEmpty()) return
 
@@ -84,12 +84,12 @@ fun PlaylistCarousel(
                 PlaylistCard(
                     playlist = playlist,
                     fraction = fraction,
-                    onClick = { onPlaylistSelected(playlistIndex) }
+                    onClick = { onPlaylistSelected(playlist) }
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         AnimatedContent(
             targetState = currentPlaylist,

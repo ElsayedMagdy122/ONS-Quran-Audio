@@ -26,6 +26,8 @@ fun LazyStaggeredGridScope.recitersSection(
     isLoading: Boolean,
     onReciterClick: (HomeReciterUiState) -> Unit = {}
 ) {
+    if (!isLoading && reciters.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
             SectionTitle(
@@ -66,6 +68,8 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
     isLoading: Boolean,
     onAlbumClick: (HomeAlbumUiState) -> Unit
 ) {
+    if (!isLoading && albums.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
             SectionTitle(
@@ -119,6 +123,8 @@ fun LazyStaggeredGridScope.trendingTracksSection(
     isAudioPlaying: Boolean,
     onTrackClick: (HomeTrackUiState) -> Unit
 ) {
+    if (!isLoading && tracks.isEmpty()) return
+
     item(span = StaggeredGridItemSpan.FullLine) {
         SectionTitle(
             modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),

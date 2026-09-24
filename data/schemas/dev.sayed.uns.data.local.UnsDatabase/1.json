@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "e4c66ae7faccefb71488232404f0801c",
+    "identityHash": "2b83d49af39b0316880838b631febe93",
     "entities": [
       {
         "tableName": "search_history",
@@ -30,7 +30,7 @@
       },
       {
         "tableName": "last_played_tracks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trackId` TEXT NOT NULL, `albumId` TEXT NOT NULL, `surahNumber` INTEGER NOT NULL, `surahNameArabic` TEXT NOT NULL, `surahNameEnglish` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `durationMs` INTEGER NOT NULL, `playbackPositionMs` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `trackId` TEXT NOT NULL, `albumId` TEXT NOT NULL, `surahNumber` INTEGER NOT NULL, `title` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `durationMs` INTEGER NOT NULL, `reciterName` TEXT NOT NULL, `albumName` TEXT, `imageUrl` TEXT NOT NULL, `playbackPositionMs` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -57,14 +57,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "surahNameArabic",
-            "columnName": "surahNameArabic",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "surahNameEnglish",
-            "columnName": "surahNameEnglish",
+            "fieldPath": "title",
+            "columnName": "title",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -78,6 +72,23 @@
             "fieldPath": "durationMs",
             "columnName": "durationMs",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reciterName",
+            "columnName": "reciterName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "albumName",
+            "columnName": "albumName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imageUrl",
+            "columnName": "imageUrl",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -102,7 +113,7 @@
       },
       {
         "tableName": "favorite_tracks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackId` TEXT NOT NULL, `albumId` TEXT NOT NULL, `surahNumber` INTEGER NOT NULL, `surahNameArabic` TEXT NOT NULL, `surahNameEnglish` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `durationMs` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`trackId`, `albumId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackId` TEXT NOT NULL, `albumId` TEXT NOT NULL, `surahNumber` INTEGER NOT NULL, `title` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `durationMs` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`trackId`, `albumId`))",
         "fields": [
           {
             "fieldPath": "trackId",
@@ -123,14 +134,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "surahNameArabic",
-            "columnName": "surahNameArabic",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "surahNameEnglish",
-            "columnName": "surahNameEnglish",
+            "fieldPath": "title",
+            "columnName": "title",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -164,7 +169,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e4c66ae7faccefb71488232404f0801c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2b83d49af39b0316880838b631febe93')"
     ]
   }
 }

@@ -148,6 +148,9 @@ fun MainContainer(
                     composable<Route.AlbumDetail> {
                         dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(bottomNavController)
                     }
+                    composable<Route.PlaylistDetail> {
+                        dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(bottomNavController)
+                    }
                 }
 
                 if (isPlayerVisible) {

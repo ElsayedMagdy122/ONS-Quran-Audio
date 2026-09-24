@@ -72,6 +72,23 @@ class IosAudioPlayer : AudioPlayer {
         startProgressTracker()
     }
 
+    @OptIn(ExperimentalForeignApi::class)
+    override fun prepare(source: AudioSource, startPositionMs: Long) {
+        val urlString = when (source) {
+            is AudioSource.RemoteUrl -> source.url
+            is AudioSource.LocalFile -> source.path
+            is AudioSource.LocalResource -> source.name
+        }
+        val url = NSURL.URLWithString(urlString) ?: return
+        val playerItem = AVPlayerItem(url)
+        avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
+        if (startPositionMs > 0) {
+            val time = CMTimeMakeWithSeconds(startPositionMs / 1000.0, 1000)
+            avPlayer.seekToTime(time)
+        }
+        _playerState.update { it.copy(currentSource = source, status = AudioPlayerStatus.PAUSED, currentPositionMs = startPositionMs) }
+    }
+
     override fun pause() {
         avPlayer.pause()
         _playerState.update { it.copy(status = AudioPlayerStatus.PAUSED) }

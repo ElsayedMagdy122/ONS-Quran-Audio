@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.screens.player
 
 import androidx.lifecycle.viewModelScope
+import dev.sayed.uns.player.AudioMetadata
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
@@ -28,6 +29,7 @@ class PlayerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlayerUiState())
 
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
+    private var lastSavedTrackId: String? = null
 
     init {
         observeCurrentSource()
@@ -85,19 +87,38 @@ class PlayerViewModel(
                     val albumIdVal = metadata.albumId ?: ""
                     val durationMs = playerState.durationMs
 
-                    val track = dev.sayed.uns.entity.SurahTrack(
-                        id = trackId,
-                        albumId = albumIdVal,
-                        surahNumber = surahId,
-                        surahNameArabic = metadata.title,
-                        surahNameEnglish = metadata.artist,
-                        audioUrl = audioUrl,
-                        durationMs = durationMs,
-                        hasVerseTiming = false,
-                        verseTimings = null,
-                        album = null
-                    )
-                    playbackRepository.saveLastPlayedTrack(track, durationMs)
+                    if (lastSavedTrackId != trackId || durationMs > 0) {
+                        val track = dev.sayed.uns.entity.SurahTrack(
+                            id = trackId,
+                            albumId = albumIdVal,
+                            surahNumber = surahId,
+                            title = metadata.title,
+                            audioUrl = audioUrl,
+                            durationMs = durationMs,
+                            hasVerseTiming = false,
+                            verseTimings = null,
+                            album = dev.sayed.uns.entity.RecitationAlbum(
+                                id = albumIdVal,
+                                reciterId = "",
+                                riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                                titleArabic = metadata.albumName ?: metadata.title,
+                                titleEnglish = "",
+                                coverImageUrl = metadata.imageUrl ?: "",
+                                surahsCount = 114,
+                                type = "",
+                                serverApiId = null,
+                                reciter = dev.sayed.uns.entity.Reciter(
+                                    id = "",
+                                    name = metadata.artist,
+                                    photoUrl = metadata.imageUrl ?: "",
+                                    bio = null,
+                                    country = null
+                                )
+                            )
+                        )
+                        playbackRepository.saveLastPlayedTrack(track)
+                        lastSavedTrackId = trackId
+                    }
 
                     favoriteRepository.isFavorite(trackId, albumIdVal)
                         .onEach { isFav ->
@@ -179,13 +200,29 @@ class PlayerViewModel(
                 id = id,
                 albumId = albumIdVal,
                 surahNumber = metadata?.surahId ?: 1,
-                surahNameArabic = metadata?.title ?: "",
-                surahNameEnglish = metadata?.artist ?: "",
+                title = metadata?.title ?: "",
                 audioUrl = audioUrl,
                 durationMs = state.durationMs,
                 hasVerseTiming = false,
                 verseTimings = null,
-                album = null
+                album = dev.sayed.uns.entity.RecitationAlbum(
+                    id = albumIdVal,
+                    reciterId = "",
+                    riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                    titleArabic = metadata?.albumName ?: (metadata?.title ?: ""),
+                    titleEnglish = "",
+                    coverImageUrl = metadata?.imageUrl ?: "",
+                    surahsCount = 114,
+                    type = "",
+                    serverApiId = null,
+                    reciter = dev.sayed.uns.entity.Reciter(
+                        id = "",
+                        name = metadata?.artist ?: "",
+                        photoUrl = metadata?.imageUrl ?: "",
+                        bio = null,
+                        country = null
+                    )
+                )
             )
             if (screenState.value.isFavorite) {
                 favoriteRepository.removeFromFavorites(id, albumIdVal)

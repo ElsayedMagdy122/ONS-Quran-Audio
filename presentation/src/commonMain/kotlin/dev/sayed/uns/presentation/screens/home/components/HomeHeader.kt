@@ -8,20 +8,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.app_welcome_title
 import uns.presentation.generated.resources.uns_app_icon
+import uns.presentation.generated.resources.welcome_greeting
 
 @Composable
 fun HomeHeader(
     modifier: Modifier = Modifier,
-    welcomeText: String = "Welcome",
-    userName: String = "Mustafa Ahmed"
+    welcomeText: String = stringResource(Res.string.welcome_greeting),
+    titleText: String = stringResource(Res.string.app_welcome_title)
 ) {
     Row(
         modifier = modifier
@@ -52,7 +55,7 @@ fun HomeHeader(
                     color = Theme.color.surfaces.onSurfaceVariant
                 )
                 Text(
-                    text = userName,
+                    text = titleText,
                     style = Theme.textStyle.display.largeBold18,
                     color = Theme.color.surfaces.onSurface
                 )

@@ -6,5 +6,5 @@ import kotlinx.coroutines.flow.Flow
 interface PlaybackRepository {
     fun getLastPlayedTrack(): Flow<SurahTrack?>
     fun getRecentlyPlayedTracks(): Flow<List<SurahTrack>>
-    suspend fun saveLastPlayedTrack(track: SurahTrack, positionMs: Long = 0L)
+    suspend fun saveLastPlayedTrack(track: SurahTrack)
 }
