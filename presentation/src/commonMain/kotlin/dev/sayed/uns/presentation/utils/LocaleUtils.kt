@@ -1,3 +1,6 @@
 package dev.sayed.uns.presentation.utils
 
-expect fun setAppLocale(languageCode: String)
+import androidx.compose.runtime.Composable
+
+@Composable
+expect fun UpdateLocale(languageCode: String)
