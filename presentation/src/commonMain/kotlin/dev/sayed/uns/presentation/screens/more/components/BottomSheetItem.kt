@@ -18,7 +18,8 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.check_tick
+import uns.presentation.generated.resources.ic_check_circle
+
 
 @Composable
 fun BottomSheetItem(
@@ -76,7 +77,7 @@ fun BottomSheetItem(
         Spacer(Modifier.weight(1f))
         if (isSelected) {
             Icon(
-                painter = painterResource(Res.drawable.check_tick),
+                painter = painterResource(Res.drawable.ic_check_circle),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = Theme.color.brand.primary
