@@ -3,7 +3,7 @@ package dev.sayed.uns.presentation.utils
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import org.jetbrains.compose.InternalComposeUiApi
+import androidx.compose.ui.InternalComposeUiApi
 import platform.Foundation.NSLocale
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.preferredLanguages
