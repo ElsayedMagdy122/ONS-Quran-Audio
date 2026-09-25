@@ -99,15 +99,13 @@ fun BottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .pointerInput(Unit) {
-                                detectVerticalDragGestures { _, dragAmount ->
-                                    val displacement = with(density) { dragAmount.toDp().value }
-                                    val canBottomSheetExpand = bottomSheetHeightDp - contentHeight < 40
-                                    if (displacement < 0 && !canBottomSheetExpand) return@detectVerticalDragGestures
-                                    bottomSheetHeightDp = minOf(
-                                        maxHeightDp, bottomSheetHeightDp - displacement
-                                    )
-                                    if (bottomSheetHeightDp < 150) onDismiss()
-                                }
+                                detectVerticalDragGestures(
+                                    onVerticalDrag = { _, dragAmount ->
+                                        if (dragAmount > 10f) {
+                                            onDismiss()
+                                        }
+                                    }
+                                )
                             }, contentAlignment = Alignment.Center
                     ) {
                         Box(

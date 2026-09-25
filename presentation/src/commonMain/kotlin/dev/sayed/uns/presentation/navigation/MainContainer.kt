@@ -1,12 +1,12 @@
 package dev.sayed.uns.presentation.navigation
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -48,6 +48,7 @@ fun MainContainer(
 ) {
     val bottomNavController = rememberNavController()
     val playerState by playerViewModel.playerState.collectAsState()
+    var isMoreBottomSheetOpen by remember { mutableStateOf(false) }
 
     val navItems = listOf(
         Route.Home,
@@ -84,12 +85,16 @@ fun MainContainer(
 
     val isBottomBarVisible = navItems.any { route ->
         currentDestination?.hasRoute(route::class) == true
-    }
+    } && !isMoreBottomSheetOpen
 
     Scaffold(
         fullScreen = true,
         bottomBar = {
-            if (isBottomBarVisible) {
+            AnimatedVisibility(
+                visible = isBottomBarVisible,
+                enter = slideInVertically(animationSpec = tween(300)) { it } + fadeIn(animationSpec = tween(300)),
+                exit = slideOutVertically(animationSpec = tween(300)) { it } + fadeOut(animationSpec = tween(300))
+            ) {
                 BottomNavigation {
                     bottomItems.forEachIndexed { index, item ->
                         val route = navItems[index]
@@ -133,7 +138,12 @@ fun MainContainer(
                 composable<Route.Home> { HomeScreen(bottomNavController) }
                 composable<Route.Search> { SearchScreen(bottomNavController) }
                 composable<Route.Library> { LibraryScreen(bottomNavController) }
-                composable<Route.More> { MoreScreen(bottomNavController) }
+                composable<Route.More> { 
+                    MoreScreen(
+                        navController = bottomNavController,
+                        onBottomSheetOpenChange = { isOpen -> isMoreBottomSheetOpen = isOpen }
+                    ) 
+                }
                 composable<Route.ReciterDetail> {
                     dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(bottomNavController)
                 }

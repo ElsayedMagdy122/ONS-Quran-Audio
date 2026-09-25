@@ -27,9 +27,15 @@ import uns.presentation.generated.resources.*
 @Composable
 fun MoreScreen(
     navController: NavController,
+    onBottomSheetOpenChange: ((Boolean) -> Unit)? = null,
     viewModel: MoreViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
+
+    val isBottomSheetOpen = state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen
+    LaunchedEffect(isBottomSheetOpen) {
+        onBottomSheetOpenChange?.invoke(isBottomSheetOpen)
+    }
 
     MoreScreenContent(
         state = state,
