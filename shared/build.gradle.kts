@@ -39,6 +39,8 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":presentation"))
             implementation(project(":data"))
+            implementation(project(":domain"))
+            implementation(project(":designSystem"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
