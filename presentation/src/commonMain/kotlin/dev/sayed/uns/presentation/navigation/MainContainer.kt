@@ -1,7 +1,5 @@
 package dev.sayed.uns.presentation.navigation
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,11 +23,16 @@ import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.presentation.screens.home.HomeScreen
 import dev.sayed.uns.presentation.screens.library.LibraryScreen
 import dev.sayed.uns.presentation.screens.more.MoreScreen
+import dev.sayed.uns.presentation.screens.more.MoreViewModel
+import dev.sayed.uns.presentation.screens.more.components.LanguageSelectionBottomSheet
+import dev.sayed.uns.presentation.screens.more.components.ThemeSelectionBottomSheet
 import dev.sayed.uns.presentation.screens.player.PlayerViewModel
 import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.presentation.screens.search.SearchScreen
+import dev.sayed.uns.repository.SettingsRepository
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.compose.koinInject
 import uns.designsystem.generated.resources.Res
 import uns.designsystem.generated.resources.ic_home_not_selected
 import uns.designsystem.generated.resources.ic_home_selected
@@ -44,11 +47,14 @@ import uns.designsystem.generated.resources.ic_search_selected
 fun MainContainer(
     rootNavController: NavHostController,
     audioPlayer: AudioPlayer,
-    playerViewModel: PlayerViewModel = koinViewModel()
+    playerViewModel: PlayerViewModel = koinViewModel(),
+    moreViewModel: MoreViewModel = koinViewModel()
 ) {
     val bottomNavController = rememberNavController()
     val playerState by playerViewModel.playerState.collectAsState()
-    var isMoreBottomSheetOpen by remember { mutableStateOf(false) }
+    val moreState by moreViewModel.screenState.collectAsState()
+    val settingsRepository: SettingsRepository = koinInject()
+    val langCode by settingsRepository.languageFlow.collectAsState(initial = "ar")
 
     val navItems = listOf(
         Route.Home,
@@ -85,16 +91,13 @@ fun MainContainer(
 
     val isBottomBarVisible = navItems.any { route ->
         currentDestination?.hasRoute(route::class) == true
-    } && !isMoreBottomSheetOpen
+    }
 
-    Scaffold(
-        fullScreen = true,
-        bottomBar = {
-            AnimatedVisibility(
-                visible = isBottomBarVisible,
-                enter = slideInVertically(animationSpec = tween(300)) { it } + fadeIn(animationSpec = tween(300)),
-                exit = slideOutVertically(animationSpec = tween(300)) { it } + fadeOut(animationSpec = tween(300))
-            ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            fullScreen = true,
+            isBottomBarVisible = isBottomBarVisible,
+            bottomBar = {
                 BottomNavigation {
                     bottomItems.forEachIndexed { index, item ->
                         val route = navItems[index]
@@ -118,62 +121,78 @@ fun MainContainer(
                     }
                 }
             }
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Theme.color.surfaces.surface)
-                .padding(paddingValues)
-        ) {
-            val isPlayerVisible = playerState.currentTrack != null
+        ) { paddingValues ->
+            key(langCode) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Theme.color.surfaces.surface)
+                        .padding(paddingValues)
+                ) {
+                    val isPlayerVisible = playerState.currentTrack != null
 
-            NavHost(
-                navController = bottomNavController,
-                startDestination = Route.Home,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = if (isPlayerVisible) 80.dp else 0.dp)
-            ) {
-                composable<Route.Home> { HomeScreen(bottomNavController) }
-                composable<Route.Search> { SearchScreen(bottomNavController) }
-                composable<Route.Library> { LibraryScreen(bottomNavController) }
-                composable<Route.More> { 
-                    MoreScreen(
+                    NavHost(
                         navController = bottomNavController,
-                        onBottomSheetOpenChange = { isOpen -> isMoreBottomSheetOpen = isOpen }
-                    ) 
-                }
-                composable<Route.ReciterDetail> {
-                    dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(bottomNavController)
-                }
-                composable<Route.AlbumDetail> {
-                    dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(bottomNavController)
-                }
-                composable<Route.PlaylistDetail> {
-                    dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(bottomNavController)
-                }
-            }
-
-            if (isPlayerVisible) {
-                MiniPlayer(
-                    state = playerState,
-                    isFavorite = false,
-                    onFavoriteClick = {},
-                    onPlayPause = {
-                        if (playerState.status == AudioPlayerStatus.PLAYING) {
-                            audioPlayer.pause()
-                        } else {
-                            audioPlayer.resume()
+                        startDestination = Route.Home,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = if (isPlayerVisible) 80.dp else 0.dp)
+                    ) {
+                        composable<Route.Home> { HomeScreen(bottomNavController) }
+                        composable<Route.Search> { SearchScreen(bottomNavController) }
+                        composable<Route.Library> { LibraryScreen(bottomNavController) }
+                        composable<Route.More> { 
+                            MoreScreen(
+                                navController = bottomNavController,
+                                viewModel = moreViewModel
+                            ) 
                         }
-                    },
-                    onClick = {
-                        rootNavController.navigate(Route.Player)
-                    },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
+                        composable<Route.ReciterDetail> {
+                            dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(bottomNavController)
+                        }
+                        composable<Route.AlbumDetail> {
+                            dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(bottomNavController)
+                        }
+                        composable<Route.PlaylistDetail> {
+                            dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(bottomNavController)
+                        }
+                    }
+
+                    if (isPlayerVisible) {
+                        MiniPlayer(
+                            state = playerState,
+                            isFavorite = false,
+                            onFavoriteClick = {},
+                            onPlayPause = {
+                                if (playerState.status == AudioPlayerStatus.PLAYING) {
+                                    audioPlayer.pause()
+                                } else {
+                                    audioPlayer.resume()
+                                }
+                            },
+                            onClick = {
+                                rootNavController.navigate(Route.Player)
+                            },
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                        )
+                    }
+                }
             }
         }
+
+        // Root-level Modal Bottom Sheet Overlays
+        ThemeSelectionBottomSheet(
+            theme = moreState.currentTheme,
+            isThemeBottomSheetOpen = moreState.isThemeBottomSheetOpen,
+            onConfirmClicked = { moreViewModel.onThemeBottomSheetConfirm(it) },
+            onDismiss = { moreViewModel.onThemeBottomSheetDismiss() }
+        )
+        LanguageSelectionBottomSheet(
+            currentLanguage = moreState.currentLanguage,
+            isBottomSheetOpen = moreState.isLanguageBottomSheetOpen,
+            onConfirmClicked = { moreViewModel.onLanguageBottomSheetConfirm(it) },
+            onDismiss = { moreViewModel.onLanguageBottomSheetDismiss() }
+        )
     }
 }
 

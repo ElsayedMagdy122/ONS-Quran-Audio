@@ -1,27 +1,17 @@
 package dev.sayed.uns.designsystem.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import dev.sayed.uns.designsystem.theme.Theme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,101 +24,31 @@ fun BottomSheet(
     scrimColor: Color = Theme.color.surfaces.onSurfaceAt4,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val density = LocalDensity.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        val maxHeightDp = maxHeight.value
-        var bottomSheetHeightDp by remember { mutableFloatStateOf(maxHeightDp * 0.95f) }
-        var contentHeight by remember { mutableFloatStateOf(maxHeightDp - 40) }
-        val animatedScrimColor by animateColorAsState(
-            targetValue = if (isVisible) scrimColor else Color.Transparent,
-            animationSpec = tween(500)
-        )
-
-        BackHandler(enabled = isVisible, onBack = onDismiss)
-
-        LaunchedEffect(isVisible) {
-            if (isVisible) {
-                delay(50)
-                bottomSheetHeightDp = minOf(contentHeight + 40, maxHeightDp)
-            } else {
-                delay(500)
-                bottomSheetHeightDp = maxHeightDp
-                contentHeight = maxHeightDp - 40
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(
-                    other = if (isVisible) Modifier
-                        .background(animatedScrimColor)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                            onClick = onDismiss
-                        )
-                    else Modifier
-                )
-        ) {
-            AnimatedVisibility(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                visible = isVisible,
-                enter = slideInVertically(
-                    animationSpec = tween(
-                        durationMillis = 500, delayMillis = 100
-                    ), initialOffsetY = { it }),
-                exit = slideOutVertically(animationSpec = tween(500), targetOffsetY = { 2 * it }),
-            ) {
-                Column(
-                    modifier = modifier
+    if (isVisible) {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState,
+            containerColor = containerColor,
+            scrimColor = scrimColor,
+            modifier = modifier,
+            dragHandle = {
+                Box(
+                    modifier = Modifier
                         .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .height(bottomSheetHeightDp.dp)
-                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                        .background(containerColor)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                            onClick = { }),
+                        .padding(top = 12.dp, bottom = 16.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .pointerInput(Unit) {
-                                detectVerticalDragGestures(
-                                    onVerticalDrag = { _, dragAmount ->
-                                        if (dragAmount > 10f) {
-                                            onDismiss()
-                                        }
-                                    }
-                                )
-                            }, contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 12.dp, bottom = 16.dp)
-                                .size(36.dp, 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    color = Theme.color.surfaces.surfaceVariant
-                                )
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentSize()
-                            .onGloballyPositioned {
-                                contentHeight = with(density) { it.size.height.toDp().value }
-                            },
-                        content = content
+                            .size(36.dp, 4.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Theme.color.surfaces.surfaceVariant)
                     )
                 }
-            }
-        }
+            },
+            content = content
+        )
     }
 }

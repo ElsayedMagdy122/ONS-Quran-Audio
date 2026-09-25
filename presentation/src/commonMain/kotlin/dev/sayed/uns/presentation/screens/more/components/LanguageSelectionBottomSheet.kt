@@ -1,16 +1,11 @@
 package dev.sayed.uns.presentation.screens.more.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -29,50 +24,46 @@ fun LanguageSelectionBottomSheet(
     val languages = AppLanguage.entries
     var selectedLanguage by remember(currentLanguage) { mutableStateOf(currentLanguage) }
 
-    if (isBottomSheetOpen) {
-        Box(
+    BottomSheet(
+        isVisible = isBottomSheetOpen,
+        onDismiss = onDismiss
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.5f))
-                .clickable { onDismiss() },
-            contentAlignment = Alignment.BottomCenter
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
         ) {
-            Column(
+            Text(
+                text = stringResource(Res.string.choose_language),
+                style = Theme.textStyle.body.mediumMedium14,
+                color = Theme.color.surfaces.onSurface,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
+                    .padding(bottom = 16.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(Theme.color.surfaces.surface)
-                    .padding(24.dp)
-                    .clickable(enabled = false) {}
-            ) {
-                Text(
-                    text = stringResource(Res.string.choose_language),
-                    style = Theme.textStyle.body.mediumMedium14,
-                    color = Theme.color.surfaces.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(bottom = 16.dp)
-                        .fillMaxWidth()
-                )
+            )
 
-                languages.forEach { language ->
-                    val langName = if (language == AppLanguage.ARABIC) stringResource(Res.string.arabic) else stringResource(Res.string.english)
-                    BottomSheetItem(
-                        isSelected = selectedLanguage == language,
-                        text = langName,
-                        onClick = { selectedLanguage = language },
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
+            languages.forEach { language ->
+                val langName = when (language) {
+                    AppLanguage.ARABIC -> "العربية"
+                    AppLanguage.ENGLISH -> "English"
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Button(
-                    text = stringResource(Res.string.confirm),
-                    onClick = { onConfirmClicked(selectedLanguage) },
-                    modifier = Modifier.fillMaxWidth()
+                BottomSheetItem(
+                    isSelected = selectedLanguage == language,
+                    text = langName,
+                    onClick = { selectedLanguage = language },
+                    modifier = Modifier.padding(bottom = 12.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                text = stringResource(Res.string.confirm),
+                onClick = { onConfirmClicked(selectedLanguage) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
