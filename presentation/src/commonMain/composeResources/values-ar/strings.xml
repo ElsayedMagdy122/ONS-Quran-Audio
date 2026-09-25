@@ -8,4 +8,17 @@
     <string name="retry">حاول مجدداً</string>
     <string name="welcome_greeting">السلام عليكم ورحمة الله وبركاته</string>
     <string name="app_welcome_title">أهلاً بك في أنس - رفيقك مع القرآن الكريم</string>
+    <string name="theme">المظهر</string>
+    <string name="language">اللغة</string>
+    <string name="app_version">إصدار التطبيق</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="dark_mode">داكن</string>
+    <string name="light_mode">فاتح</string>
+    <string name="system_mode">حسب النظام</string>
+    <string name="choose_theme">اختر المظهر</string>
+    <string name="choose_language">اختر اللغة</string>
+    <string name="confirm">تأكيد</string>
+    <string name="profile_image">صورة الملف الشخصي</string>
+    <string name="english">English</string>
+    <string name="arabic">العربية</string>
 </resources>
