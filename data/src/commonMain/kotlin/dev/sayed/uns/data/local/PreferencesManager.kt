@@ -13,11 +13,17 @@ class PreferencesManager(
 ) {
     private object PreferencesKeys {
         val LANGUAGE_KEY = stringPreferencesKey("app_language")
+        val THEME_KEY = stringPreferencesKey("app_theme")
     }
 
     val languageFlow: Flow<String> = dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.LANGUAGE_KEY] ?: "ar"
+        }
+
+    val themeFlow: Flow<String> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.THEME_KEY] ?: "system"
         }
 
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
@@ -27,6 +33,12 @@ class PreferencesManager(
     suspend fun setLanguage(language: String) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.LANGUAGE_KEY] = language
+        }
+    }
+
+    suspend fun setTheme(theme: String) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.THEME_KEY] = theme
         }
     }
 }

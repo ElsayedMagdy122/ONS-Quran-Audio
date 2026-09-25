@@ -8,4 +8,17 @@
     <string name="retry">Retry</string>
     <string name="welcome_greeting">Assalamu Alaikum</string>
     <string name="app_welcome_title">Welcome to Uns - Your Quran Companion</string>
+    <string name="theme">Theme</string>
+    <string name="language">Language</string>
+    <string name="app_version">App Version</string>
+    <string name="logout">Logout</string>
+    <string name="dark_mode">Dark</string>
+    <string name="light_mode">Light</string>
+    <string name="system_mode">System Default</string>
+    <string name="choose_theme">Choose Theme</string>
+    <string name="choose_language">Choose Language</string>
+    <string name="confirm">Confirm</string>
+    <string name="profile_image">Profile Image</string>
+    <string name="english">English</string>
+    <string name="arabic">Arabic</string>
 </resources>

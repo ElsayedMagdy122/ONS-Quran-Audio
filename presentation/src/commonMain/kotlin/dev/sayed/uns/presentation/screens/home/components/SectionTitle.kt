@@ -12,6 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import dev.sayed.uns.designsystem.theme.Theme
@@ -31,6 +34,8 @@ fun SectionTitle(
     trailingIconTint: Color = Theme.color.surfaces.onSurfaceVariant,
     onTrailingClick: (() -> Unit)? = null
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -73,7 +78,13 @@ fun SectionTitle(
                 }
                 if (trailingIcon != null) {
                     Icon(
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier
+                            .padding(start = 4.dp)
+                            .graphicsLayer {
+                                if (layoutDirection == LayoutDirection.Rtl) {
+                                    scaleX = -1f
+                                }
+                            },
                         painter = painterResource(trailingIcon),
                         contentDescription = null,
                         tint = trailingIconTint

@@ -1,0 +1,40 @@
+package dev.sayed.uns.presentation.screens.more.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.theme.Theme
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_quran_24
+import uns.presentation.generated.resources.profile_image
+
+@Composable
+fun MoreHeaderSection(
+    name: String,
+    username: String,
+    isDark: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Image(
+        painter = painterResource(Res.drawable.ic_quran_24),
+        contentDescription = stringResource(Res.string.profile_image),
+        modifier = modifier
+            .padding(bottom = 8.dp)
+            .size(100.dp)
+            .clip(CircleShape)
+    )
+    Text(
+        text = name.takeIf { it.isNotBlank() } ?: username,
+        style = Theme.textStyle.title.mediumMedium14,
+        color = Theme.color.surfaces.onSurface,
+        modifier = Modifier.padding(bottom = 24.dp)
+    )
+}
