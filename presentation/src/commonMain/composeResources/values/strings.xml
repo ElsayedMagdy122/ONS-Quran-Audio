@@ -8,6 +8,10 @@
     <string name="retry">Retry</string>
     <string name="welcome_greeting">Assalamu Alaikum</string>
     <string name="app_welcome_title">Welcome to Uns - Your Quran Companion</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_more">More</string>
     <string name="theme">Theme</string>
     <string name="language">Language</string>
     <string name="app_version">App Version</string>

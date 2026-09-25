@@ -31,6 +31,7 @@ import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.presentation.screens.search.SearchScreen
 import dev.sayed.uns.repository.SettingsRepository
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.compose.koinInject
 import uns.designsystem.generated.resources.Res
@@ -42,6 +43,7 @@ import uns.designsystem.generated.resources.ic_more_not_selected
 import uns.designsystem.generated.resources.ic_more_selected
 import uns.designsystem.generated.resources.ic_search_not_selected
 import uns.designsystem.generated.resources.ic_search_selected
+import uns.presentation.generated.resources.*
 
 @Composable
 fun MainContainer(
@@ -65,22 +67,22 @@ fun MainContainer(
 
     val bottomItems = listOf(
         NavItem(
-            title = "Home",
+            title = stringResource(uns.presentation.generated.resources.Res.string.nav_home),
             selectedIcon = Res.drawable.ic_home_selected,
             unselectedIcon = Res.drawable.ic_home_not_selected
         ),
         NavItem(
-            title = "Search",
+            title = stringResource(uns.presentation.generated.resources.Res.string.nav_search),
             selectedIcon = Res.drawable.ic_search_selected,
             unselectedIcon = Res.drawable.ic_search_not_selected
         ),
         NavItem(
-            title = "Library",
+            title = stringResource(uns.presentation.generated.resources.Res.string.nav_library),
             selectedIcon = Res.drawable.ic_library_selected,
             unselectedIcon = Res.drawable.ic_library_not_selected
         ),
         NavItem(
-            title = "More",
+            title = stringResource(uns.presentation.generated.resources.Res.string.nav_more),
             selectedIcon = Res.drawable.ic_more_selected,
             unselectedIcon = Res.drawable.ic_more_not_selected
         )
