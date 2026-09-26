@@ -20,7 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
@@ -36,11 +39,15 @@ import uns.designsystem.generated.resources.ic_search_selected
 fun AppBar(
     modifier: Modifier = Modifier,
     title: String? = null,
+    titleContent: (@Composable () -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     backIcon: DrawableResource = Res.drawable.ic_back_arrow,
     contentColor: Color = Theme.color.surfaces.onSurface,
     actions: @Composable (RowScope.() -> Unit)? = null
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+    val isRtl = layoutDirection == LayoutDirection.Rtl
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -54,6 +61,11 @@ fun AppBar(
                 modifier = Modifier
                     .size(24.dp)
                     .align(Alignment.CenterStart)
+                    .graphicsLayer {
+                        if (isRtl) {
+                            scaleX = -1f
+                        }
+                    }
                     .clickable(
                         onClick = onBackClick,
                         interactionSource = remember { MutableInteractionSource() },
@@ -65,7 +77,11 @@ fun AppBar(
             )
         }
 
-        if (title != null) {
+        if (titleContent != null) {
+            Box(modifier = Modifier.align(Alignment.Center)) {
+                titleContent()
+            }
+        } else if (title != null) {
             Text(
                 modifier = Modifier.align(Alignment.Center),
                 text = title,

@@ -136,11 +136,7 @@ class PlayerViewModel(
 
     override fun onRepeatClick() {
         val currentMode = audioPlayer.playerState.value.repeatMode
-        val nextMode = when (currentMode) {
-            RepeatMode.OFF -> RepeatMode.ALL
-            RepeatMode.ALL -> RepeatMode.ONE
-            RepeatMode.ONE -> RepeatMode.OFF
-        }
+        val nextMode = if (currentMode == RepeatMode.OFF) RepeatMode.ONE else RepeatMode.OFF
         audioPlayer.setRepeatMode(nextMode)
     }
 
