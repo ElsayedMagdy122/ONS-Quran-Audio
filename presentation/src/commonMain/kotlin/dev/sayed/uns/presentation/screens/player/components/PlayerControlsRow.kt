@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.theme.Theme
@@ -34,6 +37,9 @@ fun PlayerControlsRow(
     onShuffleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+    val isRtl = layoutDirection == LayoutDirection.Rtl
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -54,7 +60,14 @@ fun PlayerControlsRow(
             painter = painterResource(Res.drawable.ic_previous_24),
             contentDescription = "Previous",
             tint = Theme.color.surfaces.onSurfaceContainer,
-            modifier = Modifier.size(24.dp).clickable { onPreviousClick() }
+            modifier = Modifier
+                .size(24.dp)
+                .graphicsLayer {
+                    if (isRtl) {
+                        scaleX = -1f
+                    }
+                }
+                .clickable { onPreviousClick() }
         )
 
         PlayerPlayPauseButton(
@@ -66,7 +79,14 @@ fun PlayerControlsRow(
             painter = painterResource(Res.drawable.ic_next_24),
             contentDescription = "Next",
             tint = Theme.color.surfaces.onSurfaceContainer,
-            modifier = Modifier.size(24.dp).clickable { onNextClick() }
+            modifier = Modifier
+                .size(24.dp)
+                .graphicsLayer {
+                    if (isRtl) {
+                        scaleX = -1f
+                    }
+                }
+                .clickable { onNextClick() }
         )
         Icon(
             painter = painterResource(Res.drawable.ic_shuffle_24),
