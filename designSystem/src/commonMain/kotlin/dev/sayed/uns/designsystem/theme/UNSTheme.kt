@@ -19,10 +19,7 @@ fun UNSTheme(
     content: @Composable () -> Unit
 ) {
     val theme = if (isDarkTheme) darkThemeColors else lightThemeColors
-    val quranFontFamily = FontFamily(org.jetbrains.compose.resources.Font(uns.designsystem.generated.resources.Res.font.hafs))
-    val typography = defaultTextStyle.copy(
-        quran = defaultTextStyle.quran.copy(fontFamily = quranFontFamily)
-    )
+    val typography = defaultTextStyle
 
     CompositionLocalProvider(
         LocalUNSColors provides theme,

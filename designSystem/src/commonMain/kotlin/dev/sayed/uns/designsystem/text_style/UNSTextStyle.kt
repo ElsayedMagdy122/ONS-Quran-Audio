@@ -48,4 +48,4 @@ data class UNSTextStyle(
     val quran: TextStyle = TextStyle.Default
 )
 
-val LocalUNSTextStyle = staticCompositionLocalOf { defaultTextStyle }
+val LocalUNSTextStyle =  staticCompositionLocalOf<UNSTextStyle> { error("No Typography provided") }
