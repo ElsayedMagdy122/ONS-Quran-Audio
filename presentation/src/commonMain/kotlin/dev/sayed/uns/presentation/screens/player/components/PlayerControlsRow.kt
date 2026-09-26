@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,50 +49,62 @@ fun PlayerControlsRow(
         val shuffleTint =
             if (shuffleEnabled) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer
 
-        Icon(
-            painter = painterResource(Res.drawable.ic_repeat_24),
-            contentDescription = "Repeat",
-            tint = repeatTint,
-            modifier = Modifier.size(24.dp).clickable { onRepeatClick() }
-        )
-        Icon(
-            painter = painterResource(Res.drawable.ic_previous_24),
-            contentDescription = "Previous",
-            tint = Theme.color.surfaces.onSurfaceContainer,
-            modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    if (isRtl) {
-                        scaleX = -1f
-                    }
-                }
-                .clickable { onPreviousClick() }
-        )
+        val repeatIcon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_repeat_24),
+                contentDescription = "Repeat",
+                tint = repeatTint,
+                modifier = Modifier.size(24.dp).clickable { onRepeatClick() }
+            )
+        }
 
-        PlayerPlayPauseButton(
-            isPlaying = status == AudioPlayerStatus.PLAYING,
-            onClick = onPlayPauseClick
-        )
+        val previousIcon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_previous_24),
+                contentDescription = "Previous",
+                tint = Theme.color.surfaces.onSurfaceContainer,
+                modifier = Modifier.size(24.dp).clickable { onPreviousClick() }
+            )
+        }
 
-        Icon(
-            painter = painterResource(Res.drawable.ic_next_24),
-            contentDescription = "Next",
-            tint = Theme.color.surfaces.onSurfaceContainer,
-            modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    if (isRtl) {
-                        scaleX = -1f
-                    }
-                }
-                .clickable { onNextClick() }
-        )
-        Icon(
-            painter = painterResource(Res.drawable.ic_shuffle_24),
-            contentDescription = "Shuffle",
-            tint = shuffleTint,
-            modifier = Modifier.size(24.dp).clickable { onShuffleClick() }
-        )
+        val playPauseButton = @Composable {
+            PlayerPlayPauseButton(
+                isPlaying = status == AudioPlayerStatus.PLAYING,
+                onClick = onPlayPauseClick
+            )
+        }
+
+        val nextIcon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_next_24),
+                contentDescription = "Next",
+                tint = Theme.color.surfaces.onSurfaceContainer,
+                modifier = Modifier.size(24.dp).clickable { onNextClick() }
+            )
+        }
+
+        val shuffleIcon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_shuffle_24),
+                contentDescription = "Shuffle",
+                tint = shuffleTint,
+                modifier = Modifier.size(24.dp).clickable { onShuffleClick() }
+            )
+        }
+
+        if (isRtl) {
+            shuffleIcon()
+            nextIcon()
+            playPauseButton()
+            previousIcon()
+            repeatIcon()
+        } else {
+            repeatIcon()
+            previousIcon()
+            playPauseButton()
+            nextIcon()
+            shuffleIcon()
+        }
     }
 }
 

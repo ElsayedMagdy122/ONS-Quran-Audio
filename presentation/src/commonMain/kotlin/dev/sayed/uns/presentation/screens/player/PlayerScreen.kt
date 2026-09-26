@@ -155,7 +155,7 @@ fun PlayerScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 16.dp)
             ) {
                 val screenHeight = maxHeight
                 val isSmallScreen = screenHeight < 650.dp
@@ -179,7 +179,7 @@ fun PlayerScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        PlayerDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
+                     //   PlayerDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
 
                         PlayerTopBar(
                             title = currentTrack.title,
