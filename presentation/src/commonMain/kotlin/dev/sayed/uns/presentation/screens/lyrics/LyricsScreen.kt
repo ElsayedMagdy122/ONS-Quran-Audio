@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -33,8 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,10 +52,9 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerProgressBar
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.hafs
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
-import uns.presentation.generated.resources.ic_play
+import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
 fun LyricsScreen(
@@ -66,7 +62,6 @@ fun LyricsScreen(
     audioPlayer: AudioPlayer,
     viewModel: LyricsViewModel = koinViewModel()
 ) {
-    val hafsFontFamily = FontFamily(org.jetbrains.compose.resources.Font(Res.font.hafs))
     val state by viewModel.screenState.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
 
@@ -93,12 +88,11 @@ fun LyricsScreen(
 
     Scaffold(
         fullScreen = true,
-        backgroundColor = Color.Transparent
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Blurred Background
             Image(
-                model = metadata?.imageUrl ,
+                model = metadata?.imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -124,12 +118,12 @@ fun LyricsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
+                    .statusBarsPadding(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Top AppBar using Design System Component
                 AppBar(
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     onBackClick = { navController.popBackStack() },
                     title = metadata?.title ?: "Lyrics",
                     contentColor = Theme.color.surfaces.onSurface
@@ -167,7 +161,7 @@ fun LyricsScreen(
                             state = lazyListState,
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
-                            contentPadding = PaddingValues(top = 16.dp, bottom = 40.dp)
+                            contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
                         ) {
                             itemsIndexed(currentSurah.verses) { _, verse ->
                                 val isActive = verse.verseNumber == activeVerseNumber
@@ -190,33 +184,14 @@ fun LyricsScreen(
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (isActive) {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.ic_play),
-                                            contentDescription = null,
-                                            tint = Theme.color.brand.primary,
-                                            modifier = Modifier
-                                                .padding(end = 8.dp)
-                                                .size(16.dp)
-                                                .align(Alignment.CenterVertically)
-                                        )
-                                    } else {
-                                        Spacer(modifier = Modifier.width(24.dp))
-                                    }
-
-                                    val cleanedText = remember(verse.text) {
-                                        verse.text.replace(Regex("\\(\\d+\\)"), "").trim()
-                                    }
-
+//
                                     Text(
-                                        text = cleanedText,
-                                        fontSize = if (isActive) 26.sp else 22.sp,
-                                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                                        text = verse.text,
+                                        style = if (isActive) Theme.textStyle.quran.copy(fontSize = 24.sp) else Theme.textStyle.quran,
                                         color = if (isActive) Theme.color.brand.primary else Theme.color.surfaces.onSurface.copy(
-                                            alpha = 0.35f
+                                            alpha = 0.38f
                                         ),
                                         textAlign = TextAlign.Right,
-                                        style = Theme.textStyle.quran.copy(fontFamily = hafsFontFamily),
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -241,12 +216,14 @@ fun LyricsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Image(
-                                model = metadata.imageUrl
-                                    ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                                model = metadata.imageUrl,
                                 contentDescription = null,
                                 modifier = Modifier
                                     .size(56.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(12.dp)),
+                                placeholder = painterResource(Res.drawable.uns_app_icon),
+                                fallback = painterResource(Res.drawable.uns_app_icon),
+                                error = painterResource(Res.drawable.uns_app_icon)
                             )
 
                             Spacer(modifier = Modifier.width(16.dp))
