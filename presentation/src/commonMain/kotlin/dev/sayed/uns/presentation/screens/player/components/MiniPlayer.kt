@@ -74,7 +74,7 @@ fun MiniPlayer(
                     .clip(RoundedCornerShape(8.dp)),
                 model = currentTrack.imageUrl.takeIf { it.isNotEmpty() },
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
                 error = painterResource(defaultImage),
                 placeholder = painterResource(defaultImage),
                 fallback = painterResource(defaultImage)
