@@ -2,48 +2,63 @@ package dev.sayed.uns.presentation.screens.lyrics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.Slider
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import dev.sayed.uns.designsystem.modifiers.smartBlur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.modifiers.smartBlur
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.presentation.utils.formatTime
+import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.presentation.screens.player.components.PlayerControlsRow
+import dev.sayed.uns.presentation.screens.player.components.PlayerProgressBar
 import org.jetbrains.compose.resources.painterResource
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.text.font.FontFamily
-import uns.presentation.generated.resources.ic_play
-import uns.presentation.generated.resources.hafs
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.hafs
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
-import dev.sayed.uns.presentation.screens.player.components.PlayerPlayPauseButton
+import uns.presentation.generated.resources.ic_play
 
 @Composable
 fun LyricsScreen(
@@ -54,7 +69,7 @@ fun LyricsScreen(
     val hafsFontFamily = FontFamily(org.jetbrains.compose.resources.Font(Res.font.hafs))
     val state by viewModel.screenState.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
-    
+
     val verseTimings = state.verseTimings
     val currentSurah = state.currentSurah
     val isSurahLoading = state.isSurahLoading
@@ -83,14 +98,14 @@ fun LyricsScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             // Blurred Background
             Image(
-                model = metadata?.imageUrl ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                model = metadata?.imageUrl ,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
                     .smartBlur(80.dp)
             )
-            
+
             // Dark overlay gradient using design system colors
             Box(
                 modifier = Modifier
@@ -113,36 +128,12 @@ fun LyricsScreen(
                     .navigationBarsPadding(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Toolbar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Theme.color.surfaces.onSurface,
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable { navController.popBackStack() }
-                    )
-                    Text(
-                        text = metadata?.title ?: "Lyrics",
-                        style = Theme.textStyle.title.largeBold16,
-                        color = Theme.color.surfaces.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More",
-                        tint = Theme.color.surfaces.onSurface,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+                // Top AppBar using Design System Component
+                AppBar(
+                    onBackClick = { navController.popBackStack() },
+                    title = metadata?.title ?: "Lyrics",
+                    contentColor = Theme.color.surfaces.onSurface
+                )
 
                 // Lyrics / Verses List
                 Box(
@@ -190,9 +181,9 @@ fun LyricsScreen(
                                             else Color.Transparent
                                         )
                                         .clickable {
-                                            val timing = verseTimings.find { it.verseNumber == verse.verseNumber }
+                                            val timing =
+                                                verseTimings.find { it.verseNumber == verse.verseNumber }
                                             if (timing != null) {
-                                                println("[LyricsScreenUI] Clicked verse: ${verse.verseNumber}, seeking to: ${timing.startTimeMs} ms")
                                                 audioPlayer.seekTo(timing.startTimeMs)
                                             }
                                         }
@@ -213,15 +204,17 @@ fun LyricsScreen(
                                         Spacer(modifier = Modifier.width(24.dp))
                                     }
 
-                                    val cleanedText = remember(verse.text) { 
-                                        verse.text.replace(Regex("\\(\\d+\\)"), "").trim() 
+                                    val cleanedText = remember(verse.text) {
+                                        verse.text.replace(Regex("\\(\\d+\\)"), "").trim()
                                     }
 
                                     Text(
                                         text = cleanedText,
                                         fontSize = if (isActive) 26.sp else 22.sp,
                                         fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (isActive) Theme.color.brand.primary else Theme.color.surfaces.onSurface.copy(alpha = 0.35f),
+                                        color = if (isActive) Theme.color.brand.primary else Theme.color.surfaces.onSurface.copy(
+                                            alpha = 0.35f
+                                        ),
                                         textAlign = TextAlign.Right,
                                         style = Theme.textStyle.quran.copy(fontFamily = hafsFontFamily),
                                         modifier = Modifier.weight(1f)
@@ -232,7 +225,7 @@ fun LyricsScreen(
                     }
                 }
 
-                // Integrated Compact Playback Controller panel at the bottom using design system colors
+                // Integrated Compact Playback Controller panel at the bottom using design system tokens
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -248,7 +241,8 @@ fun LyricsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Image(
-                                model = metadata.imageUrl ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
+                                model = metadata.imageUrl
+                                    ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg",
                                 contentDescription = null,
                                 modifier = Modifier
                                     .size(56.dp)
@@ -288,102 +282,43 @@ fun LyricsScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Progress Slider Custom Style matching thick track and tiny dot design
-                    val progress = if (playerState.durationMs > 0) playerState.currentPositionMs.toFloat() / playerState.durationMs else 0f
-                    var sliderPosition by remember(progress) { mutableStateOf(progress) }
+                    val progress =
+                        if (playerState.durationMs > 0) playerState.currentPositionMs.toFloat() / playerState.durationMs else 0f
 
-                    Slider(
-                        value = sliderPosition,
-                        onValueChange = { sliderPosition = it },
-                        onValueChangeFinished = {
-                            audioPlayer.seekTo((sliderPosition * playerState.durationMs).toLong())
+                    PlayerProgressBar(
+                        currentPositionMs = playerState.currentPositionMs,
+                        durationMs = playerState.durationMs,
+                        progress = progress,
+                        onProgressChange = { newProgress ->
+                            audioPlayer.seekTo((newProgress * playerState.durationMs).toLong())
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        track = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .background(Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.2f), RoundedCornerShape(3.dp))
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(sliderPosition)
-                                        .fillMaxHeight()
-                                        .background(Theme.color.brand.primary, RoundedCornerShape(3.dp))
-                                )
-                            }
-                        },
-                        thumb = {
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .background(Theme.color.brand.primary, CircleShape)
-                            )
-                        }
+                        modifier = Modifier.fillMaxWidth()
                     )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = formatTime(playerState.currentPositionMs),
-                            style = Theme.textStyle.body.mediumMedium12,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                        Text(
-                            text = formatTime(playerState.durationMs),
-                            style = Theme.textStyle.body.mediumMedium12,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Playback controls row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Repeat,
-                            contentDescription = "Repeat",
-                            tint = Theme.color.surfaces.onSurfaceContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Icon(
-                            imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = "Previous",
-                            tint = Theme.color.surfaces.onSurfaceContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        PlayerPlayPauseButton(
-                            isPlaying = playerState.status == AudioPlayerStatus.PLAYING,
-                            onClick = {
-                                if (playerState.status == AudioPlayerStatus.PLAYING) {
-                                    audioPlayer.pause()
-                                } else {
-                                    audioPlayer.resume()
-                                }
+                    // Reusing the official PlayerControlsRow matching the main Player Screen
+                    PlayerControlsRow(
+                        status = playerState.status,
+                        repeatMode = playerState.repeatMode,
+                        shuffleEnabled = playerState.shuffleEnabled,
+                        onRepeatClick = {
+                            audioPlayer.setRepeatMode(if (playerState.repeatMode == RepeatMode.OFF) RepeatMode.ALL else RepeatMode.OFF)
+                        },
+                        onPreviousClick = { audioPlayer.previous() },
+                        onPlayPauseClick = {
+                            if (playerState.status == AudioPlayerStatus.PLAYING) {
+                                audioPlayer.pause()
+                            } else {
+                                audioPlayer.resume()
                             }
-                        )
-
-                        Icon(
-                            imageVector = Icons.Default.SkipNext,
-                            contentDescription = "Next",
-                            tint = Theme.color.surfaces.onSurfaceContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Icon(
-                            imageVector = Icons.Default.Shuffle,
-                            contentDescription = "Shuffle",
-                            tint = Theme.color.surfaces.onSurfaceContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                        },
+                        onNextClick = { audioPlayer.next() },
+                        onShuffleClick = {
+                            audioPlayer.setShuffleEnabled(!playerState.shuffleEnabled)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
