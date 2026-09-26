@@ -1,5 +1,8 @@
 package dev.sayed.uns.presentation.screens.player.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,8 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,6 +37,15 @@ fun PlayerTrackInfo(
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(isFavorite) {
+        scale.snapTo(0.75f)
+        scale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        )
+    }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -63,6 +78,10 @@ fun PlayerTrackInfo(
             tint = if (isFavorite) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
             modifier = Modifier
                 .size(28.dp)
+                .graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
                 .clickable { onFavoriteClick() }
         )
     }
