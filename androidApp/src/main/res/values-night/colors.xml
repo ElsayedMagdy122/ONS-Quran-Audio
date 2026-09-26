@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme surface color matching design system darkThemeColors.surfaces.surface (0xFF080D24) -->
+    <color name="app_surface">#080D24</color>
+</resources>
