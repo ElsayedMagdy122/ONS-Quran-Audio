@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -74,7 +75,7 @@ fun BottomNavigation(
             )
             .background(color = Theme.color.surfaces.surface)
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 20.dp, vertical = 15.5.dp)
+            .height(74.dp)
             .fillMaxWidth()
             .selectableGroup(),
         verticalAlignment = Alignment.CenterVertically,
@@ -114,6 +115,7 @@ fun RowScope.BottomNavigationItem(
     Column(
         modifier = modifier
             .weight(1f)
+            .height(74.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -121,11 +123,11 @@ fun RowScope.BottomNavigationItem(
                 onClick = onClick
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(40.dp)
                 .drawBehind {
                     if (glowAlpha > 0f) {
                         drawCircle(

@@ -2,9 +2,15 @@ package dev.sayed.uns.presentation.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -32,8 +38,8 @@ import dev.sayed.uns.presentation.screens.search.SearchScreen
 import dev.sayed.uns.repository.SettingsRepository
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import uns.designsystem.generated.resources.Res
 import uns.designsystem.generated.resources.ic_home_not_selected
 import uns.designsystem.generated.resources.ic_home_selected
@@ -43,7 +49,10 @@ import uns.designsystem.generated.resources.ic_more_not_selected
 import uns.designsystem.generated.resources.ic_more_selected
 import uns.designsystem.generated.resources.ic_search_not_selected
 import uns.designsystem.generated.resources.ic_search_selected
-import uns.presentation.generated.resources.*
+import uns.presentation.generated.resources.nav_home
+import uns.presentation.generated.resources.nav_library
+import uns.presentation.generated.resources.nav_more
+import uns.presentation.generated.resources.nav_search
 
 @Composable
 fun MainContainer(
@@ -57,6 +66,8 @@ fun MainContainer(
     val moreState by moreViewModel.screenState.collectAsState()
     val settingsRepository: SettingsRepository = koinInject()
     val langCode by settingsRepository.languageFlow.collectAsState(initial = "ar")
+
+    val isPlayerVisible = playerState.currentTrack != null
 
     val navItems = listOf(
         Route.Home,
@@ -124,15 +135,13 @@ fun MainContainer(
                 }
             }
         ) { paddingValues ->
-            key(langCode) {
+            key(langCountKey(langCode)) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Theme.color.surfaces.surface)
                         .padding(paddingValues)
                 ) {
-                    val isPlayerVisible = playerState.currentTrack != null
-
                     NavHost(
                         navController = bottomNavController,
                         startDestination = Route.Home,
@@ -143,20 +152,26 @@ fun MainContainer(
                         composable<Route.Home> { HomeScreen(bottomNavController) }
                         composable<Route.Search> { SearchScreen(bottomNavController) }
                         composable<Route.Library> { LibraryScreen(bottomNavController) }
-                        composable<Route.More> { 
+                        composable<Route.More> {
                             MoreScreen(
                                 navController = bottomNavController,
                                 viewModel = moreViewModel
-                            ) 
+                            )
                         }
                         composable<Route.ReciterDetail> {
-                            dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(bottomNavController)
+                            dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(
+                                bottomNavController
+                            )
                         }
                         composable<Route.AlbumDetail> {
-                            dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(bottomNavController)
+                            dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(
+                                bottomNavController
+                            )
                         }
                         composable<Route.PlaylistDetail> {
-                            dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(bottomNavController)
+                            dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(
+                                bottomNavController
+                            )
                         }
                     }
 
@@ -175,7 +190,15 @@ fun MainContainer(
                             onClick = {
                                 rootNavController.navigate(Route.Player)
                             },
-                            modifier = Modifier.align(Alignment.BottomCenter)
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .then(
+                                    if (!isBottomBarVisible) Modifier.windowInsetsPadding(
+                                        WindowInsets.navigationBars
+                                    )
+                                    else Modifier
+                                )
+                                .padding(bottom = if (isBottomBarVisible) 0.dp else 16.dp)
                         )
                     }
                 }
@@ -197,6 +220,9 @@ fun MainContainer(
         )
     }
 }
+
+@Composable
+private fun langCountKey(lang: String): String = lang
 
 data class NavItem(
     val title: String,
