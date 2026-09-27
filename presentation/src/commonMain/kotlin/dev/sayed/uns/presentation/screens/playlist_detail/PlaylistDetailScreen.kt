@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,12 +15,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
+import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
-import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
+import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiEffect
+import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -31,6 +35,7 @@ fun PlaylistDetailScreen(
     viewModel: PlaylistDetailViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
+    val lazyTracks = state.tracksPagingFlow.collectAsLazyPagingItems()
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -42,6 +47,7 @@ fun PlaylistDetailScreen(
 
     PlaylistDetailContent(
         state = state,
+        lazyTracks = lazyTracks,
         onBackClick = { viewModel.onBackClick() },
         onPlayAllClick = { viewModel.onPlayAllClick() },
         onShuffleClick = { viewModel.onShuffleClick() },
@@ -52,10 +58,11 @@ fun PlaylistDetailScreen(
 @Composable
 fun PlaylistDetailContent(
     state: PlaylistDetailUiState,
+    lazyTracks: LazyPagingItems<AlbumDetailTrackUiState>,
     onBackClick: () -> Unit,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
-    onTrackClick: (HomeTrackUiState) -> Unit,
+    onTrackClick: (AlbumDetailTrackUiState) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -69,12 +76,12 @@ fun PlaylistDetailContent(
         )
 
         Box(modifier = Modifier.fillMaxSize()) {
-            if (state.isLoading) {
+            if (state.isLoading && lazyTracks.itemCount == 0) {
                 LoadingContainer(modifier = Modifier.align(Alignment.Center))
                 return@Box
             }
 
-            if (state.errorMessage != null) {
+            if (state.errorMessage != null && lazyTracks.itemCount == 0) {
                 dev.sayed.uns.designsystem.components.Text(
                     text = state.errorMessage,
                     style = Theme.textStyle.headline.mediumMedium16,
@@ -94,28 +101,44 @@ fun PlaylistDetailContent(
                         AlbumHeaderSection(
                             imageUrl = playlist.imageUrl,
                             title = playlist.title,
-                            reciterName = "قائمة مميزة",
-                            riwayaName = "",
-                            surahsCount = state.tracks.size,
-                            recitationType = "",
+                            reciterName = playlist.reciterName,
+                            riwayaName = playlist.riwayaName,
+                            surahsCount = state.surahsCount,
+                            recitationType = playlist.recitationType,
                             onPlayAllClick = onPlayAllClick,
                             onShuffleClick = onShuffleClick
                         )
                     }
                 }
 
-                // Tracks List
-                items(state.tracks) { track ->
-                    val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
-                    TrackItem(
-                        title = track.title,
-                        subtitle = track.artist,
-                        duration = track.durationText,
-                        trackNumber = track.surahNumber.toString().padStart(2, '0'),
-                        albumName = track.albumName,
-                        isPlaying = isPlaying,
-                        onClick = { onTrackClick(track) }
-                    )
+                // Paginated Tracks
+                items(lazyTracks.itemCount) { index ->
+                    lazyTracks[index]?.let { track ->
+                        val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                        TrackItem(
+                            title = track.title,
+                            subtitle = track.artist,
+                            duration = track.durationText,
+                            trackNumber = track.surahNumber.toString().padStart(2, '0'),
+                            albumName = track.albumName,
+                            isPlaying = isPlaying,
+                            onClick = { onTrackClick(track) }
+                        )
+                    }
+                }
+
+                // Page Loading Indicator at Bottom
+                if (lazyTracks.loadState.append is LoadState.Loading) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LoadingContainer()
+                        }
+                    }
                 }
             }
         }
