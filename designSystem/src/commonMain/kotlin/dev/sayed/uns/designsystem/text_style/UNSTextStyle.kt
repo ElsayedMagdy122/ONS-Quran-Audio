@@ -45,7 +45,7 @@ data class UNSTextStyle(
     val title: TitleTextStyle,
     val label: LabelTextStyle,
     val body: BodyTextStyle,
-    val quran: TextStyle = TextStyle.Default
+    val quran: TextStyle
 )
 
-val LocalUNSTextStyle = staticCompositionLocalOf { defaultTextStyle }
+val LocalUNSTextStyle =  staticCompositionLocalOf<UNSTextStyle> { error("No Typography provided") }

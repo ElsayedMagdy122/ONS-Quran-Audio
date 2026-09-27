@@ -1,10 +1,14 @@
 package dev.sayed.uns.designsystem.text_style
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val defaultTextStyle = UNSTextStyle(
+val defaultTextStyle: UNSTextStyle
+    @Composable
+    get() =
+    UNSTextStyle(
     display = DisplayTextStyle(
         largeBold24 = TextStyle(
             fontFamily = Inter,
@@ -121,8 +125,8 @@ val defaultTextStyle = UNSTextStyle(
         )
     ),
     quran = TextStyle(
-        fontFamily = Inter,
+        fontFamily = Hafs,
         fontWeight = FontWeight.Normal,
-        fontSize = 24.sp
+        fontSize = 20.sp
     )
 )
