@@ -1,6 +1,7 @@
 package dev.sayed.uns.repository
 
 import dev.sayed.uns.entity.Playlist
+import dev.sayed.uns.entity.SurahTrack
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -8,4 +9,6 @@ import kotlinx.coroutines.flow.Flow
  */
 interface PlaylistRepository {
     fun getRandomSystemPlaylists(limit: Int = 10): Flow<List<Playlist>>
+    fun getPlaylistDetails(playlistId: String): Flow<Playlist?>
+    fun getTracksByPlaylist(playlistId: String, page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
 }
