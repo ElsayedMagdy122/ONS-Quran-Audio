@@ -107,7 +107,7 @@ fun ListsSection(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        val totalItems = 1 + screenState.lists.size
+        val totalItems = if (screenState.lists.isEmpty()) 1 else screenState.lists.size
         val rows = (totalItems + 1) / 2
         val rowHeight = 160.dp
         val calculatedHeight = (rowHeight * rows) + (12.dp * (rows - 1))
@@ -122,8 +122,10 @@ fun ListsSection(
             contentPadding = PaddingValues(horizontal = 16.dp),
             userScrollEnabled = false
         ) {
-            item {
-                EmptyListContainer(onClick = listener::onAddListClick)
+            if (screenState.lists.isEmpty()) {
+                item {
+                    EmptyListContainer(onClick = listener::onAddListClick)
+                }
             }
             items(screenState.lists) { list ->
                 ListContainer(
