@@ -11,6 +11,7 @@ import dev.sayed.uns.presentation.screens.album_detail.AlbumDetailViewModel
 import dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailViewModel
 import dev.sayed.uns.presentation.screens.more.MoreViewModel
 import dev.sayed.uns.presentation.screens.library.LibraryViewModel
+import dev.sayed.uns.presentation.screens.library.detail.LibraryListDetailViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -27,4 +28,5 @@ val presentationModule = module {
     viewModelOf(::PlaylistDetailViewModel)
     viewModelOf(::MoreViewModel)
     viewModelOf(::LibraryViewModel)
+    viewModelOf(::LibraryListDetailViewModel)
 }

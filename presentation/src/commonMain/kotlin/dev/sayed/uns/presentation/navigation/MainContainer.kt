@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import dev.sayed.uns.designsystem.components.BottomNavigation
 import dev.sayed.uns.designsystem.components.BottomNavigationItem
 import dev.sayed.uns.designsystem.components.Scaffold
@@ -171,6 +172,13 @@ fun MainContainer(
                         composable<Route.PlaylistDetail> {
                             dev.sayed.uns.presentation.screens.playlist_detail.PlaylistDetailScreen(
                                 bottomNavController
+                            )
+                        }
+                        composable<Route.LibraryListDetail> { backStackEntry ->
+                            val route = backStackEntry.toRoute<Route.LibraryListDetail>()
+                            dev.sayed.uns.presentation.screens.library.detail.LibraryListDetailScreen(
+                                navController = bottomNavController,
+                                listName = route.listName
                             )
                         }
                     }

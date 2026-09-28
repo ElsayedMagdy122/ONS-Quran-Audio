@@ -15,6 +15,7 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_heart_not_selected
+import uns.presentation.generated.resources.ic_playlist_24
 
 @Composable
 fun CreateListBottomSheet(
@@ -56,7 +57,7 @@ fun CreateListBottomSheet(
                 value = listName,
                 onValueChange = onValueChange,
                 placeholder = "List name",
-                leadingIcon = Res.drawable.ic_heart_not_selected,
+                leadingIcon = Res.drawable.ic_playlist_24,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
             Button(
