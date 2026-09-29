@@ -174,20 +174,23 @@ fun MainContainer(
                                 bottomNavController
                             )
                         }
-                        composable<Route.LibraryListDetail> { backStackEntry ->
-                            val route = backStackEntry.toRoute<Route.LibraryListDetail>()
+                        composable<Route.LibraryListDetail> {
                             dev.sayed.uns.presentation.screens.library.detail.LibraryListDetailScreen(
-                                navController = bottomNavController,
-                                listName = route.listName
+                                navController = bottomNavController
                             )
                         }
                     }
 
                     if (isPlayerVisible) {
+                        val playerScreenState by playerViewModel.screenState.collectAsState()
                         MiniPlayer(
                             state = playerState,
-                            isFavorite = false,
-                            onFavoriteClick = {},
+                            isFavorite = playerScreenState.isFavorite,
+                            onFavoriteClick = {
+                                playerState.currentTrack?.id?.let { trackId ->
+                                    playerViewModel.onFavoriteClick(trackId)
+                                }
+                            },
                             onPlayPause = {
                                 if (playerState.status == AudioPlayerStatus.PLAYING) {
                                     audioPlayer.pause()

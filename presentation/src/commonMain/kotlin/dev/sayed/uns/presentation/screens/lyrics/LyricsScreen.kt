@@ -16,16 +16,19 @@ import dev.sayed.uns.player.RepeatMode
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBackgroundSection
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBottomControllerSection
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsVersesSection
+import dev.sayed.uns.presentation.screens.player.PlayerViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LyricsScreen(
     navController: NavController,
     audioPlayer: AudioPlayer,
-    viewModel: LyricsViewModel = koinViewModel()
+    viewModel: LyricsViewModel = koinViewModel(),
+    playerViewModel: PlayerViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
+    val playerScreenState by playerViewModel.screenState.collectAsState()
 
     val verseTimings = state.verseTimings
     val currentSurah = state.currentSurah
@@ -91,6 +94,12 @@ fun LyricsScreen(
                     currentPositionMs = playerState.currentPositionMs,
                     durationMs = playerState.durationMs,
                     progress = progress,
+                    isFavorite = playerScreenState.isFavorite,
+                    onFavoriteClick = {
+                        metadata?.id?.let { trackId ->
+                            playerViewModel.onFavoriteClick(trackId)
+                        }
+                    },
                     onProgressChange = { newProgress ->
                         audioPlayer.seekTo((newProgress * playerState.durationMs).toLong())
                     },
