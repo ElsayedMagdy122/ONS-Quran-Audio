@@ -34,4 +34,7 @@ sealed interface Route {
 
     @Serializable
     data class PlaylistDetail(val playlistId: String) : Route
+
+    @Serializable
+    data class LibraryListDetail(val title: String = "Watchlist") : Route
 }

@@ -35,6 +35,8 @@ fun LyricsBottomControllerSection(
     currentPositionMs: Long,
     durationMs: Long,
     progress: Float,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onProgressChange: (Float) -> Unit,
     onRepeatClick: () -> Unit,
     onPreviousClick: () -> Unit,
@@ -87,14 +89,13 @@ fun LyricsBottomControllerSection(
                     )
                 }
 
-                var isFavourite by remember { mutableStateOf(false) }
                 Icon(
-                    painter = painterResource(if (isFavourite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                    painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
                     contentDescription = "Favorite",
-                    tint = if (isFavourite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
                     modifier = Modifier
                         .size(24.dp)
-                        .clickable { isFavourite = !isFavourite }
+                        .clickable { onFavoriteClick() }
                 )
             }
         }
@@ -137,6 +138,8 @@ private fun LyricsBottomControllerSectionPreview() {
             currentPositionMs = 15000L,
             durationMs = 60000L,
             progress = 0.25f,
+            isFavorite = false,
+            onFavoriteClick = {},
             onProgressChange = {},
             onRepeatClick = {},
             onPreviousClick = {},

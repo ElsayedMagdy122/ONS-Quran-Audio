@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import dev.sayed.uns.designsystem.components.BottomNavigation
 import dev.sayed.uns.designsystem.components.BottomNavigationItem
 import dev.sayed.uns.designsystem.components.Scaffold
@@ -173,13 +174,23 @@ fun MainContainer(
                                 bottomNavController
                             )
                         }
+                        composable<Route.LibraryListDetail> {
+                            dev.sayed.uns.presentation.screens.library.detail.LibraryListDetailScreen(
+                                navController = bottomNavController
+                            )
+                        }
                     }
 
                     if (isPlayerVisible) {
+                        val playerScreenState by playerViewModel.screenState.collectAsState()
                         MiniPlayer(
                             state = playerState,
-                            isFavorite = false,
-                            onFavoriteClick = {},
+                            isFavorite = playerScreenState.isFavorite,
+                            onFavoriteClick = {
+                                playerState.currentTrack?.id?.let { trackId ->
+                                    playerViewModel.onFavoriteClick(trackId)
+                                }
+                            },
                             onPlayPause = {
                                 if (playerState.status == AudioPlayerStatus.PLAYING) {
                                     audioPlayer.pause()
