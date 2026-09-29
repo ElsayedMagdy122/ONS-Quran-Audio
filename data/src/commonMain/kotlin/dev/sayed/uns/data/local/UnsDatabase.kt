@@ -4,22 +4,30 @@ import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import dev.sayed.uns.data.local.dao.CustomPlaylistDao
 import dev.sayed.uns.data.local.dao.FavoriteTrackDao
+import dev.sayed.uns.data.local.dao.HistoryDao
 import dev.sayed.uns.data.local.dao.SearchHistoryDao
+import dev.sayed.uns.data.local.entity.CustomPlaylistEntity
 import dev.sayed.uns.data.local.entity.FavoriteTrackEntity
+import dev.sayed.uns.data.local.entity.HistoryEntity
 import dev.sayed.uns.data.local.entity.SearchHistoryEntity
 
 @Database(
     entities = [
         SearchHistoryEntity::class,
-        FavoriteTrackEntity::class
+        FavoriteTrackEntity::class,
+        HistoryEntity::class,
+        CustomPlaylistEntity::class
     ],
-    version = 6
+    version = 7
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun favoriteTrackDao(): FavoriteTrackDao
+    abstract fun historyDao(): HistoryDao
+    abstract fun customPlaylistDao(): CustomPlaylistDao
 }
 
 @Suppress("KotlinNoActualForExpect")

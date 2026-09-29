@@ -18,12 +18,12 @@ interface FavoriteTrackDao {
     @Query("SELECT * FROM favorite_tracks ORDER BY timestamp DESC LIMIT :limit OFFSET :offset")
     suspend fun getFavoriteTracksPage(limit: Int, offset: Int): List<FavoriteTrackEntity>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorite_tracks WHERE trackId = :trackId AND albumId = :albumId)")
-    fun isFavorite(trackId: String, albumId: String): Flow<Boolean>
+    @Query("SELECT EXISTS(SELECT 1 FROM favorite_tracks WHERE trackId = :trackId)")
+    fun isFavorite(trackId: String): Flow<Boolean>
 
     @Upsert
     suspend fun upsertFavoriteTrack(track: FavoriteTrackEntity)
 
-    @Query("DELETE FROM favorite_tracks WHERE trackId = :trackId AND albumId = :albumId")
-    suspend fun deleteFavoriteTrack(trackId: String, albumId: String)
+    @Query("DELETE FROM favorite_tracks WHERE trackId = :trackId")
+    suspend fun deleteFavoriteTrack(trackId: String)
 }

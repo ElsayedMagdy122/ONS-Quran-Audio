@@ -1,0 +1,14 @@
+package dev.sayed.uns.data.di
+
+import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.local.UnsDatabase
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+val databaseDaosModule = module {
+    singleOf(::PreferencesManager)
+    single { get<UnsDatabase>().favoriteTrackDao() }
+    single { get<UnsDatabase>().historyDao() }
+    single { get<UnsDatabase>().customPlaylistDao() }
+    single { get<UnsDatabase>().searchHistoryDao() }
+}

@@ -11,4 +11,8 @@ interface PlaylistRepository {
     fun getRandomSystemPlaylists(limit: Int = 10): Flow<List<Playlist>>
     fun getPlaylistDetails(playlistId: String): Flow<Playlist?>
     fun getTracksByPlaylist(playlistId: String, page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
+
+    fun getCustomPlaylists(): Flow<List<Playlist>>
+    suspend fun createCustomPlaylist(title: String)
+    suspend fun deleteCustomPlaylist(playlistId: String)
 }
