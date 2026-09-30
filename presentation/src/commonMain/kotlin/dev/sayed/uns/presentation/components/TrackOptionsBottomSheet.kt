@@ -10,6 +10,7 @@ import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_heart_not_selected
@@ -65,10 +66,10 @@ fun TrackOptionsBottomSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = {
+                    .noRippleClickable {
                         onAddToPlaylistClick()
                         onDismiss()
-                    })
+                    }
                     .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
