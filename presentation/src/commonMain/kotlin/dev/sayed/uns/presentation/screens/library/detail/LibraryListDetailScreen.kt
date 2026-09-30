@@ -32,6 +32,8 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.components.BlurredCircle
 import dev.sayed.uns.presentation.components.LoadingContainer
+import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
@@ -328,6 +330,7 @@ private fun LibraryListDetailContent(
                                 ) {
                                     items(uiState.items, key = { it.id }) { item ->
                                         val isPlaying = uiState.isPlaying && uiState.currentPlayingTrackId == item.id
+                                        val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                                         TrackItem(
                                             title = item.title,
                                             subtitle = item.subtitle,
@@ -335,7 +338,23 @@ private fun LibraryListDetailContent(
                                             trackNumber = item.surahNumber.toString().padStart(2, '0'),
                                             albumName = item.subtitle,
                                             isPlaying = isPlaying,
-                                            onClick = { listener.onItemClick(item.id) }
+                                            onClick = { listener.onItemClick(item.id) },
+                                            onMoreClick = {
+                                                trackOptionsViewModel?.openOptions(
+                                                    SurahTrack(
+                                                        id = item.id,
+                                                        albumId = item.albumId,
+                                                        surahNumber = item.surahNumber,
+                                                        titleArabic = item.title,
+                                                        titleEnglish = item.subtitle,
+                                                        audioUrl = item.audioUrl,
+                                                        durationMs = 0L,
+                                                        hasVerseTiming = false,
+                                                        verseTimings = null,
+                                                        album = null
+                                                    )
+                                                )
+                                            }
                                         )
                                     }
                                 }

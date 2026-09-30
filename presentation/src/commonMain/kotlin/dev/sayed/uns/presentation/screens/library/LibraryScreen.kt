@@ -26,6 +26,8 @@ import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.components.LoadingContainer
+import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.library.components.CreateListBottomSheet
 import dev.sayed.uns.presentation.screens.library.components.EmptyListContainer
@@ -170,6 +172,7 @@ fun FavoriteSection(
             ) {
                 screenState.favorites.take(3).forEach { item ->
                     val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
+                    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                     TrackItem(
                         title = item.title,
                         subtitle = item.subtitle,
@@ -177,7 +180,23 @@ fun FavoriteSection(
                         trackNumber = item.surahNumber.toString().padStart(2, '0'),
                         albumName = item.subtitle,
                         isPlaying = isPlaying,
-                        onClick = { listener.onTrackClick(item.id) }
+                        onClick = { listener.onTrackClick(item.id) },
+                        onMoreClick = {
+                            trackOptionsViewModel?.openOptions(
+                                SurahTrack(
+                                    id = item.id,
+                                    albumId = item.albumId,
+                                    surahNumber = item.surahNumber,
+                                    titleArabic = item.title,
+                                    titleEnglish = item.subtitle,
+                                    audioUrl = item.audioUrl,
+                                    durationMs = 0L,
+                                    hasVerseTiming = false,
+                                    verseTimings = null,
+                                    album = null
+                                )
+                            )
+                        }
                     )
                 }
             }
@@ -210,6 +229,7 @@ fun HistorySection(
             ) {
                 screenState.history.take(3).forEach { item ->
                     val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
+                    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                     TrackItem(
                         title = item.title,
                         subtitle = item.subtitle,
@@ -217,7 +237,23 @@ fun HistorySection(
                         trackNumber = item.surahNumber.toString().padStart(2, '0'),
                         albumName = item.subtitle,
                         isPlaying = isPlaying,
-                        onClick = { listener.onTrackClick(item.id) }
+                        onClick = { listener.onTrackClick(item.id) },
+                        onMoreClick = {
+                            trackOptionsViewModel?.openOptions(
+                                SurahTrack(
+                                    id = item.id,
+                                    albumId = item.albumId,
+                                    surahNumber = item.surahNumber,
+                                    titleArabic = item.title,
+                                    titleEnglish = item.subtitle,
+                                    audioUrl = item.audioUrl,
+                                    durationMs = 0L,
+                                    hasVerseTiming = false,
+                                    verseTimings = null,
+                                    album = null
+                                )
+                            )
+                        }
                     )
                 }
             }

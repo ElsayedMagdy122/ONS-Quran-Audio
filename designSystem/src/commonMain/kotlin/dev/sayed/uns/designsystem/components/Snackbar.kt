@@ -44,30 +44,29 @@ fun Snackbar(
                 dampingRatio = Spring.DampingRatioMediumBouncy,
                 stiffness = Spring.StiffnessLow
             ),
-            initialOffsetY = { -it }
+            initialOffsetY = { it }
         ) + fadeIn(animationSpec = tween(300)),
         exit = slideOutVertically(
             animationSpec = tween(250),
-            targetOffsetY = { -it }
+            targetOffsetY = { it }
         ) + fadeOut(animationSpec = tween(200)),
         modifier = modifier
+                .fillMaxWidth()
+            .dropShadow(
+                shape = shape,
+                color = Theme.color.system.dropShadow,
+                blur = 16.dp,
+                offsetY = 4.dp,
+                offsetX = 0.dp,
+                spread = 0.dp,
+                alpha = 0.12f
+            )
+            .clip(shape)
+            .background(backgroundColor)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         if (message != null) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .dropShadow(
-                        shape = shape,
-                        color = Theme.color.system.dropShadow,
-                        blur = 16.dp,
-                        offsetY = 4.dp,
-                        offsetX = 0.dp,
-                        spread = 0.dp,
-                        alpha = 0.12f
-                    )
-                    .clip(shape)
-                    .background(backgroundColor)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {

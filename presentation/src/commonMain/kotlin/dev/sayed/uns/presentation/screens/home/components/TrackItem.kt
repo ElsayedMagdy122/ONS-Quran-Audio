@@ -36,6 +36,7 @@ fun TrackItem(
     trackNumber: String,
     albumName: String? = null,
     onClick: () -> Unit = {},
+    onMoreClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false
 ) {
@@ -127,7 +128,7 @@ fun TrackItem(
             tint = Theme.color.surfaces.onSurfaceVariant,
             modifier = Modifier
                 .size(20.dp)
-                .clickable { /* TODO: Add options menu */ }
+                .clickable(onClick = onMoreClick)
         )
     }
 }

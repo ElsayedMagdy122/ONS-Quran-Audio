@@ -15,12 +15,6 @@ import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_check_circle
 
-data class PlaylistSelectionItem(
-    val id: String,
-    val title: String,
-    val isAdded: Boolean = false
-)
-
 @Composable
 fun PlaylistSelectionBottomSheet(
     isVisible: Boolean,
