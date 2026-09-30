@@ -10,5 +10,6 @@ val databaseDaosModule = module {
     single { get<UnsDatabase>().favoriteTrackDao() }
     single { get<UnsDatabase>().historyDao() }
     single { get<UnsDatabase>().customPlaylistDao() }
+    single { get<UnsDatabase>().customPlaylistTrackDao() }
     single { get<UnsDatabase>().searchHistoryDao() }
 }

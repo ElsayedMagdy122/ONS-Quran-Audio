@@ -15,4 +15,9 @@ interface PlaylistRepository {
     fun getCustomPlaylists(): Flow<List<Playlist>>
     suspend fun createCustomPlaylist(title: String)
     suspend fun deleteCustomPlaylist(playlistId: String)
+
+    suspend fun addTrackToPlaylist(playlistId: String, track: SurahTrack)
+    suspend fun removeTrackFromPlaylist(playlistId: String, trackId: String)
+    fun getPlaylistsContainingTrack(trackId: String): Flow<List<String>>
+    fun getTracksByCustomPlaylist(playlistId: String): Flow<List<SurahTrack>>
 }
