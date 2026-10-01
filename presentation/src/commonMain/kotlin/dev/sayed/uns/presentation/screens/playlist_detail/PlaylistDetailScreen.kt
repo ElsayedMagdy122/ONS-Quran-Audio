@@ -21,6 +21,8 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
+import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
@@ -115,6 +117,7 @@ fun PlaylistDetailContent(
                 items(lazyTracks.itemCount) { index ->
                     lazyTracks[index]?.let { track ->
                         val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                        val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                         TrackItem(
                             title = track.title,
                             subtitle = track.artist,
@@ -122,7 +125,23 @@ fun PlaylistDetailContent(
                             trackNumber = track.surahNumber.toString().padStart(2, '0'),
                             albumName = track.albumName,
                             isPlaying = isPlaying,
-                            onClick = { onTrackClick(track) }
+                            onClick = { onTrackClick(track) },
+                            onMoreClick = {
+                                trackOptionsViewModel?.openOptions(
+                                    SurahTrack(
+                                        id = track.id,
+                                        albumId = track.albumId,
+                                        surahNumber = track.surahNumber,
+                                        titleArabic = track.title,
+                                        titleEnglish = track.artist,
+                                        audioUrl = track.audioUrl,
+                                        durationMs = track.durationMs,
+                                        hasVerseTiming = track.verseTimings.isNotEmpty(),
+                                        verseTimings = null,
+                                        album = null
+                                    )
+                                )
+                            }
                         )
                     }
                 }

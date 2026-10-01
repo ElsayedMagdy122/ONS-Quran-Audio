@@ -77,6 +77,7 @@ fun PlayerScreen(
             }
 
             is PlayerUiEffect.ShowError -> {}
+            is PlayerUiEffect.ShowSnackbar -> {}
         }
     }
 

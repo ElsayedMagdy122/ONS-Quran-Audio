@@ -24,6 +24,7 @@ import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_more_horizantal
@@ -36,6 +37,7 @@ fun TrackItem(
     trackNumber: String,
     albumName: String? = null,
     onClick: () -> Unit = {},
+    onMoreClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false
 ) {
@@ -127,7 +129,7 @@ fun TrackItem(
             tint = Theme.color.surfaces.onSurfaceVariant,
             modifier = Modifier
                 .size(20.dp)
-                .clickable { /* TODO: Add options menu */ }
+                .noRippleClickable(onMoreClick)
         )
     }
 }

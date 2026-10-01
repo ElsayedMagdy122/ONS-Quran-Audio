@@ -5,10 +5,12 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import dev.sayed.uns.data.local.dao.CustomPlaylistDao
+import dev.sayed.uns.data.local.dao.CustomPlaylistTrackDao
 import dev.sayed.uns.data.local.dao.FavoriteTrackDao
 import dev.sayed.uns.data.local.dao.HistoryDao
 import dev.sayed.uns.data.local.dao.SearchHistoryDao
 import dev.sayed.uns.data.local.entity.CustomPlaylistEntity
+import dev.sayed.uns.data.local.entity.CustomPlaylistTrackEntity
 import dev.sayed.uns.data.local.entity.FavoriteTrackEntity
 import dev.sayed.uns.data.local.entity.HistoryEntity
 import dev.sayed.uns.data.local.entity.SearchHistoryEntity
@@ -18,9 +20,10 @@ import dev.sayed.uns.data.local.entity.SearchHistoryEntity
         SearchHistoryEntity::class,
         FavoriteTrackEntity::class,
         HistoryEntity::class,
-        CustomPlaylistEntity::class
+        CustomPlaylistEntity::class,
+        CustomPlaylistTrackEntity::class
     ],
-    version = 7
+    version = 3
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {
@@ -28,6 +31,7 @@ abstract class UnsDatabase : RoomDatabase() {
     abstract fun favoriteTrackDao(): FavoriteTrackDao
     abstract fun historyDao(): HistoryDao
     abstract fun customPlaylistDao(): CustomPlaylistDao
+    abstract fun customPlaylistTrackDao(): CustomPlaylistTrackDao
 }
 
 @Suppress("KotlinNoActualForExpect")

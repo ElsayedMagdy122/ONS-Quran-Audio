@@ -61,6 +61,8 @@ import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCard
 import dev.sayed.uns.presentation.screens.home.components.ReciterCard
+import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.search.model.SearchAlbumUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchReciterUiState
@@ -391,13 +393,31 @@ private fun SearchResultsPagingList(
             ) {
                 items(lazyTracks.itemCount) { index ->
                     lazyTracks[index]?.let { track ->
+                        val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                         TrackItem(
                             title = track.title,
                             subtitle = track.artist,
                             duration = track.durationText,
                             trackNumber = track.surahNumber.toString(),
                             albumName = track.albumName,
-                            onClick = { onTrackClick(track.id) })
+                            onClick = { onTrackClick(track.id) },
+                            onMoreClick = {
+                                trackOptionsViewModel?.openOptions(
+                                    SurahTrack(
+                                        id = track.id,
+                                        albumId = track.albumId,
+                                        surahNumber = track.surahNumber,
+                                        titleArabic = track.title,
+                                        titleEnglish = track.artist,
+                                        audioUrl = track.audioUrl,
+                                        durationMs = track.durationMs,
+                                        hasVerseTiming = track.verseTimings.isNotEmpty(),
+                                        verseTimings = null,
+                                        album = null
+                                    )
+                                )
+                            }
+                        )
                     }
                 }
 
