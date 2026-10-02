@@ -36,5 +36,17 @@ sealed interface Route {
     data class PlaylistDetail(val playlistId: String) : Route
 
     @Serializable
+    enum class SectionType(val queryValue: String? = null) {
+        PLAYLISTS,
+        TRENDING_RECITERS,
+        RECOMMENDED_ALBUMS,
+        MURATTAL_ALBUMS("مرتل"),
+        MUJAWWAD_ALBUMS("مجود")
+    }
+
+    @Serializable
+    data class SectionDetail(val sectionType: SectionType, val title: String) : Route
+
+    @Serializable
     data class LibraryListDetail(val title: String = "Watchlist") : Route
 }

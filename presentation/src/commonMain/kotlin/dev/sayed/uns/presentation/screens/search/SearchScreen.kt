@@ -449,7 +449,6 @@ private fun SearchResultsPagingList(
                             reciterName = album.reciterName,
                             imageUrl = album.imageUrl,
                             riwayaName = album.riwayaName,
-                            recitationType = album.recitationType,
                             onClick = { onAlbumClick(album.id) })
                     }
                 }

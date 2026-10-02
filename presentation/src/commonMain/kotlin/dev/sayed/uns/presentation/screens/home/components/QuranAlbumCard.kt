@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.tooling.preview.Preview
 import dev.sayed.uns.designsystem.components.Box
 import dev.sayed.uns.designsystem.components.Column
@@ -26,14 +27,17 @@ fun QuranAlbumCard(
     reciterName: String,
     imageUrl: String,
     riwayaName: String,
-    recitationType: String = "",
     modifier: Modifier = Modifier,
+    cardWidth: Dp? = 124.dp,
+    imageHeight: Dp = 160.dp,
     onClick: () -> Unit = {}
 ) {
 
     Column(
         modifier = modifier
-            .width(136.dp)
+            .let { m ->
+                if (cardWidth != null) m.width(cardWidth) else m
+            }
             .clickable(
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },
@@ -46,7 +50,7 @@ fun QuranAlbumCard(
                 contentDescription = albumTitle,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp)
+                    .height(imageHeight)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )

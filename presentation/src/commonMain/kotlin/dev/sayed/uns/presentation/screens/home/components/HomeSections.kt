@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import org.jetbrains.compose.resources.stringResource
@@ -23,17 +24,20 @@ import uns.presentation.generated.resources.see_all
 fun LazyStaggeredGridScope.recitersSection(
     reciters: List<HomeReciterUiState>,
     isLoading: Boolean,
-    onReciterClick: (HomeReciterUiState) -> Unit = {}
+    onReciterClick: (HomeReciterUiState) -> Unit = {},
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     if (!isLoading && reciters.isEmpty()) return
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
+            val titleText = stringResource(Res.string.featured_reciters)
             SectionTitle(
                 modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-                title = stringResource(Res.string.featured_reciters),
+                title = titleText,
                 trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
+                onTrailingClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) }
             )
 
             if (isLoading) {
@@ -65,17 +69,20 @@ fun LazyStaggeredGridScope.recitersSection(
 fun LazyStaggeredGridScope.recommendedAlbumsSection(
     albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onAlbumClick: (HomeAlbumUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit,
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     if (!isLoading && albums.isEmpty()) return
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
+            val titleText = stringResource(Res.string.recommended_albums)
             SectionTitle(
                 modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                title = stringResource(Res.string.recommended_albums),
+                title = titleText,
                 trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
+                onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
             )
 
             if (isLoading) {
@@ -105,7 +112,6 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
                             reciterName = album.reciterName,
                             imageUrl = album.imageUrl,
                             riwayaName = album.riwayaName,
-                            recitationType = album.recitationType,
                             onClick = { onAlbumClick(album) }
                         )
                     }
@@ -118,17 +124,20 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
 fun LazyStaggeredGridScope.murattalAlbumsSection(
     albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onAlbumClick: (HomeAlbumUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit,
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     if (!isLoading && albums.isEmpty()) return
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
+            val titleText = stringResource(Res.string.murattal_albums)
             SectionTitle(
                 modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                title = stringResource(Res.string.murattal_albums),
+                title = titleText,
                 trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
+                onTrailingClick = { onViewAllClick(Route.SectionType.MURATTAL_ALBUMS, titleText) }
             )
 
             if (isLoading) {
@@ -158,7 +167,6 @@ fun LazyStaggeredGridScope.murattalAlbumsSection(
                             reciterName = album.reciterName,
                             imageUrl = album.imageUrl,
                             riwayaName = album.riwayaName,
-                            recitationType = album.recitationType,
                             onClick = { onAlbumClick(album) }
                         )
                     }
@@ -171,17 +179,20 @@ fun LazyStaggeredGridScope.murattalAlbumsSection(
 fun LazyStaggeredGridScope.mujawwadAlbumsSection(
     albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onAlbumClick: (HomeAlbumUiState) -> Unit
+    onAlbumClick: (HomeAlbumUiState) -> Unit,
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     if (!isLoading && albums.isEmpty()) return
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
+            val titleText = stringResource(Res.string.mujawwad_albums)
             SectionTitle(
                 modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                title = stringResource(Res.string.mujawwad_albums),
+                title = titleText,
                 trailingText = stringResource(Res.string.see_all),
                 trailingIcon = Res.drawable.ic_arrow,
+                onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_ALBUMS, titleText) }
             )
 
             if (isLoading) {
@@ -211,7 +222,6 @@ fun LazyStaggeredGridScope.mujawwadAlbumsSection(
                             reciterName = album.reciterName,
                             imageUrl = album.imageUrl,
                             riwayaName = album.riwayaName,
-                            recitationType = album.recitationType,
                             onClick = { onAlbumClick(album) }
                         )
                     }
