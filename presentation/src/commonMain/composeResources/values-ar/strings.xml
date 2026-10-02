@@ -25,4 +25,15 @@
     <string name="profile_image">صورة الملف الشخصي</string>
     <string name="english">English</string>
     <string name="arabic">العربية</string>
+    <string name="recitation_murattal">مرتل</string>
+    <string name="recitation_mujawwad">مجود</string>
+    <string name="action_play">تشغيل</string>
+    <string name="action_shuffle">خلط</string>
+    <string name="tab_tracks">تراكات</string>
+    <string name="tab_albums">ألبومات</string>
+    <string name="tab_reciters">قراء</string>
+    <string name="error_network">حدث خطأ في الاتصال بالشبكة</string>
+    <string name="error_album_not_found">لم يتم العثور على الألبوم</string>
+    <string name="error_generic">حدث خطأ ما</string>
+    <string name="failed_to_fetch_timings">فشل في جلب توقيتات الآيات</string>
 </resources>

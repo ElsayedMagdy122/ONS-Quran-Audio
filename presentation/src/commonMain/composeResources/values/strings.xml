@@ -25,4 +25,15 @@
     <string name="profile_image">Profile Image</string>
     <string name="english">English</string>
     <string name="arabic">Arabic</string>
+    <string name="recitation_murattal">Murattal</string>
+    <string name="recitation_mujawwad">Mujawwad</string>
+    <string name="action_play">Play</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="tab_tracks">Tracks</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_reciters">Reciters</string>
+    <string name="error_network">Network connection error</string>
+    <string name="error_album_not_found">Album not found</string>
+    <string name="error_generic">An error occurred</string>
+    <string name="failed_to_fetch_timings">Failed to fetch timings</string>
 </resources>
