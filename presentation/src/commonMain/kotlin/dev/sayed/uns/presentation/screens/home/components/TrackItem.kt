@@ -7,7 +7,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -18,28 +27,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
+import dev.sayed.uns.presentation.utils.getSurahImageResource
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_more_horizantal
 
 @Composable
 fun TrackItem(
     title: String,
-    subtitle: String,
     duration: String,
-    trackNumber: String,
+    surahNumber: Int = 1,
+    trackNumber: String = "",
+    subtitle: String = "",
     albumName: String? = null,
     onClick: () -> Unit = {},
     onMoreClick: () -> Unit = {},
+    onDownloadClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    isPlaying: Boolean = false
+    isPlaying: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -51,6 +64,10 @@ fun TrackItem(
         ),
         label = "track_item_scale"
     )
+
+    val validSurahNumber = surahNumber.takeIf { it in 1..114 }
+        ?: trackNumber.toIntOrNull()
+        ?: 1
 
     Row(
         modifier = modifier
@@ -73,18 +90,20 @@ fun TrackItem(
                 .size(40.dp)
                 .clip(CircleShape)
                 .background(
-                    if (isPlaying) Theme.color.brand.primary.copy(alpha = 0.1f)
-                    else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.2f)
+                    if (isPlaying) Theme.color.brand.primary.copy(alpha = 0.15f)
+                    else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.3f)
                 ),
             contentAlignment = Alignment.Center
         ) {
             if (isPlaying) {
                 AudioWaveIndicator(modifier = Modifier.size(16.dp))
             } else {
-                Text(
-                    text = trackNumber,
-                    style = Theme.textStyle.label.mediumMedium14,
-                    color = Theme.color.surfaces.onSurfaceVariant
+                val surahDrawable = getSurahImageResource(validSurahNumber)
+                Icon(
+                    painter = painterResource(surahDrawable),
+                    contentDescription = null,
+                    tint = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.size(28.dp)
                 )
             }
         }
@@ -102,9 +121,9 @@ fun TrackItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val fullSubtitle = subtitle.takeIf { it.isNotEmpty() } ?: albumName ?: ""
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = fullSubtitle,
+                text = duration,
                 style = Theme.textStyle.body.mediumMedium12,
                 color = Theme.color.surfaces.onSurfaceVariant,
                 maxLines = 1,
@@ -114,23 +133,29 @@ fun TrackItem(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
-            text = duration,
-            style = Theme.textStyle.label.smallRegular12,
-            color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
+        // Action Icons: Download + More
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_download_24),
+                contentDescription = "Download",
+                tint = Theme.color.surfaces.onSurfaceVariant,
+                modifier = Modifier
+                    .size(16.dp)
+                    .noRippleClickable(onDownloadClick)
+            )
 
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Icon(
-            painter = painterResource(Res.drawable.ic_more_horizantal),
-            contentDescription = "More",
-            tint = Theme.color.surfaces.onSurfaceVariant,
-            modifier = Modifier
-                .size(20.dp)
-                .noRippleClickable(onMoreClick)
-        )
+            Icon(
+                painter = painterResource(Res.drawable.ic_more_horizantal),
+                contentDescription = "More",
+                tint = Theme.color.surfaces.onSurfaceVariant,
+                modifier = Modifier
+                    .size(20.dp)
+                    .noRippleClickable(onMoreClick)
+            )
+        }
     }
 }
 
@@ -139,11 +164,10 @@ fun TrackItem(
 private fun TrackItemPreview() {
     UNSTheme {
         TrackItem(
-            title = "Surah Al-Baqarah",
-            trackNumber = "2",
-            subtitle = "Mishary Al-Afasy",
-            albumName = "Complete Mushaf",
-            duration = "20:00"
+            title = "الفاتحة",
+            surahNumber = 1,
+            duration = "0:51",
+            subtitle = "محمود الحصري"
         )
     }
 }
