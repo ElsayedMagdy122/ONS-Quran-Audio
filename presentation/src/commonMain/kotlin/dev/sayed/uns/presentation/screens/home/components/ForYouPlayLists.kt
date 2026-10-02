@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
@@ -25,7 +26,8 @@ fun LazyStaggeredGridScope.forYouPlayLists(
     playlists: List<HomePlaylistUiState>,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
-    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {}
+    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {},
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     if (!isLoading && playlists.isEmpty()) return
 
@@ -45,13 +47,15 @@ fun LazyStaggeredGridScope.forYouPlayLists(
                     CircularProgressIndicator()
                 }
             } else {
+                val titleText = stringResource(Res.string.featured_playlists)
                 SectionTitle(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .padding(top = 12.dp, bottom = 12.dp),
-                    title = stringResource(Res.string.featured_playlists),
+                    title = titleText,
                     trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow
+                    trailingIcon = Res.drawable.ic_arrow,
+                    onTrailingClick = { onViewAllClick(Route.SectionType.PLAYLISTS, titleText) }
                 )
 
                 PlaylistCarousel(

@@ -59,6 +59,9 @@ fun HomeScreen(
         },
         onAlbumClick = { album ->
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(album.id))
+        },
+        onViewAllClick = { sectionType, title ->
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType, title))
         }
     )
 }
@@ -69,7 +72,8 @@ fun HomeScreenContent(
     onRetryClick: () -> Unit = {},
     onReciterClick: (HomeReciterUiState) -> Unit = {},
     onPlaylistClick: (HomePlaylistUiState) -> Unit = {},
-    onAlbumClick: (HomeAlbumUiState) -> Unit = {}
+    onAlbumClick: (HomeAlbumUiState) -> Unit = {},
+    onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
             state.isRecommendedAlbumsLoading
@@ -121,35 +125,40 @@ fun HomeScreenContent(
                 pagerState = pagerState,
                 playlists = state.playlists,
                 isLoading = state.isPlaylistsLoading,
-                onPlaylistSelected = onPlaylistClick
+                onPlaylistSelected = onPlaylistClick,
+                onViewAllClick = onViewAllClick
             )
 
             // 2. Trending Reciters
             recitersSection(
                 reciters = state.trendingReciters,
                 isLoading = state.isTrendingRecitersLoading,
-                onReciterClick = onReciterClick
+                onReciterClick = onReciterClick,
+                onViewAllClick = onViewAllClick
             )
 
             // 3. Recommended Albums
             recommendedAlbumsSection(
                 albums = state.recommendedAlbums,
                 isLoading = state.isRecommendedAlbumsLoading,
-                onAlbumClick = onAlbumClick
+                onAlbumClick = onAlbumClick,
+                onViewAllClick = onViewAllClick
             )
 
             // 4. Murattal Albums
             murattalAlbumsSection(
                 albums = state.murattalAlbums,
                 isLoading = state.isMurattalLoading,
-                onAlbumClick = onAlbumClick
+                onAlbumClick = onAlbumClick,
+                onViewAllClick = onViewAllClick
             )
 
             // 5. Mujawwad Albums
             mujawwadAlbumsSection(
                 albums = state.mujawwadAlbums,
                 isLoading = state.isMujawwadLoading,
-                onAlbumClick = onAlbumClick
+                onAlbumClick = onAlbumClick,
+                onViewAllClick = onViewAllClick
             )
         }
     }

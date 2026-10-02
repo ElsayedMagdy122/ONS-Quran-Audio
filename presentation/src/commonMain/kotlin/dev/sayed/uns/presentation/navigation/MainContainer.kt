@@ -222,6 +222,11 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.SectionDetail> {
+                                dev.sayed.uns.presentation.screens.section_detail.SectionDetailScreen(
+                                    navController = bottomNavController
+                                )
+                            }
                         }
 
                         if (isPlayerVisible) {
