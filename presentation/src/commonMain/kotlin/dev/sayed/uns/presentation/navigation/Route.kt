@@ -45,7 +45,7 @@ sealed interface Route {
     }
 
     @Serializable
-    data class SectionDetail(val sectionType: SectionType, val title: String) : Route
+    data class SectionDetail(val sectionTypeName: String, val title: String) : Route
 
     @Serializable
     data class LibraryListDetail(val title: String = "Watchlist") : Route
