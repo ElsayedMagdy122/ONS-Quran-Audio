@@ -19,10 +19,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.setActive
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
-import platform.AVFoundation.AVPlayerStatusFailed
-import platform.AVFoundation.AVPlayerStatusReadyToPlay
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
@@ -34,13 +35,17 @@ import platform.AVFoundation.seekToTime
 import platform.AVFoundation.setRate
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
+import platform.Foundation.NSBundle
 import platform.Foundation.NSURL
+import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
 import platform.MediaPlayer.MPMediaItemPropertyArtist
 import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
 import platform.MediaPlayer.MPMediaItemPropertyTitle
 import platform.MediaPlayer.MPNowPlayingInfoCenter
 import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
 import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
+import platform.MediaPlayer.MPRemoteCommandCenter
+import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
 import kotlin.random.Random
 
 class IosAudioPlayer : AudioPlayer {
@@ -57,6 +62,34 @@ class IosAudioPlayer : AudioPlayer {
 
     private val _playerState = MutableStateFlow(AudioPlayerState())
     override val playerState: StateFlow<AudioPlayerState> = _playerState.asStateFlow()
+
+    init {
+        setupAudioSession()
+        setupRemoteCommands()
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun setupAudioSession() {
+        val session = AVAudioSession.sharedInstance()
+        session.setCategory(AVAudioSessionCategoryPlayback, error = null)
+        session.setActive(true, error = null)
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun setupRemoteCommands() {
+        val center = MPRemoteCommandCenter.sharedCommandCenter()
+
+        center.playCommand.addTargetWithHandler { _ -> resume(); MPRemoteCommandHandlerStatusSuccess }
+        center.pauseCommand.addTargetWithHandler { _ -> pause(); MPRemoteCommandHandlerStatusSuccess }
+        center.nextTrackCommand.addTargetWithHandler { _ -> next(); MPRemoteCommandHandlerStatusSuccess }
+        center.previousTrackCommand.addTargetWithHandler { _ -> previous(); MPRemoteCommandHandlerStatusSuccess }
+        center.changePlaybackPositionCommand.addTargetWithHandler { event ->
+            (event as? MPChangePlaybackPositionCommandEvent)?.let {
+                seekTo((it.positionTime * 1000).toLong())
+            }
+            MPRemoteCommandHandlerStatusSuccess
+        }
+    }
 
     @OptIn(ExperimentalForeignApi::class)
     private fun updateNowPlayingInfo(
@@ -109,18 +142,17 @@ class IosAudioPlayer : AudioPlayer {
         if (playlist.isEmpty() || currentIndex !in playlist.indices) return
         val source = playlist[currentIndex]
 
-        val urlString = when (source) {
-            is AudioSource.RemoteUrl -> source.url
-            is AudioSource.LocalFile -> source.path
-            is AudioSource.LocalResource -> source.name
+        val url = when (source) {
+            is AudioSource.RemoteUrl -> NSURL.URLWithString(source.url)
+            is AudioSource.LocalFile -> NSURL.fileURLWithPath(source.path)
+            is AudioSource.LocalResource -> NSBundle.mainBundle.URLForResource(source.name, null)
         }
 
-        val url = NSURL.URLWithString(urlString)
         if (url == null) {
             _playerState.update {
                 it.copy(
                     status = AudioPlayerStatus.ERROR,
-                    errorMessage = "Invalid URL: $urlString"
+                    errorMessage = "Invalid URL for source: $source"
                 )
             }
             return
@@ -135,11 +167,13 @@ class IosAudioPlayer : AudioPlayer {
         }
 
         avPlayer.play()
+        if (playbackSpeed != 1.0f) {
+            avPlayer.setRate(playbackSpeed)
+        }
 
         val metadata = source.metadata
-        if (metadata != null) {
-            updateNowPlayingInfo(metadata.title, metadata.artist, 0L, startPositionMs)
-        }
+        updateNowPlayingInfo(metadata.title, metadata.artist, 0L, startPositionMs)
+
         _playerState.update {
             it.copy(
                 currentSource = source,
@@ -163,12 +197,13 @@ class IosAudioPlayer : AudioPlayer {
             currentIndex = 0
         }
 
-        val urlString = when (source) {
-            is AudioSource.RemoteUrl -> source.url
-            is AudioSource.LocalFile -> source.path
-            is AudioSource.LocalResource -> source.name
+        val url = when (source) {
+            is AudioSource.RemoteUrl -> NSURL.URLWithString(source.url)
+            is AudioSource.LocalFile -> NSURL.fileURLWithPath(source.path)
+            is AudioSource.LocalResource -> NSBundle.mainBundle.URLForResource(source.name, null)
         }
-        val url = NSURL.URLWithString(urlString) ?: return
+        if (url == null) return
+
         val playerItem = AVPlayerItem(url)
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
         if (startPositionMs > 0) {
@@ -236,7 +271,9 @@ class IosAudioPlayer : AudioPlayer {
 
     override fun setPlaybackSpeed(speed: Float) {
         playbackSpeed = speed
-        avPlayer.setRate(speed)
+        if (avPlayer.rate != 0f) {
+            avPlayer.setRate(speed)
+        }
         _playerState.update { it.copy(playbackSpeed = speed) }
     }
 
@@ -252,6 +289,9 @@ class IosAudioPlayer : AudioPlayer {
 
     override fun resume() {
         avPlayer.play()
+        if (playbackSpeed != 1.0f) {
+            avPlayer.setRate(playbackSpeed)
+        }
         _playerState.update { it.copy(status = AudioPlayerStatus.PLAYING) }
         startProgressTracker()
     }
@@ -284,38 +324,35 @@ class IosAudioPlayer : AudioPlayer {
         progressJob = playerScope.launch {
             while (isActive) {
                 val currentItem = avPlayer.currentItem
+                var durationMs = 0L
+                var currentPosMs = 0L
+
                 if (currentItem != null) {
-                    val currentTime = CMTimeGetSeconds(avPlayer.currentTime()) * 1000
-                    val duration = CMTimeGetSeconds(currentItem.duration) * 1000
-
-                    val isEnded = duration > 0 && currentTime >= duration - 500
-                    if (isEnded) {
+                    durationMs = (CMTimeGetSeconds(currentItem.duration) * 1000).toLong()
+                    currentPosMs = (CMTimeGetSeconds(avPlayer.currentTime()) * 1000).toLong()
+                    if (durationMs > 0 && currentPosMs >= durationMs - 500) {
                         handleTrackEnded()
-                    }
-
-                    val currentTrack = playlist.getOrNull(currentIndex)
-                    val metadata = currentTrack?.metadata
-                    if (metadata != null) {
-                        updateNowPlayingInfo(
-                            metadata.title,
-                            metadata.artist,
-                            if (duration.isNaN()) 0L else duration.toLong(),
-                            if (currentTime.isNaN()) 0L else currentTime.toLong()
-                        )
-                    }
-
-                    _playerState.update {
-                        it.copy(
-                            currentPositionMs = if (currentTime.isNaN()) 0L else currentTime.toLong(),
-                            durationMs = if (duration.isNaN()) 0L else duration.toLong(),
-                            status = when (avPlayer.status) {
-                                AVPlayerStatusReadyToPlay -> AudioPlayerStatus.PLAYING
-                                AVPlayerStatusFailed -> AudioPlayerStatus.ERROR
-                                else -> it.status
-                            }
-                        )
+                        break
                     }
                 }
+
+                _playerState.update {
+                    it.copy(
+                        currentPositionMs = currentPosMs.coerceAtLeast(0L),
+                        durationMs = durationMs.coerceAtLeast(0L)
+                    )
+                }
+
+                val currentSource = _playerState.value.currentSource
+                if (currentSource != null) {
+                    updateNowPlayingInfo(
+                        currentSource.metadata.title,
+                        currentSource.metadata.artist,
+                        durationMs,
+                        currentPosMs
+                    )
+                }
+
                 delay(500L)
             }
         }
@@ -324,17 +361,25 @@ class IosAudioPlayer : AudioPlayer {
     private fun handleTrackEnded() {
         when (repeatMode) {
             RepeatMode.ONE -> {
-                if (currentIndex in playlist.indices) {
-                    play(playlist[currentIndex], 0L)
+                playCurrentSource(0L)
+            }
+
+            RepeatMode.ALL -> {
+                if (currentIndex < playlist.size - 1) {
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else if (playlist.isNotEmpty()) {
+                    currentIndex = 0
+                    playCurrentSource(0L)
                 }
             }
 
-            RepeatMode.ALL, RepeatMode.OFF -> {
+            RepeatMode.OFF -> {
                 if (currentIndex < playlist.size - 1) {
-                    next()
-                } else if (repeatMode == RepeatMode.ALL && playlist.isNotEmpty()) {
-                    currentIndex = 0
-                    play(playlist[currentIndex], 0L)
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else {
+                    _playerState.update { it.copy(status = AudioPlayerStatus.ENDED) }
                 }
             }
         }
