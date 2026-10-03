@@ -1,8 +1,16 @@
 package dev.sayed.uns.presentation.screens.lyrics
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -12,7 +20,6 @@ import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerStatus
-import dev.sayed.uns.player.RepeatMode
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBackgroundSection
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBottomControllerSection
 import dev.sayed.uns.presentation.screens.lyrics.components.LyricsVersesSection
@@ -84,13 +91,12 @@ fun LyricsScreen(
                     modifier = Modifier.weight(1f)
                 )
 
-                val progress = if (playerState.durationMs > 0) playerState.currentPositionMs.toFloat() / playerState.durationMs else 0f
+                val progress =
+                    if (playerState.durationMs > 0) playerState.currentPositionMs.toFloat() / playerState.durationMs else 0f
 
                 LyricsBottomControllerSection(
                     metadata = metadata,
                     playerStatus = playerState.status,
-                    repeatMode = playerState.repeatMode,
-                    shuffleEnabled = playerState.shuffleEnabled,
                     currentPositionMs = playerState.currentPositionMs,
                     durationMs = playerState.durationMs,
                     progress = progress,
@@ -103,9 +109,6 @@ fun LyricsScreen(
                     onProgressChange = { newProgress ->
                         audioPlayer.seekTo((newProgress * playerState.durationMs).toLong())
                     },
-                    onRepeatClick = {
-                        audioPlayer.setRepeatMode(if (playerState.repeatMode == RepeatMode.OFF) RepeatMode.ALL else RepeatMode.OFF)
-                    },
                     onPreviousClick = { audioPlayer.previous() },
                     onPlayPauseClick = {
                         if (playerState.status == AudioPlayerStatus.PLAYING) {
@@ -115,9 +118,6 @@ fun LyricsScreen(
                         }
                     },
                     onNextClick = { audioPlayer.next() },
-                    onShuffleClick = {
-                        audioPlayer.setShuffleEnabled(!playerState.shuffleEnabled)
-                    },
                     modifier = Modifier.fillMaxWidth()
                 )
             }

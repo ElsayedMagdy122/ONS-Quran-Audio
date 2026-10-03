@@ -36,14 +36,13 @@ import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
+import dev.sayed.uns.player.SleepTimerOption
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel
 import dev.sayed.uns.presentation.screens.player.components.PlaybackSpeedBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.PlayerArtworkSection
 import dev.sayed.uns.presentation.screens.player.components.PlayerBackgroundSection
 import dev.sayed.uns.presentation.screens.player.components.PlayerControlsRow
-import dev.sayed.uns.presentation.screens.player.components.PlayerDragHandle
-import dev.sayed.uns.presentation.screens.player.components.PlayerLyricsButton
 import dev.sayed.uns.presentation.screens.player.components.PlayerProgressBar
 import dev.sayed.uns.presentation.screens.player.components.PlayerSecondaryControlsRow
 import dev.sayed.uns.presentation.screens.player.components.PlayerTopBar
@@ -51,7 +50,6 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
 import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
-import dev.sayed.uns.player.SleepTimerOption
 import dev.sayed.uns.presentation.utils.CollectEffect
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -187,11 +185,18 @@ fun PlayerScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                     //   PlayerDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
+                        //   PlayerDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
 
                         PlayerTopBar(
                             title = currentTrack.title,
                             swipeFraction = swipeFraction,
+                            isFavorite = isFavorite,
+                            onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
+                            sleepTimerOption = state.sleepTimerOption,
+                            sleepTimerRemainingText = state.sleepTimerRemainingText,
+                            onSleepTimerClick = { isSleepTimerSheetOpen = true },
+                            playbackSpeed = state.playbackSpeed,
+                            onSpeedClick = { isSpeedSheetOpen = true },
                             onBackClick = { listener.onBackClick() }
                         )
                     }
@@ -213,8 +218,10 @@ fun PlayerScreenContent(
                         PlayerTrackInfo(
                             title = currentTrack.title,
                             artist = currentTrack.artist,
-                            isFavorite = isFavorite,
-                            onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) }
+                            shuffleEnabled = state.shuffleEnabled,
+                            onShuffleClick = { listener.onShuffleClick() },
+                            repeatMode = state.repeatMode,
+                            onRepeatClick = { listener.onRepeatClick() }
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -232,26 +239,17 @@ fun PlayerScreenContent(
 
                         PlayerControlsRow(
                             status = state.status,
-                            repeatMode = state.repeatMode,
-                            shuffleEnabled = state.shuffleEnabled,
-                            onRepeatClick = { listener.onRepeatClick() },
                             onPreviousClick = { listener.onPreviousClick() },
                             onBackward10Click = { listener.onSeekBackward10() },
                             onPlayPauseClick = { listener.onPlayPauseClick() },
                             onForward10Click = { listener.onSeekForward10() },
                             onNextClick = { listener.onNextClick() },
-                            onShuffleClick = { listener.onShuffleClick() },
                             modifier = Modifier.fillMaxWidth()
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
 
                         PlayerSecondaryControlsRow(
-                            playbackSpeed = state.playbackSpeed,
-                            sleepTimerOption = state.sleepTimerOption,
-                            sleepTimerRemainingText = state.sleepTimerRemainingText,
-                            onSpeedClick = { isSpeedSheetOpen = true },
-                            onSleepTimerClick = { isSleepTimerSheetOpen = true },
                             onLyricsClick = { onLyricsClick() },
                             modifier = Modifier.fillMaxWidth()
                         )
