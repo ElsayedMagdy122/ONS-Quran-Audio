@@ -18,7 +18,7 @@ import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.screens.more.components.BottomSheetItem
-import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
+import dev.sayed.uns.player.SleepTimerOption
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.confirm

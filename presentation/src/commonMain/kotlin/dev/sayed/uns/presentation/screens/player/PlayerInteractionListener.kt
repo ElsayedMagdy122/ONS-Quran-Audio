@@ -1,6 +1,6 @@
 package dev.sayed.uns.presentation.screens.player
 
-import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
+import dev.sayed.uns.player.SleepTimerOption
 
 interface PlayerInteractionListener {
     fun onBackClick()

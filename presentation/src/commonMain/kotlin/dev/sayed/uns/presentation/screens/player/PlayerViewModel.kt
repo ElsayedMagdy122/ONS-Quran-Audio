@@ -11,7 +11,7 @@ import dev.sayed.uns.presentation.screens.player.mapper.toPlayerVerseTimingUiSta
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
-import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
+import dev.sayed.uns.player.SleepTimerOption
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.TrackRepository

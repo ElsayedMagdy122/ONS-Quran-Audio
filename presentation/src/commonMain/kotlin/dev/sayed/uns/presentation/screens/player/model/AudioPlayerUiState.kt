@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.player.model
 
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.player.SleepTimerOption
 
 data class AudioPlayerUiState(
     val currentTrack: PlayerTrackUiState? = null,

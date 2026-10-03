@@ -51,7 +51,7 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
 import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
-import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
+import dev.sayed.uns.player.SleepTimerOption
 import dev.sayed.uns.presentation.utils.CollectEffect
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
