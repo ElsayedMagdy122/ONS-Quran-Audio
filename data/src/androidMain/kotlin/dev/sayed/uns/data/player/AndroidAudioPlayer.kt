@@ -15,9 +15,12 @@ import dev.sayed.uns.player.AudioPlayerState
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.player.SleepTimerOption
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import java.io.File
 import kotlin.random.Random
 
@@ -43,6 +44,9 @@ class AndroidAudioPlayer(
     private var currentIndex: Int = -1
     private var shuffleEnabled: Boolean = false
     private var repeatMode: RepeatMode = RepeatMode.OFF
+    private var playbackSpeed: Float = 1.0f
+    private var sleepTimerOption: SleepTimerOption = SleepTimerOption.OFF
+    private var sleepTimerEndTimeMs: Long? = null
 
     private val _playerState = MutableStateFlow(AudioPlayerState())
     override val playerState: StateFlow<AudioPlayerState> = _playerState.asStateFlow()
@@ -61,19 +65,21 @@ class AndroidAudioPlayer(
                         handleTrackEnded()
                         AudioPlayerStatus.ENDED
                     }
+
                     Player.STATE_IDLE -> AudioPlayerStatus.IDLE
                     else -> AudioPlayerStatus.IDLE
                 }
 
-                _playerState.update { 
+                _playerState.update {
                     it.copy(
                         status = status,
                         durationMs = exoPlayer.duration.coerceAtLeast(0L),
                         playlist = playlist,
                         currentIndex = currentIndex,
                         shuffleEnabled = shuffleEnabled,
-                        repeatMode = repeatMode
-                    ) 
+                        repeatMode = repeatMode,
+                        playbackSpeed = playbackSpeed
+                    )
                 }
 
                 if (exoPlayer.isPlaying) startProgressTracker() else stopProgressTracker()
@@ -86,7 +92,8 @@ class AndroidAudioPlayer(
                         playlist = playlist,
                         currentIndex = currentIndex,
                         shuffleEnabled = shuffleEnabled,
-                        repeatMode = repeatMode
+                        repeatMode = repeatMode,
+                        playbackSpeed = playbackSpeed
                     )
                 }
                 if (isPlaying) startProgressTracker() else stopProgressTracker()
@@ -107,12 +114,18 @@ class AndroidAudioPlayer(
     }
 
     private fun handleTrackEnded() {
+        if (sleepTimerOption == SleepTimerOption.END_OF_SURAH) {
+            pause()
+            setSleepTimer(SleepTimerOption.OFF)
+            return
+        }
         when (repeatMode) {
             RepeatMode.ONE -> {
                 if (currentIndex in playlist.indices) {
                     play(playlist[currentIndex], 0L)
                 }
             }
+
             RepeatMode.ALL, RepeatMode.OFF -> {
                 if (currentIndex < playlist.size - 1) {
                     next()
@@ -164,25 +177,32 @@ class AndroidAudioPlayer(
 
         if (uri == null) {
             val errorMsg = "Resource not found: $source"
-            _playerState.update { it.copy(status = AudioPlayerStatus.ERROR, errorMessage = errorMsg) }
+            _playerState.update {
+                it.copy(
+                    status = AudioPlayerStatus.ERROR,
+                    errorMessage = errorMsg
+                )
+            }
             return
         }
 
-        _playerState.update { 
+        _playerState.update {
             it.copy(
-                currentSource = source, 
+                currentSource = source,
                 status = AudioPlayerStatus.BUFFERING,
                 errorMessage = null,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
-                repeatMode = repeatMode
-            ) 
+                repeatMode = repeatMode,
+                playbackSpeed = playbackSpeed
+            )
         }
 
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
         exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
+        exoPlayer.setPlaybackSpeed(playbackSpeed)
         exoPlayer.prepare()
         exoPlayer.play()
     }
@@ -206,22 +226,24 @@ class AndroidAudioPlayer(
 
         if (uri == null) return
 
-        _playerState.update { 
+        _playerState.update {
             it.copy(
-                currentSource = source, 
+                currentSource = source,
                 status = AudioPlayerStatus.PAUSED,
                 currentPositionMs = startPositionMs,
                 errorMessage = null,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
-                repeatMode = repeatMode
-            ) 
+                repeatMode = repeatMode,
+                playbackSpeed = playbackSpeed
+            )
         }
 
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
         exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
+        exoPlayer.setPlaybackSpeed(playbackSpeed)
         exoPlayer.prepare()
         if (startPositionMs > 0) {
             exoPlayer.seekTo(startPositionMs)
@@ -278,6 +300,45 @@ class AndroidAudioPlayer(
         _playerState.update { it.copy(repeatMode = repeatMode) }
     }
 
+    override fun setPlaybackSpeed(speed: Float) {
+        playbackSpeed = speed
+        exoPlayer.setPlaybackSpeed(speed)
+        _playerState.update { it.copy(playbackSpeed = playbackSpeed) }
+    }
+
+    override fun setSleepTimer(option: SleepTimerOption) {
+        sleepTimerOption = option
+        if (option == SleepTimerOption.OFF) {
+            sleepTimerEndTimeMs = null
+            _playerState.update {
+                it.copy(
+                    sleepTimerOption = SleepTimerOption.OFF,
+                    sleepTimerRemainingText = null
+                )
+            }
+        } else if (option == SleepTimerOption.END_OF_SURAH) {
+            sleepTimerEndTimeMs = null
+            _playerState.update {
+                it.copy(
+                    sleepTimerOption = SleepTimerOption.END_OF_SURAH,
+                    sleepTimerRemainingText = null
+                )
+            }
+        } else {
+            val mins = option.minutes
+            if (mins != null && mins > 0) {
+                sleepTimerEndTimeMs = System.currentTimeMillis() + mins * 60_000L
+                val minStr = mins.toString().padStart(2, '0')
+                _playerState.update {
+                    it.copy(
+                        sleepTimerOption = option,
+                        sleepTimerRemainingText = "$minStr:00"
+                    )
+                }
+            }
+        }
+    }
+
     override fun pause() {
         exoPlayer.pause()
         stopProgressTracker()
@@ -314,10 +375,29 @@ class AndroidAudioPlayer(
         stopProgressTracker()
         progressJob = playerScope.launch {
             while (isActive) {
+                var remainingText: String? = null
+                if (sleepTimerOption != SleepTimerOption.OFF && sleepTimerOption != SleepTimerOption.END_OF_SURAH && sleepTimerEndTimeMs != null) {
+                    val remainingMs = sleepTimerEndTimeMs!! - System.currentTimeMillis()
+                    if (remainingMs <= 0) {
+                        pause()
+                        setSleepTimer(SleepTimerOption.OFF)
+                        break
+                    } else {
+                        val totalSec = remainingMs / 1000
+                        val min = totalSec / 60
+                        val sec = totalSec % 60
+                        val minStr = min.toString().padStart(2, '0')
+                        val secStr = sec.toString().padStart(2, '0')
+                        remainingText = "$minStr:$secStr"
+                    }
+                }
+
                 _playerState.update {
                     it.copy(
                         currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
-                        durationMs = exoPlayer.duration.coerceAtLeast(0L)
+                        durationMs = exoPlayer.duration.coerceAtLeast(0L),
+                        sleepTimerOption = sleepTimerOption,
+                        sleepTimerRemainingText = remainingText
                     )
                 }
                 delay(500L)

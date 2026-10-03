@@ -12,7 +12,10 @@ data class AudioPlayerState(
     val playlist: List<AudioSource> = emptyList(),
     val currentIndex: Int = -1,
     val shuffleEnabled: Boolean = false,
-    val repeatMode: RepeatMode = RepeatMode.OFF
+    val repeatMode: RepeatMode = RepeatMode.OFF,
+    val playbackSpeed: Float = 1.0f,
+    val sleepTimerOption: SleepTimerOption = SleepTimerOption.OFF,
+    val sleepTimerRemainingText: String? = null
 )
 
 @Serializable

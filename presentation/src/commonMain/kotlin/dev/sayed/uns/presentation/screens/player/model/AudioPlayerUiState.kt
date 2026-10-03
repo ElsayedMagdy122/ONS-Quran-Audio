@@ -11,5 +11,8 @@ data class AudioPlayerUiState(
     val progress: Float = 0f,
     val errorMessage: String? = null,
     val shuffleEnabled: Boolean = false,
-    val repeatMode: RepeatMode = RepeatMode.OFF
+    val repeatMode: RepeatMode = RepeatMode.OFF,
+    val playbackSpeed: Float = 1.0f,
+    val sleepTimerOption: SleepTimerOption = SleepTimerOption.OFF,
+    val sleepTimerRemainingText: String? = null
 )
