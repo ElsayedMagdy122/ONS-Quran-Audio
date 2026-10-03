@@ -36,4 +36,18 @@
     <string name="error_album_not_found">لم يتم العثور على الألبوم</string>
     <string name="error_generic">حدث خطأ ما</string>
     <string name="failed_to_fetch_timings">فشل في جلب توقيتات الآيات</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="playback_speed">سرعة التشغيل</string>
+    <string name="timer_off">إيقاف</string>
+    <string name="end_of_surah">نهاية السورة</string>
+    <string name="minutes_5">5 دقائق</string>
+    <string name="minutes_10">10 دقائق</string>
+    <string name="minutes_15">15 دقيقة</string>
+    <string name="minutes_30">30 دقيقة</string>
+    <string name="minutes_45">45 دقيقة</string>
+    <string name="minutes_60">60 دقيقة</string>
+    <string name="speed_normal">1.0x (طبيعي)</string>
+    <string name="seek_forward_10">تقديم 10 ثوانٍ</string>
+    <string name="seek_backward_10">تأخير 10 ثوانٍ</string>
+    <string name="lyrics">الكلمات والتلاوة</string>
 </resources>

@@ -25,7 +25,11 @@ class SectionDetailViewModel(
 
     init {
         val title = route?.title ?: ""
-        val sectionType = route?.sectionType ?: Route.SectionType.RECOMMENDED_ALBUMS
+        val sectionType = try {
+            Route.SectionType.valueOf(route?.sectionTypeName ?: Route.SectionType.RECOMMENDED_ALBUMS.name)
+        } catch (e: Exception) {
+            Route.SectionType.RECOMMENDED_ALBUMS
+        }
         updateState { it.copy(title = title, sectionType = sectionType) }
         loadData(sectionType)
     }

@@ -24,9 +24,6 @@ sealed interface Route {
     data object Player : Route
 
     @Serializable
-    data object Lyrics : Route
-
-    @Serializable
     data class ReciterDetail(val reciterId: String) : Route
 
     @Serializable
@@ -45,7 +42,7 @@ sealed interface Route {
     }
 
     @Serializable
-    data class SectionDetail(val sectionType: SectionType, val title: String) : Route
+    data class SectionDetail(val sectionTypeName: String, val title: String) : Route
 
     @Serializable
     data class LibraryListDetail(val title: String = "Watchlist") : Route

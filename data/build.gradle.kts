@@ -82,6 +82,7 @@ kotlin {
             dependencies {
                 implementation(libs.ktor.client.okhttp)
                 implementation(libs.androidx.media3.exoplayer)
+                implementation(libs.androidx.media3.session)
                 implementation(libs.koin.android)
             }
         }

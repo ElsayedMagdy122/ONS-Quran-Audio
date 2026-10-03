@@ -8,7 +8,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.compose.NavHost
@@ -17,7 +20,6 @@ import androidx.navigation.compose.rememberNavController
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.player.AudioPlayer
-import dev.sayed.uns.presentation.screens.lyrics.LyricsScreen
 import dev.sayed.uns.presentation.screens.player.PlayerScreen
 import dev.sayed.uns.presentation.utils.UpdateLocale
 import dev.sayed.uns.repository.SettingsRepository
@@ -92,37 +94,10 @@ fun AppNavigation() {
                     PlayerScreen(navController)
                 }
 
-                composable<Route.Lyrics>(
-                    enterTransition = {
-                        slideInVertically(
-                            initialOffsetY = { it },
-                            animationSpec = tween(400, easing = EaseOutCubic)
-                        ) + fadeIn(animationSpec = tween(400))
-                    },
-                    exitTransition = {
-                        slideOutVertically(
-                            targetOffsetY = { it },
-                            animationSpec = tween(400, easing = EaseInCubic)
-                        ) + fadeOut(animationSpec = tween(400))
-                    },
-                    popEnterTransition = {
-                        slideInVertically(
-                            initialOffsetY = { it },
-                            animationSpec = tween(400, easing = EaseOutCubic)
-                        ) + fadeIn(animationSpec = tween(400))
-                    },
-                    popExitTransition = {
-                        slideOutVertically(
-                            targetOffsetY = { it },
-                            animationSpec = tween(400, easing = EaseInCubic)
-                        ) + fadeOut(animationSpec = tween(400))
-                    }
-                ) {
-                    LyricsScreen(navController, audioPlayer)
-                }
-
                 composable<Route.ReciterDetail> {
-                    dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(navController)
+                    dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailScreen(
+                        navController
+                    )
                 }
             }
         }

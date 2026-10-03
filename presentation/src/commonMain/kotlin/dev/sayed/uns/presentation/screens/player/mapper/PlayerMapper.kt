@@ -42,6 +42,9 @@ fun AudioPlayerState.toUiState(): AudioPlayerUiState {
         progress = if (durationMs > 0) currentPositionMs.toFloat() / durationMs else 0f,
         errorMessage = errorMessage,
         shuffleEnabled = shuffleEnabled,
-        repeatMode = repeatMode
+        repeatMode = repeatMode,
+        playbackSpeed = playbackSpeed,
+        sleepTimerOption = sleepTimerOption,
+        sleepTimerRemainingText = sleepTimerRemainingText
     )
 }

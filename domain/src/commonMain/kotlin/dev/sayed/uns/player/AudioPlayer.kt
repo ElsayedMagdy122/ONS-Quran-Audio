@@ -16,6 +16,8 @@ interface AudioPlayer {
     fun previous()
     fun setShuffleEnabled(enabled: Boolean)
     fun setRepeatMode(mode: RepeatMode)
+    fun setPlaybackSpeed(speed: Float)
+    fun setSleepTimer(option: SleepTimerOption)
     fun setPlaylist(playlist: List<AudioSource>, startIndex: Int = 0)
     fun release()
 }

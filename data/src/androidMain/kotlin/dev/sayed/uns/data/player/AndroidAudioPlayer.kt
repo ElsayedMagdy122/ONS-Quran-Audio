@@ -1,23 +1,31 @@
 package dev.sayed.uns.data.player
 
+import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
 import dev.sayed.uns.player.AudioPlayer
 import dev.sayed.uns.player.AudioPlayerState
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.player.SleepTimerOption
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,17 +33,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import java.io.File
 import kotlin.random.Random
 
 @OptIn(UnstableApi::class)
 class AndroidAudioPlayer(
-    private val context: Context
+    private val context: Context,
+    private val exoPlayer: ExoPlayer
 ) : AudioPlayer {
 
-    private val exoPlayer = ExoPlayer.Builder(context).build()
+    private var controllerFuture: ListenableFuture<MediaController>? = null
     private val playerScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var progressJob: Job? = null
 
@@ -43,12 +50,20 @@ class AndroidAudioPlayer(
     private var currentIndex: Int = -1
     private var shuffleEnabled: Boolean = false
     private var repeatMode: RepeatMode = RepeatMode.OFF
+    private var playbackSpeed: Float = 1.0f
+    private var sleepTimerOption: SleepTimerOption = SleepTimerOption.OFF
+    private var sleepTimerEndTimeMs: Long? = null
 
     private val _playerState = MutableStateFlow(AudioPlayerState())
     override val playerState: StateFlow<AudioPlayerState> = _playerState.asStateFlow()
 
     init {
         setupPlayerListener()
+        PlaybackService.onNext = { next() }
+        PlaybackService.onPrevious = { previous() }
+
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        controllerFuture = MediaController.Builder(context, token).buildAsync()
     }
 
     private fun setupPlayerListener() {
@@ -61,19 +76,21 @@ class AndroidAudioPlayer(
                         handleTrackEnded()
                         AudioPlayerStatus.ENDED
                     }
+
                     Player.STATE_IDLE -> AudioPlayerStatus.IDLE
                     else -> AudioPlayerStatus.IDLE
                 }
 
-                _playerState.update { 
+                _playerState.update {
                     it.copy(
                         status = status,
                         durationMs = exoPlayer.duration.coerceAtLeast(0L),
                         playlist = playlist,
                         currentIndex = currentIndex,
                         shuffleEnabled = shuffleEnabled,
-                        repeatMode = repeatMode
-                    ) 
+                        repeatMode = repeatMode,
+                        playbackSpeed = playbackSpeed
+                    )
                 }
 
                 if (exoPlayer.isPlaying) startProgressTracker() else stopProgressTracker()
@@ -86,7 +103,8 @@ class AndroidAudioPlayer(
                         playlist = playlist,
                         currentIndex = currentIndex,
                         shuffleEnabled = shuffleEnabled,
-                        repeatMode = repeatMode
+                        repeatMode = repeatMode,
+                        playbackSpeed = playbackSpeed
                     )
                 }
                 if (isPlaying) startProgressTracker() else stopProgressTracker()
@@ -107,21 +125,50 @@ class AndroidAudioPlayer(
     }
 
     private fun handleTrackEnded() {
+        if (sleepTimerOption == SleepTimerOption.END_OF_SURAH) {
+            pause()
+            setSleepTimer(SleepTimerOption.OFF)
+            return
+        }
+
         when (repeatMode) {
             RepeatMode.ONE -> {
-                if (currentIndex in playlist.indices) {
-                    play(playlist[currentIndex], 0L)
+                playCurrentSource(0L)
+            }
+            RepeatMode.ALL -> {
+                if (currentIndex < playlist.size - 1) {
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else if (playlist.isNotEmpty()) {
+                    currentIndex = 0
+                    playCurrentSource(0L)
                 }
             }
-            RepeatMode.ALL, RepeatMode.OFF -> {
+            RepeatMode.OFF -> {
                 if (currentIndex < playlist.size - 1) {
-                    next()
-                } else if (repeatMode == RepeatMode.ALL && playlist.isNotEmpty()) {
-                    currentIndex = 0
-                    play(playlist[currentIndex], 0L)
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else {
+                    _playerState.update { it.copy(status = AudioPlayerStatus.ENDED) }
                 }
             }
         }
+    }
+
+    private fun buildMediaItem(uri: Uri, source: AudioSource): MediaItem {
+        val meta = source.metadata
+        return MediaItem.Builder()
+            .setUri(uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(meta.title)
+                    .setArtist(meta.artist)
+                    .apply {
+                        meta.imageUrl?.let { setArtworkUri(it.toUri()) }
+                    }
+                    .build()
+            )
+            .build()
     }
 
     override fun play(source: AudioSource, startPositionMs: Long) {
@@ -164,26 +211,36 @@ class AndroidAudioPlayer(
 
         if (uri == null) {
             val errorMsg = "Resource not found: $source"
-            _playerState.update { it.copy(status = AudioPlayerStatus.ERROR, errorMessage = errorMsg) }
+            _playerState.update {
+                it.copy(
+                    status = AudioPlayerStatus.ERROR,
+                    errorMessage = errorMsg
+                )
+            }
             return
         }
 
-        _playerState.update { 
+        _playerState.update {
             it.copy(
-                currentSource = source, 
+                currentSource = source,
                 status = AudioPlayerStatus.BUFFERING,
                 errorMessage = null,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
-                repeatMode = repeatMode
-            ) 
+                repeatMode = repeatMode,
+                playbackSpeed = playbackSpeed
+            )
         }
 
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
-        exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
+        exoPlayer.setMediaItem(buildMediaItem(uri, source), startPositionMs)
+        exoPlayer.setPlaybackSpeed(playbackSpeed)
         exoPlayer.prepare()
+        if (startPositionMs > 0) {
+            exoPlayer.seekTo(startPositionMs)
+        }
         exoPlayer.play()
     }
 
@@ -206,22 +263,24 @@ class AndroidAudioPlayer(
 
         if (uri == null) return
 
-        _playerState.update { 
+        _playerState.update {
             it.copy(
-                currentSource = source, 
+                currentSource = source,
                 status = AudioPlayerStatus.PAUSED,
                 currentPositionMs = startPositionMs,
                 errorMessage = null,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
-                repeatMode = repeatMode
-            ) 
+                repeatMode = repeatMode,
+                playbackSpeed = playbackSpeed
+            )
         }
 
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
-        exoPlayer.setMediaItem(MediaItem.fromUri(uri), startPositionMs)
+        exoPlayer.setMediaItem(buildMediaItem(uri, source), startPositionMs)
+        exoPlayer.setPlaybackSpeed(playbackSpeed)
         exoPlayer.prepare()
         if (startPositionMs > 0) {
             exoPlayer.seekTo(startPositionMs)
@@ -278,15 +337,35 @@ class AndroidAudioPlayer(
         _playerState.update { it.copy(repeatMode = repeatMode) }
     }
 
+    override fun setPlaybackSpeed(speed: Float) {
+        playbackSpeed = speed
+        exoPlayer.setPlaybackSpeed(speed)
+        _playerState.update { it.copy(playbackSpeed = playbackSpeed) }
+    }
+
+    override fun setSleepTimer(option: SleepTimerOption) {
+        sleepTimerOption = option
+        if (option == SleepTimerOption.OFF) {
+            sleepTimerEndTimeMs = null
+        } else if (option == SleepTimerOption.END_OF_SURAH) {
+            sleepTimerEndTimeMs = null
+        } else {
+            val minutes = option.minutes ?: 0
+            sleepTimerEndTimeMs = System.currentTimeMillis() + (minutes * 60 * 1000L)
+        }
+        _playerState.update {
+            it.copy(
+                sleepTimerOption = sleepTimerOption,
+                sleepTimerRemainingText = if (sleepTimerEndTimeMs != null) "00:00" else null
+            )
+        }
+    }
+
     override fun pause() {
         exoPlayer.pause()
-        stopProgressTracker()
     }
 
     override fun resume() {
-        if (exoPlayer.playbackState == Player.STATE_ENDED) {
-            exoPlayer.seekTo(0)
-        }
         exoPlayer.play()
     }
 
@@ -306,7 +385,9 @@ class AndroidAudioPlayer(
 
     override fun release() {
         stopProgressTracker()
-        exoPlayer.release()
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        PlaybackService.onNext = null
+        PlaybackService.onPrevious = null
         playerScope.cancel()
     }
 
@@ -314,10 +395,29 @@ class AndroidAudioPlayer(
         stopProgressTracker()
         progressJob = playerScope.launch {
             while (isActive) {
+                var remainingText: String? = null
+                if (sleepTimerOption != SleepTimerOption.OFF && sleepTimerOption != SleepTimerOption.END_OF_SURAH && sleepTimerEndTimeMs != null) {
+                    val remainingMs = sleepTimerEndTimeMs!! - System.currentTimeMillis()
+                    if (remainingMs <= 0) {
+                        pause()
+                        setSleepTimer(SleepTimerOption.OFF)
+                        break
+                    } else {
+                        val totalSec = remainingMs / 1000
+                        val min = totalSec / 60
+                        val sec = totalSec % 60
+                        val minStr = min.toString().padStart(2, '0')
+                        val secStr = sec.toString().padStart(2, '0')
+                        remainingText = "$minStr:$secStr"
+                    }
+                }
+
                 _playerState.update {
                     it.copy(
                         currentPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
-                        durationMs = exoPlayer.duration.coerceAtLeast(0L)
+                        durationMs = exoPlayer.duration.coerceAtLeast(0L),
+                        sleepTimerOption = sleepTimerOption,
+                        sleepTimerRemainingText = remainingText
                     )
                 }
                 delay(500L)

@@ -5,6 +5,7 @@ import dev.sayed.uns.player.AudioPlayerState
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.player.SleepTimerOption
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,21 +19,33 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.setActive
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerItem
-import platform.AVFoundation.AVPlayerStatusFailed
-import platform.AVFoundation.AVPlayerStatusReadyToPlay
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.rate
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
-import platform.AVFoundation.status
+import platform.AVFoundation.setRate
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
+import platform.Foundation.NSBundle
 import platform.Foundation.NSURL
+import platform.MediaPlayer.MPChangePlaybackPositionCommandEvent
+import platform.MediaPlayer.MPMediaItemPropertyArtist
+import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
+import platform.MediaPlayer.MPMediaItemPropertyTitle
+import platform.MediaPlayer.MPNowPlayingInfoCenter
+import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
+import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
+import platform.MediaPlayer.MPRemoteCommandCenter
+import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
 import kotlin.random.Random
 
 class IosAudioPlayer : AudioPlayer {
@@ -45,9 +58,57 @@ class IosAudioPlayer : AudioPlayer {
     private var currentIndex: Int = -1
     private var shuffleEnabled: Boolean = false
     private var repeatMode: RepeatMode = RepeatMode.OFF
+    private var playbackSpeed: Float = 1.0f
 
     private val _playerState = MutableStateFlow(AudioPlayerState())
     override val playerState: StateFlow<AudioPlayerState> = _playerState.asStateFlow()
+
+    init {
+        setupAudioSession()
+        setupRemoteCommands()
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun setupAudioSession() {
+        val session = AVAudioSession.sharedInstance()
+        session.setCategory(AVAudioSessionCategoryPlayback, error = null)
+        session.setActive(true, error = null)
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun setupRemoteCommands() {
+        val center = MPRemoteCommandCenter.sharedCommandCenter()
+
+        center.playCommand.addTargetWithHandler { _ -> resume(); MPRemoteCommandHandlerStatusSuccess }
+        center.pauseCommand.addTargetWithHandler { _ -> pause(); MPRemoteCommandHandlerStatusSuccess }
+        center.nextTrackCommand.addTargetWithHandler { _ -> next(); MPRemoteCommandHandlerStatusSuccess }
+        center.previousTrackCommand.addTargetWithHandler { _ -> previous(); MPRemoteCommandHandlerStatusSuccess }
+        center.changePlaybackPositionCommand.addTargetWithHandler { event ->
+            (event as? MPChangePlaybackPositionCommandEvent)?.let {
+                seekTo((it.positionTime * 1000).toLong())
+            }
+            MPRemoteCommandHandlerStatusSuccess
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun updateNowPlayingInfo(
+        title: String,
+        artist: String,
+        durationMs: Long,
+        currentPosMs: Long
+    ) {
+        val nowPlayingInfo = mutableMapOf<Any?, Any?>()
+        nowPlayingInfo[MPMediaItemPropertyTitle] = title
+        nowPlayingInfo[MPMediaItemPropertyArtist] = artist
+        if (durationMs > 0) {
+            nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = durationMs / 1000.0
+        }
+        nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = currentPosMs / 1000.0
+        nowPlayingInfo[MPNowPlayingInfoPropertyPlaybackRate] =
+            if (avPlayer.rate != 0f) avPlayer.rate.toDouble() else 1.0
+        MPNowPlayingInfoCenter.defaultCenter().setNowPlayingInfo(nowPlayingInfo)
+    }
 
     @OptIn(ExperimentalForeignApi::class)
     override fun play(source: AudioSource, startPositionMs: Long) {
@@ -81,37 +142,48 @@ class IosAudioPlayer : AudioPlayer {
         if (playlist.isEmpty() || currentIndex !in playlist.indices) return
         val source = playlist[currentIndex]
 
-        val urlString = when (source) {
-            is AudioSource.RemoteUrl -> source.url
-            is AudioSource.LocalFile -> source.path
-            is AudioSource.LocalResource -> source.name
+        val url = when (source) {
+            is AudioSource.RemoteUrl -> NSURL.URLWithString(source.url)
+            is AudioSource.LocalFile -> NSURL.fileURLWithPath(source.path)
+            is AudioSource.LocalResource -> NSBundle.mainBundle.URLForResource(source.name, null)
         }
 
-        val url = NSURL.URLWithString(urlString)
         if (url == null) {
-            _playerState.update { it.copy(status = AudioPlayerStatus.ERROR, errorMessage = "Invalid URL: $urlString") }
+            _playerState.update {
+                it.copy(
+                    status = AudioPlayerStatus.ERROR,
+                    errorMessage = "Invalid URL for source: $source"
+                )
+            }
             return
         }
 
         val playerItem = AVPlayerItem(url)
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
-        
+
         if (startPositionMs > 0) {
             val time = CMTimeMakeWithSeconds(startPositionMs / 1000.0, 1000)
             avPlayer.seekToTime(time)
         }
-        
+
         avPlayer.play()
-        _playerState.update { 
+        if (playbackSpeed != 1.0f) {
+            avPlayer.setRate(playbackSpeed)
+        }
+
+        val metadata = source.metadata
+        updateNowPlayingInfo(metadata.title, metadata.artist, 0L, startPositionMs)
+
+        _playerState.update {
             it.copy(
-                currentSource = source, 
+                currentSource = source,
                 status = AudioPlayerStatus.PLAYING,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
                 repeatMode = repeatMode,
                 errorMessage = null
-            ) 
+            )
         }
         startProgressTracker()
     }
@@ -125,28 +197,29 @@ class IosAudioPlayer : AudioPlayer {
             currentIndex = 0
         }
 
-        val urlString = when (source) {
-            is AudioSource.RemoteUrl -> source.url
-            is AudioSource.LocalFile -> source.path
-            is AudioSource.LocalResource -> source.name
+        val url = when (source) {
+            is AudioSource.RemoteUrl -> NSURL.URLWithString(source.url)
+            is AudioSource.LocalFile -> NSURL.fileURLWithPath(source.path)
+            is AudioSource.LocalResource -> NSBundle.mainBundle.URLForResource(source.name, null)
         }
-        val url = NSURL.URLWithString(urlString) ?: return
+        if (url == null) return
+
         val playerItem = AVPlayerItem(url)
         avPlayer.replaceCurrentItemWithPlayerItem(playerItem)
         if (startPositionMs > 0) {
             val time = CMTimeMakeWithSeconds(startPositionMs / 1000.0, 1000)
             avPlayer.seekToTime(time)
         }
-        _playerState.update { 
+        _playerState.update {
             it.copy(
-                currentSource = source, 
-                status = AudioPlayerStatus.PAUSED, 
+                currentSource = source,
+                status = AudioPlayerStatus.PAUSED,
                 currentPositionMs = startPositionMs,
                 playlist = playlist,
                 currentIndex = currentIndex,
                 shuffleEnabled = shuffleEnabled,
                 repeatMode = repeatMode
-            ) 
+            )
         }
     }
 
@@ -196,6 +269,18 @@ class IosAudioPlayer : AudioPlayer {
         _playerState.update { it.copy(repeatMode = mode) }
     }
 
+    override fun setPlaybackSpeed(speed: Float) {
+        playbackSpeed = speed
+        if (avPlayer.rate != 0f) {
+            avPlayer.setRate(speed)
+        }
+        _playerState.update { it.copy(playbackSpeed = speed) }
+    }
+
+    override fun setSleepTimer(option: SleepTimerOption) {
+        _playerState.update { it.copy(sleepTimerOption = option) }
+    }
+
     override fun pause() {
         avPlayer.pause()
         _playerState.update { it.copy(status = AudioPlayerStatus.PAUSED) }
@@ -204,6 +289,9 @@ class IosAudioPlayer : AudioPlayer {
 
     override fun resume() {
         avPlayer.play()
+        if (playbackSpeed != 1.0f) {
+            avPlayer.setRate(playbackSpeed)
+        }
         _playerState.update { it.copy(status = AudioPlayerStatus.PLAYING) }
         startProgressTracker()
     }
@@ -236,27 +324,35 @@ class IosAudioPlayer : AudioPlayer {
         progressJob = playerScope.launch {
             while (isActive) {
                 val currentItem = avPlayer.currentItem
-                if (currentItem != null) {
-                    val currentTime = CMTimeGetSeconds(avPlayer.currentTime()) * 1000
-                    val duration = CMTimeGetSeconds(currentItem.duration) * 1000
-                    
-                    val isEnded = duration > 0 && currentTime >= duration - 500
-                    if (isEnded) {
-                        handleTrackEnded()
-                    }
+                var durationMs = 0L
+                var currentPosMs = 0L
 
-                    _playerState.update {
-                        it.copy(
-                            currentPositionMs = if (currentTime.isNaN()) 0L else currentTime.toLong(),
-                            durationMs = if (duration.isNaN()) 0L else duration.toLong(),
-                            status = when (avPlayer.status) {
-                                AVPlayerStatusReadyToPlay -> AudioPlayerStatus.PLAYING
-                                AVPlayerStatusFailed -> AudioPlayerStatus.ERROR
-                                else -> it.status
-                            }
-                        )
+                if (currentItem != null) {
+                    durationMs = (CMTimeGetSeconds(currentItem.duration) * 1000).toLong()
+                    currentPosMs = (CMTimeGetSeconds(avPlayer.currentTime()) * 1000).toLong()
+                    if (durationMs > 0 && currentPosMs >= durationMs - 500) {
+                        handleTrackEnded()
+                        break
                     }
                 }
+
+                _playerState.update {
+                    it.copy(
+                        currentPositionMs = currentPosMs.coerceAtLeast(0L),
+                        durationMs = durationMs.coerceAtLeast(0L)
+                    )
+                }
+
+                val currentSource = _playerState.value.currentSource
+                if (currentSource != null) {
+                    updateNowPlayingInfo(
+                        currentSource.metadata.title,
+                        currentSource.metadata.artist,
+                        durationMs,
+                        currentPosMs
+                    )
+                }
+
                 delay(500L)
             }
         }
@@ -265,16 +361,25 @@ class IosAudioPlayer : AudioPlayer {
     private fun handleTrackEnded() {
         when (repeatMode) {
             RepeatMode.ONE -> {
-                if (currentIndex in playlist.indices) {
-                    play(playlist[currentIndex], 0L)
+                playCurrentSource(0L)
+            }
+
+            RepeatMode.ALL -> {
+                if (currentIndex < playlist.size - 1) {
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else if (playlist.isNotEmpty()) {
+                    currentIndex = 0
+                    playCurrentSource(0L)
                 }
             }
-            RepeatMode.ALL, RepeatMode.OFF -> {
+
+            RepeatMode.OFF -> {
                 if (currentIndex < playlist.size - 1) {
-                    next()
-                } else if (repeatMode == RepeatMode.ALL && playlist.isNotEmpty()) {
-                    currentIndex = 0
-                    play(playlist[currentIndex], 0L)
+                    currentIndex++
+                    playCurrentSource(0L)
+                } else {
+                    _playerState.update { it.copy(status = AudioPlayerStatus.ENDED) }
                 }
             }
         }

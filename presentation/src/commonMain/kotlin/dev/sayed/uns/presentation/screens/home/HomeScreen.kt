@@ -61,7 +61,7 @@ fun HomeScreen(
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(album.id))
         },
         onViewAllClick = { sectionType, title ->
-            navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType, title))
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType.name, title))
         }
     )
 }
