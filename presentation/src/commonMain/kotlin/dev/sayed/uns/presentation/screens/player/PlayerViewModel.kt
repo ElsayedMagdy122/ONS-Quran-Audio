@@ -11,6 +11,7 @@ import dev.sayed.uns.presentation.screens.player.mapper.toPlayerVerseTimingUiSta
 import dev.sayed.uns.presentation.screens.player.mapper.toUiState
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
+import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.TrackRepository
@@ -165,6 +166,27 @@ class PlayerViewModel(
 
     override fun onSeek(positionMs: Long) {
         audioPlayer.seekTo(positionMs)
+    }
+
+    override fun onSeekForward10() {
+        val currentPos = playerState.value.currentPositionMs
+        val totalDuration = playerState.value.durationMs
+        val targetPos = (currentPos + 10_000L).coerceAtMost(totalDuration)
+        audioPlayer.seekTo(targetPos)
+    }
+
+    override fun onSeekBackward10() {
+        val currentPos = playerState.value.currentPositionMs
+        val targetPos = (currentPos - 10_000L).coerceAtLeast(0L)
+        audioPlayer.seekTo(targetPos)
+    }
+
+    override fun onPlaybackSpeedChange(speed: Float) {
+        audioPlayer.setPlaybackSpeed(speed)
+    }
+
+    override fun onSleepTimerSelect(option: SleepTimerOption) {
+        audioPlayer.setSleepTimer(option)
     }
 
     override fun onNextClick() {

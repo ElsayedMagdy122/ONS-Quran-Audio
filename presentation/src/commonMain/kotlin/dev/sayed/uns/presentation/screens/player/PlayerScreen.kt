@@ -38,16 +38,20 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel
+import dev.sayed.uns.presentation.screens.player.components.PlaybackSpeedBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.PlayerArtworkSection
 import dev.sayed.uns.presentation.screens.player.components.PlayerBackgroundSection
 import dev.sayed.uns.presentation.screens.player.components.PlayerControlsRow
 import dev.sayed.uns.presentation.screens.player.components.PlayerDragHandle
 import dev.sayed.uns.presentation.screens.player.components.PlayerLyricsButton
 import dev.sayed.uns.presentation.screens.player.components.PlayerProgressBar
+import dev.sayed.uns.presentation.screens.player.components.PlayerSecondaryControlsRow
 import dev.sayed.uns.presentation.screens.player.components.PlayerTopBar
 import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
+import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
+import dev.sayed.uns.presentation.screens.player.model.SleepTimerOption
 import dev.sayed.uns.presentation.utils.CollectEffect
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -129,6 +133,9 @@ fun PlayerScreenContent(
 ) {
     val currentTrack = state.currentTrack ?: return
     val lazyListState = rememberLazyListState()
+
+    var isSpeedSheetOpen by remember { mutableStateOf(false) }
+    var isSleepTimerSheetOpen by remember { mutableStateOf(false) }
 
     if (lyricsState.currentSurah != null && lyricsState.activeVerseNumber != -1) {
         val activeIndex =
@@ -229,7 +236,9 @@ fun PlayerScreenContent(
                             shuffleEnabled = state.shuffleEnabled,
                             onRepeatClick = { listener.onRepeatClick() },
                             onPreviousClick = { listener.onPreviousClick() },
+                            onBackward10Click = { listener.onSeekBackward10() },
                             onPlayPauseClick = { listener.onPlayPauseClick() },
+                            onForward10Click = { listener.onSeekForward10() },
                             onNextClick = { listener.onNextClick() },
                             onShuffleClick = { listener.onShuffleClick() },
                             modifier = Modifier.fillMaxWidth()
@@ -237,10 +246,32 @@ fun PlayerScreenContent(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        PlayerLyricsButton(onClick = { onLyricsClick() })
+                        PlayerSecondaryControlsRow(
+                            playbackSpeed = state.playbackSpeed,
+                            sleepTimerOption = state.sleepTimerOption,
+                            sleepTimerRemainingText = state.sleepTimerRemainingText,
+                            onSpeedClick = { isSpeedSheetOpen = true },
+                            onSleepTimerClick = { isSleepTimerSheetOpen = true },
+                            onLyricsClick = { onLyricsClick() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
+
+            PlaybackSpeedBottomSheet(
+                currentSpeed = state.playbackSpeed,
+                isBottomSheetOpen = isSpeedSheetOpen,
+                onSpeedSelected = { listener.onPlaybackSpeedChange(it) },
+                onDismiss = { isSpeedSheetOpen = false }
+            )
+
+            SleepTimerBottomSheet(
+                currentOption = state.sleepTimerOption,
+                isBottomSheetOpen = isSleepTimerSheetOpen,
+                onOptionSelected = { listener.onSleepTimerSelect(it) },
+                onDismiss = { isSleepTimerSheetOpen = false }
+            )
         }
     }
 }
@@ -275,10 +306,14 @@ private fun PlayerScreenPreview() {
                 override fun onBackClick() {}
                 override fun onPlayPauseClick() {}
                 override fun onSeek(positionMs: Long) {}
+                override fun onSeekForward10() {}
+                override fun onSeekBackward10() {}
                 override fun onNextClick() {}
                 override fun onPreviousClick() {}
                 override fun onRepeatClick() {}
                 override fun onShuffleClick() {}
+                override fun onPlaybackSpeedChange(speed: Float) {}
+                override fun onSleepTimerSelect(option: SleepTimerOption) {}
                 override fun onFavoriteClick(trackId: String) {}
                 override fun onVerseClick(verseNumber: Int) {}
                 override fun onExpandLyrics() {}

@@ -28,6 +28,8 @@ import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.RepeatMode
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_go_backward_10_sec
+import uns.presentation.generated.resources.ic_go_forward_10_sec
 import uns.presentation.generated.resources.ic_next_24
 import uns.presentation.generated.resources.ic_previous_24
 import uns.presentation.generated.resources.ic_repeat_24
@@ -40,7 +42,9 @@ fun PlayerControlsRow(
     shuffleEnabled: Boolean,
     onRepeatClick: () -> Unit,
     onPreviousClick: () -> Unit,
+    onBackward10Click: () -> Unit = {},
     onPlayPauseClick: () -> Unit,
+    onForward10Click: () -> Unit = {},
     onNextClick: () -> Unit,
     onShuffleClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -103,10 +107,28 @@ fun PlayerControlsRow(
             )
         }
 
+        val backward10Icon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_go_backward_10_sec),
+                contentDescription = "Rewind 10s",
+                tint = Theme.color.surfaces.onSurfaceContainer,
+                modifier = Modifier.size(28.dp).clickable { onBackward10Click() }
+            )
+        }
+
         val playPauseButton = @Composable {
             PlayerPlayPauseButton(
                 isPlaying = status == AudioPlayerStatus.PLAYING,
                 onClick = onPlayPauseClick
+            )
+        }
+
+        val forward10Icon = @Composable {
+            Icon(
+                painter = painterResource(Res.drawable.ic_go_forward_10_sec),
+                contentDescription = "Forward 10s",
+                tint = Theme.color.surfaces.onSurfaceContainer,
+                modifier = Modifier.size(28.dp).clickable { onForward10Click() }
             )
         }
 
@@ -137,13 +159,17 @@ fun PlayerControlsRow(
         if (isRtl) {
             shuffleIcon()
             nextIcon()
+            forward10Icon()
             playPauseButton()
+            backward10Icon()
             previousIcon()
             repeatIcon()
         } else {
             repeatIcon()
             previousIcon()
+            backward10Icon()
             playPauseButton()
+            forward10Icon()
             nextIcon()
             shuffleIcon()
         }
@@ -160,7 +186,9 @@ private fun PlayerControlsRowPreview() {
             shuffleEnabled = false,
             onRepeatClick = {},
             onPreviousClick = {},
+            onBackward10Click = {},
             onPlayPauseClick = {},
+            onForward10Click = {},
             onNextClick = {},
             onShuffleClick = {},
             modifier = Modifier.fillMaxWidth()
