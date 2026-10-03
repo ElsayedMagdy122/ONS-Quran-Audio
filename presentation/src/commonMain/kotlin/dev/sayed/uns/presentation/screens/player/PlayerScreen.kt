@@ -1,7 +1,14 @@
 package dev.sayed.uns.presentation.screens.player
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.EaseInCubic
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -25,7 +32,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,12 +39,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.Scaffold
+import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.SleepTimerOption
-import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel
+import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBackgroundSection
+import dev.sayed.uns.presentation.screens.lyrics.components.LyricsBottomControllerSection
+import dev.sayed.uns.presentation.screens.lyrics.components.LyricsVersesSection
 import dev.sayed.uns.presentation.screens.player.components.PlaybackSpeedBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.PlayerArtworkSection
 import dev.sayed.uns.presentation.screens.player.components.PlayerBackgroundSection
@@ -50,8 +60,8 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
 import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
+import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
-import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -64,18 +74,24 @@ fun PlayerScreen(
     val screenState by viewModel.screenState.collectAsState()
     val lyricsState by lyricsViewModel.screenState.collectAsState()
 
-    val coroutineScope = rememberCoroutineScope()
-    val swipeFractionAnim = remember { Animatable(0f) }
+    var isLyricsExpanded by remember { mutableStateOf(false) }
     var offsetY by remember { mutableStateOf(0f) }
 
     val density = LocalDensity.current
-    val dragThreshold = with(density) { 300.dp.toPx() }
+    val dragThreshold = with(density) { 200.dp.toPx() }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
-            is PlayerUiEffect.NavigateBack -> navController.popBackStack()
+            is PlayerUiEffect.NavigateBack -> {
+                if (isLyricsExpanded) {
+                    isLyricsExpanded = false
+                } else {
+                    navController.popBackStack()
+                }
+            }
+
             is PlayerUiEffect.ExpandLyrics -> {
-                navController.navigate(Route.Lyrics)
+                isLyricsExpanded = true
             }
 
             is PlayerUiEffect.ShowError -> {}
@@ -90,33 +106,57 @@ fun PlayerScreen(
                 orientation = Orientation.Vertical,
                 state = rememberDraggableState { delta ->
                     offsetY += delta
-                    if (offsetY < 0) {
-                        val fraction = (-offsetY / dragThreshold).coerceIn(0f, 1f)
-                        coroutineScope.launch { swipeFractionAnim.snapTo(fraction) }
-                    } else {
-                        coroutineScope.launch { swipeFractionAnim.snapTo(0f) }
-                    }
                 },
                 onDragStopped = {
-                    if (offsetY < -dragThreshold / 2) {
-                        navController.navigate(Route.Lyrics)
-                    } else {
-                        offsetY = 0f
-                        coroutineScope.launch { swipeFractionAnim.animateTo(0f, spring()) }
+                    if (offsetY < -dragThreshold) {
+                        isLyricsExpanded = true
+                    } else if (offsetY > dragThreshold) {
+                        if (isLyricsExpanded) {
+                            isLyricsExpanded = false
+                        } else {
+                            navController.popBackStack()
+                        }
                     }
+                    offsetY = 0f
                 }
             ),
         fullScreen = true,
         isBottomBarVisible = false
     ) {
-        PlayerScreenContent(
-            state = state,
-            isFavorite = screenState.isFavorite,
-            lyricsState = lyricsState,
-            swipeFraction = swipeFractionAnim.value,
-            listener = viewModel,
-            onLyricsClick = { navController.navigate(Route.Lyrics) }
-        )
+        AnimatedContent(
+            targetState = isLyricsExpanded,
+            transitionSpec = {
+                (slideInVertically(
+                    initialOffsetY = { if (targetState) it else -it },
+                    animationSpec = tween(400, easing = EaseOutCubic)
+                ) + fadeIn(animationSpec = tween(400)))
+                    .togetherWith(
+                        slideOutVertically(
+                            targetOffsetY = { if (targetState) -it else it },
+                            animationSpec = tween(400, easing = EaseInCubic)
+                        ) + fadeOut(animationSpec = tween(400))
+                    )
+            },
+            modifier = Modifier.fillMaxSize()
+        ) { expanded ->
+            if (!expanded) {
+                PlayerScreenContent(
+                    state = state,
+                    isFavorite = screenState.isFavorite,
+                    lyricsState = lyricsState,
+                    listener = viewModel,
+                    onLyricsClick = { isLyricsExpanded = true }
+                )
+            } else {
+                PlayerLyricsContent(
+                    state = state,
+                    screenState = screenState,
+                    lyricsState = lyricsState,
+                    listener = viewModel,
+                    onBackClick = { isLyricsExpanded = false }
+                )
+            }
+        }
     }
 }
 
@@ -125,7 +165,6 @@ fun PlayerScreenContent(
     state: AudioPlayerUiState,
     isFavorite: Boolean,
     lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
-    swipeFraction: Float,
     listener: PlayerInteractionListener,
     onLyricsClick: () -> Unit
 ) {
@@ -185,11 +224,9 @@ fun PlayerScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        //   PlayerDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
-
                         PlayerTopBar(
                             title = currentTrack.title,
-                            swipeFraction = swipeFraction,
+                            swipeFraction = 0f,
                             isFavorite = isFavorite,
                             onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
                             sleepTimerOption = state.sleepTimerOption,
@@ -274,6 +311,96 @@ fun PlayerScreenContent(
     }
 }
 
+@Composable
+fun PlayerLyricsContent(
+    state: AudioPlayerUiState,
+    screenState: PlayerUiState,
+    lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
+    listener: PlayerInteractionListener,
+    onBackClick: () -> Unit
+) {
+    val currentTrack = state.currentTrack
+    val lazyListState = rememberLazyListState()
+
+    val verseTimings = lyricsState.verseTimings
+    val currentSurah = lyricsState.currentSurah
+    val isSurahLoading = lyricsState.isSurahLoading
+    val activeVerseNumber = lyricsState.activeVerseNumber
+
+    if (currentSurah != null && activeVerseNumber != -1) {
+        val activeIndex = currentSurah.verses.indexOfFirst { it.verseNumber == activeVerseNumber }
+        if (activeIndex != -1) {
+            LaunchedEffect(activeVerseNumber) {
+                lazyListState.animateScrollToItem(activeIndex, scrollOffset = -350)
+            }
+        }
+    }
+
+    Scaffold(fullScreen = true) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LyricsBackgroundSection(imageUrl = currentTrack?.imageUrl)
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AppBar(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    onBackClick = { onBackClick() },
+                    title = currentTrack?.title ?: "Lyrics",
+                    contentColor = Theme.color.surfaces.onSurface
+                )
+
+                LyricsVersesSection(
+                    currentSurah = currentSurah,
+                    isSurahLoading = isSurahLoading,
+                    activeVerseNumber = activeVerseNumber,
+                    lazyListState = lazyListState,
+                    onVerseClick = { verseNum ->
+                        val timing = verseTimings.find { it.verseNumber == verseNum.toInt() }
+                        if (timing != null) {
+                            listener.onSeek(timing.startTimeMs)
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+
+                LyricsBottomControllerSection(
+                    metadata = dev.sayed.uns.player.AudioMetadata(
+                        id = currentTrack?.id ?: "",
+                        title = currentTrack?.title ?: "",
+                        artist = currentTrack?.artist ?: "",
+                        imageUrl = currentTrack?.imageUrl,
+                        albumName = currentTrack?.albumName,
+                        surahId = currentTrack?.surahNumber,
+                        albumId = currentTrack?.albumId,
+                        verseTimings = emptyList()
+                    ),
+                    playerStatus = state.status,
+                    currentPositionMs = state.currentPositionMs,
+                    durationMs = state.durationMs,
+                    progress = state.progress,
+                    isFavorite = screenState.isFavorite,
+                    onFavoriteClick = {
+                        currentTrack?.id?.let { trackId ->
+                            listener.onFavoriteClick(trackId)
+                        }
+                    },
+                    onProgressChange = { newProgress ->
+                        listener.onSeek((newProgress * state.durationMs).toLong())
+                    },
+                    onPreviousClick = { listener.onPreviousClick() },
+                    onPlayPauseClick = { listener.onPlayPauseClick() },
+                    onNextClick = { listener.onNextClick() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun PlayerScreenPreview() {
@@ -299,7 +426,6 @@ private fun PlayerScreenPreview() {
             ),
             isFavorite = false,
             lyricsState = dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState(),
-            swipeFraction = 1f,
             listener = object : PlayerInteractionListener {
                 override fun onBackClick() {}
                 override fun onPlayPauseClick() {}

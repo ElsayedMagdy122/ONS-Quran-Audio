@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.lyrics.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,80 +48,85 @@ fun LyricsBottomControllerSection(
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .background(
                 color = Theme.color.surfaces.surfaceContainer,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             )
-            .padding(horizontal = 24.dp, vertical = 20.dp)
     ) {
-        if (metadata != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    model = metadata.imageUrl,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                    placeholder = painterResource(Res.drawable.uns_app_icon),
-                    fallback = painterResource(Res.drawable.uns_app_icon),
-                    error = painterResource(Res.drawable.uns_app_icon)
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = metadata.title,
-                        style = Theme.textStyle.title.largeBold16,
-                        color = Theme.color.surfaces.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            if (metadata != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        model = metadata.imageUrl,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                        placeholder = painterResource(Res.drawable.uns_app_icon),
+                        fallback = painterResource(Res.drawable.uns_app_icon),
+                        error = painterResource(Res.drawable.uns_app_icon)
                     )
-                    Text(
-                        text = metadata.artist,
-                        style = Theme.textStyle.body.mediumMedium12,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = metadata.title,
+                            style = Theme.textStyle.title.largeBold16,
+                            color = Theme.color.surfaces.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = metadata.artist,
+                            style = Theme.textStyle.body.mediumMedium12,
+                            color = Theme.color.surfaces.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Icon(
+                        painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                        contentDescription = "Favorite",
+                        tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable { onFavoriteClick() }
                     )
                 }
-
-                Icon(
-                    painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
-                    contentDescription = "Favorite",
-                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { onFavoriteClick() }
-                )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            PlayerProgressBar(
+                currentPositionMs = currentPositionMs,
+                durationMs = durationMs,
+                progress = progress,
+                onProgressChange = onProgressChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            PlayerControlsRow(
+                status = playerStatus,
+                onPreviousClick = onPreviousClick,
+                onPlayPauseClick = onPlayPauseClick,
+                onNextClick = onNextClick,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        PlayerProgressBar(
-            currentPositionMs = currentPositionMs,
-            durationMs = durationMs,
-            progress = progress,
-            onProgressChange = onProgressChange,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        PlayerControlsRow(
-            status = playerStatus,
-            onPreviousClick = onPreviousClick,
-            onPlayPauseClick = onPlayPauseClick,
-            onNextClick = onNextClick,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
