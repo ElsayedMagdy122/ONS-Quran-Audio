@@ -1,174 +1,150 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>أُنْس | استمع للقرآن - سياسة الخصوصية</title>
-    <link rel="icon" type="image/webp" href="app-icon.webp">
-    <link rel="stylesheet" href="style.css">
+    <title id="page-title">أنس (Uns) - سياسة الخصوصية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
 
-    <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <a href="privacy.html" class="logo-area">
-                <img src="app-icon.webp" alt="UNS App Icon" class="logo-img" style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover;">
-                <div class="logo-text" style="font-weight: 800; letter-spacing: -0.5px;">أُنْس <span style="font-weight: 400; font-size: 0.95rem; color: var(--on-surface-variant); margin-right: 4px;">| استمع للقرآن</span></div>
-            </a>
-            <ul class="nav-links">
-                <li><span style="color: var(--brand-primary); font-weight: 700;">سياسة الخصوصية</span></li>
-            </ul>
+    <!-- Header / Navbar -->
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300 bg-[#080D24]/85 border-slate-800/80">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
+            <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
+                <div class="h-11 w-11 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-11 w-11 object-contain drop-shadow-md">
+                </div>
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <a href="index.html" class="text-xl font-black tracking-tight hover:text-[#724CF8] transition" id="nav-brand">أنس</a>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-semibold">
+                <a href="index.html#features" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-features">المميزات</a>
+                <a href="index.html#recitations" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-recitations">التلاوات والقراء</a>
+                <a href="index.html#more-apps" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+                <a href="tools.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-tools">أدوات المطورين</a>
+                <a href="privacy.html" class="nav-link text-[#724CF8] font-bold" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="index.html#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
+            </nav>
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Language Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleLangDropdown(event)" class="movio-btn" aria-label="Change language" title="اختر اللغة">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                    </button>
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                            <span>English</span>
+                        </button>
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                            <span>العربية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="movio-btn" aria-label="Toggle theme" title="تبديل المظهر">
+                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+
+                <!-- Download Button -->
+                <a href="index.html#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
+                    <span id="nav-download">تحميل</span>
+                </a>
+            </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main>
-        <div class="privacy-layout">
+    <main class="container mx-auto px-6 py-16 max-w-5xl">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
 
-            <!-- Sidebar Table of Contents -->
-            <aside class="privacy-sidebar">
-                <h3>محتويات السياسة</h3>
-                <ul>
-                    <li><a href="#intro" class="active">مقدمة السياسة</a></li>
-                    <li><a href="#collection">1. البيانات التي نجمعها</a></li>
-                    <li><a href="#storage">2. التخزين المحلي للبيانات</a></li>
-                    <li><a href="#network">3. الاتصال بالسيرفرات</a></li>
-                    <li><a href="#families">4. حماية الأطفال والعائلات</a></li>
-                    <li><a href="#ads">5. الإعلانات والتحليلات</a></li>
-                    <li><a href="#permissions">6. أذونات الجهاز</a></li>
-                    <li><a href="#changes">7. التعديلات</a></li>
-                    <li><a href="#contact">8. اتصل بنا</a></li>
+            <!-- Sidebar Navigation -->
+            <aside class="lg:col-span-1 bento-card p-6 rounded-3xl sticky top-28 space-y-3">
+                <h3 class="font-bold text-lg mb-4 pb-2 border-b border-slate-700/50" id="privacy-contents">محتويات السياسة</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#intro" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-intro">مقدمة السياسة</a></li>
+                    <li><a href="#collection" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p1">1. البيانات التي نجمعها</a></li>
+                    <li><a href="#storage" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p2">2. التخزين المحلي</a></li>
+                    <li><a href="#network" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p3">3. السيرفرات والشبكة</a></li>
+                    <li><a href="#families" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p4">4. حماية العائلات</a></li>
+                    <li><a href="#ads" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p5">5. الإعلانات والتحليلات</a></li>
+                    <li><a href="#permissions" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p6">6. أذونات الجهاز</a></li>
+                    <li><a href="#contact" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p7">7. اتصل بنا</a></li>
                 </ul>
             </aside>
 
             <!-- Content Area -->
-            <div class="privacy-content">
+            <div class="lg:col-span-3 space-y-8 text-right">
 
-                <!-- Hero Header Card -->
-                <div class="privacy-card privacy-header-card" id="intro">
-                    <div style="margin-bottom: 16px;">
-                        <h1 style="font-size: 2rem; margin-bottom: 6px; font-weight: 800; color: var(--on-surface);">سياسة الخصوصية</h1>
-                        <div style="display: flex; align-items: center; gap: 6px; color: var(--on-surface-variant); font-size: 0.9rem;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            <span>آخر تحديث: 23 سبتمبر 2026</span>
-                        </div>
-                    </div>
-                    <p style="font-size: 1.05rem; line-height: 1.8; color: #3A3550; margin-bottom: 0;">تحدد سياسة الخصوصية هذه كيفية التعامل مع المعلومات والبيانات عند استخدامك لتطبيقنا المخصص لتشغيل واستماع القرآن الكريم. نحن نلتزم بحماية خصوصيتك وضمان تقديم تجربة آمنة ومريحة لجميع المستخدمين.</p>
+                <!-- Header Card -->
+                <div id="intro" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h1 class="text-3xl font-black" id="privacy-title">سياسة الخصوصية</h1>
+                    <div class="text-xs opacity-70" id="privacy-updated">آخر تحديث: 4 أكتوبر 2026</div>
+                    <p class="opacity-85 leading-relaxed" id="privacy-intro">تحدد سياسة الخصوصية هذه كيفية التعامل مع المعلومات والبيانات عند استخدامك لتطبيقنا المخصص لتشغيل واستماع القرآن الكريم. نحن نلتزم بالكامل بحماية خصوصيتك وضمان تقديم تجربة آمنة ومريحة.</p>
                 </div>
 
-                <!-- Section 1: Data Collection -->
-                <div class="privacy-card" id="collection">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                        </div>
-                        <h2>1. البيانات التي نجمعها (Data Collection)</h2>
-                    </div>
-                    <ul>
-                        <li><strong>لا نجمع أي بيانات شخصية:</strong> التطبيق لا يطلب ولا يجمع أي معلومات تعريف شخصية من المستخدمين (مثل: الاسم، البريد الإلكتروني، رقم الهاتف، أو الموقع الجغرافي).</li>
-                        <li><strong>لا يلزم تسجيل الدخول:</strong> يمكنك استخدام كافة ميزات التطبيق والاستماع إلى السور والأذكار دون الحاجة إلى إنشاء حساب أو تسجيل الدخول.</li>
+                <!-- Section 1 -->
+                <div id="collection" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p1-title">1. البيانات التي نجمعها</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p1-li1"><strong>لا نجمع أي بيانات شخصية:</strong> التطبيق لا يطلب ولا يجمع أي معلومات تعريف شخصية من المستخدمين (مثل: الاسم، البريد الإلكتروني، رقم الهاتف).</li>
+                        <li id="p1-li2"><strong>لا يلزم تسجيل الدخول:</strong> يمكنك استخدام كافة ميزات التطبيق والاستماع إلى السور دون الحاجة لإنشاء حساب.</li>
                     </ul>
                 </div>
 
-                <!-- Section 2: Local Data Storage -->
-                <div class="privacy-card" id="storage">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-                        </div>
-                        <h2>2. التخزين المحلي للبيانات (Local Data Storage)</h2>
-                    </div>
-                    <p>يقتصر حفظ البيانات على التخزين المحلي داخل جهازك فقط باستخدام قاعدة بيانات محلية (Room Database).</p>
-                    <p>يتم استخدام هذا التخزين المحلي لغرض تقديم وظائف التطبيق الأساسية فقط، مثل:</p>
-                    <ul>
-                        <li>حفظ السور والآيات المفضلة لديك.</li>
-                        <li>حفظ موقع آخر نقطة توقف عندها التشغيل.</li>
-                        <li>إعدادات التطبيق المخصصة (مثل القارئ المفضل أو حجم الخط).</li>
-                    </ul>
-                    <div class="highlight-box">
-                        <p>🔒 هذه البيانات مخزنة كلياً على جهازك ولا يتم نقلها، مشاركتها، أو رفعها إلى أي سيرفرات خارجية.</p>
+                <!-- Section 2 -->
+                <div id="storage" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p2-title">2. التخزين المحلي للبيانات</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p2-desc">يقتصر حفظ البيانات على التخزين المحلي داخل جهازك فقط لتقديم وظائف التطبيق الأساسية مثل حفظ السور المفضلة ونقطة التوقف الأخيرة.</p>
+                    <div class="p-4 rounded-2xl bg-[#724CF8]/15 border border-[#724CF8]/30 text-sm font-semibold" id="p2-box">
+                        هذه البيانات مخزنة كلياً على جهازك ولا يتم نقلها أو رفعها لأي سيرفرات خارجية.
                     </div>
                 </div>
 
-                <!-- Section 3: Network & Cloud Services -->
-                <div class="privacy-card" id="network">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
-                        </div>
-                        <h2>3. الاتصال بالسيرفرات الخارجية (Network & Cloud Services)</h2>
-                    </div>
-                    <p>يتصل التطبيق بسيرفرات خارجية آمنة (مثل Supabase) لغرض تحميل وبث المقاطع الصوتية وقوائم السور والتلاوات عبر الإنترنت.</p>
-                    <p>هذا الاتصال يُستخدم حصراً لجلب المحتوى الصوتي وتحديث البيانات، ولا يتم عبره إرسال أي معرفات شخصية أو معلومات عن هوية المستخدم.</p>
+                <!-- Section 3 -->
+                <div id="network" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p3-title">3. الاتصال بالسيرفرات الخارجية</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p3-desc">يتصل التطبيق بسيرفرات آمنة وموثوقة حصراً لجلب وبث المقاطع الصوتية وقوائم السور والتلاوات دون مشاركة أي بيانات شخصية.</p>
                 </div>
 
-                <!-- Section 4: Families Policy -->
-                <div class="privacy-card" id="families">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                        </div>
-                        <h2>4. سياسة حماية الأطفال والعائلات (Families Policy)</h2>
-                    </div>
-                    <ul>
-                        <li>التطبيق مناسب لجميع الفئات العمرية بما في ذلك الأطفال.</li>
-                        <li>نحن نلتزم بالكامل بـ سياسة العائلات في Google Play (Google Play Families Policy).</li>
-                        <li>التطبيق لا يجمع أي معلومات شخصية من الأطفال أو أي مستخدم آخر تحت أي ظرف.</li>
+                <!-- Section 4 -->
+                <div id="families" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p4-title">4. سياسة حماية الأطفال والعائلات</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p4-li1">التطبيق مناسب لجميع الفئات العمرية بما في ذلك الأطفال.</li>
+                        <li id="p4-li2">نحن نلتزم بالكامل بسياسة العائلات في Google Play ولا نجمع أي معلومات من الأطفال.</li>
                     </ul>
                 </div>
 
-                <!-- Section 5: Ads & Analytics -->
-                <div class="privacy-card" id="ads">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-                        </div>
-                        <h2>5. الإعلانات والتحليلات (Ads & Analytics)</h2>
-                    </div>
-                    <ul>
-                        <li>التطبيق لا يحتوي على إعلانات تجارية.</li>
-                        <li>التطبيق لا يستخدم أي أدوات تتبع أو تحليلات (Tracking / Analytics SDKs) تتتبع سلوك المستخدم عبر التطبيقات والأجهزة.</li>
+                <!-- Section 5 -->
+                <div id="ads" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p5-title">5. الإعلانات والتحليلات</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p5-li1">التطبيق لا يحتوي على أي إعلانات تجارية.</li>
+                        <li id="p5-li2">لا يتم استخدام أدوات تتبع أو تحليلات تسجل سلوك المستخدم.</li>
                     </ul>
                 </div>
 
-                <!-- Section 6: Permissions -->
-                <div class="privacy-card" id="permissions">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        </div>
-                        <h2>6. أذونات الجهاز (Permissions)</h2>
-                    </div>
-                    <p>قد يطلب التطبيق بعض الأذونات الأساسية اللازمة لتشغيله فقط، مثل:</p>
-                    <ul>
-                        <li><strong>الوصول إلى الإنترنت (Internet Access):</strong> للاتصال بالسيرفر وجلب المقاطع الصوتية.</li>
-                    </ul>
+                <!-- Section 6 -->
+                <div id="permissions" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p6-title">6. أذونات الجهاز</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p6-desc">يطلب التطبيق فقط إذن الاتصال بالإنترنت لجلب البث الصوتي والتلاوات.</p>
                 </div>
 
-                <!-- Section 7: Changes -->
-                <div class="privacy-card" id="changes">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                        </div>
-                        <h2>7. التعديلات على سياسة الخصوصية</h2>
-                    </div>
-                    <p>قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر للتوافق مع أي تحديثات في التطبيق أو السياسات التنظيمية. سنقوم بنشر أي تغييرات في هذه الصفحة مع تحديث تاريخ "آخر تحديث".</p>
-                </div>
-
-                <!-- Section 8: Contact Us -->
-                <div class="privacy-card" id="contact">
-                    <div class="section-icon-title">
-                        <div class="section-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                        </div>
-                        <h2>8. اتصل بنا (Contact Us)</h2>
-                    </div>
-                    <p>إذا كان لديك أي أسئلة أو استفسارات حول سياسة الخصوصية هذه، يمكنك التواصل معنا عبر البريد الإلكتروني:</p>
-                    <ul>
-                        <li><strong>البريد الإلكتروني:</strong> <a href="mailto:saikoo1236@gmail.com" style="color: var(--brand-primary); text-decoration: none; font-weight: 700;">saikoo1236@gmail.com</a></li>
-                    </ul>
+                <!-- Section 7 -->
+                <div id="contact" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p7-title">7. اتصل بنا</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p7-desc">إذا كان لديك أي أسئلة أو استفسارات حول سياسة الخصوصية، يمكنك التواصل معنا عبر البريد الإلكتروني:</p>
+                    <a href="mailto:saikoo1236@gmail.com" class="inline-block text-[#B7A4FB] font-bold hover:underline">saikoo1236@gmail.com</a>
                 </div>
 
             </div>
@@ -177,43 +153,23 @@
     </main>
 
     <!-- Footer -->
-    <footer>
-        <div class="nav-container" style="display: block; text-align: center;">
-            <p>&copy; 2026 أُنْس | استمع للقرآن. جميع الحقوق محفوظة.</p>
+    <footer id="about" class="border-t py-16 transition-colors duration-300 mt-20" style="border-color: rgba(114, 76, 248, 0.2);">
+        <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="h-10 w-10 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">
+                </div>
+                <div class="flex flex-col text-right">
+                    <span id="footer-brand" class="text-xl font-black">تطبيق أنس (Uns)</span>
+                    <span id="footer-tagline" class="text-xs opacity-70">رفيقك مع القرآن الكريم</span>
+                </div>
+            </div>
+            <p id="footer-copy" class="opacity-75 text-sm">جميع الحقوق محفوظة © 2026 تطبيق أنس - تم التطوير بعناية لخدمة القرآن وأهله.</p>
         </div>
     </footer>
 
-    <!-- Scroll Spy Script for Active Sidebar Link -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const sections = document.querySelectorAll(".privacy-content .privacy-card");
-            const navLinks = document.querySelectorAll(".privacy-sidebar a");
-
-            window.addEventListener("scroll", function () {
-                let current = "";
-                sections.forEach((section) => {
-                    const sectionTop = section.offsetTop;
-                    if (window.scrollY >= sectionTop - 120) {
-                        current = section.getAttribute("id");
-                    }
-                });
-
-                navLinks.forEach((link) => {
-                    link.classList.remove("active");
-                    if (link.getAttribute("href") === "#" + current) {
-                        link.classList.add("active");
-                    }
-                });
-            });
-
-            navLinks.forEach((link) => {
-                link.addEventListener("click", function () {
-                    navLinks.forEach((l) => l.classList.remove("active"));
-                    this.classList.add("active");
-                });
-            });
-        });
-    </script>
-
+    <!-- Modular JavaScript Assets -->
+    <script src="js/translations.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
