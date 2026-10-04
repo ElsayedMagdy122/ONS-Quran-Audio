@@ -13,20 +13,21 @@
 <body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
 
     <!-- Header / Navbar -->
-    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-xl border-b transition-all duration-300 bg-[#080D24]/85 border-slate-800/80">
-        <div class="container mx-auto px-4 py-3.5 flex items-center justify-between">
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300 bg-[#060919]/80 border-slate-800/60">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
             <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
-                <div class="h-10 w-10 flex items-center justify-center group-hover:scale-105 transition duration-300">
-                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">
+                <div class="h-11 w-11 flex items-center justify-center group-hover:scale-105 transition duration-300">
+                    <img src="logo.png" alt="Uns App Logo" class="h-11 w-11 object-contain drop-shadow-md">
                 </div>
                 <div class="flex items-center space-x-2 space-x-reverse">
-                    <span class="text-xl font-bold tracking-tight" id="nav-brand">أنس</span>
+                    <span class="text-xl font-black tracking-tight" id="nav-brand">أنس</span>
                 </div>
             </div>
             <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-semibold">
                 <a href="#features" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-features">المميزات</a>
                 <a href="#recitations" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-recitations">التلاوات والقراء</a>
                 <a href="#more-apps" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+                <a href="tools.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-tools">أدوات المطورين</a>
                 <a href="privacy.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
                 <a href="#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
             </nav>
@@ -38,11 +39,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                         </svg>
                     </button>
-                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
-                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-2xl movio-dropdown py-2 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2.5 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
                             <span>English</span>
                         </button>
-                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2.5 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
                             <span>العربية</span>
                         </button>
                     </div>
@@ -56,7 +57,7 @@
                 </button>
 
                 <!-- Download Button -->
-                <a href="#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
+                <a href="#download" class="gradient-hero text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-2 ml-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -67,108 +68,109 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="relative overflow-hidden py-24 lg:py-36">
-        <div class="container mx-auto px-4 relative z-10 text-center max-w-5xl space-y-8">
-            <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full border border-[#724CF8]/30 text-xs font-bold text-[#724CF8] bg-[#724CF8]/10 shadow-lg animate-float">
+    <section class="relative overflow-hidden py-28 lg:py-40">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#724CF8]/15 via-transparent to-transparent pointer-events-none"></div>
+        <div class="container mx-auto px-6 relative z-10 text-center max-w-5xl space-y-8">
+            <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-[#724CF8]/30 text-xs font-bold text-[#724CF8] bg-[#724CF8]/10 shadow-lg animate-float">
                 <span class="h-2.5 w-2.5 rounded-full bg-[#724CF8] animate-ping"></span>
                 <span id="hero-badge">أحدث إصدار متوفر الآن • تجربة صوتية فريدة بدون إعلانات</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[2.4] sm:leading-[2.2] py-4">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[2.2] sm:leading-[2.0] py-4">
                 <span id="hero-title-1" class="block pb-2">رفيقك الروحي لتدبر واستماع</span>
-                <span class="gradient-text block pt-3 pb-3" id="hero-title-2">القرآن الكريم</span>
+                <span class="gradient-text block pt-2 pb-3" id="hero-title-2">القرآن الكريم</span>
             </h1>
-            <p class="text-base sm:text-xl opacity-80 max-w-2xl mx-auto leading-relaxed pt-4" id="hero-desc">
+            <p class="text-base sm:text-xl opacity-80 max-w-2xl mx-auto leading-relaxed pt-2" id="hero-desc">
                 استمتع بالمصحف المرتل والمجود بصوت كبار القراء، مع مؤقت النوم الذكي، التحكم بسرعات التشغيل، وحفظ التلاوات للاستماع بدون إنترنت.
             </p>
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-6" id="download">
-                <a href="#" class="gradient-hero text-white text-base sm:text-lg font-bold px-8 py-4 rounded-2xl shadow-xl shadow-[#724CF8]/40 hover:shadow-glow-lg hover:scale-105 active:scale-95 transition-all duration-300 inline-flex items-center gap-3 group">
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-5 pt-8" id="download">
+                <a href="#" class="gradient-hero text-white text-base sm:text-lg font-bold px-9 py-4 rounded-2xl shadow-xl shadow-[#724CF8]/40 hover:shadow-glow hover:scale-105 active:scale-95 transition-all duration-300 inline-flex items-center gap-3 group">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 group-hover:translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     <span id="btn-download">تحميل أحدث إصدار (APK)</span>
                 </a>
-                <a href="#features" id="btn-features" class="px-7 py-4 rounded-2xl border font-semibold transition-all duration-300 hover:scale-105 bg-slate-800/10 border-slate-700/50">
+                <a href="#features" id="btn-features" class="px-8 py-4 rounded-2xl border font-semibold transition-all duration-300 hover:scale-105 bg-slate-800/10 border-slate-700/50">
                     استكشف المميزات
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="py-28 relative section-alt">
-        <div class="container mx-auto px-4 max-w-6xl">
+    <!-- Features Bento Grid Section -->
+    <section id="features" class="py-32 relative">
+        <div class="container mx-auto px-6 max-w-7xl">
             <div class="text-center space-y-4 mb-20">
                 <span id="feat-tag" class="text-xs font-bold px-4 py-1.5 rounded-full bg-[#724CF8]/20 text-[#724CF8] uppercase tracking-wider border border-[#724CF8]/30">مصمم خصيصاً لراحتك</span>
                 <h2 id="feat-title" class="text-3xl sm:text-5xl font-black">مميزات تطبيق أنس</h2>
-                <p id="feat-subtitle" class="opacity-85 max-w-xl mx-auto text-lg">صُمم التطبيق بعناية فائقة ليوفر أفضل تجربة استماع وتدبر للقرآن الكريم.</p>
+                <p id="feat-subtitle" class="opacity-80 max-w-xl mx-auto text-lg">صُمم التطبيق بعناية فائقة ليوفر أفضل تجربة استماع وتدبر للقرآن الكريم.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
                     </div>
                     <h3 id="f1-title" class="text-2xl font-bold mb-3">المصحف المرتل والمجود</h3>
-                    <p id="f1-desc" class="opacity-80 leading-relaxed">استمتع بتلاوات متواترة حفص عن عاصم، وتسجيلات نادرة بأحكام التجويد والوقف والابتداء لأبرز القراء.</p>
+                    <p id="f1-desc" class="opacity-80 leading-relaxed text-sm">استمتع بتلاوات متواترة حفص عن عاصم، وتسجيلات نادرة بأحكام التجويد والوقف والابتداء لأبرز القراء.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <h3 id="f2-title" class="text-2xl font-bold mb-3">مؤقت النوم الذكي</h3>
-                    <p id="f2-desc" class="opacity-80 leading-relaxed">اضبط مؤقت الإيقاف التلقائي للتلاوة (5 دقائق، 30 دقيقة، أو عند نهاية السورة) لتنام على صوت القرآن براحة.</p>
+                    <p id="f2-desc" class="opacity-80 leading-relaxed text-sm">اضبط مؤقت الإيقاف التلقائي للتلاوة (5 دقائق، 30 دقيقة، أو عند نهاية السورة) لتنام على صوت القرآن براحة.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <h3 id="f3-title" class="text-2xl font-bold mb-3">تحكم بسرعات التشغيل</h3>
-                    <p id="f3-desc" class="opacity-80 leading-relaxed">تحكم كامل في سرعة التلاوة (0.75x, 1.0x, 1.25x والمزيد) بما يناسب مراجعتك وحفظك للآيات.</p>
+                    <p id="f3-desc" class="opacity-80 leading-relaxed text-sm">تحكم كامل في سرعة التلاوة (0.75x, 1.0x, 1.25x والمزيد) بما يناسب مراجعتك وحفظك للآيات.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     </div>
                     <h3 id="f4-title" class="text-2xl font-bold mb-3">الاستماع بدون إنترنت والمفضلة</h3>
-                    <p id="f4-desc" class="opacity-80 leading-relaxed">احفظ السور والألبومات المفضلة لديك لقوائمك الخاصة للوصول إليها في أي وقت بدون الحاجة لاتصال بالإنترنت.</p>
+                    <p id="f4-desc" class="opacity-80 leading-relaxed text-sm">احفظ السور والألبومات المفضلة لديك لقوائمك الخاصة للوصول إليها في أي وقت بدون الحاجة لاتصال بالإنترنت.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <h3 id="f5-title" class="text-2xl font-bold mb-3">الكلمات وتوقيت الآيات (Lyrics)</h3>
-                    <p id="f5-desc" class="opacity-80 leading-relaxed">تابع آيات الذكر الحكيم مع متابعة التلاوة لحظة بلحظة لتعزيز التدبر والخشوع والتجويد السليم.</p>
+                    <p id="f5-desc" class="opacity-80 leading-relaxed text-sm">تابع آيات الذكر الحكيم مع متابعة التلاوة لحظة بلحظة لتعزيز التدبر والخشوع والتجويد السليم.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="h-14 w-14 rounded-2xl gradient-hero flex items-center justify-center mb-6 shadow-lg shadow-[#724CF8]/30 group-hover:scale-110 transition duration-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                     </div>
                     <h3 id="f6-title" class="text-2xl font-bold mb-3">مظهر أنيق (Dark & Light)</h3>
-                    <p id="f6-desc" class="opacity-80 leading-relaxed">دعم كامل للمظهر الداكن الليلي المريح للعين والمظهر الفاتح، مع تبديل سلس وتوافق تام مع النظام.</p>
+                    <p id="f6-desc" class="opacity-80 leading-relaxed text-sm">دعم كامل للمظهر الداكن الليلي المريح للعين والمظهر الفاتح، مع تبديل سلس وتوافق تام مع النظام.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Recitations & Reciters Showcase -->
-    <section id="recitations" class="py-28">
-        <div class="container mx-auto px-4 max-w-6xl text-center space-y-16">
+    <section id="recitations" class="py-32 bg-[#050817]/40">
+        <div class="container mx-auto px-6 max-w-7xl text-center space-y-16">
             <div class="space-y-4">
                 <span id="rec-tag" class="text-xs font-bold px-4 py-1.5 rounded-full bg-[#724CF8]/20 text-[#724CF8] uppercase tracking-wider border border-[#724CF8]/30">مكتبة صوتية ضخمة</span>
                 <h2 id="rec-title" class="text-3xl sm:text-5xl font-black">أبرز الأقسام والتلاوات في التطبيق</h2>
                 <p id="rec-subtitle" class="opacity-80 text-lg max-w-xl mx-auto">مصممة خصيصاً لتلبي كافة احتياجاتك اليومية مع القرآن الكريم</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-right">
-                <div class="glass-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
                     <span id="r1-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-[#724CF8]/20 text-[#724CF8]">المصحف المرتل</span>
                     <h3 id="r1-title" class="text-2xl font-bold">المصاحف الكاملة للمرتلين</h3>
                     <p id="r1-desc" class="opacity-80 leading-relaxed text-sm">استمع لسور القرآن كاملة بأصوات نخبة من القراء المعروفين بأدائهم الهادئ والمطمئن.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
                     <span id="r2-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-[#724CF8]/20 text-[#724CF8]">المصحف المجود</span>
                     <h3 id="r2-title" class="text-2xl font-bold">التلاوات المجودة الخاشعة</h3>
                     <p id="r2-desc" class="opacity-80 leading-relaxed text-sm">تسجيلات استثنائية مجودة بأعلى معايير إتقان التلاوة وأحكام التجويد.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 relative overflow-hidden group">
                     <span id="r3-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-[#724CF8]/20 text-[#724CF8]">مختارات لك</span>
                     <h3 id="r3-title" class="text-2xl font-bold">القوائم والمقاطع المختارة</h3>
                     <p id="r3-desc" class="opacity-80 leading-relaxed text-sm">قوائم تشغيل منسقة بعناية تناسب أوقات الصباح، المساء، ومختارات التلاوة اليومية.</p>
@@ -178,15 +180,15 @@
     </section>
 
     <!-- More of Our Apps Section -->
-    <section id="more-apps" class="py-28 relative section-alt border-t border-slate-700/30">
-        <div class="container mx-auto px-4 max-w-6xl text-center space-y-16">
+    <section id="more-apps" class="py-32 relative">
+        <div class="container mx-auto px-6 max-w-7xl text-center space-y-16">
             <div class="space-y-4">
                 <span id="apps-tag" class="text-xs font-bold px-4 py-1.5 rounded-full bg-[#724CF8]/20 text-[#724CF8] uppercase tracking-wider border border-[#724CF8]/30">اكتشف المزيد</span>
                 <h2 id="apps-title" class="text-3xl sm:text-5xl font-black">المزيد من تطبيقاتنا</h2>
                 <p id="apps-subtitle" class="opacity-80 text-lg max-w-xl mx-auto">تطبيقات إسلامية وخدمية أخرى صُممت لخدمتكم بأفضل معايير الجودة</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-right">
-                <div class="glass-card p-8 rounded-3xl space-y-4 group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 group">
                     <div class="flex items-center space-x-4 space-x-reverse">
                         <div class="h-12 w-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-500 font-black text-xl">حص</div>
                         <div>
@@ -196,7 +198,7 @@
                     </div>
                     <p id="app1-desc" class="opacity-80 text-sm leading-relaxed">تطبيق شامل لأذكار الصباح والمساء، الرقية الشرعية، والأدعية النبوية الصحيحة.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl space-y-4 group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 group">
                     <div class="flex items-center space-x-4 space-x-reverse">
                         <div class="h-12 w-12 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-500 font-black text-xl">سب</div>
                         <div>
@@ -206,7 +208,7 @@
                     </div>
                     <p id="app2-desc" class="opacity-80 text-sm leading-relaxed">سبحة إلكترونية ذكية لتسبيح الله والاستغفار مع عداد دقيق وإحصائيات وردك اليومي.</p>
                 </div>
-                <div class="glass-card p-8 rounded-3xl space-y-4 group">
+                <div class="bento-card p-8 rounded-3xl space-y-4 group">
                     <div class="flex items-center space-x-4 space-x-reverse">
                         <div class="h-12 w-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 font-black text-xl">تد</div>
                         <div>
@@ -222,7 +224,7 @@
 
     <!-- Footer -->
     <footer id="about" class="border-t py-16 transition-colors duration-300" style="border-color: rgba(114, 76, 248, 0.2);">
-        <div class="container mx-auto px-4 max-w-6xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+        <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <div class="h-10 w-10 flex items-center justify-center">
                     <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">

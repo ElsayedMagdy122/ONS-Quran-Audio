@@ -2,12 +2,21 @@
    UNS App Landing Page - Application Logic (UI, Theme, Lang)
    ================================================= */
 
-let currentLang = 'ar';
+let currentLang = localStorage.getItem('uns_lang') || 'ar';
+let currentTheme = localStorage.getItem('uns_theme') || 'dark';
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Apply stored language and theme on load
+    setLanguage(currentLang, false);
+    applyTheme(currentTheme, false);
+});
 
 function toggleLangDropdown(event) {
     event.stopPropagation();
     const dropdown = document.getElementById('lang-dropdown');
-    dropdown.classList.toggle('hidden');
+    if (dropdown) {
+        dropdown.classList.toggle('hidden');
+    }
 }
 
 function closeDropdowns(event) {
@@ -17,94 +26,174 @@ function closeDropdowns(event) {
     }
 }
 
-function setLanguage(lang) {
+function setLanguage(lang, save = true) {
     currentLang = lang;
+    if (save) {
+        localStorage.setItem('uns_lang', currentLang);
+    }
+
     const html = document.documentElement;
     html.lang = currentLang;
     html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 
     const t = translations[currentLang];
-    document.getElementById('page-title').innerText = t.pageTitle;
-    document.getElementById('nav-brand').innerText = currentLang === 'ar' ? 'أنس' : 'Uns';
-    document.getElementById('nav-features').innerText = t.navFeatures;
-    document.getElementById('nav-recitations').innerText = t.navRecitations;
-    document.getElementById('nav-apps').innerText = t.navApps;
-    document.getElementById('nav-privacy').innerText = t.navPrivacy;
-    document.getElementById('nav-about').innerText = t.navAbout;
-    document.getElementById('nav-download').innerText = t.navDownload;
+    if (!t) return;
 
-    document.getElementById('hero-badge').innerText = t.badge;
-    document.getElementById('hero-title-1').innerText = t.title1;
-    document.getElementById('hero-title-2').innerText = t.title2;
-    document.getElementById('hero-desc').innerText = t.desc;
-    document.getElementById('btn-download').innerText = t.download;
-    document.getElementById('btn-features').innerText = t.featuresBtn;
+    // Safely update elements by ID
+    const updateText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = text;
+    };
 
-    document.getElementById('feat-tag').innerText = t.featTag;
-    document.getElementById('feat-title').innerText = t.featTitle;
-    document.getElementById('feat-subtitle').innerText = t.featSubtitle;
+    updateText('page-title', t.pageTitle);
+    updateText('nav-brand', currentLang === 'ar' ? 'أنس' : 'Uns');
+    updateText('nav-features', t.navFeatures);
+    updateText('nav-recitations', t.navRecitations);
+    updateText('nav-apps', t.navApps);
+    updateText('nav-tools', t.navTools);
+    updateText('nav-privacy', t.navPrivacy);
+    updateText('nav-about', t.navAbout);
+    updateText('nav-download', t.navDownload);
 
-    document.getElementById('f1-title').innerText = t.f1Title;
-    document.getElementById('f1-desc').innerText = t.f1Desc;
-    document.getElementById('f2-title').innerText = t.f2Title;
-    document.getElementById('f2-desc').innerText = t.f2Desc;
-    document.getElementById('f3-title').innerText = t.f3Title;
-    document.getElementById('f3-desc').innerText = t.f3Desc;
-    document.getElementById('f4-title').innerText = t.f4Title;
-    document.getElementById('f4-desc').innerText = t.f4Desc;
-    document.getElementById('f5-title').innerText = t.f5Title;
-    document.getElementById('f5-desc').innerText = t.f5Desc;
-    document.getElementById('f6-title').innerText = t.f6Title;
-    document.getElementById('f6-desc').innerText = t.f6Desc;
+    updateText('hero-badge', t.badge);
+    updateText('hero-title-1', t.title1);
+    updateText('hero-title-2', t.title2);
+    updateText('hero-desc', t.desc);
+    updateText('btn-download', t.download);
+    updateText('btn-features', t.featuresBtn);
 
-    document.getElementById('rec-tag').innerText = t.recTag;
-    document.getElementById('rec-title').innerText = t.recTitle;
-    document.getElementById('rec-subtitle').innerText = t.recSubtitle;
+    updateText('feat-tag', t.featTag);
+    updateText('feat-title', t.featTitle);
+    updateText('feat-subtitle', t.featSubtitle);
 
-    document.getElementById('r1-tag').innerText = t.r1Tag;
-    document.getElementById('r1-title').innerText = t.r1Title;
-    document.getElementById('r1-desc').innerText = t.r1Desc;
-    document.getElementById('r2-tag').innerText = t.r2Tag;
-    document.getElementById('r2-title').innerText = t.r2Title;
-    document.getElementById('r2-desc').innerText = t.r2Desc;
-    document.getElementById('r3-tag').innerText = t.r3Tag;
-    document.getElementById('r3-title').innerText = t.r3Title;
-    document.getElementById('r3-desc').innerText = t.r3Desc;
+    updateText('f1-title', t.f1Title);
+    updateText('f1-desc', t.f1Desc);
+    updateText('f2-title', t.f2Title);
+    updateText('f2-desc', t.f2Desc);
+    updateText('f3-title', t.f3Title);
+    updateText('f3-desc', t.f3Desc);
+    updateText('f4-title', t.f4Title);
+    updateText('f4-desc', t.f4Desc);
+    updateText('f5-title', t.f5Title);
+    updateText('f5-desc', t.f5Desc);
+    updateText('f6-title', t.f6Title);
+    updateText('f6-desc', t.f6Desc);
 
-    document.getElementById('apps-tag').innerText = t.appsTag;
-    document.getElementById('apps-title').innerText = t.appsTitle;
-    document.getElementById('apps-subtitle').innerText = t.appsSubtitle;
+    updateText('rec-tag', t.recTag);
+    updateText('rec-title', t.recTitle);
+    updateText('rec-subtitle', t.recSubtitle);
 
-    document.getElementById('app1-title').innerText = t.app1Title;
-    document.getElementById('app1-sub').innerText = t.app1Sub;
-    document.getElementById('app1-desc').innerText = t.app1Desc;
-    document.getElementById('app2-title').innerText = t.app2Title;
-    document.getElementById('app2-sub').innerText = t.app2Sub;
-    document.getElementById('app2-desc').innerText = t.app2Desc;
-    document.getElementById('app3-title').innerText = t.app3Title;
-    document.getElementById('app3-sub').innerText = t.app3Sub;
-    document.getElementById('app3-desc').innerText = t.app3Desc;
+    updateText('r1-tag', t.r1Tag);
+    updateText('r1-title', t.r1Title);
+    updateText('r1-desc', t.r1Desc);
+    updateText('r2-tag', t.r2Tag);
+    updateText('r2-title', t.r2Title);
+    updateText('r2-desc', t.r2Desc);
+    updateText('r3-tag', t.r3Tag);
+    updateText('r3-title', t.r3Title);
+    updateText('r3-desc', t.r3Desc);
 
-    document.getElementById('footer-brand').innerText = t.footerBrand;
-    document.getElementById('footer-tagline').innerText = t.footerTagline;
-    document.getElementById('footer-copy').innerText = t.footerCopy;
+    updateText('apps-tag', t.appsTag);
+    updateText('apps-title', t.appsTitle);
+    updateText('apps-subtitle', t.appsSubtitle);
 
-    document.getElementById('lang-dropdown').classList.add('hidden');
+    updateText('app1-title', t.app1Title);
+    updateText('app1-sub', t.app1Sub);
+    updateText('app1-desc', t.app1Desc);
+    updateText('app2-title', t.app2Title);
+    updateText('app2-sub', t.app2Sub);
+    updateText('app2-desc', t.app2Desc);
+    updateText('app3-title', t.app3Title);
+    updateText('app3-sub', t.app3Sub);
+    updateText('app3-desc', t.app3Desc);
+
+    updateText('footer-brand', t.footerBrand);
+    updateText('footer-tagline', t.footerTagline);
+    updateText('footer-copy', t.footerCopy);
+
+    // Privacy policy specific translations
+    updateText('privacy-title', t.privacyTitle);
+    updateText('privacy-updated', t.privacyUpdated);
+    updateText('privacy-intro', t.privacyIntro);
+    updateText('privacy-contents', t.privacyContents);
+    updateText('sidebar-intro', t.sidebarIntro);
+    updateText('sidebar-p1', t.sidebarP1);
+    updateText('sidebar-p2', t.sidebarP2);
+    updateText('sidebar-p3', t.sidebarP3);
+    updateText('sidebar-p4', t.sidebarP4);
+    updateText('sidebar-p5', t.sidebarP5);
+    updateText('sidebar-p6', t.sidebarP6);
+    updateText('sidebar-p7', t.sidebarP7);
+
+    updateText('p1-title', t.p1Title);
+    updateText('p1-li1', t.p1Li1);
+    updateText('p1-li2', t.p1Li2);
+    updateText('p2-title', t.p2Title);
+    updateText('p2-desc', t.p2Desc);
+    updateText('p2-box', t.p2Box);
+    updateText('p3-title', t.p3Title);
+    updateText('p3-desc', t.p3Desc);
+    updateText('p4-title', t.p4Title);
+    updateText('p4-li1', t.p4Li1);
+    updateText('p4-li2', t.p4Li2);
+    updateText('p5-title', t.p5Title);
+    updateText('p5-li1', t.p5Li1);
+    updateText('p5-li2', t.p5Li2);
+    updateText('p6-title', t.p6Title);
+    updateText('p6-desc', t.p6Desc);
+    updateText('p7-title', t.p7Title);
+    updateText('p7-desc', t.p7Desc);
+
+    // Tools specific translations
+    updateText('tools-heading', t.toolsHeading);
+    updateText('tools-sub', t.toolsSub);
+    updateText('tab-albums', t.tabAlbums);
+    updateText('tab-playlist', t.tabPlaylist);
+    updateText('loadBtn', t.fetchReadersBtn);
+    updateText('lbl-title', t.playlistTitleLabel);
+    updateText('lbl-desc', t.playlistDescLabel);
+    updateText('lbl-cover', t.playlistCoverLabel);
+    updateText('lbl-creator', t.playlistCreatorLabel);
+    updateText('lbl-curated', t.playlistCuratedLabel);
+    updateText('lbl-reader', t.selectReaderLabel);
+    updateText('lbl-surah', t.selectSurahLabel);
+    updateText('btn-add-track', t.addToListBtn);
+    updateText('btn-gen-sql', t.generateSqlBtn);
+    updateText('btn-copy-sql', t.copySqlBtn);
+
+    const dropdown = document.getElementById('lang-dropdown');
+    if (dropdown) {
+        dropdown.classList.add('hidden');
+    }
 }
 
 function toggleTheme() {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(currentTheme, true);
+}
+
+function applyTheme(theme, save = true) {
+    currentTheme = theme;
+    if (save) {
+        localStorage.setItem('uns_theme', currentTheme);
+    }
+
     const body = document.body;
     const navbar = document.getElementById('navbar');
 
-    if (body.classList.contains('dark-mode')) {
+    if (currentTheme === 'light') {
         body.classList.remove('dark-mode');
         body.classList.add('light-mode');
-        navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.85)';
-        navbar.style.borderColor = 'rgba(226, 232, 240, 0.8)';
+        if (navbar) {
+            navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.85)';
+            navbar.style.borderColor = 'rgba(226, 232, 240, 0.8)';
+        }
     } else {
         body.classList.remove('light-mode');
         body.classList.add('dark-mode');
-        navbar.style.backgroundColor = 'rgba(8, 13, 36, 0.85)';
-        navbar.style.borderColor = 'rgba(47, 46, 52, 0.8)';
+        if (navbar) {
+            navbar.style.backgroundColor = 'rgba(8, 13, 36, 0.85)';
+            navbar.style.borderColor = 'rgba(47, 46, 52, 0.8)';
+        }
     }
 }
