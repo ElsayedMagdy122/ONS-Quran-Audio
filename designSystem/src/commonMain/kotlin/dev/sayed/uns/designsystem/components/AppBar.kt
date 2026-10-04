@@ -53,7 +53,7 @@ fun AppBar(
             .fillMaxWidth()
             .statusBarsPadding()
             .heightIn(min = 48.dp)
-            .padding(horizontal = 8.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
         if (onBackClick != null) {
