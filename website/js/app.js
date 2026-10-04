@@ -19,6 +19,13 @@ function toggleLangDropdown(event) {
     }
 }
 
+function toggleMobileMenu() {
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenu) {
+        mobileMenu.classList.toggle('hidden');
+    }
+}
+
 function closeDropdowns(event) {
     const dropdown = document.getElementById('lang-dropdown');
     if (dropdown && !dropdown.classList.contains('hidden')) {
@@ -47,12 +54,15 @@ function setLanguage(lang, save = true) {
 
     updateText('page-title', t.pageTitle);
     updateText('nav-brand', currentLang === 'ar' ? 'أنس' : 'Uns');
-    updateText('nav-features', t.navFeatures);
-    updateText('nav-recitations', t.navRecitations);
-    updateText('nav-apps', t.navApps);
-    updateText('nav-tools', t.navTools);
-    updateText('nav-privacy', t.navPrivacy);
-    updateText('nav-about', t.navAbout);
+
+    // Desktop & Mobile Nav links
+    ['nav-features', 'm-nav-features'].forEach(id => updateText(id, t.navFeatures));
+    ['nav-recitations', 'm-nav-recitations'].forEach(id => updateText(id, t.navRecitations));
+    ['nav-apps', 'm-nav-apps'].forEach(id => updateText(id, t.navApps));
+    ['nav-tools', 'm-nav-tools'].forEach(id => updateText(id, t.navTools));
+    ['nav-privacy', 'm-nav-privacy'].forEach(id => updateText(id, t.navPrivacy));
+    ['nav-about', 'm-nav-about'].forEach(id => updateText(id, t.navAbout));
+
     updateText('nav-download', t.navDownload);
 
     updateText('hero-badge', t.badge);

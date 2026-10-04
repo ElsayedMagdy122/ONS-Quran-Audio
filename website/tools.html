@@ -9,27 +9,42 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tool-section {
+            padding: 4rem 0;
+            border-bottom: 1px solid rgba(114, 76, 248, 0.1);
+        }
+        .tool-section:last-child {
+            border-bottom: none;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
 </head>
 <body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
 
     <!-- Header / Navbar -->
-    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300 bg-[#060919]/80 border-slate-800/60">
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300">
         <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
             <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
-                <div class="h-11 w-11 flex items-center justify-center group-hover:scale-105 transition duration-300">
-                    <img src="logo.png" alt="Uns App Logo" class="h-11 w-11 object-contain drop-shadow-md">
+                <div class="h-10 w-10 flex items-center justify-center group-hover:scale-105 transition duration-300">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain drop-shadow-md">
                 </div>
                 <div class="flex items-center space-x-2 space-x-reverse">
-                    <span class="text-xl font-black tracking-tight" id="nav-brand">أنس</span>
+                    <span class="text-xl font-bold tracking-tight" id="nav-brand">أنس</span>
                 </div>
             </div>
-            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-semibold">
-                <a href="index.html#features" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-features">المميزات</a>
-                <a href="index.html#recitations" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-recitations">التلاوات والقراء</a>
-                <a href="index.html#more-apps" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-medium">
+                <a href="index.html#features" class="nav-link transition duration-200" id="nav-features">المميزات</a>
+                <a href="index.html#recitations" class="nav-link transition duration-200" id="nav-recitations">التلاوات والقراء</a>
+                <a href="index.html#more-apps" class="nav-link transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
                 <a href="tools.html" class="nav-link text-[#724CF8] font-bold" id="nav-tools">أدوات المطورين</a>
-                <a href="privacy.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
-                <a href="index.html#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
+                <a href="privacy.html" class="nav-link transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="index.html#about" class="nav-link transition duration-200" id="nav-about">عن التطبيق</a>
             </nav>
             <div class="flex items-center space-x-3 space-x-reverse">
                 <!-- Language Dropdown -->
@@ -39,11 +54,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                         </svg>
                     </button>
-                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-2xl movio-dropdown py-2 z-50">
-                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2.5 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
                             <span>English</span>
                         </button>
-                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2.5 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
                             <span>العربية</span>
                         </button>
                     </div>
@@ -57,82 +72,89 @@
                 </button>
 
                 <!-- Download Button -->
-                <a href="index.html#download" class="gradient-hero text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-2 ml-2">
+                <a href="index.html#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
                     <span id="nav-download">تحميل</span>
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Main Tool Container -->
-    <main class="container mx-auto px-6 py-12 max-w-7xl">
-        <div class="bento-card p-8 rounded-3xl mb-8 text-center space-y-3">
-            <h1 class="text-3xl font-black">مولد استعلامات Supabase لمكتبة القرآن الكريم</h1>
-            <p class="opacity-80 text-sm max-w-xl mx-auto">توليد كود SQL متوافق 100% مع مخطط قاعدة البيانات لبناء الألبومات وقوائم التشغيل والتوقيتات.</p>
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-6 space-y-4">
+
+        <!-- Hero Section -->
+        <section class="tool-section text-center space-y-4 pt-16">
+            <h1 class="text-3xl sm:text-4xl font-black" id="tools-heading">إدارة ومزامنة محتوى مكتبة القرآن الكريم</h1>
+            <p class="opacity-75 text-sm max-w-2xl mx-auto leading-relaxed" id="tools-sub">أداة سحابية متطورة لتنظيم الألبومات، القراء، قوائم التشغيل، ومزامنة التوقيتات بدقة عالية.</p>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-center gap-3 pb-6">
+            <button id="tab-albums-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
+            <button id="tab-playlist-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bento-card transition hover:scale-105" onclick="switchTab('playlists-tab', event)">قوائم التشغيل الذكية</button>
         </div>
 
-        <div class="flex justify-center gap-3 mb-8">
-            <button class="tab-btn active px-6 py-3 rounded-xl font-bold bg-[#724CF8] text-white" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
-            <button class="tab-btn px-6 py-3 rounded-xl font-bold bg-[#1A162F] text-slate-300 hover:text-white transition" onclick="switchTab('playlists-tab', event)">قائمة تشغيل (Playlist)</button>
-        </div>
-
-        <!-- TAB 1 -->
-        <div id="albums-tab" class="tab-content active space-y-6">
-            <div class="bento-card p-12 rounded-3xl text-center space-y-4">
-                <button id="loadBtn" onclick="fetchReaders()" class="gradient-hero text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">جلب القراء والمصاحف المتاحة</button>
-                <div id="globalProgress" class="font-bold text-[#B7A4FB]"></div>
+        <!-- TAB 1: ALBUMS & TIMINGS -->
+        <section id="albums-tab" class="tab-content active tool-section space-y-8">
+            <div class="text-center space-y-4 py-8">
+                <button id="loadBtn" onclick="fetchReaders()" class="gradient-hero text-white text-sm font-bold px-8 py-3.5 rounded-xl shadow-xl shadow-[#724CF8]/40 hover:scale-105 transition">جلب القراء والمصاحف المتاحة</button>
+                <div id="globalProgress" class="font-bold text-[#724CF8] text-xs pt-2"></div>
             </div>
 
-            <div class="bento-card p-8 rounded-3xl" id="resultsCard" style="display: none;">
-                <div class="mb-6">
-                    <input type="text" id="searchInput" class="w-full px-5 py-3.5 rounded-xl bg-[#080D24] border border-slate-700/60 text-white placeholder-slate-400 focus:outline-none focus:border-[#724CF8]" oninput="filterReaders()" placeholder="ابحث باسم القارئ أو الرواية...">
+            <div class="space-y-6" id="resultsCard" style="display: none;">
+                <div>
+                    <input type="text" id="searchInput" class="w-full px-5 py-3.5 rounded-xl bento-card focus:outline-none transition text-sm shadow-inner" oninput="filterReaders()" placeholder="ابحث باسم القارئ أو الرواية...">
                 </div>
                 <div id="readersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
-        </div>
+        </section>
 
-        <!-- TAB 2 -->
-        <div id="playlists-tab" class="tab-content space-y-6">
-            <div class="bento-card p-8 rounded-3xl space-y-6">
-                <h3 class="text-xl font-bold border-b border-slate-700/50 pb-3">بيانات قائمة التشغيل الأساسية</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">عنوان القائمة (title)</label>
-                        <input type="text" id="pl_title" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white" value="أجمل التلاوات الخاشعة">
-                    </div>
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">وصف القائمة (description)</label>
-                        <input type="text" id="pl_description" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white" value="مجموعة مختارة من التلاوات">
-                    </div>
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">رابط الصورة (coverImageUrl)</label>
-                        <input type="text" id="pl_cover" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white" value="https://example.com/playlist-cover.jpg">
-                    </div>
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">معرف المنشئ (creatorId)</label>
-                        <input type="text" id="pl_creator" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white" value="admin_user_01">
+        <!-- TAB 2: PLAYLIST BUILDER -->
+        <section id="playlists-tab" class="tab-content tool-section space-y-10">
+            <div class="bento-card p-8 rounded-3xl space-y-8">
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6" id="playlist-section-1">إعدادات قائمة التشغيل</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-title">عنوان القائمة</label>
+                            <input type="text" id="pl_title" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="أجمل التلاوات الخاشعة">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-desc">وصف القائمة</label>
+                            <input type="text" id="pl_description" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="مجموعة مختارة من التلاوات">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-cover">رابط الغلاف (Cover URL)</label>
+                            <input type="text" id="pl_cover" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="https://example.com/playlist-cover.jpg">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-creator">معرف المنشئ (Creator ID)</label>
+                            <input type="text" id="pl_creator" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="admin_user_01">
+                        </div>
                     </div>
                 </div>
 
-                <h3 class="text-xl font-bold border-b border-slate-700/50 pb-3 pt-6">اختيار السور والتراكات</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">اختر القارئ/الألبوم</label>
-                        <select id="pl_select_reader" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white"></select>
-                    </div>
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold opacity-80">اختر السورة</label>
-                        <select id="pl_select_surah" class="w-full px-4 py-3 rounded-xl bg-[#080D24] border border-slate-700/60 text-white"></select>
-                    </div>
-                    <div>
-                        <button type="button" onclick="addTrackToPlaylist()" class="gradient-hero text-white w-full py-3 rounded-xl font-bold">إضافة للقائمة</button>
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6 pt-4" id="playlist-section-2">إضافة السور والتراكات</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-reader">اختر القارئ / الألبوم</label>
+                            <select id="pl_select_reader" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-surah">اختر السورة</label>
+                            <select id="pl_select_surah" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                        </div>
+                        <div>
+                            <button type="button" onclick="addTrackToPlaylist()" id="btn-add-track" class="gradient-hero text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition w-full">إضافة للقائمة</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto border border-slate-700/50 rounded-2xl mt-6">
-                    <table class="w-full text-right border-collapse">
+                <div class="overflow-x-auto border border-slate-700/50 rounded-2xl">
+                    <table class="w-full text-right border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-800/40 border-b border-slate-700/50">
+                            <tr class="bg-slate-800/40 border-b border-slate-700/50 font-bold uppercase tracking-wider">
                                 <th class="p-4">#</th>
                                 <th class="p-4">معرف التراك</th>
                                 <th class="p-4">السورة</th>
@@ -141,29 +163,81 @@
                             </tr>
                         </thead>
                         <tbody id="playlistItemsTable">
-                            <tr><td colspan="5" class="text-center py-8 opacity-60">لم يتم إضافة عناصر بعد</td></tr>
+                            <tr><td colspan="5" class="text-center py-8 opacity-60 text-xs">لم يتم إضافة عناصر بعد</td></tr>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="pt-4 text-left">
-                    <button onclick="generatePlaylistSQL()" class="gradient-hero text-white px-8 py-3.5 rounded-xl font-bold">توليد كود SQL للقائمة</button>
+                    <button onclick="generatePlaylistSQL()" id="btn-gen-sql" class="gradient-hero text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">تصدير استعلامات SQL</button>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- SQL Output -->
-        <div class="bento-card p-8 rounded-3xl mt-8" id="sqlCard" style="display: none;">
+        <!-- SQL Output Box -->
+        <section class="tool-section space-y-4" id="sqlCard" style="display: none;">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold">كود SQL الجاهز للتنفيذ في Supabase</h3>
-                <button onclick="copySql()" class="gradient-hero text-white px-5 py-2 rounded-xl text-sm font-bold">نسخ كود SQL</button>
+                <h3 class="text-lg font-bold" id="sql-output-title">كود الاستعلامات الجاهز للتنفيذ</h3>
+                <button onclick="copySql()" id="btn-copy-sql" class="gradient-hero text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 transition">نسخ الكود البرمجي</button>
             </div>
-            <textarea id="sqlResult" class="w-full h-96 p-4 rounded-2xl bg-[#050817] border border-slate-700/60 text-sky-400 font-mono text-sm" readonly></textarea>
-        </div>
+            <textarea id="sqlResult" class="w-full h-80 p-5 rounded-2xl font-mono text-xs leading-relaxed" readonly style="background-color: #050817; color: #38BDF8;"></textarea>
+        </section>
+
     </main>
 
+    <!-- MODAL FOR EXTRA ATTRIBUTES -->
+    <div id="extraDataModal" class="modal">
+        <div class="modal-content bento-card p-8 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6">
+            <div class="border-b border-slate-700/50 pb-4">
+                <h3 class="text-xl font-bold mb-1">تأكيد وإتمام بيانات الألبوم والقارئ</h3>
+                <p class="text-xs opacity-70">يتم قراءة الحقول وتعبئتها تلقائياً من بيانات الـ Response المرجعة من الـ API.</p>
+            </div>
+
+            <input type="hidden" id="modal_reader_id">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">نوع الألبوم/التلاوة (albums.type)</label>
+                    <input type="text" id="m_album_type" class="w-full px-3 py-2 rounded-xl bento-card">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">عنوان الألبوم (albums.titleArabic)</label>
+                    <input type="text" id="m_album_title_ar" class="w-full px-3 py-2 rounded-xl bento-card">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">صورة القارئ (reciters.photoUrl)</label>
+                    <input type="text" id="m_reciter_photo" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/reciter.jpg">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">سيرة القارئ (reciters.bio)</label>
+                    <input type="text" id="m_reciter_bio" class="w-full px-3 py-2 rounded-xl bento-card" value="قارئ من قراء العالم الإسلامي">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">الدولة (reciters.country)</label>
+                    <input type="text" id="m_reciter_country" class="w-full px-3 py-2 rounded-xl bento-card" value="مصر">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">صورة الرواية (riwayas.imageUrl)</label>
+                    <input type="text" id="m_riwaya_image" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/riwaya.jpg">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">وصف الرواية (riwayas.description)</label>
+                    <input type="text" id="m_riwaya_desc" class="w-full px-3 py-2 rounded-xl bento-card" value="رواية حفص عن عاصم">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">غلاف الألبوم (albums.coverImageUrl)</label>
+                    <input type="text" id="m_album_cover" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/album-cover.jpg">
+                </div>
+            </div>
+
+            <div class="flex gap-3 justify-end pt-4 border-t border-slate-700/50">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-700/60 text-xs font-bold hover:bg-slate-800/40 transition">إلغاء</button>
+                <button onclick="startAlbumSqlGeneration()" class="gradient-hero text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">بدء التوليد</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="border-t py-16 transition-colors duration-300 mt-20" style="border-color: rgba(114, 76, 248, 0.2);">
+    <footer id="about" class="border-t py-16 transition-colors duration-300 mt-20" style="border-color: rgba(114, 76, 248, 0.2);">
         <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <div class="h-10 w-10 flex items-center justify-center">
@@ -178,7 +252,7 @@
         </div>
     </footer>
 
-    <!-- Scripts -->
+    <!-- Modular JavaScript Assets -->
     <script src="js/translations.js"></script>
     <script src="js/app.js"></script>
     <script>
@@ -192,15 +266,22 @@
             return String(str).replace(/'/g, "''");
         }
 
+        function generateUuid() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
         function switchTab(tabId, evt) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => {
-                el.classList.remove('bg-[#724CF8]', 'text-white');
-                el.classList.add('bg-[#1A162F]', 'text-slate-300');
+                el.classList.remove('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
+                el.classList.add('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
             });
             document.getElementById(tabId).classList.add('active');
-            evt.target.classList.remove('bg-[#1A162F]', 'text-slate-300');
-            evt.target.classList.add('bg-[#724CF8]', 'text-white');
+            evt.target.classList.remove('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
+            evt.target.classList.add('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
         }
 
         function populatePlaylistDropdowns() {
@@ -267,12 +348,12 @@
         function renderReciters(readers) {
             const container = document.getElementById('readersGrid');
             container.innerHTML = readers.map(r => `
-                <div class="bento-card p-6 rounded-2xl flex flex-col justify-between gap-4">
+                <div class="bento-card p-5 rounded-2xl flex flex-col justify-between gap-3">
                     <div>
-                        <h4 class="text-lg font-bold text-white mb-2">${r.name || r.title}</h4>
-                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#724CF8]/20 text-[#B7A4FB]">${r.moshaf_type || r.rewaya || 'مصحف مرتل'}</span>
+                        <h4 class="text-sm font-bold mb-1">${r.name || r.title}</h4>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#724CF8]/20 text-[#724CF8]">${r.moshaf_type || r.rewaya || 'مصحف مرتل'}</span>
                     </div>
-                    <button onclick='alert("جاهز للتوليد")' class="gradient-hero text-white py-2 px-4 rounded-xl text-sm font-bold">توليد SQL</button>
+                    <button onclick='openExtraModal(${JSON.stringify(r)})' class="gradient-hero text-white text-xs py-2 px-4 rounded-xl font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 transition w-fit">إعداد وتوليد SQL</button>
                 </div>
             `).join('');
         }
@@ -284,6 +365,112 @@
                 (r.rewaya || '').toLowerCase().includes(keyword)
             );
             renderReciters(filtered);
+        }
+
+        let currentSelectedReader = null;
+        function openExtraModal(reader) {
+            currentSelectedReader = reader;
+            document.getElementById('modal_reader_id').value = reader.id;
+            document.getElementById('m_album_title_ar').value = `المصحف الكامل - ${reader.name || reader.title}`;
+            let dynamicType = reader.moshaf_type || reader.rewaya || "مصحف مرتل";
+            document.getElementById('m_album_type').value = dynamicType;
+            document.getElementById('extraDataModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('extraDataModal').style.display = 'none';
+        }
+
+        async function startAlbumSqlGeneration() {
+            closeModal();
+            const reader = currentSelectedReader;
+            const sqlArea = document.getElementById('sqlResult');
+            const sqlCard = document.getElementById('sqlCard');
+            sqlCard.style.display = 'block';
+            sqlArea.value = "-- جاري جلب التوقيتات وبناء كود SQL...";
+
+            const reciterPhoto = document.getElementById('m_reciter_photo').value;
+            const reciterBio = document.getElementById('m_reciter_bio').value;
+            const reciterCountry = document.getElementById('m_reciter_country').value;
+            const riwayaImg = document.getElementById('m_riwaya_image').value;
+            const riwayaDesc = document.getElementById('m_riwaya_desc').value;
+            const albumTitleAr = document.getElementById('m_album_title_ar').value;
+            const albumType = document.getElementById('m_album_type').value;
+            const albumCover = document.getElementById('m_album_cover').value;
+
+            const reciterId = `reciter_${reader.id}`;
+            const riwayaId = `riwaya_${reader.rewaya_id || 1}`;
+            const albumId = `album_${reader.id}`;
+
+            let sql = `-- ==========================================\n`;
+            sql += `-- 1. جدول القراء (reciters)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO reciters ("id", "nameArabic", "nameEnglish", "photoUrl", "bio", "country") VALUES\n`;
+            sql += `('${reciterId}', '${escapeSql(reader.name || reader.title)}', '${escapeSql(reader.name_en || reader.name)}', '${escapeSql(reciterPhoto)}', '${escapeSql(reciterBio)}', '${escapeSql(reciterCountry)}')\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 2. جدول الروايات (riwayas)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO riwayas ("id", "nameArabic", "nameEnglish", "imageUrl", "description") VALUES\n`;
+            sql += `('${riwayaId}', '${escapeSql(reader.rewaya || 'حفص عن عاصم')}', '${escapeSql(reader.rewaya_en || 'Hafs')}', '${escapeSql(riwayaImg)}', '${escapeSql(riwayaDesc)}')\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 3. جدول الألبومات (albums)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO albums ("id", "reciterId", "riwayaId", "titleArabic", "titleEnglish", "type", "coverImageUrl", "surahsCount", "serverApiId") VALUES\n`;
+            sql += `('${albumId}', '${reciterId}', '${riwayaId}', '${escapeSql(albumTitleAr)}', '${escapeSql(reader.name_en || '')}', '${escapeSql(albumType)}', '${escapeSql(albumCover)}', 114, '${reader.id}')\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
+
+            let tracksSql = `-- ==========================================\n`;
+            tracksSql += `-- 4. جدول التراكات وتوقيت الآيات (tracks & verse_timings)\n`;
+            tracksSql += `-- ==========================================\n`;
+
+            try {
+                for (let s = 1; s <= 114; s++) {
+                    const trackId = `track_${reader.id}_${s}`;
+                    const surahPad = String(s).padStart(3, '0');
+                    const audioUrl = reader.audio_url ? `${reader.audio_url}/${surahPad}.mp3` : '';
+
+                    let hasTiming = false;
+                    let calculatedDurationMs = 0;
+                    let timingInserts = [];
+
+                    try {
+                        const timingRes = await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?read=${reader.id}&sura=${s}`);
+                        const timingData = await timingRes.json();
+                        const timingList = Array.isArray(timingData) ? timingData : (timingData.timing || []);
+
+                        if (timingList && timingList.length > 0) {
+                            hasTiming = true;
+                            const lastVerse = timingList[timingList.length - 1];
+                            if (lastVerse && lastVerse.end_time) {
+                                calculatedDurationMs = lastVerse.end_time;
+                            }
+
+                            timingList.forEach(v => {
+                                const timingId = `vt_${reader.id}_${s}_${v.ayah || 0}`;
+                                timingInserts.push(`('${timingId}', '${trackId}', ${v.ayah || 0}, ${v.start_time}, ${v.end_time})`);
+                            });
+                        }
+                    } catch(e) {}
+
+                    tracksSql += `INSERT INTO tracks ("id", "albumId", "surahNumber", "surahNameArabic", "surahNameEnglish", "audioUrl", "durationMs", "hasVerseTiming") VALUES\n`;
+                    tracksSql += `('${trackId}', '${albumId}', ${s}, '${escapeSql(surahNamesAr[s-1])}', '${escapeSql(surahNamesEn[s-1])}', '${escapeSql(audioUrl)}', ${calculatedDurationMs}, ${hasTiming})\n`;
+                    tracksSql += `ON CONFLICT ("id") DO NOTHING;\n`;
+
+                    if (timingInserts.length > 0) {
+                        tracksSql += `INSERT INTO verse_timings ("id", "trackId", "verseNumber", "startTimeMs", "endTimeMs") VALUES\n`;
+                        tracksSql += timingInserts.join(',\n') + `\nON CONFLICT ("id") DO NOTHING;\n`;
+                    }
+                }
+
+                sqlArea.value = sql + tracksSql;
+                sqlCard.scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                alert("خطأ أثناء جلب السور والتوقيتات: " + err.message);
+            }
         }
 
         function addTrackToPlaylist() {
@@ -302,32 +489,45 @@
 
         function removePlaylistTrack(idx) {
             selectedPlaylistTracks.splice(idx, 1);
-            renderPlaylistTable();
+            renderPlaylistTrack();
         }
 
         function renderPlaylistTable() {
             const tbody = document.getElementById('playlistItemsTable');
             if (selectedPlaylistTracks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 opacity-60">لم يتم إضافة عناصر بعد</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 opacity-60 text-xs">لم يتم إضافة عناصر بعد</td></tr>`;
                 return;
             }
             tbody.innerHTML = selectedPlaylistTracks.map((item, idx) => `
                 <tr class="border-b border-slate-700/40">
-                    <td class="p-4">${idx + 1}</td>
-                    <td class="p-4 font-mono text-xs text-sky-400">${item.trackId}</td>
-                    <td class="p-4">${item.surahName}</td>
-                    <td class="p-4">${item.readerName}</td>
-                    <td class="p-4"><button onclick="removePlaylistTrack(${idx})" class="bg-red-500/20 text-red-400 px-3 py-1 rounded-lg text-xs font-bold">حذف</button></td>
+                    <td class="p-3">${idx + 1}</td>
+                    <td class="p-3 font-mono text-[11px] text-sky-400">${item.trackId}</td>
+                    <td class="p-3">${item.surahName}</td>
+                    <td class="p-3">${item.readerName}</td>
+                    <td class="p-3"><button onclick="removePlaylistTrack(${idx})" class="bg-red-500/20 text-red-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-red-500/30 transition">حذف</button></td>
                 </tr>
             `).join('');
         }
 
         function generatePlaylistSQL() {
             if (selectedPlaylistTracks.length === 0) return alert("يرجى إضافة تراك واحد على الأقل للقائمة!");
-            const playlistId = 'xxxx-xxxx';
-            let sql = `INSERT INTO playlists (id, title) VALUES ('${playlistId}', '${escapeSql(document.getElementById('pl_title').value)}');\n`;
+            const playlistId = generateUuid();
+            let sql = `-- ==========================================\n`;
+            sql += `-- إنشاء قائمة التشغيل (playlists)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO playlists ("id", "title", "description", "coverImageUrl", "creatorId", "isSystemCurated", "createdAt", "updatedAt") VALUES\n`;
+            sql += `('${playlistId}', '${escapeSql(document.getElementById('pl_title').value)}', '${escapeSql(document.getElementById('pl_description').value)}', '${escapeSql(document.getElementById('pl_cover').value)}', '${escapeSql(document.getElementById('pl_creator').value)}', ${document.getElementById('pl_curated').value}, ${Date.now()}, ${Date.now()});\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- إضافة التراكات داخل القائمة (playlist_items)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO playlist_items ("id", "playlistId", "trackId", "addedAt") VALUES\n`;
+            const itemsInserts = selectedPlaylistTracks.map(item => `('${generateUuid()}', '${playlistId}', '${item.trackId}', ${Date.now()})`);
+            sql += itemsInserts.join(',\n') + `;\n`;
+
             document.getElementById('sqlCard').style.display = 'block';
             document.getElementById('sqlResult').value = sql;
+            document.getElementById('sqlCard').scrollIntoView({ behavior: 'smooth' });
         }
 
         function copySql() {

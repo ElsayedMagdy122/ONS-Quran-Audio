@@ -63,7 +63,24 @@
                     </svg>
                     <span id="nav-download">تحميل</span>
                 </a>
+
+                <!-- Mobile Hamburger Button -->
+                <button onclick="toggleMobileMenu()" class="movio-btn md:hidden" aria-label="Open menu" title="القائمة">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
             </div>
+        </div>
+
+        <!-- Collapsible Mobile Menu Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bento-card border-t border-slate-700/50 py-5 px-6 space-y-3">
+            <a href="#features" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-features" onclick="toggleMobileMenu()">المميزات</a>
+            <a href="#recitations" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-recitations" onclick="toggleMobileMenu()">التلاوات والقراء</a>
+            <a href="#more-apps" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-apps" onclick="toggleMobileMenu()">تطبيقاتنا الأخرى</a>
+            <a href="tools.html" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-tools">أدوات المطورين</a>
+            <a href="privacy.html" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-privacy">سياسة الخصوصية</a>
+            <a href="#about" class="block py-2 text-sm font-semibold hover:text-[#724CF8] transition" id="m-nav-about" onclick="toggleMobileMenu()">عن التطبيق</a>
         </div>
     </header>
 
@@ -208,7 +225,7 @@
                     </div>
                     <p id="app2-desc" class="opacity-80 text-sm leading-relaxed">سبحة إلكترونية ذكية لتسبيح الله والاستغفار مع عداد دقيق وإحصائيات وردك اليومي.</p>
                 </div>
-                <div class="bento-card p-8 rounded-3xl space-y-4 group">
+                <div class="bento-card p-8 rounded-3xl group">
                     <div class="flex items-center space-x-4 space-x-reverse">
                         <div class="h-12 w-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 font-black text-xl">تد</div>
                         <div>
