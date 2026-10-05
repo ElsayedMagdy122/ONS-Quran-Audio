@@ -79,6 +79,7 @@ import uns.presentation.generated.resources.img_no_internet_light
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.img_start_search_dark
+import uns.presentation.generated.resources.img_start_search_light
 import uns.designsystem.generated.resources.Res as DesignRes
 import uns.presentation.generated.resources.Res as PresentationRes
 
@@ -500,8 +501,15 @@ private fun SearchResultsPagingList(
 
 @Composable
 private fun SearchInitialState() {
+    val isDark = Theme.isDark
+    val illustration = if (isDark) {
+        PresentationRes.drawable.img_start_search_dark
+    } else {
+        PresentationRes.drawable.img_start_search_light
+    }
+
     StateMessage(
-        imageDrawable = PresentationRes.drawable.img_start_search_dark,
+        imageDrawable = illustration,
         title = "What are you looking for today?",
         description = "Start typing in the search bar to find what you need.",
         width = 220.dp,
