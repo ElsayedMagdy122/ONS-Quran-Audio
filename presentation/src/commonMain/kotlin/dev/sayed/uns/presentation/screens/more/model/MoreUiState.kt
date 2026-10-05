@@ -5,7 +5,7 @@ import dev.sayed.uns.model.AppTheme
 
 data class MoreUiState(
     val isUserLoggedIn: Boolean = true,
-    val name: String = "محمود السيد",
+    val name: String = "No Name",
     val username: String = "Mahmoud Esayed",
     val userProfileImage: String? = null,
     val appVersion: String = "1.0.0",
