@@ -14,14 +14,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCard
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbumUiState
+
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.*
 
 @Composable
 fun ReciterAlbumsSection(
     albums: List<ReciterDetailAlbumUiState>,
     onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Known For"
+    title: String = stringResource(Res.string.known_for)
 ) {
     if (albums.isEmpty()) return
 
@@ -44,10 +49,11 @@ fun ReciterAlbumsSection(
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(albums) { album ->
-                AlbumPosterCard(
+                QuranAlbumCard(
+                    albumTitle = album.title,
+                    reciterName = album.reciterName,
                     imageUrl = album.imageUrl,
-                    title = album.title,
-                    recitationType = album.recitationType.ifEmpty { "مرتل" },
+                    riwayaName = album.riwayaName,
                     onClick = { onAlbumClick(album) }
                 )
             }

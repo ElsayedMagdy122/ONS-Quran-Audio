@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.theme.Theme
@@ -67,27 +68,12 @@ fun ReciterHeader(
             contentScale = ContentScale.Crop
         )
 
-        // Top Back Button
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .align(Alignment.TopStart)
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_back_arrow),
-                contentDescription = "Back",
-                tint = Theme.color.surfaces.onSurface,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable(
-                        onClick = onBackClick,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    )
-            )
-        }
+        // Top Back Button using Design System AppBar
+        AppBar(
+            onBackClick = onBackClick,
+            contentColor = Theme.color.surfaces.onSurface,
+            modifier = Modifier.align(Alignment.TopStart)
+        )
 
         // Crisp Center Avatar
         Box(

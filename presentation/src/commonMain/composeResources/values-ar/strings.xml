@@ -55,4 +55,7 @@
     <string name="more_apps">المزيد من تطبيقاتنا</string>
     <string name="logged_out_message">أنت غير مسجل الدخول</string>
     <string name="login">تسجيل الدخول</string>
+    <string name="read_more">اقرأ المزيد</string>
+    <string name="read_less">عرض أقل</string>
+    <string name="known_for">أبرز الأعمال</string>
 </resources>
