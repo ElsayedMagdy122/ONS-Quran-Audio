@@ -50,4 +50,6 @@
     <string name="seek_forward_10">Forward 10s</string>
     <string name="seek_backward_10">Rewind 10s</string>
     <string name="lyrics">Lyrics</string>
+    <string name="internet_not_available">Internet is not available</string>
+    <string name="internet_not_available_description">Please make sure you are connected to the internet and try again.</string>
 </resources>

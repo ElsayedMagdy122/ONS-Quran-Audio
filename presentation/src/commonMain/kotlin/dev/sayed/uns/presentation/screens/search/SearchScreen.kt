@@ -74,8 +74,6 @@ import dev.sayed.uns.presentation.screens.search.model.SearchUiState.SearchCateg
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
 import uns.designsystem.generated.resources.ic_search_not_selected
-import uns.presentation.generated.resources.img_no_internet_dark
-import uns.presentation.generated.resources.img_no_internet_light
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.img_start_search_dark
@@ -152,8 +150,11 @@ private fun SearchScreenContent(
 
                 ScreenStatus.LOADING -> LoadingContainer()
                 ScreenStatus.FAILED -> {
-                    if (state.isNetworkError) SearchNoInternetState()
-                    else SearchEmptyState()
+                    if (state.isNetworkError) {
+                        dev.sayed.uns.presentation.components.NoInternetContainer(
+                            onRetry = { listener.onRefresh() }
+                        )
+                    } else SearchEmptyState()
                 }
 
                 ScreenStatus.RESULT -> {
@@ -535,23 +536,7 @@ private fun SearchEmptyState() {
     )
 }
 
-@Composable
-private fun SearchNoInternetState() {
-    val isDark = Theme.isDark
-    val internetIllustration = if (isDark) {
-        PresentationRes.drawable.img_no_internet_dark
-    } else {
-        PresentationRes.drawable.img_no_internet_light
-    }
 
-    StateMessage(
-        imageDrawable = internetIllustration,
-        title = "مشكلة في الاتصال بالإنترنت",
-        description = "يبدو أنك غير متصل بالشبكة حالياً. يرجى التحقق من جودة اتصال الإنترنت وإعادة المحاولة!",
-        width = 220.dp,
-        height = 180.dp
-    )
-}
 
 @Preview
 @Composable
