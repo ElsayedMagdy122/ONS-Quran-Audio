@@ -1,10 +1,12 @@
 package dev.sayed.uns.presentation.screens.player.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,15 +14,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,86 +28,77 @@ import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.player.RepeatMode
+import dev.sayed.uns.player.SleepTimerOption
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_repeat_24
-import uns.presentation.generated.resources.ic_shuffle_24
+import uns.presentation.generated.resources.ic_sleep_timer_24
+import uns.presentation.generated.resources.ic_sleep_timer_not_selected
+import uns.presentation.generated.resources.ic_speed
 
 @Composable
 fun PlayerTrackInfo(
     title: String,
     artist: String,
-    shuffleEnabled: Boolean,
-    onShuffleClick: () -> Unit,
-    repeatMode: RepeatMode,
-    onRepeatClick: () -> Unit,
+    playbackSpeed: Float,
+    onSpeedClick: () -> Unit,
+    sleepTimerOption: SleepTimerOption,
+    sleepTimerRemainingText: String?,
+    onSleepTimerClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val repeatScale = remember { Animatable(1f) }
-    LaunchedEffect(repeatMode) {
-        repeatScale.snapTo(0.75f)
-        repeatScale.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
-            )
-        )
-    }
+    val isTimerActive = sleepTimerOption != SleepTimerOption.OFF
+    val timerContentColor =
+        if (isTimerActive) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
+    val timerLabel = sleepTimerRemainingText ?: if (isTimerActive) {
+        if (sleepTimerOption == SleepTimerOption.END_OF_SURAH) "نهاية" else "${sleepTimerOption.minutes}m"
+    } else null
 
-    val shuffleScale = remember { Animatable(1f) }
-    LaunchedEffect(shuffleEnabled) {
-        shuffleScale.snapTo(0.75f)
-        shuffleScale.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
-            )
-        )
-    }
-
-    val repeatTargetColor =
-        if (repeatMode != RepeatMode.OFF) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
-    val shuffleTargetColor =
-        if (shuffleEnabled) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
-
-    val repeatTint by animateColorAsState(
-        targetValue = repeatTargetColor,
-        animationSpec = tween(300),
-        label = "repeat_tint"
-    )
-    val shuffleTint by animateColorAsState(
-        targetValue = shuffleTargetColor,
-        animationSpec = tween(300),
-        label = "shuffle_tint"
-    )
+    val isSpeedActive = playbackSpeed != 1.0f
+    val speedContentColor =
+        if (isSpeedActive) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
 
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Left: Shuffle Icon
-        Icon(
-            painter = painterResource(Res.drawable.ic_shuffle_24),
-            contentDescription = "Shuffle",
-            tint = shuffleTint,
+        // Left: Sleep Timer Button
+        Row(
             modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    scaleX = shuffleScale.value
-                    scaleY = shuffleScale.value
+                .clickable { onSleepTimerClick() }
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val timerIcon = if (isTimerActive) Res.drawable.ic_sleep_timer_24 else Res.drawable.ic_sleep_timer_not_selected
+            AnimatedContent(
+                targetState = timerIcon,
+                transitionSpec = {
+                    (scaleIn(animationSpec = tween(300)) + fadeIn(animationSpec = tween(300)))
+                        .togetherWith(
+                            scaleOut(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                        )
                 }
-                .clickable { onShuffleClick() }
-        )
-
-        Spacer(modifier = Modifier.width(12.dp))
+            ) { targetIcon ->
+                Icon(
+                    painter = painterResource(targetIcon),
+                    contentDescription = "Sleep Timer",
+                    tint = timerContentColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            if (timerLabel != null) {
+                Spacer(modifier = Modifier.width(2.dp))
+                Text(
+                    text = timerLabel,
+                    style = Theme.textStyle.label.mediumMedium12,
+                    color = timerContentColor
+                )
+            }
+        }
 
         // Center: Title & Artist
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -130,21 +120,26 @@ fun PlayerTrackInfo(
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
-
-        // Right: Repeat Icon
-        Icon(
-            painter = painterResource(Res.drawable.ic_repeat_24),
-            contentDescription = "Repeat",
-            tint = repeatTint,
+        // Right: Speed Button
+        Row(
             modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    scaleX = repeatScale.value
-                    scaleY = repeatScale.value
-                }
-                .clickable { onRepeatClick() }
-        )
+                .clickable { onSpeedClick() }
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_speed),
+                contentDescription = "Playback Speed",
+                tint = speedContentColor,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(2.dp))
+            Text(
+                text = "${playbackSpeed}x",
+                style = Theme.textStyle.label.mediumMedium12,
+                color = speedContentColor
+            )
+        }
     }
 }
 
@@ -155,10 +150,11 @@ private fun PlayerTrackInfoPreview() {
         PlayerTrackInfo(
             title = "سورة الفاتحة",
             artist = "الشيخ محمود الحصري",
-            shuffleEnabled = true,
-            onShuffleClick = {},
-            repeatMode = RepeatMode.ALL,
-            onRepeatClick = {}
+            playbackSpeed = 1.0f,
+            onSpeedClick = {},
+            sleepTimerOption = SleepTimerOption.OFF,
+            sleepTimerRemainingText = null,
+            onSleepTimerClick = {}
         )
     }
 }

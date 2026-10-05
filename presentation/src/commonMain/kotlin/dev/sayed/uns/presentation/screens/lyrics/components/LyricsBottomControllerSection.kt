@@ -41,6 +41,10 @@ fun LyricsBottomControllerSection(
     durationMs: Long,
     progress: Float,
     isFavorite: Boolean,
+    shuffleEnabled: Boolean = false,
+    onShuffleClick: () -> Unit = {},
+    repeatMode: dev.sayed.uns.player.RepeatMode = dev.sayed.uns.player.RepeatMode.OFF,
+    onRepeatClick: () -> Unit = {},
     onFavoriteClick: () -> Unit,
     onProgressChange: (Float) -> Unit,
     onPreviousClick: () -> Unit,
@@ -121,6 +125,10 @@ fun LyricsBottomControllerSection(
 
             PlayerControlsRow(
                 status = playerStatus,
+                shuffleEnabled = shuffleEnabled,
+                onShuffleClick = onShuffleClick,
+                repeatMode = repeatMode,
+                onRepeatClick = onRepeatClick,
                 onPreviousClick = onPreviousClick,
                 onPlayPauseClick = onPlayPauseClick,
                 onNextClick = onNextClick,
