@@ -3,14 +3,13 @@ package dev.sayed.uns.presentation.screens.home.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -18,16 +17,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import dev.sayed.uns.designsystem.color.LocalUNSColors
+import androidx.compose.ui.zIndex
 import dev.sayed.uns.designsystem.components.Image
-import dev.sayed.uns.designsystem.modifiers.dropShadow
+import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
+import androidx.compose.ui.util.lerp as lerpFloat
 
 val ActiveCardWidth = 312.dp
 val ActiveCardHeight = 200.dp
 val InactiveCardWidth = 360.dp
 val InactiveCardHeight = 230.dp
+val InactiveCardOffsetY = 24.dp
+val InactiveCardAlpha = 0.60f
+val PlaylistCardCorner = 16.dp
+val PlaylistCarouselHeight = InactiveCardOffsetY + InactiveCardHeight
 
 @Composable
 fun PlaylistCard(
@@ -36,49 +40,40 @@ fun PlaylistCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    Column(
+    val shape = RoundedCornerShape(PlaylistCardCorner)
+
+    Box(
         modifier = modifier
+            .zIndex(fraction)
+            .layout { measurable, _ ->
+                val w = lerp(InactiveCardWidth, ActiveCardWidth, fraction).roundToPx()
+                val h = lerp(InactiveCardHeight, ActiveCardHeight, fraction).roundToPx()
+                val slotWidth = ActiveCardWidth.roundToPx()
+
+                val placeable = measurable.measure(Constraints.fixed(w, h))
+                layout(slotWidth, h) {
+                    placeable.placeRelative((slotWidth - w) / 2, 0)
+                }
+            }
+            .graphicsLayer {
+                alpha = lerpFloat(InactiveCardAlpha, 1f, fraction)
+                translationY = InactiveCardOffsetY.toPx() * (1f - fraction)
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { onClick() },
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .layout { measurable, _ ->
-                    val width = lerp(InactiveCardWidth, ActiveCardWidth, fraction).roundToPx()
-                    val height = lerp(InactiveCardHeight, ActiveCardHeight, fraction).roundToPx()
-
-                    val placeable = measurable.measure(Constraints.fixed(width, height))
-                    layout(width, height) {
-                        placeable.placeRelative(0, 0)
-                    }
-                }
-                .graphicsLayer {
-                    alpha = androidx.compose.ui.util.lerp(0.60f, 1f, fraction)
-                    translationY = 24.dp.toPx() * (1f - fraction)
-                }
-        ) {
-            Image(
-                model = playlist.imageUrl,
-                contentDescription = playlist.title,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(16.dp))
-                    .dropShadow(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0x26000000),
-                        blur = 16.dp,
-                        offsetY = 4.dp,
-                        offsetX = 0.dp,
-                        spread = 0.dp,
-                        alpha = 1f
-                    )
-                    .background(LocalUNSColors.current.surfaces.surface),
-                contentScale = ContentScale.Crop
+                indication = null,
+                onClick = onClick
             )
-        }
+    ) {
+        Image(
+            model = playlist.imageUrl,
+            contentDescription = playlist.title,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(Theme.color.surfaces.surface),
+            contentScale = ContentScale.Crop
+        )
     }
 }
 

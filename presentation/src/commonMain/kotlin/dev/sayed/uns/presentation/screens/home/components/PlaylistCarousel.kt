@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -49,52 +51,42 @@ fun PlaylistCarousel(
 
     AutoScrollingPager(pagerState, playlists.size)
 
-    val currentPlaylistIndex = pagerState.currentPage % playlists.size
-    val currentPlaylist = playlists.getOrNull(currentPlaylistIndex)
+    val currentPlaylist = playlists.getOrNull(pagerState.currentPage % playlists.size)
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PlaylistCarouselHeight)
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val screenWidth = maxWidth
-            val dynamicContentPadding = (screenWidth - ActiveCardWidth) / 2
+        val sidePadding = (maxWidth - ActiveCardWidth) / 2
 
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(230.dp),
-                contentPadding = PaddingValues(horizontal = dynamicContentPadding),
-                pageSize = PageSize.Fixed(ActiveCardWidth),
-                pageSpacing = (-16).dp,
-                verticalAlignment = Alignment.CenterVertically
-            ) { page ->
-                val playlistIndex = page % playlists.size
-                val playlist = playlists[playlistIndex]
-                val pageOffsetProvider = remember(page) {
-                    {
-                        ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                            .absoluteValue
-                    }
-                }
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = sidePadding),
+            pageSize = PageSize.Fixed(ActiveCardWidth),
+            pageSpacing = 0.dp,
+            verticalAlignment = Alignment.Top
+        ) { page ->
+            val playlist = playlists[page % playlists.size]
 
-                val fraction = 1f - pageOffsetProvider().coerceIn(0f, 1f)
+            val fraction = 1f - ((pagerState.currentPage - page) +
+                    pagerState.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
 
-                PlaylistCard(
-                    playlist = playlist,
-                    fraction = fraction,
-                    onClick = { onPlaylistSelected(playlist) }
-                )
-            }
+            PlaylistCard(
+                playlist = playlist,
+                fraction = fraction,
+                onClick = { onPlaylistSelected(playlist) }
+            )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         AnimatedContent(
             targetState = currentPlaylist,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = ActiveCardHeight),
             transitionSpec = {
-                fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(220))
+                fadeIn(tween(220)) togetherWith fadeOut(tween(220))
             },
             label = "PlaylistCaptionAnimation"
         ) { playlist ->
@@ -102,7 +94,8 @@ fun PlaylistCarousel(
                 Column(
                     modifier = Modifier
                         .width(264.dp)
-                        .height(54.dp),
+                        .height(54.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                 ) {
