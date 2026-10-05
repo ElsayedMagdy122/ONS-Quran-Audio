@@ -17,6 +17,8 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.model.AppLanguage
 import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.presentation.screens.more.components.*
+import androidx.compose.ui.platform.LocalUriHandler
+import dev.sayed.uns.presentation.utils.openUrl
 import dev.sayed.uns.presentation.screens.more.model.MoreUiState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -30,17 +32,20 @@ fun MoreScreen(
     viewModel: MoreViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
+    val uriHandler = LocalUriHandler.current
 
     MoreScreenContent(
         state = state,
-        listener = viewModel
+        listener = viewModel,
+        onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) }
     )
 }
 
 @Composable
 fun MoreScreenContent(
     state: MoreUiState,
-    listener: MoreInteractionListener
+    listener: MoreInteractionListener,
+    onMoreAppsClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
         if (state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen || state.isLogoutButtonVisible) 4.dp else 0.dp
@@ -53,13 +58,13 @@ fun MoreScreenContent(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "You are logged out",
+                    text = stringResource(Res.string.logged_out_message),
                     style = Theme.textStyle.headline.largeBold18,
                     color = Theme.color.surfaces.onSurface
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    text = "Login",
+                    text = stringResource(Res.string.login),
                     onClick = { listener.onLoginClick() }
                 )
             }
@@ -74,6 +79,7 @@ fun MoreScreenContent(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .align(Alignment.TopCenter)
                     .blur(animatedBlur)
             )
@@ -110,6 +116,13 @@ fun MoreScreenContent(
                     trailingIcon = painterResource(Res.drawable.ic_arrow),
                     modifier = Modifier.padding(bottom = 12.dp),
                     onClick = { listener.onLanguageClick() }
+                )
+                SettingsItem(
+                    icon = painterResource(Res.drawable.ic_playstore),
+                    title = stringResource(Res.string.more_apps),
+                    trailingIcon = painterResource(Res.drawable.ic_arrow),
+                    modifier = Modifier.padding(bottom = 12.dp),
+                    onClick = onMoreAppsClick
                 )
                 SettingsItem(
                     icon = painterResource(Res.drawable.ic_app_version_24),

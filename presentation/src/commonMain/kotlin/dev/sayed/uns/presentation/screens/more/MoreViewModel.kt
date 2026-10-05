@@ -75,4 +75,8 @@ class MoreViewModel(
     override fun onLoginClick() {
         updateState { it.copy(isUserLoggedIn = true) }
     }
+
+    override fun onMoreAppsClick() {
+        // Handled via UriHandler in Screen
+    }
 }

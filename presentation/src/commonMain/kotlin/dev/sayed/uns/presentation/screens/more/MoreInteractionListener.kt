@@ -14,4 +14,5 @@ interface MoreInteractionListener {
     fun onLogoutDismiss()
     fun onLogoutConfirm()
     fun onLoginClick()
+    fun onMoreAppsClick()
 }

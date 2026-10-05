@@ -229,11 +229,6 @@ fun PlayerScreenContent(
                             swipeFraction = 0f,
                             isFavorite = isFavorite,
                             onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
-                            sleepTimerOption = state.sleepTimerOption,
-                            sleepTimerRemainingText = state.sleepTimerRemainingText,
-                            onSleepTimerClick = { isSleepTimerSheetOpen = true },
-                            playbackSpeed = state.playbackSpeed,
-                            onSpeedClick = { isSpeedSheetOpen = true },
                             onBackClick = { listener.onBackClick() }
                         )
                     }
@@ -255,10 +250,11 @@ fun PlayerScreenContent(
                         PlayerTrackInfo(
                             title = currentTrack.title,
                             artist = currentTrack.artist,
-                            shuffleEnabled = state.shuffleEnabled,
-                            onShuffleClick = { listener.onShuffleClick() },
-                            repeatMode = state.repeatMode,
-                            onRepeatClick = { listener.onRepeatClick() }
+                            playbackSpeed = state.playbackSpeed,
+                            onSpeedClick = { isSpeedSheetOpen = true },
+                            sleepTimerOption = state.sleepTimerOption,
+                            sleepTimerRemainingText = state.sleepTimerRemainingText,
+                            onSleepTimerClick = { isSleepTimerSheetOpen = true }
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -276,10 +272,12 @@ fun PlayerScreenContent(
 
                         PlayerControlsRow(
                             status = state.status,
+                            shuffleEnabled = state.shuffleEnabled,
+                            onShuffleClick = { listener.onShuffleClick() },
+                            repeatMode = state.repeatMode,
+                            onRepeatClick = { listener.onRepeatClick() },
                             onPreviousClick = { listener.onPreviousClick() },
-                            onBackward10Click = { listener.onSeekBackward10() },
                             onPlayPauseClick = { listener.onPlayPauseClick() },
-                            onForward10Click = { listener.onSeekForward10() },
                             onNextClick = { listener.onNextClick() },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -383,6 +381,10 @@ fun PlayerLyricsContent(
                     durationMs = state.durationMs,
                     progress = state.progress,
                     isFavorite = screenState.isFavorite,
+                    shuffleEnabled = state.shuffleEnabled,
+                    onShuffleClick = { listener.onShuffleClick() },
+                    repeatMode = state.repeatMode,
+                    onRepeatClick = { listener.onRepeatClick() },
                     onFavoriteClick = {
                         currentTrack?.id?.let { trackId ->
                             listener.onFavoriteClick(trackId)

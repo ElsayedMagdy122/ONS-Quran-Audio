@@ -23,13 +23,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
-import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_calender
-import uns.presentation.generated.resources.ic_location
+import uns.presentation.generated.resources.*
 
 @Composable
 fun ReciterInfoSection(
@@ -107,7 +107,7 @@ fun ReciterInfoSection(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = if (isBioExpanded) "عرض أقل" else "...Read More",
+                    text = if (isBioExpanded) stringResource(Res.string.read_less) else stringResource(Res.string.read_more),
                     style = Theme.textStyle.label.mediumMedium12,
                     color = Theme.color.surfaces.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier.clickable(

@@ -89,27 +89,9 @@ fun HomeScreenContent(
     }
 
     if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = state.error,
-                    style = Theme.textStyle.headline.mediumMedium16,
-                    color = Theme.color.surfaces.onSurface,
-                    textAlign = TextAlign.Center
-                )
-                Button(
-                    text = stringResource(Res.string.retry),
-                    onClick = onRetryClick,
-                    modifier = Modifier.width(200.dp)
-                )
-            }
-        }
+        dev.sayed.uns.presentation.components.NoInternetContainer(
+            onRetry = onRetryClick
+        )
         return
     }
 

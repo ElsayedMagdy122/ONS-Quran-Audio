@@ -50,4 +50,12 @@
     <string name="seek_forward_10">تقديم 10 ثوانٍ</string>
     <string name="seek_backward_10">تأخير 10 ثوانٍ</string>
     <string name="lyrics">الكلمات والتلاوة</string>
+    <string name="internet_not_available">لا يوجد اتصال بالإنترنت</string>
+    <string name="internet_not_available_description">يرجى التأكد من اتصالك بالإنترنت والمحاولة مرة أخرى.</string>
+    <string name="more_apps">المزيد من تطبيقاتنا</string>
+    <string name="logged_out_message">أنت غير مسجل الدخول</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="read_more">اقرأ المزيد</string>
+    <string name="read_less">عرض أقل</string>
+    <string name="known_for">أبرز الأعمال</string>
 </resources>

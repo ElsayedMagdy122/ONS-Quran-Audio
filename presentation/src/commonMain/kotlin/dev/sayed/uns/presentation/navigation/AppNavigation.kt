@@ -32,7 +32,7 @@ fun AppNavigation() {
     val audioPlayer: AudioPlayer = koinInject()
     val settingsRepository: SettingsRepository = koinInject()
 
-    val themeStr by settingsRepository.themeFlow.collectAsState(initial = "system")
+    val themeStr by settingsRepository.themeFlow.collectAsState(initial = "dark")
     val langCode by settingsRepository.languageFlow.collectAsState(initial = "ar")
     val isSystemDarkTheme = isSystemInDarkTheme()
 

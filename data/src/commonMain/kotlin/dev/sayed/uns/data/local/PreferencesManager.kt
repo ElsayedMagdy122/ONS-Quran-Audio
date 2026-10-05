@@ -4,9 +4,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 class PreferencesManager(
     private val dataStore: DataStore<Preferences>
@@ -16,15 +21,22 @@ class PreferencesManager(
         val THEME_KEY = stringPreferencesKey("app_theme")
     }
 
+    private val coroutineScope = CoroutineScope(Dispatchers.Default)
+
     val languageFlow: Flow<String> = dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.LANGUAGE_KEY] ?: "ar"
         }
 
-    val themeFlow: Flow<String> = dataStore.data
+    val themeFlow: StateFlow<String> = dataStore.data
         .map { preferences ->
-            preferences[PreferencesKeys.THEME_KEY] ?: "system"
+            preferences[PreferencesKeys.THEME_KEY] ?: "dark"
         }
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            initialValue = "dark"
+        )
 
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
