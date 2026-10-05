@@ -68,11 +68,18 @@ class SearchViewModel(
     }
 
     override fun onQueryChanged(query: String) {
-        updateState { it.copy(query = query, isNetworkError = false) }
-        queryFlow.value = query
-        if (query.isBlank()) {
-            updateState { it.copy(status = if (it.isSearchBarFocused) ScreenStatus.HISTORY else ScreenStatus.INITIAL) }
+        updateState { 
+            it.copy(
+                query = query, 
+                isNetworkError = false,
+                status = when {
+                    query.isNotBlank() -> ScreenStatus.RESULT
+                    it.isSearchBarFocused -> ScreenStatus.HISTORY
+                    else -> ScreenStatus.INITIAL
+                }
+            )
         }
+        queryFlow.value = query
     }
 
     override fun onSearch() {
@@ -147,7 +154,7 @@ class SearchViewModel(
                     pageSize = 20,
                     fetchData = { page, size ->
                         try {
-                            updateState { it.copy(status = if (page == 1) ScreenStatus.LOADING else it.status, isNetworkError = false) }
+                            updateState { it.copy(isNetworkError = false) }
                             val data = fetchData(query, page, size)
                             updateState { it.copy(status = ScreenStatus.RESULT) }
                             data
