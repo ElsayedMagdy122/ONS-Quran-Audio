@@ -13,7 +13,7 @@ import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_quran_24
+import uns.presentation.generated.resources.ic_no_profile_img
 import uns.presentation.generated.resources.profile_image
 
 @Composable
@@ -24,7 +24,7 @@ fun MoreHeaderSection(
     modifier: Modifier = Modifier
 ) {
     Image(
-        painter = painterResource(Res.drawable.ic_quran_24),
+        painter = painterResource(Res.drawable.ic_no_profile_img),
         contentDescription = stringResource(Res.string.profile_image),
         modifier = modifier
             .padding(bottom = 8.dp)

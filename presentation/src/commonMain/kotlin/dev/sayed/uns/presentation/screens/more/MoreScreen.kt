@@ -74,6 +74,7 @@ fun MoreScreenContent(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .align(Alignment.TopCenter)
                     .blur(animatedBlur)
             )
