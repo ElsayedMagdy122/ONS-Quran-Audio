@@ -2,6 +2,8 @@ package dev.sayed.uns.data.mapper
 
 import dev.sayed.uns.data.dto.playlist.PlaylistDto
 import dev.sayed.uns.data.dto.playlist.PlaylistItemDto
+import dev.sayed.uns.data.local.entity.PlaylistCacheEntity
+import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.*
 
 fun PlaylistDto?.toEntity(isArabic: Boolean = true): Playlist? {
@@ -27,5 +29,31 @@ fun PlaylistItemDto?.toEntity(isArabic: Boolean = true): PlaylistItem? {
         playlistId = playlistId,
         track = mappedTrack,
         addedAt = addedAt
+    )
+}
+
+fun PlaylistDto.toCacheEntity(): PlaylistCacheEntity {
+    return PlaylistCacheEntity(
+        id = id,
+        title = title,
+        description = description,
+        coverImageUrl = coverImageUrl,
+        creatorId = creatorId,
+        isSystemCurated = isSystemCurated,
+        cachedAt = getCurrentTimeMillis()
+    )
+}
+
+fun PlaylistCacheEntity.toDomain(): Playlist {
+    return Playlist(
+        id = id,
+        title = title,
+        description = description,
+        coverImageUrl = coverImageUrl,
+        creatorId = creatorId,
+        isSystemCurated = isSystemCurated,
+        createdAt = cachedAt,
+        updatedAt = cachedAt,
+        items = emptyList()
     )
 }
