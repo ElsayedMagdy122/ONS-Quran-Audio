@@ -1,7 +1,7 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
-import dev.sayed.uns.data.local.dao.FavoriteTrackDao
+import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.FavoriteTrackDao
 import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toFavoriteEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis

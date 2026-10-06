@@ -1,8 +1,8 @@
 package dev.sayed.uns.data.mapper
 
-import dev.sayed.uns.data.dto.playlist.PlaylistDto
-import dev.sayed.uns.data.dto.playlist.PlaylistItemDto
-import dev.sayed.uns.data.local.entity.PlaylistCacheEntity
+import dev.sayed.uns.data.datasources.remote.dto.playlist.PlaylistDto
+import dev.sayed.uns.data.datasources.remote.dto.playlist.PlaylistItemDto
+import dev.sayed.uns.data.datasources.local.entity.PlaylistCacheEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.*
 

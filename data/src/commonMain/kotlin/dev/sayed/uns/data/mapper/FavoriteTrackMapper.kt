@@ -1,6 +1,6 @@
 package dev.sayed.uns.data.mapper
 
-import dev.sayed.uns.data.local.entity.FavoriteTrackEntity
+import dev.sayed.uns.data.datasources.local.entity.FavoriteTrackEntity
 import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya

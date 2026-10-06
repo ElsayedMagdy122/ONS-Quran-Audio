@@ -1,7 +1,7 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.UnsDatabase
-import dev.sayed.uns.data.local.entity.SearchHistoryEntity
+import dev.sayed.uns.data.datasources.local.UnsDatabase
+import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.repository.SearchHistoryRepository
 import kotlinx.coroutines.flow.Flow

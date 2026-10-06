@@ -1,6 +1,6 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 

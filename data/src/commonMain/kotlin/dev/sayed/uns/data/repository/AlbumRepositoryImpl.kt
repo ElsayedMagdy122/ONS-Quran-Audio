@@ -1,11 +1,11 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
-import dev.sayed.uns.data.local.dao.CatalogCacheDao
+import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
 import dev.sayed.uns.data.mapper.toCacheEntity
 import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toEntity
-import dev.sayed.uns.data.remote.RecitationRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.RecitationRemoteDataSource
 import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.repository.AlbumRepository

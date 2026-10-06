@@ -1,7 +1,7 @@
 package dev.sayed.uns.data.mapper
 
-import dev.sayed.uns.data.dto.album.RecitationAlbumDto
-import dev.sayed.uns.data.local.entity.AlbumCacheEntity
+import dev.sayed.uns.data.datasources.remote.dto.album.RecitationAlbumDto
+import dev.sayed.uns.data.datasources.local.entity.AlbumCacheEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.entity.Reciter

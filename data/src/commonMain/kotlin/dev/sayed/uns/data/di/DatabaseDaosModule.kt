@@ -1,7 +1,7 @@
 package dev.sayed.uns.data.di
 
-import dev.sayed.uns.data.local.PreferencesManager
-import dev.sayed.uns.data.local.UnsDatabase
+import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.UnsDatabase
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
