@@ -28,6 +28,10 @@ class HistoryRepositoryImpl(
         historyDao.insertHistoryTrack(
             track.toHistoryEntity(getCurrentTimeMillis())
         )
+        try {
+            historyDao.pruneOldHistoryTracks()
+        } catch (_: Exception) {
+        }
     }
 
     override suspend fun clearHistory() {

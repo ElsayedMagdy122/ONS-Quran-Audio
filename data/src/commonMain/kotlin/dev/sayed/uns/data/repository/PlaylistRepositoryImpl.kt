@@ -1,13 +1,18 @@
 package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.local.dao.CatalogCacheDao
 import dev.sayed.uns.data.local.dao.CustomPlaylistDao
 import dev.sayed.uns.data.local.dao.CustomPlaylistTrackDao
 import dev.sayed.uns.data.local.entity.CustomPlaylistEntity
 import dev.sayed.uns.data.local.entity.CustomPlaylistTrackEntity
+import dev.sayed.uns.data.local.entity.PlaylistCacheEntity
+import dev.sayed.uns.data.mapper.toCacheEntity
+import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toEntity
 import dev.sayed.uns.data.remote.PlaylistRemoteDataSource
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
+import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.Playlist
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.PlaylistRepository
@@ -18,19 +23,36 @@ import kotlinx.coroutines.flow.map
 
 class PlaylistRepositoryImpl(
     private val remoteDataSource: PlaylistRemoteDataSource,
+    private val catalogCacheDao: CatalogCacheDao,
     private val preferencesManager: PreferencesManager,
     private val customPlaylistDao: CustomPlaylistDao,
     private val customPlaylistTrackDao: CustomPlaylistTrackDao
 ) : PlaylistRepository {
 
     override fun getRandomSystemPlaylists(limit: Int): Flow<List<Playlist>> = flow {
-        val dtos = remoteDataSource.fetchRandomSystemPlaylists(limit)
-        emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })
+        val isArabic = preferencesManager.isArabic()
+        val playlists = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchRandomSystemPlaylists(limit) },
+            saveCache = { catalogCacheDao.upsertPlaylists(it.map { dto -> dto.toCacheEntity() }) },
+            fetchCache = { 
+                catalogCacheDao.getCachedSystemPlaylists().map { it.toDomain() }
+            },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+        )
+        emit(playlists)
     }
 
     override fun getPlaylistDetails(playlistId: String): Flow<Playlist?> = flow {
-        val dto = remoteDataSource.fetchPlaylistById(playlistId)
-        emit(dto?.toEntity(preferencesManager.isArabic()))
+        val isArabic = preferencesManager.isArabic()
+        val playlist = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchPlaylistById(playlistId) },
+            saveCache = { dto -> dto?.let { catalogCacheDao.upsertPlaylists(listOf(it.toCacheEntity())) } },
+            fetchCache = { 
+                catalogCacheDao.getCachedSystemPlaylists().find { it.id == playlistId }?.toDomain()
+            },
+            mapRemote = { dto -> dto?.toEntity(isArabic) }
+        )
+        emit(playlist)
     }
 
     override fun getTracksByPlaylist(playlistId: String, page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
