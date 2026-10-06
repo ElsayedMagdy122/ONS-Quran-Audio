@@ -126,7 +126,7 @@ class AlbumDetailViewModel(
                             title = t.title,
                             artist = t.album?.reciter?.name ?: track.artist,
                             albumId = t.albumId,
-                            albumName = t.album?.titleArabic ?: track.albumName,
+                            albumName = t.album?.title ?: track.albumName,
                             imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
                             surahId = t.surahNumber
                         )

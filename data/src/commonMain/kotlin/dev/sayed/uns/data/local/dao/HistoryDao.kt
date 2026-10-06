@@ -20,4 +20,7 @@ interface HistoryDao {
 
     @Query("DELETE FROM history_tracks")
     suspend fun clearHistory()
+
+    @Query("DELETE FROM history_tracks WHERE trackId NOT IN (SELECT trackId FROM history_tracks ORDER BY timestamp DESC LIMIT 10)")
+    suspend fun pruneOldHistoryTracks()
 }
