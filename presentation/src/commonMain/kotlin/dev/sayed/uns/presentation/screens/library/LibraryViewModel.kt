@@ -47,11 +47,11 @@ class LibraryViewModel(
             .onEach { playerState ->
                 val currentId = playerState.currentSource?.metadata?.id
                 val isPlaying = playerState.status == AudioPlayerStatus.PLAYING
-                updateState { 
+                updateState {
                     it.copy(
                         currentPlayingTrackId = currentId,
                         isPlaying = isPlaying
-                    ) 
+                    )
                 }
             }
             .launchIn(viewModelScope)
@@ -63,8 +63,8 @@ class LibraryViewModel(
                 val uiItems = tracks.map { track ->
                     LibraryItemUiState(
                         id = track.id,
-                        title = track.titleArabic.ifEmpty { track.titleEnglish },
-                        subtitle = track.album?.reciter?.nameArabic ?: "",
+                        title = track.title,
+                        subtitle = track.album?.reciter?.name ?: "",
                         durationOrInfo = formatDuration(track.durationMs),
                         surahNumber = track.surahNumber,
                         audioUrl = track.audioUrl,
@@ -83,8 +83,8 @@ class LibraryViewModel(
                 val uiItems = tracks.map { track ->
                     LibraryItemUiState(
                         id = track.id,
-                        title = track.titleArabic.ifEmpty { track.titleEnglish },
-                        subtitle = track.album?.reciter?.nameArabic ?: "",
+                        title = track.title,
+                        subtitle = track.album?.reciter?.name ?: "",
                         durationOrInfo = formatDuration(track.durationMs),
                         surahNumber = track.surahNumber,
                         audioUrl = track.audioUrl,
@@ -162,7 +162,8 @@ class LibraryViewModel(
     }
 
     override fun onTrackClick(trackId: String) {
-        val item = (screenState.value.favorites + screenState.value.history).find { it.id == trackId }
+        val item =
+            (screenState.value.favorites + screenState.value.history).find { it.id == trackId }
         if (item != null && item.audioUrl.isNotEmpty()) {
             audioPlayer.play(
                 AudioSource.RemoteUrl(

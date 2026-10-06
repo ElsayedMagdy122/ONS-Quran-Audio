@@ -25,9 +25,8 @@ import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.components.LoadingContainer
-import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.entity.SurahTrack
+import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.library.components.CreateListBottomSheet
 import dev.sayed.uns.presentation.screens.library.components.EmptyListContainer
@@ -52,8 +51,13 @@ fun LibraryScreen(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is LibraryUiEffect.NavigateToDetail -> {
-                navController.navigate(dev.sayed.uns.presentation.navigation.Route.LibraryListDetail(effect.title))
+                navController.navigate(
+                    dev.sayed.uns.presentation.navigation.Route.LibraryListDetail(
+                        effect.title
+                    )
+                )
             }
+
             else -> {}
         }
     }
@@ -171,7 +175,8 @@ fun FavoriteSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 screenState.favorites.take(3).forEach { item ->
-                    val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
+                    val isPlaying =
+                        screenState.isPlaying && screenState.currentPlayingTrackId == item.id
                     val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                     TrackItem(
                         title = item.title,
@@ -187,8 +192,7 @@ fun FavoriteSection(
                                     id = item.id,
                                     albumId = item.albumId,
                                     surahNumber = item.surahNumber,
-                                    titleArabic = item.title,
-                                    titleEnglish = item.subtitle,
+                                    title = item.title,
                                     audioUrl = item.audioUrl,
                                     durationMs = 0L,
                                     hasVerseTiming = false,
@@ -228,7 +232,8 @@ fun HistorySection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 screenState.history.take(3).forEach { item ->
-                    val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
+                    val isPlaying =
+                        screenState.isPlaying && screenState.currentPlayingTrackId == item.id
                     val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                     TrackItem(
                         title = item.title,
@@ -244,8 +249,7 @@ fun HistorySection(
                                     id = item.id,
                                     albumId = item.albumId,
                                     surahNumber = item.surahNumber,
-                                    titleArabic = item.title,
-                                    titleEnglish = item.subtitle,
+                                    title = item.title,
                                     audioUrl = item.audioUrl,
                                     durationMs = 0L,
                                     hasVerseTiming = false,

@@ -5,9 +5,9 @@ import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbu
 
 fun RecitationAlbum.toReciterDetailAlbumUiState(): ReciterDetailAlbumUiState = ReciterDetailAlbumUiState(
     id = id,
-    title = titleArabic,
+    title = title,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.name ?: titleArabic,
+    reciterName = reciter?.name ?: title,
     riwayaName = riwaya.name,
     recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
