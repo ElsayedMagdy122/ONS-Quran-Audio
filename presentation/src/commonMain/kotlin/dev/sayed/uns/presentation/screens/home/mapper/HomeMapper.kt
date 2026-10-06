@@ -27,9 +27,9 @@ fun Playlist.toUiState(): HomePlaylistUiState = HomePlaylistUiState(
 
 fun RecitationAlbum.toUiState(): HomeAlbumUiState = HomeAlbumUiState(
     id = id,
-    title = titleArabic,
+    title = title,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.name ?: titleArabic,
+    reciterName = reciter?.name ?: title,
     riwayaName = riwaya.name,
     recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
@@ -43,7 +43,7 @@ fun VerseTiming.toUiState(): HomeVerseTimingUiState = HomeVerseTimingUiState(
 fun SurahTrack.toUiState(): HomeTrackUiState {
     val reciter = album?.reciter
     return toUiState(
-        reciterName = reciter?.name ?: album?.titleArabic ?: "قارئ غير معروف",
+        reciterName = reciter?.name ?: album?.title ?: "قارئ غير معروف",
         reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
     )
 }
@@ -58,6 +58,6 @@ fun SurahTrack.toUiState(reciterName: String, reciterImage: String): HomeTrackUi
     audioUrl = audioUrl,
     durationText = formatTime(durationMs),
     durationMs = durationMs,
-    albumName = album?.titleArabic,
+    albumName = album?.title,
     verseTimings = verseTimings?.map { it.toUiState() } ?: emptyList()
 )

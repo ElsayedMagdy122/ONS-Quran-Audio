@@ -1,8 +1,8 @@
 package dev.sayed.uns.data.di
 
-import dev.sayed.uns.data.remote.PlaylistRemoteDataSource
-import dev.sayed.uns.data.remote.RecitationRemoteDataSource
-import dev.sayed.uns.data.remote.ReciterRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.PlaylistRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.RecitationRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.ReciterRemoteDataSource
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 

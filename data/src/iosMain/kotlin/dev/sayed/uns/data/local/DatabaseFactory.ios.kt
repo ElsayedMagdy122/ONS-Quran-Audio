@@ -1,8 +1,7 @@
-package dev.sayed.uns.data.local
+package dev.sayed.uns.data.datasources.local
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.RoomDatabaseConstructor
 import platform.Foundation.NSHomeDirectory
 
 actual class DatabaseFactory {
@@ -13,5 +12,3 @@ actual class DatabaseFactory {
         )
     }
 }
-
-

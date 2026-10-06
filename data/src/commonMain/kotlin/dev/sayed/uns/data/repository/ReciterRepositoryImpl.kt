@@ -1,8 +1,12 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
+import dev.sayed.uns.data.mapper.toCacheEntity
+import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toEntity as toDomainEntity
-import dev.sayed.uns.data.remote.ReciterRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.ReciterRemoteDataSource
+import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.repository.ReciterRepository
 import kotlinx.coroutines.flow.Flow
@@ -10,21 +14,40 @@ import kotlinx.coroutines.flow.flow
 
 class ReciterRepositoryImpl(
     private val remoteDataSource: ReciterRemoteDataSource,
+    private val catalogCacheDao: CatalogCacheDao,
     private val preferencesManager: PreferencesManager
 ) : ReciterRepository {
     override fun getTrendingReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
-        val dtos = remoteDataSource.fetchTrendingReciters(page, pageSize)
-        emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
+        val isArabic = preferencesManager.isArabic()
+        val reciters = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchTrendingReciters(page, pageSize) },
+            saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedReciters().map { it.toDomain() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toDomainEntity(isArabic) } }
+        )
+        emit(reciters)
     }
 
     override fun searchReciters(query: String, page: Int, pageSize: Int): Flow<List<Reciter>> =
         flow {
-            val dtos = remoteDataSource.searchReciters(query, page, pageSize)
-            emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
+            val isArabic = preferencesManager.isArabic()
+            val reciters = offlineFirstCall(
+                fetchRemote = { remoteDataSource.searchReciters(query, page, pageSize) },
+                saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toCacheEntity(isArabic) }) },
+                fetchCache = { catalogCacheDao.getCachedReciters().filter { it.name.contains(query, ignoreCase = true) }.map { it.toDomain() } },
+                mapRemote = { dtos -> dtos.mapNotNull { it.toDomainEntity(isArabic) } }
+            )
+            emit(reciters)
         }
 
     override fun getReciterDetails(reciterId: String): Flow<Reciter?> = flow {
-        val dto = remoteDataSource.fetchReciterById(reciterId)
-        emit(dto?.toDomainEntity(preferencesManager.isArabic()))
+        val isArabic = preferencesManager.isArabic()
+        val reciter = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchReciterById(reciterId) },
+            saveCache = { dto -> dto?.let { catalogCacheDao.upsertReciters(listOf(it.toCacheEntity(isArabic))) } },
+            fetchCache = { catalogCacheDao.getCachedReciters().find { it.id == reciterId }?.toDomain() },
+            mapRemote = { dto -> dto?.toDomainEntity(isArabic) }
+        )
+        emit(reciter)
     }
 }

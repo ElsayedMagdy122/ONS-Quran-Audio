@@ -10,9 +10,9 @@ import dev.sayed.uns.presentation.utils.formatTime
 
 fun RecitationAlbum.toAlbumDetailAlbumUiState(): AlbumDetailAlbumUiState = AlbumDetailAlbumUiState(
     id = id,
-    title = titleArabic,
+    title = title,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.name ?: titleArabic,
+    reciterName = reciter?.name ?: title,
     riwayaName = riwaya.name,
     recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
@@ -26,7 +26,7 @@ fun VerseTiming.toAlbumDetailVerseTimingUiState(): AlbumDetailVerseTimingUiState
 fun SurahTrack.toAlbumDetailTrackUiState(): AlbumDetailTrackUiState {
     val reciter = album?.reciter
     return toAlbumDetailTrackUiState(
-        reciterName = reciter?.name ?: album?.titleArabic ?: "قارئ غير معروف",
+        reciterName = reciter?.name ?: album?.title ?: "قارئ غير معروف",
         reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
     )
 }
@@ -41,6 +41,6 @@ fun SurahTrack.toAlbumDetailTrackUiState(reciterName: String, reciterImage: Stri
     audioUrl = audioUrl,
     durationText = formatTime(durationMs),
     durationMs = durationMs,
-    albumName = album?.titleArabic,
+    albumName = album?.title,
     verseTimings = verseTimings?.map { it.toAlbumDetailVerseTimingUiState() } ?: emptyList()
 )

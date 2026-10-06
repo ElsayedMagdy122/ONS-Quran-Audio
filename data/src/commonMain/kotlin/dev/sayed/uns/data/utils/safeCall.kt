@@ -14,6 +14,27 @@ suspend fun <T> safeCall(block: suspend () -> T): T {
     }
 }
 
+suspend fun <T, R> offlineFirstCall(
+    fetchRemote: suspend () -> T,
+    saveCache: suspend (T) -> Unit = {},
+    fetchCache: suspend () -> R,
+    mapRemote: (T) -> R
+): R {
+    return try {
+        val remoteData = fetchRemote()
+        try {
+            saveCache(remoteData)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {}
+        mapRemote(remoteData)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        fetchCache()
+    }
+}
+
 fun <T> Flow<T>.safeFlow(): Flow<T> =
     catch { e ->
         throw e.toAppException()

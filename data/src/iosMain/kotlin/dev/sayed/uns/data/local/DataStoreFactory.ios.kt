@@ -1,4 +1,4 @@
-package dev.sayed.uns.data.local
+package dev.sayed.uns.data.datasources.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory

@@ -1,8 +1,8 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.mapper.toEntity as toDomainEntity
-import dev.sayed.uns.data.remote.RecitationRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.RecitationRemoteDataSource
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.entity.VerseTiming
 import dev.sayed.uns.repository.TrackRepository

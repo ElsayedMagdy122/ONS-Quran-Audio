@@ -1,5 +1,6 @@
 package dev.sayed.uns.presentation.screens.home
 
+import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeUiEffect
@@ -7,7 +8,9 @@ import dev.sayed.uns.presentation.screens.home.model.HomeUiState
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.PlaylistRepository
 import dev.sayed.uns.repository.ReciterRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val albumRepository: AlbumRepository,
@@ -31,6 +34,16 @@ class HomeViewModel(
             )
         }
         loadHomeData()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            updateState { it.copy(isRefreshing = true, error = null) }
+            delay(500)
+            loadHomeData()
+            delay(1000)
+            updateState { it.copy(isRefreshing = false) }
+        }
     }
 
     private fun loadHomeData() {

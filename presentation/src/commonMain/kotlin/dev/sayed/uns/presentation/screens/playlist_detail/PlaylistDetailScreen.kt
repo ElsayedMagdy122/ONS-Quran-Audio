@@ -20,9 +20,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
-import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
@@ -116,7 +116,8 @@ fun PlaylistDetailContent(
                 // Paginated Tracks
                 items(lazyTracks.itemCount) { index ->
                     lazyTracks[index]?.let { track ->
-                        val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                        val isPlaying =
+                            state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                         val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                         TrackItem(
                             title = track.title,
@@ -132,8 +133,7 @@ fun PlaylistDetailContent(
                                         id = track.id,
                                         albumId = track.albumId,
                                         surahNumber = track.surahNumber,
-                                        titleArabic = track.title,
-                                        titleEnglish = track.artist,
+                                        title = track.title,
                                         audioUrl = track.audioUrl,
                                         durationMs = track.durationMs,
                                         hasVerseTiming = track.verseTimings.isNotEmpty(),

@@ -10,9 +10,9 @@ import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.navigation.Route
+import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailAlbumUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
-import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiEffect
 import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiState
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
@@ -95,11 +95,21 @@ class PlaylistDetailViewModel(
                         )
                     }
                 } else {
-                    updateState { it.copy(isLoading = false, errorMessage = "لم يتم العثور على القائمة") }
+                    updateState {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "لم يتم العثور على القائمة"
+                        )
+                    }
                 }
             },
             onError = { error ->
-                updateState { it.copy(isLoading = false, errorMessage = error.message ?: "حدث خطأ ما") }
+                updateState {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "حدث خطأ ما"
+                    )
+                }
             }
         )
     }
@@ -107,11 +117,21 @@ class PlaylistDetailViewModel(
     private fun createTracksPagingFlow(playlistId: String): Flow<PagingData<AlbumDetailTrackUiState>> {
         return createPagingFlow(
             pageSize = 20,
-            fetchData = { page, size -> playlistRepository.getTracksByPlaylist(playlistId, page, size).first() },
+            fetchData = { page, size ->
+                playlistRepository.getTracksByPlaylist(
+                    playlistId,
+                    page,
+                    size
+                ).first()
+            },
             mapToUiState = { track -> track.toAlbumDetailTrackUiState() },
             onPageLoaded = { page, tracks ->
                 if (page == 1 && tracks.isNotEmpty()) {
-                    updateState { it.copy(firstLoadedTrack = tracks.first().toAlbumDetailTrackUiState()) }
+                    updateState {
+                        it.copy(
+                            firstLoadedTrack = tracks.first().toAlbumDetailTrackUiState()
+                        )
+                    }
                 }
             }
         )
@@ -120,7 +140,9 @@ class PlaylistDetailViewModel(
     fun onTrackClick(track: AlbumDetailTrackUiState) {
         viewModelScope.launch {
             try {
-                val playlistTracks = playlistRepository.getTracksByPlaylist(screenState.value.playlistId, 1, 100).first()
+                val playlistTracks =
+                    playlistRepository.getTracksByPlaylist(screenState.value.playlistId, 1, 100)
+                        .first()
                 val sources = playlistTracks.map { t ->
                     AudioSource.RemoteUrl(
                         url = t.audioUrl,
@@ -129,13 +151,14 @@ class PlaylistDetailViewModel(
                             title = t.title,
                             artist = t.album?.reciter?.name ?: track.artist,
                             albumId = t.albumId,
-                            albumName = t.album?.titleArabic ?: track.albumName,
+                            albumName = t.album?.title ?: track.albumName,
                             imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
                             surahId = t.surahNumber
                         )
                     )
                 }
-                val startIndex = sources.indexOfFirst { it.metadata.id == track.id }.coerceAtLeast(0)
+                val startIndex =
+                    sources.indexOfFirst { it.metadata.id == track.id }.coerceAtLeast(0)
                 if (sources.isNotEmpty()) {
                     audioPlayer.play(sources, startIndex)
                 } else {

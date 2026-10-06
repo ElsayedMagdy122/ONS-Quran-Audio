@@ -18,9 +18,9 @@ fun Reciter.toSearchReciterUiState(): SearchReciterUiState = SearchReciterUiStat
 
 fun RecitationAlbum.toSearchAlbumUiState(): SearchAlbumUiState = SearchAlbumUiState(
     id = id,
-    title = titleArabic,
+    title = title,
     imageUrl = coverImageUrl,
-    reciterName = reciter?.name ?: titleArabic,
+    reciterName = reciter?.name ?: title,
     riwayaName = riwaya.name,
     recitationType = type.substringAfterLast("-").substringAfterLast("–").trim()
 )
@@ -34,7 +34,7 @@ fun VerseTiming.toSearchVerseTimingUiState(): SearchVerseTimingUiState = SearchV
 fun SurahTrack.toSearchTrackUiState(): SearchTrackUiState {
     val reciter = album?.reciter
     return toSearchTrackUiState(
-        reciterName = reciter?.name ?: album?.titleArabic ?: "قارئ غير معروف",
+        reciterName = reciter?.name ?: album?.title ?: "قارئ غير معروف",
         reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
     )
 }
@@ -49,6 +49,6 @@ fun SurahTrack.toSearchTrackUiState(reciterName: String, reciterImage: String): 
     audioUrl = audioUrl,
     durationText = formatTime(durationMs),
     durationMs = durationMs,
-    albumName = album?.titleArabic,
+    albumName = album?.title,
     verseTimings = verseTimings?.map { it.toSearchVerseTimingUiState() } ?: emptyList()
 )

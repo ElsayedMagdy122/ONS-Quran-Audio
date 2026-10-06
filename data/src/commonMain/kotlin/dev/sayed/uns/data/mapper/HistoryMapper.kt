@@ -1,6 +1,6 @@
 package dev.sayed.uns.data.mapper
 
-import dev.sayed.uns.data.local.entity.HistoryEntity
+import dev.sayed.uns.data.datasources.local.entity.HistoryEntity
 import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya
@@ -15,8 +15,7 @@ fun HistoryEntity.toDomain(isArabic: Boolean): SurahTrack {
         id = trackId,
         albumId = albumId,
         surahNumber = surahNumber,
-        titleArabic = chosenTitle,
-        titleEnglish = titleEnglish,
+        title = chosenTitle,
         audioUrl = audioUrl,
         durationMs = durationMs,
         hasVerseTiming = false,
@@ -25,16 +24,14 @@ fun HistoryEntity.toDomain(isArabic: Boolean): SurahTrack {
             id = albumId,
             reciterId = "",
             riwaya = Riwaya("", "", "", null),
-            titleArabic = chosenAlbum,
-            titleEnglish = albumNameEnglish ?: chosenTitle,
+            title = chosenAlbum,
             coverImageUrl = imageUrl,
             surahsCount = 114,
             type = "",
             serverApiId = null,
             reciter = Reciter(
                 id = "",
-                nameArabic = chosenReciter,
-                nameEnglish = reciterNameEnglish.ifEmpty { chosenReciter },
+                name = chosenReciter,
                 photoUrl = imageUrl,
                 bio = null,
                 country = null
@@ -47,14 +44,14 @@ fun SurahTrack.toHistoryEntity(timestamp: Long): HistoryEntity = HistoryEntity(
     trackId = id,
     albumId = albumId,
     surahNumber = surahNumber,
-    titleArabic = titleArabic,
-    titleEnglish = titleEnglish,
+    titleArabic = title,
+    titleEnglish = title,
     audioUrl = audioUrl,
     durationMs = durationMs,
-    reciterNameArabic = album?.reciter?.nameArabic ?: album?.reciter?.name ?: "",
-    reciterNameEnglish = album?.reciter?.nameEnglish ?: album?.reciter?.name ?: "",
-    albumNameArabic = album?.titleArabic,
-    albumNameEnglish = album?.titleEnglish,
+    reciterNameArabic = album?.reciter?.name ?: "",
+    reciterNameEnglish = album?.reciter?.name ?: "",
+    albumNameArabic = album?.title,
+    albumNameEnglish = album?.title,
     imageUrl = album?.coverImageUrl ?: album?.reciter?.photoUrl ?: "",
     timestamp = timestamp
 )

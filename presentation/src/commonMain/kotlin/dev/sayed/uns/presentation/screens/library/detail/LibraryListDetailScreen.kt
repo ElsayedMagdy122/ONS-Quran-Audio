@@ -29,11 +29,10 @@ import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.components.BlurredCircle
-import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
-import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
@@ -137,8 +136,8 @@ class LibraryListDetailViewModel(
                         val uiItems = tracks.map { track ->
                             LibraryDetailItemUiState(
                                 id = track.id,
-                                title = track.titleArabic.ifEmpty { track.titleEnglish },
-                                subtitle = track.album?.reciter?.nameArabic ?: "",
+                                title = track.title,
+                                subtitle = track.album?.reciter?.name ?: "",
                                 durationOrInfo = formatDuration(track.durationMs),
                                 surahNumber = track.surahNumber,
                                 audioUrl = track.audioUrl,
@@ -149,14 +148,15 @@ class LibraryListDetailViewModel(
                     }
                     .launchIn(viewModelScope)
             }
+
             "History" -> {
                 historyRepository.getHistoryTracks()
                     .onEach { tracks ->
                         val uiItems = tracks.map { track ->
                             LibraryDetailItemUiState(
                                 id = track.id,
-                                title = track.titleArabic.ifEmpty { track.titleEnglish },
-                                subtitle = track.album?.reciter?.nameArabic ?: "",
+                                title = track.title,
+                                subtitle = track.album?.reciter?.name ?: "",
                                 durationOrInfo = formatDuration(track.durationMs),
                                 surahNumber = track.surahNumber,
                                 audioUrl = track.audioUrl,
@@ -167,6 +167,7 @@ class LibraryListDetailViewModel(
                     }
                     .launchIn(viewModelScope)
             }
+
             else -> { // Watchlist / Custom Lists
                 playlistRepository.getCustomPlaylists()
                     .onEach { playlists ->
@@ -261,6 +262,7 @@ fun LibraryListDetailScreen(
             LibraryListDetailEffect.OnNavigateBack -> {
                 navController.popBackStack()
             }
+
             is LibraryListDetailEffect.OnItemClicked -> {
                 // Handle item click
             }
@@ -325,17 +327,23 @@ private fun LibraryListDetailContent(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .padding(top = 12.dp),
-                                    contentPadding = PaddingValues(vertical = 16.dp, horizontal = 16.dp),
+                                    contentPadding = PaddingValues(
+                                        vertical = 16.dp,
+                                        horizontal = 16.dp
+                                    ),
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     items(uiState.items, key = { it.id }) { item ->
-                                        val isPlaying = uiState.isPlaying && uiState.currentPlayingTrackId == item.id
-                                        val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+                                        val isPlaying =
+                                            uiState.isPlaying && uiState.currentPlayingTrackId == item.id
+                                        val trackOptionsViewModel =
+                                            LocalTrackOptionsViewModel.current
                                         TrackItem(
                                             title = item.title,
                                             subtitle = item.subtitle,
                                             duration = item.durationOrInfo,
-                                            trackNumber = item.surahNumber.toString().padStart(2, '0'),
+                                            trackNumber = item.surahNumber.toString()
+                                                .padStart(2, '0'),
                                             albumName = item.subtitle,
                                             isPlaying = isPlaying,
                                             onClick = { listener.onItemClick(item.id) },
@@ -345,8 +353,7 @@ private fun LibraryListDetailContent(
                                                         id = item.id,
                                                         albumId = item.albumId,
                                                         surahNumber = item.surahNumber,
-                                                        titleArabic = item.title,
-                                                        titleEnglish = item.subtitle,
+                                                        title = item.title,
                                                         audioUrl = item.audioUrl,
                                                         durationMs = 0L,
                                                         hasVerseTiming = false,
@@ -366,7 +373,10 @@ private fun LibraryListDetailContent(
                                         .padding(top = 12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
+                                    contentPadding = PaddingValues(
+                                        horizontal = 16.dp,
+                                        vertical = 16.dp
+                                    )
                                 ) {
                                     items(uiState.items, key = { it.id }) { item ->
                                         ListContainer(

@@ -1,13 +1,17 @@
 package dev.sayed.uns.data.repository
 
-import dev.sayed.uns.data.local.PreferencesManager
-import dev.sayed.uns.data.local.dao.CustomPlaylistDao
-import dev.sayed.uns.data.local.dao.CustomPlaylistTrackDao
-import dev.sayed.uns.data.local.entity.CustomPlaylistEntity
-import dev.sayed.uns.data.local.entity.CustomPlaylistTrackEntity
+import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
+import dev.sayed.uns.data.datasources.local.dao.CustomPlaylistDao
+import dev.sayed.uns.data.datasources.local.dao.CustomPlaylistTrackDao
+import dev.sayed.uns.data.datasources.local.entity.CustomPlaylistEntity
+import dev.sayed.uns.data.datasources.local.entity.CustomPlaylistTrackEntity
+import dev.sayed.uns.data.mapper.toCacheEntity
+import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toEntity
-import dev.sayed.uns.data.remote.PlaylistRemoteDataSource
+import dev.sayed.uns.data.datasources.remote.PlaylistRemoteDataSource
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
+import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.Playlist
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.PlaylistRepository
@@ -15,22 +19,40 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlin.random.Random
 
 class PlaylistRepositoryImpl(
     private val remoteDataSource: PlaylistRemoteDataSource,
+    private val catalogCacheDao: CatalogCacheDao,
     private val preferencesManager: PreferencesManager,
     private val customPlaylistDao: CustomPlaylistDao,
     private val customPlaylistTrackDao: CustomPlaylistTrackDao
 ) : PlaylistRepository {
 
     override fun getRandomSystemPlaylists(limit: Int): Flow<List<Playlist>> = flow {
-        val dtos = remoteDataSource.fetchRandomSystemPlaylists(limit)
-        emit(dtos.mapNotNull { it.toEntity(preferencesManager.isArabic()) })
+        val isArabic = preferencesManager.isArabic()
+        val playlists = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchRandomSystemPlaylists(limit) },
+            saveCache = { catalogCacheDao.upsertPlaylists(it.map { dto -> dto.toCacheEntity() }) },
+            fetchCache = { 
+                catalogCacheDao.getCachedSystemPlaylists().map { it.toDomain() }
+            },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+        )
+        emit(playlists)
     }
 
     override fun getPlaylistDetails(playlistId: String): Flow<Playlist?> = flow {
-        val dto = remoteDataSource.fetchPlaylistById(playlistId)
-        emit(dto?.toEntity(preferencesManager.isArabic()))
+        val isArabic = preferencesManager.isArabic()
+        val playlist = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchPlaylistById(playlistId) },
+            saveCache = { dto -> dto?.let { catalogCacheDao.upsertPlaylists(listOf(it.toCacheEntity())) } },
+            fetchCache = { 
+                catalogCacheDao.getCachedSystemPlaylists().find { it.id == playlistId }?.toDomain()
+            },
+            mapRemote = { dto -> dto?.toEntity(isArabic) }
+        )
+        emit(playlist)
     }
 
     override fun getTracksByPlaylist(playlistId: String, page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
@@ -62,7 +84,7 @@ class PlaylistRepositoryImpl(
     override suspend fun createCustomPlaylist(title: String) {
         customPlaylistDao.upsertPlaylist(
             CustomPlaylistEntity(
-                id = kotlin.random.Random.nextLong().toString(),
+                id = Random.nextLong().toString(),
                 title = title,
                 itemCount = 0,
                 timestamp = getCurrentTimeMillis()
@@ -81,8 +103,8 @@ class PlaylistRepositoryImpl(
                 id = "${playlistId}_${track.id}",
                 playlistId = playlistId,
                 trackId = track.id,
-                title = track.titleArabic,
-                subtitle = track.titleEnglish,
+                title = track.title,
+                subtitle = track.album?.reciter?.name ?: "",
                 albumId = track.albumId,
                 surahNumber = track.surahNumber,
                 audioUrl = track.audioUrl,
@@ -108,8 +130,7 @@ class PlaylistRepositoryImpl(
                     id = entity.trackId,
                     albumId = entity.albumId,
                     surahNumber = entity.surahNumber,
-                    titleArabic = entity.title,
-                    titleEnglish = entity.subtitle,
+                    title = entity.title,
                     audioUrl = entity.audioUrl,
                     durationMs = entity.durationMs,
                     hasVerseTiming = false,

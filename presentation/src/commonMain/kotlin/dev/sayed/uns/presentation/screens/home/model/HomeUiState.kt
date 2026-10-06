@@ -14,6 +14,7 @@ data class HomeUiState(
     val isMurattalLoading: Boolean = true,
     val isMujawwadLoading: Boolean = true,
     val isPlaylistsLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
 
     val error: String? = null
 )
