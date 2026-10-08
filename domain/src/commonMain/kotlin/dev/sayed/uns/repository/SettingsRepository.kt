@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 interface SettingsRepository {
     val languageFlow: Flow<String>
     val themeFlow: Flow<String>
+    val isGuestFlow: Flow<Boolean>
     suspend fun setLanguage(language: String)
     suspend fun setTheme(theme: String)
+    suspend fun setGuestState(isGuest: Boolean)
 }

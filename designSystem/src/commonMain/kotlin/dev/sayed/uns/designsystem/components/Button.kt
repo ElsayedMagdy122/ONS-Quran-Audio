@@ -18,12 +18,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.FloatingActionButtonElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -62,7 +61,7 @@ fun Button(
         label = "rotation_animation"
     )
     Row(
-        modifier = modifier.sizeIn(minHeight = 48.dp, minWidth = 320.dp).clip(shape = shape)
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
             .background(
                 if (isEnabled) containerColor else containerColor.copy(alpha = 0.5f)
             )
@@ -118,7 +117,7 @@ fun OutlinedButton(
     borderColor: Color = Color(0xFFFFFFFF).copy(alpha = 0.12f),
 ) {
     Row(
-        modifier = modifier.sizeIn(minHeight = 48.dp, minWidth = 320.dp).clip(shape = shape)
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
             .border(width = 1.dp, color = borderColor, shape = shape)
             .background(Color.Transparent)
             .clickable(

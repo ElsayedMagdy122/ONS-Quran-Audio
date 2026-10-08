@@ -1,0 +1,10 @@
+package dev.sayed.uns.presentation.screens.signup
+
+interface SignUpInteractionListener {
+    fun onNameChange(name: String)
+    fun onEmailChange(email: String)
+    fun onPasswordChange(password: String)
+    fun onPasswordVisibilityIconClick()
+    fun onSignUpClick()
+    fun onLoginClick()
+}

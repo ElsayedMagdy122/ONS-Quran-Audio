@@ -8,6 +8,7 @@ import dev.sayed.uns.data.repository.ReciterRepositoryImpl
 import dev.sayed.uns.data.repository.SearchHistoryRepositoryImpl
 import dev.sayed.uns.data.repository.SettingsRepositoryImpl
 import dev.sayed.uns.data.repository.TrackRepositoryImpl
+import dev.sayed.uns.data.repository.UserRepositoryImpl
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
@@ -16,6 +17,7 @@ import dev.sayed.uns.repository.ReciterRepository
 import dev.sayed.uns.repository.SearchHistoryRepository
 import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.TrackRepository
+import dev.sayed.uns.repository.UserRepository
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -29,4 +31,5 @@ val repositoryModule = module {
     singleOf(::FavoriteRepositoryImpl) { bind<FavoriteRepository>() }
     singleOf(::HistoryRepositoryImpl) { bind<HistoryRepository>() }
     singleOf(::SettingsRepositoryImpl) { bind<SettingsRepository>() }
+    singleOf(::UserRepositoryImpl) { bind<UserRepository>() }
 }

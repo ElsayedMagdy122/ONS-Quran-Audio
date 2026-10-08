@@ -6,7 +6,16 @@ import kotlinx.serialization.Serializable
 sealed interface Route {
 
     @Serializable
+    data object SplashRoute : Route
+
+    @Serializable
     data object AppRoute : Route
+
+    @Serializable
+    data object LoginRoute : Route
+
+    @Serializable
+    data object SignUpRoute : Route
 
     @Serializable
     data object Home : Route
