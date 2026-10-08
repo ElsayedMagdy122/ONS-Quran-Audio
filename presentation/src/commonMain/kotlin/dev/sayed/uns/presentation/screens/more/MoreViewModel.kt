@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.model.AppLanguage
 import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.presentation.base.BaseViewModel
+import dev.sayed.uns.presentation.screens.more.model.MoreEffect
 import dev.sayed.uns.presentation.screens.more.model.MoreUiState
 import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.UserRepository
@@ -14,7 +15,7 @@ import kotlinx.coroutines.launch
 class MoreViewModel(
     private val settingsRepository: SettingsRepository,
     private val userRepository: UserRepository
-) : BaseViewModel<MoreUiState, Unit>(MoreUiState()), MoreInteractionListener {
+) : BaseViewModel<MoreUiState, MoreEffect>(MoreUiState()), MoreInteractionListener {
 
     init {
         settingsRepository.themeFlow
@@ -88,6 +89,7 @@ class MoreViewModel(
             userRepository.signOut()
             settingsRepository.setGuestState(false)
             updateState { it.copy(isLogoutButtonVisible = false, isUserLoggedIn = false) }
+            sendEffect(MoreEffect.NavigateToLogin)
         }
     }
 

@@ -24,7 +24,9 @@ import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.more.components.*
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.sayed.uns.presentation.utils.openUrl
+import dev.sayed.uns.presentation.screens.more.model.MoreEffect
 import dev.sayed.uns.presentation.screens.more.model.MoreUiState
+import dev.sayed.uns.presentation.utils.CollectEffect
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -39,10 +41,19 @@ fun MoreScreen(
     val state by viewModel.screenState.collectAsState()
     val uriHandler = LocalUriHandler.current
 
+    CollectEffect(viewModel.effect) { effect ->
+        when (effect) {
+            MoreEffect.NavigateToLogin -> {
+                rootNavController.navigate(Route.LoginRoute) {
+                    popUpTo(Route.AppRoute) { inclusive = true }
+                }
+            }
+        }
+    }
+
     MoreScreenContent(
         state = state,
         listener = viewModel,
-        rootNavController = rootNavController,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) }
     )
 }
@@ -51,20 +62,11 @@ fun MoreScreen(
 fun MoreScreenContent(
     state: MoreUiState,
     listener: MoreInteractionListener,
-    rootNavController: NavController,
     onMoreAppsClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
         if (state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen || state.isLogoutButtonVisible) 4.dp else 0.dp
     )
-
-    if (!state.isUserLoggedIn) {
-        LaunchedEffect(Unit) {
-            rootNavController.navigate(Route.LoginRoute) {
-                popUpTo(Route.AppRoute) { inclusive = true }
-            }
-        }
-    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
