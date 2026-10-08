@@ -6,12 +6,14 @@ import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.more.model.MoreUiState
 import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class MoreViewModel(
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val userRepository: UserRepository
 ) : BaseViewModel<MoreUiState, Unit>(MoreUiState()), MoreInteractionListener {
 
     init {
@@ -26,6 +28,19 @@ class MoreViewModel(
             .onEach { langCode ->
                 val lang = AppLanguage.entries.find { it.code == langCode } ?: AppLanguage.ARABIC
                 updateState { it.copy(currentLanguage = lang) }
+            }
+            .launchIn(viewModelScope)
+
+        userRepository.currentUserFlow
+            .onEach { user ->
+                updateState { state ->
+                    state.copy(
+                        isUserLoggedIn = user != null,
+                        name = user?.name ?: "مستخدم",
+                        username = user?.email ?: "",
+                        userProfileImage = user?.profilePictureUrl
+                    )
+                }
             }
             .launchIn(viewModelScope)
     }
@@ -69,7 +84,11 @@ class MoreViewModel(
     }
 
     override fun onLogoutConfirm() {
-        updateState { it.copy(isLogoutButtonVisible = false, isUserLoggedIn = false) }
+        viewModelScope.launch {
+            userRepository.signOut()
+            settingsRepository.setGuestState(false)
+            updateState { it.copy(isLogoutButtonVisible = false, isUserLoggedIn = false) }
+        }
     }
 
     override fun onLoginClick() {
