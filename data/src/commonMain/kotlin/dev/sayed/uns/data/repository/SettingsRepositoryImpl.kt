@@ -9,6 +9,7 @@ class SettingsRepositoryImpl(
 ) : SettingsRepository {
     override val languageFlow: Flow<String> = preferencesManager.languageFlow
     override val themeFlow: Flow<String> = preferencesManager.themeFlow
+    override val isGuestFlow: Flow<Boolean> = preferencesManager.isGuestFlow
 
     override suspend fun setLanguage(language: String) {
         preferencesManager.setLanguage(language)
@@ -16,5 +17,9 @@ class SettingsRepositoryImpl(
 
     override suspend fun setTheme(theme: String) {
         preferencesManager.setTheme(theme)
+    }
+
+    override suspend fun setGuestState(isGuest: Boolean) {
+        preferencesManager.setGuestState(isGuest)
     }
 }

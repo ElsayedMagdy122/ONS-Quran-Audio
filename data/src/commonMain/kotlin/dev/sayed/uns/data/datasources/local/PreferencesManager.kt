@@ -2,6 +2,7 @@ package dev.sayed.uns.data.datasources.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ class PreferencesManager(
     private object PreferencesKeys {
         val LANGUAGE_KEY = stringPreferencesKey("app_language")
         val THEME_KEY = stringPreferencesKey("app_theme")
+        val IS_GUEST_KEY = booleanPreferencesKey("is_guest")
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
@@ -38,6 +40,11 @@ class PreferencesManager(
             initialValue = "dark"
         )
 
+    val isGuestFlow: Flow<Boolean> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.IS_GUEST_KEY] ?: false
+        }
+
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
     suspend fun isArabic(): Boolean = languageFlow.first() == "ar"
@@ -51,6 +58,12 @@ class PreferencesManager(
     suspend fun setTheme(theme: String) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.THEME_KEY] = theme
+        }
+    }
+
+    suspend fun setGuestState(isGuest: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.IS_GUEST_KEY] = isGuest
         }
     }
 }
