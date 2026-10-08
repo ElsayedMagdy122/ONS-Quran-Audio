@@ -198,7 +198,7 @@ fun MainContainer(
                             composable<Route.Library> { LibraryScreen(bottomNavController) }
                             composable<Route.More> {
                                 MoreScreen(
-                                    navController = bottomNavController,
+                                    rootNavController = rootNavController,
                                     viewModel = moreViewModel
                                 )
                             }
