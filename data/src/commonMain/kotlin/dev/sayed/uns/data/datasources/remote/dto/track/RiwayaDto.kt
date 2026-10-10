@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RiwayaDto(
     @SerialName("id") val id: String,
-    @SerialName("nameArabic") val nameArabic: String,
-    @SerialName("nameEnglish") val nameEnglish: String,
-    @SerialName("imageUrl") val imageUrl: String,
+    @SerialName("name_arabic") val nameArabic: String,
+    @SerialName("name_english") val nameEnglish: String? = null,
+    @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("description") val description: String? = null
 )

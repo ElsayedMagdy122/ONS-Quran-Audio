@@ -2,8 +2,8 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.FavoriteTrackDao
-import dev.sayed.uns.data.mapper.toDomain
-import dev.sayed.uns.data.mapper.toFavoriteEntity
+import dev.sayed.uns.data.mapper.toSurahTrack
+import dev.sayed.uns.data.mapper.toFavoriteTrackEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.FavoriteRepository
@@ -20,7 +20,7 @@ class FavoriteRepositoryImpl(
             favoriteTrackDao.getFavoriteTracks(),
             preferencesManager.isArabicFlow
         ) { list, isArabic ->
-            list.map { it.toDomain(isArabic) }
+            list.map { it.toSurahTrack(isArabic) }
         }
     }
 
@@ -30,7 +30,7 @@ class FavoriteRepositoryImpl(
 
     override suspend fun addToFavorites(track: SurahTrack) {
         favoriteTrackDao.upsertFavoriteTrack(
-            track.toFavoriteEntity(getCurrentTimeMillis())
+            track.toFavoriteTrackEntity(getCurrentTimeMillis())
         )
     }
 
@@ -43,7 +43,7 @@ class FavoriteRepositoryImpl(
         val offset = (page - 1) * pageSize
         val isArabic = preferencesManager.isArabic()
         return favoriteTrackDao.getFavoriteTracksPage(limit, offset).map {
-            it.toDomain(isArabic)
+            it.toSurahTrack(isArabic)
         }
     }
 }

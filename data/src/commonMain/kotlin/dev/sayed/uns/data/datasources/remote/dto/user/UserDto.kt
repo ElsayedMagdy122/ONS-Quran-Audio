@@ -7,7 +7,6 @@ import kotlinx.serialization.Serializable
 data class UserDto(
     @SerialName("id") val id: String,
     @SerialName("name") val name: String,
-    @SerialName("email") val email: String,
     @SerialName("profile_picture_url") val profilePictureUrl: String? = null,
     @SerialName("created_at") val createdAt: Long = 0L
 )

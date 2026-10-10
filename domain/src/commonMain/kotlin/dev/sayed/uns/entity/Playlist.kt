@@ -7,7 +7,7 @@ package dev.sayed.uns.entity
  * @property title The display title of the playlist (e.g., "Calming Recitations").
  * @property description A brief summary of the playlist's content.
  * @property coverImageUrl URL to the playlist's cover art.
- * @property creatorId The UID of the user who created the playlist, or "SYSTEM".
+ * @property ownerId The UID of the user who owns the playlist, or null if system curated.
  * @property isSystemCurated True if the playlist is officially managed by the app.
  * @property createdAt Timestamp when the playlist was first created.
  * @property updatedAt Timestamp of the last modification.
@@ -18,10 +18,9 @@ data class Playlist(
     val title: String,
     val description: String?,
     val coverImageUrl: String?,
-    val creatorId: String,
+    val ownerId: String?,
     val isSystemCurated: Boolean,
     val createdAt: Long,
     val updatedAt: Long,
     val items: List<PlaylistItem>
 )
-

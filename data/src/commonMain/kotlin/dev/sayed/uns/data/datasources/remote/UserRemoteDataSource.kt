@@ -1,7 +1,9 @@
 package dev.sayed.uns.data.datasources.remote
 
 import dev.sayed.uns.data.datasources.remote.dto.user.UserDto
+import dev.sayed.uns.data.mapper.toUser
 import dev.sayed.uns.data.utils.safeCall
+import dev.sayed.uns.entity.User
 import dev.sayed.uns.exception.AppException
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -18,8 +20,8 @@ class UserRemoteDataSource(
         email: String,
         password: String,
         profilePictureUrl: String?
-    ): UserDto {
-        return safeCall<UserDto> {
+    ): User {
+        return safeCall {
             supabaseClient.auth.signUpWith(Email) {
                 this.email = email
                 this.password = password
@@ -37,7 +39,6 @@ class UserRemoteDataSource(
             val userDto = UserDto(
                 id = authUser.id,
                 name = name,
-                email = email,
                 profilePictureUrl = profilePictureUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
                 createdAt = 0L
             )
@@ -48,12 +49,12 @@ class UserRemoteDataSource(
                 // Ignore if database trigger already inserted the user
             }
 
-            userDto
+            userDto.toUser(email = authUser.email ?: email)
         }
     }
 
-    suspend fun signIn(email: String, password: String): UserDto {
-        return safeCall<UserDto> {
+    suspend fun signIn(email: String, password: String): User {
+        return safeCall {
             supabaseClient.auth.signInWith(Email) {
                 this.email = email
                 this.password = password
@@ -63,8 +64,8 @@ class UserRemoteDataSource(
         }
     }
 
-    suspend fun getCurrentUser(): UserDto? {
-        return safeCall<UserDto?> {
+    suspend fun getCurrentUser(): User? {
+        return safeCall {
             val authUser = supabaseClient.auth.currentUserOrNull() ?: return@safeCall null
             val userDto = try {
                 supabaseClient.postgrest.from("users")
@@ -74,12 +75,15 @@ class UserRemoteDataSource(
                 null
             }
 
-            userDto ?: UserDto(
+            val name = userDto?.name ?: authUser.userMetadata?.get("name")?.toString()?.removeSurrounding("\"") ?: authUser.email.orEmpty()
+            val avatar = userDto?.profilePictureUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\"")
+
+            User(
                 id = authUser.id,
-                name = authUser.userMetadata?.get("name")?.toString()?.removeSurrounding("\"") ?: authUser.email.orEmpty(),
+                name = name,
                 email = authUser.email.orEmpty(),
-                profilePictureUrl = authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
-                createdAt = 0L
+                profilePictureUrl = avatar,
+                createdAt = userDto?.createdAt ?: 0L
             )
         }
     }
@@ -90,8 +94,8 @@ class UserRemoteDataSource(
         }
     }
 
-    suspend fun updateProfile(name: String, profilePictureUrl: String?): UserDto {
-        return safeCall<UserDto> {
+    suspend fun updateProfile(name: String, profilePictureUrl: String?): User {
+        return safeCall {
             val authUser = supabaseClient.auth.currentUserOrNull()
                 ?: throw AppException.AuthException.UserNotFoundException()
 

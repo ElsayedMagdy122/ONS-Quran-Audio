@@ -7,14 +7,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SurahTrackDto(
     @SerialName("id") val id: String,
-    @SerialName("albumId") val albumId: String,
-    @SerialName("surahNumber") val surahNumber: Int,
-    @SerialName("surahNameArabic") val surahNameArabic: String,
-    @SerialName("surahNameEnglish") val surahNameEnglish: String,
-    @SerialName("audioUrl") val audioUrl: String,
-    @SerialName("durationMs") val durationMs: Long,
-    @SerialName("playCount") val playCount: Long = 0,
-    @SerialName("hasVerseTiming") val hasVerseTiming: Boolean,
+    @SerialName("album_id") val albumId: String,
+    @SerialName("surah_number") val surahNumber: Int,
+    @SerialName("surah_name_arabic") val surahNameArabic: String,
+    @SerialName("surah_name_english") val surahNameEnglish: String,
+    @SerialName("audio_url") val audioUrl: String,
+    @SerialName("duration_ms") val durationMs: Long,
+    @SerialName("play_count") val playCount: Long = 0,
+    @SerialName("has_verse_timing") val hasVerseTiming: Boolean = false,
     @SerialName("verse_timings") val verseTimings: List<VerseTimingDto>? = null,
     @SerialName("albums") val album: RecitationAlbumDto? = null
 )

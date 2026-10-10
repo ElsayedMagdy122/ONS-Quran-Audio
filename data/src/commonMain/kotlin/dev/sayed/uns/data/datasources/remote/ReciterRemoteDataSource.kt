@@ -14,10 +14,12 @@ class ReciterRemoteDataSource(
     suspend fun fetchTrendingReciters(page: Int, pageSize: Int): List<ReciterDto> {
         val offset = (page - 1) * pageSize
         return safeCall {
-            supabaseClient.postgrest.rpc("get_trending_reciters", buildJsonObject {
+            val result = supabaseClient.postgrest.rpc("get_trending_reciters", buildJsonObject {
                 put("p_limit", pageSize)
                 put("p_offset", offset)
             }).decodeList<ReciterDto>()
+            println("UNS_DEBUG: fetchTrendingReciters count: ${result.size}")
+            result
         }
     }
 
@@ -25,17 +27,19 @@ class ReciterRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("reciters")
+            val result = supabaseClient.postgrest.from("reciters")
                 .select(columns = Columns.ALL) {
                     filter {
                         or {
-                            ilike("nameArabic", "%$query%")
-                            ilike("nameEnglish", "%$query%")
+                            ilike("name_arabic", "%$query%")
+                            ilike("name_english", "%$query%")
                         }
                     }
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<ReciterDto>()
+            println("UNS_DEBUG: searchReciters count: ${result.size}")
+            result
         }
     }
 

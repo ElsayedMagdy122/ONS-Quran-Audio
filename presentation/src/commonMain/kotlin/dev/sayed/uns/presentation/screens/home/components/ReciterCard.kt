@@ -18,6 +18,9 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
+import org.jetbrains.compose.resources.painterResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
 fun ReciterCard(
@@ -35,9 +38,12 @@ fun ReciterCard(
 
         Image(
             modifier = Modifier.size(88.dp).clip(CircleShape),
-            model = reciterImageUrl,
+            model = reciterImageUrl.takeIf { it.isNotBlank() },
             contentDescription = null,
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(Res.drawable.uns_app_icon),
+            error = painterResource(Res.drawable.uns_app_icon),
+            fallback = painterResource(Res.drawable.uns_app_icon)
         )
         Text(
             modifier = Modifier.padding(top = 8.dp),

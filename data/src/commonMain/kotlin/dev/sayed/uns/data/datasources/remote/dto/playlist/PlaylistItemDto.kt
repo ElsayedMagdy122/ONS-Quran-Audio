@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PlaylistItemDto(
     @SerialName("id") val id: String,
-    @SerialName("playlistId") val playlistId: String,
-    @SerialName("trackId") val trackId: String,
-    @SerialName("tracks") val track: SurahTrackDto,
-    @SerialName("addedAt") val addedAt: Long
+    @SerialName("playlist_id") val playlistId: String,
+    @SerialName("track_id") val trackId: String,
+    @SerialName("tracks") val track: SurahTrackDto? = null,
+    @SerialName("added_at") val addedAt: Long = 0L
 )

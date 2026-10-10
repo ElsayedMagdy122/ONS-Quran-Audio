@@ -51,7 +51,7 @@ class TrackOptionsManager {
                 coverImageUrl = imageUrl,
                 surahsCount = 114,
                 type = "",
-                serverApiId = null,
+                externalId = null,
                 reciter = Reciter(
                     id = "",
                     name = artist,

@@ -15,11 +15,11 @@ class RecitationRemoteDataSource(
 ) {
     suspend fun getVerseTimings(surahId: Int, albumId: String): List<VerseTiming> {
         return safeCall {
-            val tracks = supabaseClient.postgrest.from("tracks")
+            val tracks = supabaseClient.postgrest.from("tracks_view")
                 .select(columns = Columns.ALL) {
                     filter {
-                        eq("surahNumber", surahId)
-                        eq("albumId", albumId)
+                        eq("surah_number", surahId)
+                        eq("album_id", albumId)
                     }
                 }
                 .decodeList<SurahTrackDto>()
@@ -29,9 +29,9 @@ class RecitationRemoteDataSource(
             val timingDtos = supabaseClient.postgrest.from("verse_timings")
                 .select(columns = Columns.ALL) {
                     filter {
-                        eq("trackId", trackId)
+                        eq("track_id", trackId)
                     }
-                    order("verseNumber", Order.ASCENDING)
+                    order("verse_number", Order.ASCENDING)
                 }
                 .decodeList<VerseTimingDto>()
 
@@ -47,26 +47,35 @@ class RecitationRemoteDataSource(
 
     suspend fun fetchRecommendedAlbums(limit: Int): List<RecitationAlbumDto> {
         return safeCall {
-            supabaseClient.postgrest.from("albums")
+            val result = supabaseClient.postgrest.from("albums")
                 .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
-                    order("play_count", Order.DESCENDING)
+                    order("created_at", Order.DESCENDING)
                     limit(limit.toLong())
                 }
                 .decodeList<RecitationAlbumDto>()
+            println("UNS_DEBUG: fetchRecommendedAlbums count: ${result.size}")
+            result
         }
     }
 
     suspend fun fetchAlbumsByType(type: String, limit: Int): List<RecitationAlbumDto> {
+        val enumType = when {
+            type.contains("مجود") || type.contains("mujawwad") -> "mujawwad"
+            type.contains("معلم") || type.contains("تعليم") || type.contains("teaching") -> "teaching"
+            else -> "murattal"
+        }
         return safeCall {
-            supabaseClient.postgrest.from("albums")
+            val result = supabaseClient.postgrest.from("albums")
                 .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
                     filter {
-                        ilike("type", "%$type%")
+                        eq("type", enumType)
                     }
-                    order("play_count", Order.DESCENDING)
+                    order("created_at", Order.DESCENDING)
                     limit(limit.toLong())
                 }
                 .decodeList<RecitationAlbumDto>()
+            println("UNS_DEBUG: fetchAlbumsByType ($enumType) count: ${result.size}")
+            result
         }
     }
 
@@ -74,12 +83,14 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("tracks")
+            val result = supabaseClient.postgrest.from("tracks_view")
                 .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
-                    order("play_count", Order.DESCENDING)
+                    order("created_at", Order.DESCENDING)
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<SurahTrackDto>()
+            println("UNS_DEBUG: fetchTrendingTracks count: ${result.size}")
+            result
         }
     }
 
@@ -87,15 +98,17 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("tracks")
+            val result = supabaseClient.postgrest.from("tracks_view")
                 .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
                     filter {
-                        eq("albumId", albumId)
+                        eq("album_id", albumId)
                     }
-                    order("surahNumber", Order.ASCENDING)
+                    order("surah_number", Order.ASCENDING)
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<SurahTrackDto>()
+            println("UNS_DEBUG: fetchTracksByAlbum ($albumId) count: ${result.size}")
+            result
         }
     }
 
@@ -103,17 +116,19 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("albums")
+            val result = supabaseClient.postgrest.from("albums")
                 .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
                     filter {
                         or {
-                            ilike("titleArabic", "%$query%")
-                            ilike("titleEnglish", "%$query%")
+                            ilike("title_arabic", "%$query%")
+                            ilike("title_english", "%$query%")
                         }
                     }
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<RecitationAlbumDto>()
+            println("UNS_DEBUG: searchAlbums ($query) count: ${result.size}")
+            result
         }
     }
 
@@ -121,18 +136,20 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("tracks")
+            val result = supabaseClient.postgrest.from("tracks_view")
                 .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
                     filter {
                         or {
-                            ilike("surahNameArabic", "%$query%")
-                            ilike("surahNameEnglish", "%$query%")
+                            ilike("surah_name_arabic", "%$query%")
+                            ilike("surah_name_english", "%$query%")
                         }
                     }
-                    order("surahNumber", Order.ASCENDING)
+                    order("surah_number", Order.ASCENDING)
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<SurahTrackDto>()
+            println("UNS_DEBUG: searchTracks ($query) count: ${result.size}")
+            result
         }
     }
 
@@ -140,14 +157,16 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            supabaseClient.postgrest.from("albums")
+            val result = supabaseClient.postgrest.from("albums")
                 .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
                     filter {
-                        eq("reciterId", reciterId)
+                        eq("reciter_id", reciterId)
                     }
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<RecitationAlbumDto>()
+            println("UNS_DEBUG: fetchAlbumsByReciter ($reciterId) count: ${result.size}")
+            result
         }
     }
 
@@ -158,7 +177,7 @@ class RecitationRemoteDataSource(
                     filter {
                         eq("id", albumId)
                     }
-                }
+                    }
                 .decodeSingleOrNull<RecitationAlbumDto>()
         }
     }

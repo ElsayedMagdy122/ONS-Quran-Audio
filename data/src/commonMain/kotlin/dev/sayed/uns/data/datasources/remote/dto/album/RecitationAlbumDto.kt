@@ -8,15 +8,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RecitationAlbumDto(
     @SerialName("id") val id: String,
-    @SerialName("reciterId") val reciterId: String,
-    @SerialName("riwayaId") val riwayaId: String,
+    @SerialName("reciter_id") val reciterId: String,
+    @SerialName("riwaya_id") val riwayaId: String?,
     @SerialName("riwayas") val riwaya: RiwayaDto? = null,
     @SerialName("reciters") val reciter: ReciterDto? = null,
-    @SerialName("titleArabic") val titleArabic: String,
-    @SerialName("titleEnglish") val titleEnglish: String,
+    @SerialName("title_arabic") val titleArabic: String,
+    @SerialName("title_english") val titleEnglish: String? = null,
     @SerialName("type") val type: String,
-    @SerialName("coverImageUrl") val coverImageUrl: String,
-    @SerialName("surahsCount") val surahsCount: Int,
-    @SerialName("playCount") val playCount: Long = 0,
-    @SerialName("serverApiId") val serverApiId: String? = null
+    @SerialName("cover_image_url") val coverImageUrl: String? = null,
+    @SerialName("surahs_count") val surahsCount: Int = 0,
+    @SerialName("play_count") val playCount: Long = 0,
+    @SerialName("external_id") val externalId: String? = null
 )

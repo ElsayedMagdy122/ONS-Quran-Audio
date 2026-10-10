@@ -2,7 +2,6 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.remote.UserRemoteDataSource
-import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.utils.toAppException
 import dev.sayed.uns.entity.User
 import dev.sayed.uns.repository.UserRepository
@@ -23,7 +22,7 @@ class UserRepositoryImpl(
         if (cachedUser != null) {
             return cachedUser
         }
-        val remoteUser = remoteDataSource.getCurrentUser()?.toDomain()
+        val remoteUser = remoteDataSource.getCurrentUser()
         if (remoteUser != null) {
             preferencesManager.saveCachedUser(remoteUser)
         }
@@ -37,8 +36,7 @@ class UserRepositoryImpl(
         profilePictureUrl: String?
     ): Result<User> {
         return try {
-            val userDto = remoteDataSource.signUp(name, email, password, profilePictureUrl)
-            val user = userDto.toDomain()
+            val user = remoteDataSource.signUp(name, email, password, profilePictureUrl)
             preferencesManager.saveCachedUser(user)
             Result.success(user)
         } catch (e: Exception) {
@@ -48,8 +46,7 @@ class UserRepositoryImpl(
 
     override suspend fun signIn(email: String, password: String): Result<User> {
         return try {
-            val userDto = remoteDataSource.signIn(email, password)
-            val user = userDto.toDomain()
+            val user = remoteDataSource.signIn(email, password)
             preferencesManager.saveCachedUser(user)
             Result.success(user)
         } catch (e: Exception) {
@@ -67,8 +64,7 @@ class UserRepositoryImpl(
 
     override suspend fun updateProfile(name: String, profilePictureUrl: String?): Result<User> {
         return try {
-            val userDto = remoteDataSource.updateProfile(name, profilePictureUrl)
-            val user = userDto.toDomain()
+            val user = remoteDataSource.updateProfile(name, profilePictureUrl)
             preferencesManager.saveCachedUser(user)
             Result.success(user)
         } catch (e: Exception) {

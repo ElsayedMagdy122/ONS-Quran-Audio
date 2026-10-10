@@ -2,9 +2,8 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
-import dev.sayed.uns.data.mapper.toCacheEntity
-import dev.sayed.uns.data.mapper.toDomain
-import dev.sayed.uns.data.mapper.toEntity
+import dev.sayed.uns.data.mapper.toAlbumCacheEntity
+import dev.sayed.uns.data.mapper.toRecitationAlbum
 import dev.sayed.uns.data.datasources.remote.RecitationRemoteDataSource
 import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.RecitationAlbum
@@ -22,9 +21,9 @@ class AlbumRepositoryImpl(
             val isArabic = preferencesManager.isArabic()
             val albums = offlineFirstCall(
                 fetchRemote = { remoteDataSource.fetchRecommendedAlbums(pageSize) },
-                saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-                fetchCache = { catalogCacheDao.getCachedAlbums().map { it.toDomain() } },
-                mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+                saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
+                fetchCache = { catalogCacheDao.getCachedAlbums().map { it.toRecitationAlbum() } },
+                mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
             )
             emit(albums)
         }
@@ -33,9 +32,9 @@ class AlbumRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumsByType(type, limit) },
-            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedAlbumsByType(type).map { it.toDomain() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedAlbumsByType(type).map { it.toRecitationAlbum() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
         )
         emit(albums)
     }
@@ -50,9 +49,9 @@ class AlbumRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.searchAlbums(query, page, pageSize) },
-            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.title.contains(query, ignoreCase = true) }.map { it.toDomain() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.title.contains(query, ignoreCase = true) }.map { it.toRecitationAlbum() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
         )
         emit(albums)
     }
@@ -61,9 +60,9 @@ class AlbumRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumsByReciter(reciterId, page, pageSize) },
-            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.reciterId == reciterId }.map { it.toDomain() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toEntity(isArabic) } }
+            saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.reciterId == reciterId }.map { it.toRecitationAlbum() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
         )
         emit(albums)
     }
@@ -72,9 +71,9 @@ class AlbumRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val album = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumById(albumId) },
-            saveCache = { dto -> dto?.let { catalogCacheDao.upsertAlbums(listOf(it.toCacheEntity(isArabic))) } },
-            fetchCache = { catalogCacheDao.getCachedAlbums().find { it.id == albumId }?.toDomain() },
-            mapRemote = { dto -> dto?.toEntity(isArabic) }
+            saveCache = { dto -> dto?.let { catalogCacheDao.upsertAlbums(listOf(it.toAlbumCacheEntity(isArabic))) } },
+            fetchCache = { catalogCacheDao.getCachedAlbums().find { it.id == albumId }?.toRecitationAlbum() },
+            mapRemote = { dto -> dto?.toRecitationAlbum(isArabic) }
         )
         emit(album)
     }
