@@ -59,7 +59,9 @@ fun RecitationAlbumDto?.toRecitationAlbum(isArabic: Boolean = true): RecitationA
 
 fun SurahTrackDto?.toSurahTrack(isArabic: Boolean = true): SurahTrack? {
     if (this == null) return null
-    val trackTitle = if (isArabic) surahNameArabic.ifEmpty { surahNameEnglish } else surahNameEnglish.ifEmpty { surahNameArabic }
+    val aName = surahNameArabic ?: ""
+    val eName = surahNameEnglish ?: ""
+    val trackTitle = if (isArabic) aName.ifEmpty { eName } else eName.ifEmpty { aName }
     return SurahTrack(
         id = id,
         albumId = albumId,
