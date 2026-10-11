@@ -26,10 +26,16 @@ import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_more_horizantal
 import uns.presentation.generated.resources.ic_play_24
 import uns.presentation.generated.resources.ic_shuffle_24
+import uns.presentation.generated.resources.ic_pause_24
+import uns.presentation.generated.resources.recitation_murattal
+import uns.presentation.generated.resources.recitation_mujawwad
+import uns.presentation.generated.resources.album_label
+import uns.presentation.generated.resources.surahs_label
 
 @Composable
 fun AlbumHeaderSection(
@@ -39,6 +45,7 @@ fun AlbumHeaderSection(
     riwayaName: String,
     surahsCount: Int,
     recitationType: String,
+    isPlaying: Boolean = false,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -70,12 +77,18 @@ fun AlbumHeaderSection(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Details Column
             Column(
                 modifier = Modifier.weight(1f)
             ) {
                 // Category / Subtitle
-                val categoryText = "ألبوم • $surahsCount سورة • ${recitationType.ifEmpty { "مرتل" }}"
+                val albumLabel = stringResource(Res.string.album_label)
+                val surahsLabel = stringResource(Res.string.surahs_label)
+                val translatedRecitationType = when (recitationType.lowercase()) {
+                    "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
+                    "mujawwad", "مجود" -> stringResource(Res.string.recitation_mujawwad)
+                    else -> recitationType.ifEmpty { stringResource(Res.string.recitation_murattal) }
+                }
+                val categoryText = "$albumLabel • $surahsCount $surahsLabel • $translatedRecitationType"
                 Text(
                     text = categoryText,
                     style = Theme.textStyle.label.smallRegular12,
@@ -97,9 +110,9 @@ fun AlbumHeaderSection(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Reciter Name
+                // Riwaya / Reciter Name
                 Text(
-                    text = reciterName,
+                    text = riwayaName.ifEmpty { reciterName },
                     style = Theme.textStyle.body.mediumMedium12,
                     color = Theme.color.surfaces.onSurface.copy(alpha = 0.7f),
                     maxLines = 1,
@@ -145,7 +158,7 @@ fun AlbumHeaderSection(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        painter = painterResource(Res.drawable.ic_play_24),
+                        painter = painterResource(if (isPlaying) Res.drawable.ic_pause_24 else Res.drawable.ic_play_24),
                         contentDescription = "Play",
                         tint = Theme.color.brand.onPrimary,
                         modifier = Modifier.size(20.dp)
@@ -154,7 +167,7 @@ fun AlbumHeaderSection(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "تشغيل",
+                        text = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
                         style = Theme.textStyle.title.largeBold14,
                         color = Theme.color.brand.onPrimary
                     )

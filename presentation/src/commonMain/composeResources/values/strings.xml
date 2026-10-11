@@ -89,4 +89,6 @@
     <string name="validation_password_too_short">Password must be at least 4 characters</string>
     <string name="validation_invalid_password_chars">Password contains forbidden symbols</string>
     <string name="validation_invalid_password">Invalid password</string>
+    <string name="album_label">Album</string>
+    <string name="surahs_label">Surahs</string>
 </resources>

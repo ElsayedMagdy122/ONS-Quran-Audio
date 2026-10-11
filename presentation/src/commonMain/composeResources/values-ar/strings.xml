@@ -89,4 +89,6 @@
     <string name="validation_password_too_short">كلمة المرور يجب ألا تقل عن 4 أحرف</string>
     <string name="validation_invalid_password_chars">كلمة المرور تحتوي على رموز غير مسموحة</string>
     <string name="validation_invalid_password">كلمة مرور غير صالحة</string>
+    <string name="album_label">ألبوم</string>
+    <string name="surahs_label">سورة</string>
 </resources>

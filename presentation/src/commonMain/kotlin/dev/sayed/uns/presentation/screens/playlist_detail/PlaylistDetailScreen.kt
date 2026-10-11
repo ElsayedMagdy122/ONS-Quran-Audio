@@ -19,6 +19,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.LoadingContainer
@@ -67,17 +68,16 @@ fun PlaylistDetailContent(
     onTrackClick: (AlbumDetailTrackUiState) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Theme.color.surfaces.surface)
+    Scaffold(
+        topBar = {
+            AppBar(
+                onBackClick = onBackClick,
+                title = state.playlist?.title
+            )
+        },
+        backgroundColor = Theme.color.surfaces.surface
     ) {
-        AppBar(
-            onBackClick = onBackClick,
-            title = state.playlist?.title
-        )
-
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = modifier.fillMaxSize()) {
             if (state.isLoading && lazyTracks.itemCount == 0) {
                 LoadingContainer(modifier = Modifier.align(Alignment.Center))
                 return@Box
@@ -93,9 +93,11 @@ fun PlaylistDetailContent(
                 return@Box
             }
 
+            val effectiveSurahsCount = minOf(if (state.surahsCount > 0) state.surahsCount else lazyTracks.itemCount, 114).coerceAtLeast(1)
+
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 32.dp)
+                contentPadding = PaddingValues(bottom = 110.dp)
             ) {
                 // Header Section
                 item {
@@ -105,8 +107,9 @@ fun PlaylistDetailContent(
                             title = playlist.title,
                             reciterName = playlist.reciterName,
                             riwayaName = playlist.riwayaName,
-                            surahsCount = state.surahsCount,
+                            surahsCount = effectiveSurahsCount,
                             recitationType = playlist.recitationType,
+                            isPlaying = state.isAudioPlaying,
                             onPlayAllClick = onPlayAllClick,
                             onShuffleClick = onShuffleClick
                         )
