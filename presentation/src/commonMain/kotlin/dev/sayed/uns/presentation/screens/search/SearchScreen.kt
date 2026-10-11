@@ -72,8 +72,10 @@ import dev.sayed.uns.presentation.screens.search.model.SearchUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.ScreenStatus
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.SearchCategory
 import dev.sayed.uns.presentation.utils.CollectEffect
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.designsystem.generated.resources.ic_search_not_selected
+import uns.presentation.generated.resources.search_placeholder
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.img_start_search_dark
@@ -213,8 +215,9 @@ private fun SearchBarSection(
         InputField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = "Search ...",
+            placeholder = stringResource(PresentationRes.string.search_placeholder),
             leadingIcon = DesignRes.drawable.ic_search_not_selected,
+            mirrorIconInRtl = true,
             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
                 .onFocusChanged { onFocusChange(it.isFocused) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
