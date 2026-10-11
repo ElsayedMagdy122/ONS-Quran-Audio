@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.pager.rememberPagerState
@@ -15,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.RefreshBox
+import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.components.forYouPlayLists
 import dev.sayed.uns.presentation.screens.home.components.mujawwadAlbumsSection
@@ -70,75 +72,91 @@ fun HomeScreenContent(
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
             state.isRecommendedAlbumsLoading
 
-    if (isInitialLoading && !state.isRefreshing) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
+    Scaffold(
+        fullScreen = false
+    ) { paddingValues ->
+        if (isInitialLoading && !state.isRefreshing) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+            return@Scaffold
         }
-        return
-    }
 
-    if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
-        dev.sayed.uns.presentation.components.NoInternetContainer(
-            onRetry = onRetryClick
-        )
-        return
-    }
+        if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                dev.sayed.uns.presentation.components.NoInternetContainer(
+                    onRetry = onRetryClick
+                )
+            }
+            return@Scaffold
+        }
 
-    val pagerState = rememberPagerState(pageCount = { state.playlists.size })
+        val pagerState = rememberPagerState(pageCount = { state.playlists.size })
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        RefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
         ) {
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Adaptive(320.dp),
+            RefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize()
             ) {
-                // 1. Playlists (Featured / System Curated)
-                forYouPlayLists(
-                    pagerState = pagerState,
-                    playlists = state.playlists,
-                    isLoading = state.isPlaylistsLoading,
-                    onPlaylistSelected = onPlaylistClick,
-                    onViewAllClick = onViewAllClick
-                )
+                LazyVerticalStaggeredGrid(
+                    columns = StaggeredGridCells.Adaptive(320.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // 1. Playlists (Featured / System Curated)
+                    forYouPlayLists(
+                        pagerState = pagerState,
+                        playlists = state.playlists,
+                        isLoading = state.isPlaylistsLoading,
+                        onPlaylistSelected = onPlaylistClick,
+                        onViewAllClick = onViewAllClick
+                    )
 
-                // 2. Trending Reciters
-                recitersSection(
-                    reciters = state.trendingReciters,
-                    isLoading = state.isTrendingRecitersLoading,
-                    onReciterClick = onReciterClick,
-                    onViewAllClick = onViewAllClick
-                )
+                    // 2. Trending Reciters
+                    recitersSection(
+                        reciters = state.trendingReciters,
+                        isLoading = state.isTrendingRecitersLoading,
+                        onReciterClick = onReciterClick,
+                        onViewAllClick = onViewAllClick
+                    )
 
-                // 3. Recommended Albums
-                recommendedAlbumsSection(
-                    albums = state.recommendedAlbums,
-                    isLoading = state.isRecommendedAlbumsLoading,
-                    onAlbumClick = onAlbumClick,
-                    onViewAllClick = onViewAllClick
-                )
+                    // 3. Recommended Albums
+                    recommendedAlbumsSection(
+                        albums = state.recommendedAlbums,
+                        isLoading = state.isRecommendedAlbumsLoading,
+                        onAlbumClick = onAlbumClick,
+                        onViewAllClick = onViewAllClick
+                    )
 
-                // 4. Murattal Albums
-                murattalAlbumsSection(
-                    albums = state.murattalAlbums,
-                    isLoading = state.isMurattalLoading,
-                    onAlbumClick = onAlbumClick,
-                    onViewAllClick = onViewAllClick
-                )
+                    // 4. Murattal Albums
+                    murattalAlbumsSection(
+                        albums = state.murattalAlbums,
+                        isLoading = state.isMurattalLoading,
+                        onAlbumClick = onAlbumClick,
+                        onViewAllClick = onViewAllClick
+                    )
 
-                // 5. Mujawwad Albums
-                mujawwadAlbumsSection(
-                    albums = state.mujawwadAlbums,
-                    isLoading = state.isMujawwadLoading,
-                    onAlbumClick = onAlbumClick,
-                    onViewAllClick = onViewAllClick
-                )
+                    // 5. Mujawwad Albums
+                    mujawwadAlbumsSection(
+                        albums = state.mujawwadAlbums,
+                        isLoading = state.isMujawwadLoading,
+                        onAlbumClick = onAlbumClick,
+                        onViewAllClick = onViewAllClick
+                    )
+                }
             }
         }
     }
