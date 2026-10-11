@@ -192,7 +192,32 @@ class PlaylistDetailViewModel(
     }
 
     fun onShuffleClick() {
-        screenState.value.firstLoadedTrack?.let { onTrackClick(it) }
+        viewModelScope.launch {
+            try {
+                val playlistTracks = playlistRepository.getTracksByPlaylist(screenState.value.playlistId, 1, 100).first()
+                val sources = playlistTracks.map { t ->
+                    AudioSource.RemoteUrl(
+                        url = t.audioUrl,
+                        metadata = AudioMetadata(
+                            id = t.id,
+                            title = t.title,
+                            artist = t.album?.reciter?.name ?: "قائمة مميزة",
+                            albumId = t.albumId,
+                            albumName = t.album?.title,
+                            imageUrl = t.album?.coverImageUrl ?: "",
+                            surahId = t.surahNumber
+                        )
+                    )
+                }.shuffled()
+                if (sources.isNotEmpty()) {
+                    audioPlayer.play(sources, 0)
+                } else {
+                    screenState.value.firstLoadedTrack?.let { playSingle(it) }
+                }
+            } catch (e: Exception) {
+                screenState.value.firstLoadedTrack?.let { playSingle(it) }
+            }
+        }
     }
 
     fun onBackClick() {

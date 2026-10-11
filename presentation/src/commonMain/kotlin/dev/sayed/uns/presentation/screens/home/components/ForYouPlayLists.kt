@@ -25,9 +25,13 @@ fun LazyStaggeredGridScope.forYouPlayLists(
     pagerState: PagerState,
     playlists: List<HomePlaylistUiState>,
     isLoading: Boolean,
+    isUserLoggedIn: Boolean = false,
+    userName: String? = null,
+    userProfileImage: String? = null,
     modifier: Modifier = Modifier,
     onPlaylistSelected: (HomePlaylistUiState) -> Unit = {},
-    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> },
+    onProfileClick: () -> Unit = {}
 ) {
     if (!isLoading && playlists.isEmpty()) return
 
@@ -37,7 +41,12 @@ fun LazyStaggeredGridScope.forYouPlayLists(
                 .fillMaxWidth()
                 .statusBarsPadding()
         ) {
-            HomeHeader()
+            HomeHeader(
+                isUserLoggedIn = isUserLoggedIn,
+                userName = userName,
+                userProfileImage = userProfileImage,
+                onProfileClick = onProfileClick
+            )
 
             if (isLoading) {
                 Box(

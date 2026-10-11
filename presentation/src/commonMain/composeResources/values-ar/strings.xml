@@ -7,6 +7,8 @@
     <string name="see_all">عرض الكل</string>
     <string name="retry">حاول مجدداً</string>
     <string name="welcome_greeting">السلام عليكم ورحمة الله وبركاته</string>
+    <string name="welcome_user_greeting">أهلاً بك، %s</string>
+    <string name="welcome_guest_greeting">أهلاً بك في أنس</string>
     <string name="app_welcome_title">أهلاً بك في أنس - رفيقك مع القرآن الكريم</string>
     <string name="nav_home">الرئيسية</string>
     <string name="nav_search">بحث</string>
@@ -87,4 +89,7 @@
     <string name="validation_password_too_short">كلمة المرور يجب ألا تقل عن 4 أحرف</string>
     <string name="validation_invalid_password_chars">كلمة المرور تحتوي على رموز غير مسموحة</string>
     <string name="validation_invalid_password">كلمة مرور غير صالحة</string>
+    <string name="album_label">ألبوم</string>
+    <string name="surahs_label">سورة</string>
+    <string name="search_placeholder">بحث...</string>
 </resources>

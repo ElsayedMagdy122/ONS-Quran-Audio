@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -72,6 +73,7 @@ fun InputField(
     maxCharacters: Int? = 100,
     leadingIcon: DrawableResource? = null,
     trailingIcon: DrawableResource? = null,
+    mirrorIconInRtl: Boolean = false,
     onTrailingIconClick: () -> Unit = {},
     onFocusChanged: (Boolean) -> Unit = {},
     isFocusEnabled: Boolean = true,
@@ -211,6 +213,7 @@ fun InputField(
                             leadingIcon,
                             hasFocus,
                             error = error.isNotBlank(),
+                            mirrorInRtl = mirrorIconInRtl,
                             modifier = Modifier.padding(end = 8.dp)
                         )
                         Box(
@@ -278,8 +281,11 @@ private fun TextFieldIcon(
     isFocused: Boolean,
     modifier: Modifier = Modifier,
     error: Boolean = false,
+    mirrorInRtl: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    val isRtl = LocalLayoutDirection.current == ComposeLayoutDirection.Rtl
+    val scaleX = if (mirrorInRtl && isRtl) -1f else 1f
     val tintColor = if (error) {
         Theme.color.system.errorContainer
     } else {
@@ -299,6 +305,7 @@ private fun TextFieldIcon(
                 tint = tintColor,
                 modifier = modifier
                     .size(20.dp)
+                    .graphicsLayer(scaleX = scaleX)
                     .then(
                         if (onClick != null) {
                             Modifier.clickable(

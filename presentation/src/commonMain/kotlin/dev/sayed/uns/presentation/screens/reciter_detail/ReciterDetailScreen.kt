@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterAlbumsSection
@@ -67,31 +69,33 @@ fun ReciterDetailContent(
     onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Theme.color.surfaces.surface)
+    Scaffold(
     ) {
-        if (state.isLoading) {
-            LoadingContainer(modifier = Modifier.align(Alignment.Center))
-            return@Box
-        }
-
-        if (state.errorMessage != null) {
-            dev.sayed.uns.designsystem.components.Text(
-                text = state.errorMessage,
-                style = Theme.textStyle.headline.mediumMedium16,
-                color = Theme.color.surfaces.onSurface,
-                modifier = Modifier.align(Alignment.Center)
-            )
-            return@Box
-        }
-
-        Column(
-            modifier = Modifier
+        Box(
+            modifier = modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
         ) {
+            if (state.isLoading) {
+                LoadingContainer(modifier = Modifier.align(Alignment.Center))
+                return@Box
+            }
+
+            if (state.errorMessage != null) {
+                dev.sayed.uns.designsystem.components.Text(
+                    text = state.errorMessage,
+                    style = Theme.textStyle.headline.mediumMedium16,
+                    color = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                return@Box
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 110.dp)
+            ) {
             // Header
             ReciterHeader(
                 reciterImageUrl = state.photoUrl,
@@ -121,6 +125,7 @@ fun ReciterDetailContent(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+      }
     }
 }
 

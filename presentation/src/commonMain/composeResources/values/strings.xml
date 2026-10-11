@@ -7,6 +7,8 @@
     <string name="see_all">See all</string>
     <string name="retry">Retry</string>
     <string name="welcome_greeting">Assalamu Alaikum</string>
+    <string name="welcome_user_greeting">Welcome, %s</string>
+    <string name="welcome_guest_greeting">Welcome to Uns</string>
     <string name="app_welcome_title">Welcome to Uns - Your Quran Companion</string>
     <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
@@ -87,4 +89,7 @@
     <string name="validation_password_too_short">Password must be at least 4 characters</string>
     <string name="validation_invalid_password_chars">Password contains forbidden symbols</string>
     <string name="validation_invalid_password">Invalid password</string>
+    <string name="album_label">Album</string>
+    <string name="surahs_label">Surahs</string>
+    <string name="search_placeholder">Search...</string>
 </resources>

@@ -1,30 +1,30 @@
-#name: PR Quality Checks
-#
-#on:
-#  pull_request:
-#    types: [opened, edited, synchronize, reopened]
-#    branches: [ main, develop ]
-#
-#jobs:
-#  check-branch-name:
-#    name: Branch Name Format
-#    runs-on: ubuntu-latest
-#    steps:
-#      - name: Check Branch Name
-#        uses: actions/github-script@v7
-#        with:
-#          script: |
-#            const branchName = context.payload.pull_request.head.ref;
-#
-#            // if (branchName.startsWith('dependabot/')) {
-#            //   console.log(`Skipping branch name check for Dependabot branch "${branchName}"`);
-#            //   return;
-#            // }
-#
-#            const regex = /^(feature|feat|fix|test|refactor|chore|style|screen|docs|component|ci)\/[\w\/\.-]+$/;
-#
-#            if (!regex.test(branchName)) {
-#              core.setFailed(`Branch name "${branchName}" does not match the required format: <type>/<branch-name>. \nAllowed types: feature, feat, fix, test, refactor, chore, style, screen, docs, component, ci`);
-#            } else {
-#              console.log('Branch name matches the required format');
-#            }
+name: PR Quality Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [ main ]
+
+jobs:
+  check-branch-name:
+    name: Branch Name Format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Branch Name
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branchName = context.payload.pull_request.head.ref;
+
+            // if (branchName.startsWith('dependabot/')) {
+            //   console.log(`Skipping branch name check for Dependabot branch "${branchName}"`);
+            //   return;
+            // }
+
+            const regex = /^(feature|feat|fix|test|refactor|chore|style|screen|docs|component|ci)\/[\w\/\.-]+$/;
+
+            if (!regex.test(branchName)) {
+              core.setFailed(`Branch name "${branchName}" does not match the required format: <type>/<branch-name>. \nAllowed types: feature, feat, fix, test, refactor, chore, style, screen, docs, component, ci`);
+            } else {
+              console.log('Branch name matches the required format');
+            }

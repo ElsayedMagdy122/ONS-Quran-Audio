@@ -84,12 +84,25 @@ class AlbumDetailViewModel(
             block = { albumRepository.getAlbumDetails(albumId).first() },
             onSuccess = { album ->
                 if (album != null) {
+                    val initialCount = album.surahsCount
                     updateState { state ->
                         state.copy(
                             album = album.toAlbumDetailAlbumUiState(),
-                            surahsCount = album.surahsCount,
+                            surahsCount = initialCount,
                             isLoading = false
                         )
+                    }
+                    if (initialCount <= 0) {
+                        viewModelScope.launch {
+                            try {
+                                val tracks = trackRepository.getTracksByAlbum(albumId, 1, 114).first()
+                                if (tracks.isNotEmpty()) {
+                                    updateState { it.copy(surahsCount = tracks.size) }
+                                }
+                            } catch (e: Exception) {
+                                // Ignore
+                            }
+                        }
                     }
                 } else {
                     updateState { it.copy(isLoading = false, errorMessage = "لم يتم العثور على الألبوم") }
@@ -166,7 +179,32 @@ class AlbumDetailViewModel(
     }
 
     fun onShuffleClick() {
-        firstLoadedTrack?.let { onTrackClick(it) }
+        viewModelScope.launch {
+            try {
+                val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 100).first()
+                val sources = albumTracks.map { t ->
+                    AudioSource.RemoteUrl(
+                        url = t.audioUrl,
+                        metadata = AudioMetadata(
+                            id = t.id,
+                            title = t.title,
+                            artist = t.album?.reciter?.name ?: "قارئ غير معروف",
+                            albumId = t.albumId,
+                            albumName = t.album?.title,
+                            imageUrl = t.album?.coverImageUrl ?: "",
+                            surahId = t.surahNumber
+                        )
+                    )
+                }.shuffled()
+                if (sources.isNotEmpty()) {
+                    audioPlayer.play(sources, 0)
+                } else {
+                    firstLoadedTrack?.let { playSingle(it) }
+                }
+            } catch (e: Exception) {
+                firstLoadedTrack?.let { playSingle(it) }
+            }
+        }
     }
 
     fun onBackClick() {

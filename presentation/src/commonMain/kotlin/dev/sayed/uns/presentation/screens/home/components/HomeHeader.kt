@@ -1,6 +1,16 @@
 package dev.sayed.uns.presentation.screens.home.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,16 +26,27 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.app_welcome_title
+import uns.presentation.generated.resources.profile_image
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.welcome_greeting
+import uns.presentation.generated.resources.welcome_guest_greeting
+import uns.presentation.generated.resources.welcome_user_greeting
 
 @Composable
 fun HomeHeader(
+    isUserLoggedIn: Boolean = false,
+    userName: String? = null,
+    userProfileImage: String? = null,
     modifier: Modifier = Modifier,
-    welcomeText: String = stringResource(Res.string.welcome_greeting),
-    titleText: String = stringResource(Res.string.app_welcome_title)
+    onProfileClick: () -> Unit = {}
 ) {
+    val welcomeText = stringResource(Res.string.welcome_greeting)
+    val titleText = if (isUserLoggedIn && !userName.isNullOrBlank()) {
+        stringResource(Res.string.welcome_user_greeting, userName)
+    } else {
+        stringResource(Res.string.welcome_guest_greeting)
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -33,19 +54,33 @@ fun HomeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable(onClick = onProfileClick)
+        ) {
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.uns_app_icon),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
+                if (isUserLoggedIn && !userProfileImage.isNullOrBlank()) {
+                    Image(
+                        model = userProfileImage,
+                        contentDescription = stringResource(Res.string.profile_image),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(Res.drawable.uns_app_icon),
+                        error = painterResource(Res.drawable.uns_app_icon)
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(Res.drawable.uns_app_icon),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
@@ -68,6 +103,10 @@ fun HomeHeader(
 @Composable
 private fun HomeHeaderPreview() {
     UNSTheme {
-        HomeHeader()
+        HomeHeader(
+            isUserLoggedIn = true,
+            userName = "محمد أحمد",
+            userProfileImage = null
+        )
     }
 }
