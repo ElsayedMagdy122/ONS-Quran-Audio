@@ -1,6 +1,16 @@
 package dev.sayed.uns.presentation.screens.home.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,12 +26,11 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.app_welcome_title
+import uns.presentation.generated.resources.profile_image
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.welcome_greeting
-import uns.presentation.generated.resources.profile_image
-
-import androidx.compose.foundation.clickable
+import uns.presentation.generated.resources.welcome_guest_greeting
+import uns.presentation.generated.resources.welcome_user_greeting
 
 @Composable
 fun HomeHeader(
@@ -33,9 +42,9 @@ fun HomeHeader(
 ) {
     val welcomeText = stringResource(Res.string.welcome_greeting)
     val titleText = if (isUserLoggedIn && !userName.isNullOrBlank()) {
-        "أهلاً بك، $userName"
+        stringResource(Res.string.welcome_user_greeting, userName)
     } else {
-        "أهلاً بك في أنس"
+        stringResource(Res.string.welcome_guest_greeting)
     }
 
     Row(
