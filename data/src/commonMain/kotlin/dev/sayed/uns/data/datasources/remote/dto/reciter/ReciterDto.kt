@@ -6,10 +6,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ReciterDto(
     @SerialName("id") val id: String,
-    @SerialName("nameArabic") val nameArabic: String,
-    @SerialName("nameEnglish") val nameEnglish: String,
-    @SerialName("photoUrl") val photoUrl: String,
+    @SerialName("name_arabic") val nameArabic: String,
+    @SerialName("name_english") val nameEnglish: String? = null,
+    @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("bio") val bio: String? = null,
     @SerialName("country") val country: String? = null,
-    @SerialName("viewCount") val viewCount: Long = 0
+    @SerialName("view_count") val viewCount: Long = 0
 )

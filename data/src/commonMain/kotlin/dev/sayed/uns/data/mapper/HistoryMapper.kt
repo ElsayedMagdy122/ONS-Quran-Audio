@@ -6,7 +6,7 @@ import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya
 import dev.sayed.uns.entity.SurahTrack
 
-fun HistoryEntity.toDomain(isArabic: Boolean): SurahTrack {
+fun HistoryEntity.toSurahTrack(isArabic: Boolean): SurahTrack {
     val chosenTitle = if (isArabic) titleArabic.ifEmpty { titleEnglish } else titleEnglish.ifEmpty { titleArabic }
     val chosenReciter = if (isArabic) reciterNameArabic.ifEmpty { reciterNameEnglish } else reciterNameEnglish.ifEmpty { reciterNameArabic }
     val chosenAlbum = if (isArabic) albumNameArabic?.ifEmpty { albumNameEnglish } ?: chosenTitle else albumNameEnglish?.ifEmpty { albumNameArabic } ?: chosenTitle
@@ -28,7 +28,7 @@ fun HistoryEntity.toDomain(isArabic: Boolean): SurahTrack {
             coverImageUrl = imageUrl,
             surahsCount = 114,
             type = "",
-            serverApiId = null,
+            externalId = null,
             reciter = Reciter(
                 id = "",
                 name = chosenReciter,
@@ -40,7 +40,7 @@ fun HistoryEntity.toDomain(isArabic: Boolean): SurahTrack {
     )
 }
 
-fun SurahTrack.toHistoryEntity(timestamp: Long): HistoryEntity = HistoryEntity(
+fun SurahTrack.toHistoryTrackEntity(timestamp: Long): HistoryEntity = HistoryEntity(
     trackId = id,
     albumId = albumId,
     surahNumber = surahNumber,

@@ -13,14 +13,16 @@ class PlaylistRemoteDataSource(
 ) {
     suspend fun fetchRandomSystemPlaylists(limit: Int): List<PlaylistDto> {
         return safeCall {
-            supabaseClient.postgrest.from("playlists")
+            val result = supabaseClient.postgrest.from("playlists")
                 .select {
                     filter {
-                        eq("isSystemCurated", true)
+                        eq("is_system_curated", true)
                     }
                     limit(limit.toLong())
                 }
                 .decodeList<PlaylistDto>()
+            println("UNS_DEBUG: fetchRandomSystemPlaylists count: ${result.size}")
+            result
         }
     }
 
@@ -42,15 +44,17 @@ class PlaylistRemoteDataSource(
         return safeCall {
             val items = supabaseClient.postgrest.from("playlist_items")
                 .select(
-                    columns = Columns.raw("*, tracks:trackId(*, albums(*, reciters(*), riwayas(*)))")
+                    columns = Columns.raw("*, tracks:track_id(*, albums(*, reciters(*), riwayas(*)))")
                 ) {
                     filter {
-                        eq("playlistId", playlistId)
+                        eq("playlist_id", playlistId)
                     }
                     range(from.toLong(), to.toLong())
                 }
                 .decodeList<PlaylistItemDto>()
-            items.mapNotNull { it.track }
+            val result = items.mapNotNull { it.track }
+            println("UNS_DEBUG: fetchTracksByPlaylist count: ${result.size}")
+            result
         }
     }
 }

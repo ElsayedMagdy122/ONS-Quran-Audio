@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title id="page-title">استوديو أغلفة القراء - أنس</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Amiri:wght@700&family=Reem+Kufi:wght@600&family=Aref+Ruqaa:wght@700&family=Lalezar&family=Katibeh&display=swap">
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--tx:#17142b;--mut:#6b6885;--ac:#724CF8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body.light-mode {--bg:#f4f3fb;--card:#fff;--tx:#17142b;--mut:#6b6885}
+body.dark-mode {--bg:#050817;--card:#101735;--tx:#f1efff;--mut:#9c98c4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;display:grid;gap:16px;grid-template-columns:300px 1fr}
+@media(max-width:820px){.w{grid-template-columns:1fr}}
+.p{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:4px 0}
+label{font-size:13px;color:var(--mut);display:grid;gap:5px}
+label.r{display:flex;align-items:center;gap:8px}
+input,select{font:inherit;padding:9px 11px;border-radius:12px;border:1px solid #8884;background:var(--card);color:var(--tx);outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--ac)}
+input[type=checkbox]{padding:0;background:transparent}
+select option{background:var(--card);color:var(--tx);padding:8px}
+#c{width:100%;max-width:340px;border-radius:14px;margin:auto;display:block}
+.o{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+.o figure{margin:0;text-align:center;font-size:12px;color:var(--mut)}.o img{display:block;border-radius:8px;margin-bottom:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.g button{padding:0;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;overflow:hidden;line-height:0}
+.g button[hidden]{display:none}
+.g button.s{border-color:var(--ac)}.g canvas{width:100%;display:block}
+.n{font-size:12px;color:var(--mut)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;background:var(--ac);color:#fff;padding:10px 14px;cursor:pointer}
+.btn.sm{font-size:12px;padding:5px 12px;border-radius:9px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#tn{text-align:center;font-size:13px;color:var(--mut);margin-top:6px}
+.avg{display:grid;gap:16px;grid-template-columns:minmax(240px,320px) 1fr;align-items:start}
+@media(max-width:820px){.avg{grid-template-columns:1fr}}
+.ctl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end}
+input[type=color]{padding:2px;height:38px;width:100%;cursor:pointer}
+#av{width:100%;border-radius:14px;background:#0a0a0a;display:block}
+.g.dk button{background:#111}
+.g.yg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.g.yg button{border-radius:8px}
+.g.pg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.g.pg button{border-radius:8px}
+.sw{width:44px;height:44px;border-radius:12px;border:2px solid #8886;cursor:pointer;position:relative;padding:0}
+.sw i{position:absolute;right:5px;bottom:5px;width:13px;height:13px;border-radius:50%;border:1px solid #0003}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+</style>
+</head>
+<body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
+
+    <!-- Header / Navbar -->
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300 bg-[#080D24]/85 border-slate-800/80 mb-4">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
+            <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
+                <div class="h-11 w-11 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-11 w-11 object-contain drop-shadow-md">
+                </div>
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <a href="index.html" class="text-xl font-black tracking-tight hover:text-[#724CF8] transition" id="nav-brand">أنس</a>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-semibold">
+                <a href="index.html#features" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-features">المميزات</a>
+                <a href="index.html#recitations" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-recitations">التلاوات والقراء</a>
+                <a href="index.html#more-apps" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+                <a href="tools.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-tools">أدوات المطورين</a>
+                <a href="covermaker.html" class="nav-link text-[#724CF8] font-bold" id="nav-covermaker">استوديو الأغلفة</a>
+                <a href="privacy.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="index.html#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
+            </nav>
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Language Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleLangDropdown(event)" class="movio-btn" aria-label="Change language" title="اختر اللغة">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                    </button>
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
+                            <span>English</span>
+                        </button>
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
+                            <span>العربية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="movio-btn" aria-label="Toggle theme" title="تبديل المظهر">
+                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+
+                <!-- Download Button -->
+                <a href="index.html#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
+                    <span id="nav-download">تحميل</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation Bar -->
+    <div class="max-w-6xl mx-auto px-6 pt-2 pb-6">
+        <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="switchTab('covers-pane', event)" class="tab-btn px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105">📖 أغلفة المصحف</button>
+            <button onclick="switchTab('avatar-pane', event)" class="tab-btn px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105">🟢 الصورة الدائرية</button>
+            <button onclick="switchTab('thumb-pane', event)" class="tab-btn px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105">🎬 الصور المصغرة</button>
+            <button onclick="switchTab('poster-pane', event)" class="tab-btn px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105">📣 بوسترات المحاضرات</button>
+        </div>
+    </div>
+
+    <!-- Main Tab Content Container -->
+    <main class="max-w-6xl mx-auto px-6 pb-16 space-y-8">
+        <!-- PANE 1: RECITER COVERS -->
+        <div id="covers-pane" class="tab-pane active">
+            <div class="w">
+             <div class="p">
+              <h1>استوديو أغلفة القراء</h1>
+              <label>صورة الشيخ<input type="file" id="f" accept="image/*"></label>
+              <div class="n">ارفع صورة لتبدأ (تظهر فوراً في جميع القوالب).</div>
+
+              <hr class="border-slate-700/50 my-2">
+              <h3 class="text-xs font-bold text-[#724CF8]">🎨 تخصيص الخلفية</h3>
+              <label class="r"><input type="checkbox" id="use_custom_bg"> لون خلفية مخصص</label>
+              <label>اختر اللون<input type="color" id="custom_bg_color" value="#050817"></label>
+
+              <hr class="border-slate-700/50 my-2">
+              <h3 class="text-xs font-bold text-[#724CF8]">🔍 تحريك وتكبير الصورة</h3>
+              <label>تكبير/زووم<input type="range" id="img_zoom" min="40" max="220" value="100"></label>
+              <label>تحريك أفقي<input type="range" id="img_pan_x" min="-300" max="300" value="0"></label>
+              <label>تحريك رأسي<input type="range" id="img_pan_y" min="-300" max="300" value="0"></label>
+              <button class="btn sm" id="img_reset" type="button" onclick="$('img_zoom').value=100;$('img_pan_x').value=0;$('img_pan_y').value=0;go();">↺ إرجاع الصورة</button>
+
+              <hr class="border-slate-700/50 my-2">
+              <h3 class="text-xs font-bold text-[#724CF8]">✍️ الخطوط والأحجام</h3>
+              <label>نوع الخط<select id="font_family"><option value="Cairo">كايرو (Cairo)</option><option value="Amiri">أميري (Amiri)</option><option value="Reem Kufi">ريم كوفي (Reem Kufi)</option><option value="Aref Ruqaa">عارف رقعة (Aref Ruqaa)</option><option value="Lalezar">لاليزار (Lalezar)</option></select></label>
+              <label>حجم خط الاسم<input type="range" id="title_font_size" min="40" max="96" value="70"></label>
+
+              <hr class="border-slate-700/50 my-2">
+              <label>اسم الشيخ<input id="nm" value="اسم الشيخ"></label>
+              <label>المصحف<select id="mo"><option>مرتل</option><option>مجوّد</option><option>معلّم</option></select></label>
+              <label>الرواية<select id="rw"></select></label>
+              <label class="r"><input type="checkbox" id="rc"> لوّن القالب حسب الرواية</label>
+              <label>حجم الحفظ
+               <select id="sz"><option value="1000">عادي 1000 بكسل</option><option value="2000" selected>عالي الجودة 2000 بكسل (2K)</option><option value="3000">فائق الجودة 3000 بكسل (3K)</option></select>
+              </label>
+              <button class="btn" id="sv">💾 حفظ الصورة</button>
+              <div class="n">يتم تنزيل الصورة PNG مباشرة. لو المتصفح منع التنزيل: اضغط مطولًا على الصورة واحفظها.</div>
+             </div>
+             <div class="p">
+              <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start">
+               <div><canvas id="c"></canvas><div id="tn"></div></div>
+               <div><h2>المقاسات الجاهزة</h2><div class="o" id="o"></div></div>
+              </div>
+              <div class="row"><h2 style="margin:0">القوالب (<span id="cnt"></span>)</h2>
+               <select id="ly" aria-label="تصفية حسب التصميم"></select></div>
+              <div class="g" id="g"></div>
+             </div>
+            </div>
+        </div>
+
+        <!-- PANE 2: CIRCLE AVATAR -->
+        <div id="avatar-pane" class="tab-pane">
+            <div class="p">
+              <h2>🖼️ مصمم الصورة الدائرية للقارئ</h2>
+              <div class="n">بيستخدم نفس الصورة المرفوعة بالأعلى واسم الشيخ من خانة الاسم. غيّر الخلفية والألوان وحرّك الصورة براحتك.</div>
+              <div class="avg">
+               <div><canvas id="av"></canvas></div>
+               <div class="ctl">
+                <label>نمط الخلفية<select id="avs">
+                 <option value="0">غيوم ناعمة</option><option value="1">لون واحد</option><option value="2">تدرج رأسي</option><option value="3">تدرج دائري</option><option value="4">أشعة</option><option value="5">بوكيه</option><option value="6">زخرفة إسلامية</option><option value="7">خطوط قطرية</option><option value="8">شفاف</option></select></label>
+                <label>لون الخلفية 1<input type="color" id="av1" value="#bfe0ec"></label>
+                <label>لون الخلفية 2<input type="color" id="av2" value="#eaf5f9"></label>
+                <label>لون الإطار<input type="color" id="avb" value="#ffffff"></label>
+                <label>سمك الإطار<input type="range" id="avw" min="0" max="30" value="6"></label>
+                <label>تكبير الصورة<input type="range" id="avz" min="50" max="180" value="100"></label>
+                <label>تحريك أفقي<input type="range" id="avx" min="-60" max="60" value="0"></label>
+                <label>تحريك رأسي<input type="range" id="avy" min="-80" max="80" value="0"></label>
+                <label class="r"><input type="checkbox" id="avn" checked> إظهار الاسم أسفل الدائرة</label>
+                <label>لون الاسم<input type="color" id="avc" value="#ffffff"></label>
+                <label class="r"><input type="checkbox" id="avt" checked> خلفية شفافة خارج الدائرة</label>
+                <label>لون الخلفية الخارجية<input type="color" id="avp" value="#000000"></label>
+                <label>حجم الحفظ<select id="avsz"><option value="1024">1024 بكسل</option><option value="2048" selected>2048 بكسل (عالي)</option><option value="3072">3072 بكسل (فائق الجودة 3K)</option></select></label>
+                <button class="btn" id="avsv">💾 حفظ الصورة الدائرية</button>
+               </div>
+              </div>
+              <h2>خلفيات جاهزة (اضغط للتطبيق)</h2>
+              <div class="g dk" id="avpre"></div>
+            </div>
+        </div>
+
+        <!-- PANE 3: YOUTUBE THUMBNAILS -->
+        <div id="thumb-pane" class="tab-pane">
+            <div class="p">
+              <h2>🎬 قوالب الصور المصغرة (يوتيوب)</h2>
+              <div class="n">قوالب للتلاوات (زي سورة البقرة بصوت الشيخ…) بشكلين: عرضي 16:9، أو طولي بنفس مقاس الغلاف الأساسي 125×160. بتستخدم صورة الشيخ المرفوعة واسمه من خانة الاسم، وتقدر تغيّر النصوص والخط.</div>
+              <div class="avg" style="grid-template-columns:minmax(280px,560px) 1fr">
+               <div><canvas id="yc" style="width:100%;border-radius:12px;display:block;background:#0a0a0a"></canvas><div id="ytn" class="n" style="text-align:center;margin-top:6px"></div></div>
+               <div class="ctl">
+                <label>الشكل<select id="yfm"><option value="0">عرضي 16:9</option><option value="1">طولي 125×160</option></select></label>
+                <label>العنوان الرئيسي<input id="yt1" value="سورة البقرة"></label>
+                <label>السطر العلوي<input id="yt2" value="تلاوات بصوت"></label>
+                <label>السطر السفلي (فاضي = الرواية)<input id="yt3" placeholder="مثال: تلاوة تريح القلب"></label>
+                <label>خط العنوان<select id="ytf"><option value="Cairo|800">كايرو عريض</option><option value="Amiri|700">أميري</option><option value="Reem Kufi|600">ريم كوفي</option><option value="Aref Ruqaa|700">عارف رقعة</option></select></label>
+                <label>حجم الحفظ (الطولي بنفس النسبة: 1920 = 1000×1280)<select id="ytz"><option value="1920">1920×1080 (FHD)</option><option value="2560" selected>2560×1440 (2K)</option><option value="3840">3840×2160 (4K فائق الجودة)</option></select></label>
+                <button class="btn" id="ytsv">💾 حفظ الصورة المصغرة</button>
+               </div>
+              </div>
+              <div class="row"><h2 style="margin:0">القوالب (<span id="ytc"></span>)</h2><select id="yly" aria-label="تصفية حسب التصميم"></select></div>
+              <div class="g yg" id="yg"></div>
+            </div>
+        </div>
+
+        <!-- PANE 4: LECTURE POSTERS -->
+        <div id="poster-pane" class="tab-pane">
+            <div class="p">
+              <h2>📣 قوالب إعلانات المحاضرات والدروس</h2>
+              <div class="n">بوسترات 4:5 زي إعلانات الدروس والمجالس العلمية. اسحب الصورة بالماوس أو بإصبعك داخل المعاينة (والعجلة للتكبير)، أو استخدم المنزلقات. الألوان تقدر تختارها بنفسك.</div>
+              <div class="avg" style="grid-template-columns:minmax(280px,440px) 1fr">
+               <div><canvas id="pc" style="width:100%;border-radius:12px;display:block;background:#0a0a0a;touch-action:none;cursor:grab"></canvas><div id="pn" class="n" style="text-align:center;margin-top:6px"></div></div>
+               <div style="display:grid;gap:12px;align-content:start">
+                <h2>النصوص</h2>
+                <div class="ctl">
+                 <label>العنوان الكبير<input id="pl1" value="المجالس العلمية"></label>
+                 <label>العنوان الفرعي<input id="pl2" value="في تفسير سورة الرحمن"></label>
+                 <label>صفة المحاضر<input id="pl3" value="فضيلة الشيخ"></label>
+                 <label>التاريخ<input id="pl4" value="الخميس 9 شعبان 1447هـ"></label>
+                 <label>الوقت<input id="pl5" value="بعد صلاة المغرب"></label>
+                 <label>المكان<input id="pl6" value="جامع الرحمن"></label>
+                 <label>الحساب / الرابط<input id="pl7" value="@mosque"></label>
+                 <label>السطر العلوي<input id="pl8" value="بسم الله الرحمن الرحيم"></label>
+                 <label>خط العنوان<select id="plf"><option value="Aref Ruqaa|700">عارف رقعة</option><option value="Reem Kufi|600">ريم كوفي</option><option value="Amiri|700">أميري</option><option value="Cairo|800">كايرو عريض</option><option value="Lalezar|400">لاليزار</option><option value="Katibeh|400">كتيبة</option></select></label>
+                </div>
+                <h2>الصورة</h2>
+                <div class="ctl">
+                 <label>تكبير<input type="range" id="plz" min="40" max="220" value="100"></label>
+                 <label>تحريك أفقي<input type="range" id="plx" min="-500" max="500" value="0"></label>
+                 <label>تحريك رأسي<input type="range" id="ply" min="-500" max="500" value="0"></label>
+                 <button class="btn" id="plrs" type="button">↺ إرجاع الصورة</button>
+                </div>
+                <h2>الألوان والخلفية</h2>
+                <div class="ctl">
+                 <label class="r"><input type="checkbox" id="plc"> استخدم ألواني الخاصة</label>
+                 <label>لون الخلفية 1<input type="color" id="pc1" value="#fbf6ea"></label>
+                 <label>لون الخلفية 2<input type="color" id="pc2" value="#efe2c0"></label>
+                 <label>لون المميز<input type="color" id="pc3" value="#b8892b"></label>
+                 <label>لون النص<input type="color" id="pc4" value="#3a2a0a"></label>
+                 <label>زخرفة الخلفية<select id="plp"><option value="-1">تلقائي</option><option value="0">مربعات</option><option value="1">نقاط</option><option value="2">أشعة</option><option value="3">خطوط قطرية</option><option value="4">دوائر</option><option value="5">أهلّة</option><option value="6">سداسيات</option><option value="7">موجات</option><option value="8">أقواس</option><option value="9">نجوم</option><option value="10">بدون زخرفة</option></select></label>
+                </div>
+                <div class="n">ألوان جاهزة (اضغط للتطبيق):</div>
+                <div class="row" id="ppre"></div>
+                <h2>إضافات وحفظ</h2>
+                <div class="ctl">
+                 <label class="r"><input type="checkbox" id="plq" checked> إظهار مربع QR</label>
+                 <label>صورة QR الخاصة بك (اختياري)<input type="file" id="plqf" accept="image/*"></label>
+                 <label>حجم الحفظ<select id="plsz"><option value="1620">1620×2025 (عالي)</option><option value="2160" selected>2160×2700 (2K)</option><option value="3240">3240×4050 (3K فائق الجودة)</option></select></label>
+                 <button class="btn" id="plsv" type="button">💾 حفظ البوستر</button>
+                </div>
+               </div>
+              </div>
+              <div class="row"><h2 style="margin:0">القوالب (<span id="pcnt"></span>)</h2><select id="plfl" aria-label="تصفية حسب التصميم"></select></div>
+              <div class="g pg" id="pg"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="about" class="border-t py-16 transition-colors duration-300 mt-20 bg-[#050817]" style="border-color: rgba(114, 76, 248, 0.2);">
+        <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="h-10 w-10 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">
+                </div>
+                <div class="flex flex-col text-right">
+                    <span id="footer-brand" class="text-xl font-black">تطبيق أنس (Uns)</span>
+                    <span id="footer-tagline" class="text-xs opacity-70">رفيقك مع القرآن الكريم</span>
+                </div>
+            </div>
+            <p id="footer-copy" class="opacity-75 text-sm">جميع الحقوق محفوظة © 2026 تطبيق أنس - تم التطوير بعناية لخدمة القرآن وأهله.</p>
+        </div>
+    </footer>
+
+    <!-- Modular JavaScript Assets -->
+    <script src="js/translations.js"></script>
+    <script src="js/app.js"></script>
+<script>
+        function switchTab(paneId, evt) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
+                el.classList.add('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
+            });
+            const activePane = document.getElementById(paneId);
+            activePane.classList.add('active');
+            if (evt && evt.target) {
+                evt.target.classList.remove('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
+                evt.target.classList.add('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
+            }
+
+            // Trigger re-render for the active tab so canvases resize and render correctly
+            setTimeout(() => {
+                if (paneId === 'covers-pane') {
+                    go();
+                } else if (paneId === 'avatar-pane') {
+                    avGo();
+                    presetThumbs();
+                } else if (paneId === 'thumb-pane') {
+                    ygo();
+                } else if (paneId === 'poster-pane') {
+                    pgo();
+                }
+            }, 50);
+        }
+
+const W=500,H=640,$=id=>document.getElementById(id);
+/* ---------- الألوان: 22 لوحة ---------- */
+const P=[['إيمرالد فاخر','#0f766e','#064e3b','#f3d98a'],['ذهبي ملكي','#d4a017','#1c1917','#fde68a'],['كريمي أنيق','#b8892b','#fbf6ea','#3a2a0a',1],['زمرد غامق','#10b981','#022c22','#6ee7b7'],['زمرد','#10b981','#064e3b','#6ee7b7'],['أزرق','#3b82f6','#1e3a8a','#93c5fd'],['عنبر','#f59e0b','#78350f','#fcd34d'],['بنفسجي','#8b5cf6','#2e1065','#c4b5fd'],['وردي','#ec4899','#831843','#f9a8d4'],['فيروزي','#14b8a6','#134e4a','#5eead4'],['قرمزي','#ef4444','#7f1d1d','#fca5a5'],['أسود وذهبي','#d4a017','#1c1917','#fde68a'],['لافندر فاتح','#7c5cf0','#e7e0ff','#a78bfa',1],['نعناع فاتح','#10b981','#d1fae5','#34d399',1],['أخضر زيتي','#6b8e23','#1f2a0b','#c5e08a'],['أزرق ليلي','#2563eb','#0a1230','#7aa2ff'],['برتقالي','#f97316','#7c2d12','#fdba74'],['رمادي فحمي','#94a3b8','#0f172a','#e2e8f0'],['عنابي','#9f1239','#4c0519','#fda4af'],['سماوي فاتح','#0ea5e9','#e0f2fe','#7dd3fc',1],['خوخي فاتح','#f43f5e','#ffe4e6','#fda4af',1]].map(a=>({n:a[0],a:a[1],b:a[2],l:a[3],lt:a[4]}));
+const RW=[['حفص عن عاصم',0],['ورش عن نافع',1],['قالون عن نافع',2],['الدوري عن أبي عمرو',3],['السوسي عن أبي عمرو',4],['رواية أخرى',3]];
+const LN=['صورة كاملة','دائرة','نص جانبي','محراب','إطار رمادي','نص خلفي','غلاف علوي','سداسي','قطري','شارة وشريط','محراب مزدوج','إطار كلاسيكي','نجمة ثمانية','معين','قبة','زهرة','مثمن','قوس مدبب','إطار ذهبي فاخر','بطاقة مقسمة عصرية','إطلالة مجلة عصرية','مرامح ملكية'];
+const NL=LN.length,NP=P.length;
+const S={img:null},TP=[];let SEL=0,raf=0,TV=0;
+for(let l=0;l<NL;l++)for(let p=0;p<NP;p++)TP.push({l,p});
+$('rw').innerHTML=RW.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');
+$('ly').innerHTML='<option value="-1">كل التصميمات</option>'+LN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('g').innerHTML=TP.map((_,i)=>`<button data-i="${i}"><canvas></canvas></button>`).join('');
+const upCnt=()=>{$('cnt').textContent=document.querySelectorAll('#g button:not([hidden])').length};
+upCnt();
+setTimeout(go, 100);
+$('g').onclick=e=>{const b=e.target.closest('button');if(b){SEL=+b.dataset.i;preview()}};
+$('ly').onchange=()=>{const v=+$('ly').value;document.querySelectorAll('#g button').forEach((b,i)=>{b.hidden=v>=0&&TP[i].l!==v});upCnt();thumbs()};
+['nm','mo','rw','rc','use_custom_bg','custom_bg_color','img_zoom','img_pan_x','img_pan_y','font_family','title_font_size'].forEach(i=>$(i).oninput=go);
+['use_custom_bg','font_family'].forEach(i=>$(i).onchange=go);
+$('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{S.img=i;go()};i.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- الحفظ ---------- */
+function save(w){const cv=document.createElement('canvas');R(cv,w,TP[SEL]);
+ cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),u=URL.createObjectURL(b);
+  a.href=u;a.download=`${NM().replace(/[\\/:*?"<>|]/g,'')}-${SEL+1}-${w}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)},'image/png')}
+$('sv').onclick=()=>save(+$('sz').value);
+
+function preview(){
+ document.querySelectorAll('#g button').forEach((b,i)=>b.classList.toggle('s',i===SEL));
+ try { R($('c'),500,TP[SEL]); } catch(e) {}
+ $('tn').textContent=`قالب ${SEL+1} من ${TP.length} — ${LN[TP[SEL].l]} / ${P[TP[SEL].p].n}`;
+ $('o').innerHTML='';
+ [125,250,500].forEach(w=>{
+  try {
+   const c=document.createElement('canvas');R(c,w,TP[SEL]);const m=document.createElement('img');
+   m.src=c.toDataURL('image/png');m.width=Math.min(w,150);m.height=Math.round(Math.min(w,150)*H/W);
+   const f=document.createElement('figure');f.appendChild(m);f.append(`${w}×${Math.round(w*H/W)}`);
+   const b=document.createElement('button');b.className='btn sm';b.textContent='حفظ';b.style.display='block';b.style.margin='6px auto 0';b.onclick=()=>save(w);f.appendChild(b);$('o').appendChild(f);
+  } catch(err) {}
+ });
+}
+
+function thumbs(){
+ document.querySelectorAll('#g button:not([hidden])').forEach(btn=>{
+  try {
+   R(btn.firstChild, 110, TP[+btn.dataset.i]);
+  } catch(e) {}
+ });
+}
+
+function go(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{preview();thumbs();avGo();presetThumbs();ygo();pgo()})}
+
+function pal(p){const b=P[p],t={...b};if($('rc').checked){const o=P[RW[+$('rw').value][1]];t.a=o.a;t.b=o.b;t.l=o.l}
+ t.bg=b.lt?'#ffffff':'#0b0a1f';t.tx=b.lt?'#1b1540':'#fff';t.ov=b.lt?'rgba(255,255,255,':'rgba(11,10,31,';return t}
+
+function TX(c,s,x,y,mx,sz,wt,col,al){
+ const fam=$('font_family')?.value || 'Cairo';
+ c.font=`${wt} ${sz}px "${fam}"`;
+ while(c.measureText(s).width>mx&&sz>20){sz-=2;c.font=`${wt} ${sz}px "${fam}"`}
+ c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y);return sz;
+}
+
+function PH(c,t,cx,bot,hh){c.fillStyle=t.a+'88';c.beginPath();c.arc(cx,bot-hh*.72,hh*.14,0,7);c.fill();c.beginPath();c.ellipse(cx,bot,hh*.3,hh*.5,0,Math.PI,2*Math.PI);c.fill()}
+
+function SUB(c,t,x,y,w,h){
+ const i=S.img;
+ if(!i)return PH(c,t,x+w/2,y+h,h*.8);
+ const zoom=(+$('img_zoom')?.value || 100) / 100;
+ const panX=(+$('img_pan_x')?.value || 0);
+ const panY=(+$('img_pan_y')?.value || 0);
+ const s=Math.min(w/i.width,h/i.height)*zoom;
+ c.save();
+ c.shadowColor=t.l;c.shadowBlur=22;
+ c.drawImage(i, x+w/2 - i.width*s/2 + panX, y+h - i.height*s + panY, i.width*s, i.height*s);
+ c.shadowBlur=0;
+ c.restore();
+}
+
+function COV(c,t,x,y,w,h){
+ const i=S.img;
+ if(!i)return PH(c,t,x+w/2,y+h,h*.8);
+ const zoom=(+$('img_zoom')?.value || 100) / 100;
+ const panX=(+$('img_pan_x')?.value || 0);
+ const panY=(+$('img_pan_y')?.value || 0);
+ const s=Math.max(w/i.width,h/i.height)*zoom,dh=h-i.height*s;
+ c.save();
+ c.drawImage(i, x+w/2 - i.width*s/2 + panX, y + Math.max(dh,dh*.15) + panY, i.width*s, i.height*s);
+ c.restore();
+}
+
+function OV(c,t,f){const g=c.createLinearGradient(0,H*f,0,H);g.addColorStop(0,t.ov+'0)');g.addColorStop(1,t.ov+'.94)');c.fillStyle=g;c.fillRect(0,H*f,W,H)}
+function BD(c,t){c.font='800 22px Cairo';const m=$('mo').value,bw=c.measureText(m).width+40;c.fillStyle=t.a;c.beginPath();c.roundRect(W-24-bw,24,bw,40,20);c.fill();c.textAlign='center';c.fillStyle='#fff';c.fillText(m,W-24-bw/2,52)}
+function NM(){return $('nm').value.trim()||'اسم الشيخ'}
+function RN(){return RW[+$('rw').value][0]}
+
+function B(c,t,y){
+ const titleSz=+$('title_font_size')?.value || 70;
+ TX(c,NM(),W/2,y,W*.86,titleSz,800,t.tx,'center');
+ c.fillStyle=t.a;c.fillRect(W/2-30,y+16,60,4);
+ TX(c,RN(),W/2,y+58,W*.8,26,600,t.lt?t.a:t.l,'center');
+}
+
+function ARCH(c,x,y,w,h){c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath()}
+function HEX(c,cx,cy,R){c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k-Math.PI/2;c[k?'lineTo':'moveTo'](cx+R*Math.cos(a),cy+R*Math.sin(a))}c.closePath()}
+
+/* ---------- الخلفيات: 10 أنماط + 6 أيقونات ---------- */
+function CRES(c,x,y,r){c.beginPath();c.arc(x,y,r,Math.PI*.3,Math.PI*1.7);c.arc(x+r*.38,y,r*.78,Math.PI*1.66,Math.PI*.34,true);c.closePath()}
+function ST4(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.closePath()}
+function STAR(c,x,y,R,r,n){c.beginPath();for(let k=0;k<n*2;k++){const a=Math.PI*k/n-Math.PI/2,d=k%2?r:R;c[k?'lineTo':'moveTo'](x+d*Math.cos(a),y+d*Math.sin(a))}c.closePath()}
+let ICA=.9;
+function ICON(c,t,k,x,y){c.save();c.fillStyle=t.l;c.strokeStyle=t.l;c.globalAlpha=ICA;c.lineWidth=5;
+ if(k===0){CRES(c,x+45,y+45,38);c.fill()}
+ else if(k===1){c.beginPath();c.arc(x+42,y+52,28,Math.PI,0);c.lineTo(x+70,y+82);c.lineTo(x+14,y+82);c.closePath();c.fill();c.fillRect(x+41,y+10,2,14);c.beginPath();c.moveTo(x+80,y+82);c.lineTo(x+80,y+30);c.lineTo(x+85,y+16);c.lineTo(x+90,y+30);c.lineTo(x+90,y+82);c.closePath();c.fill()}
+ else if(k===2){c.fillRect(x+37,y,16,8);c.beginPath();c.roundRect(x+22,y+12,46,56,14);c.stroke();c.fillRect(x+40,y+22,10,36);c.fillRect(x+28,y+72,34,7)}
+ else if(k===3){for(const s of[-1,1]){c.beginPath();c.moveTo(x+45+s*2,y+34);c.quadraticCurveTo(x+45+s*23,y+20,x+45+s*45,y+28);c.lineTo(x+45+s*45,y+72);c.quadraticCurveTo(x+45+s*23,y+64,x+45+s*2,y+76);c.closePath();c.fill()}}
+ else if(k===4){STAR(c,x+45,y+45,42,30,8);c.fill()}
+ else{for(let i=0;i<12;i++){const a=Math.PI*2*i/12;c.beginPath();c.arc(x+45+32*Math.cos(a),y+40+32*Math.sin(a),5,0,7);c.fill()}c.fillRect(x+43,y+76,4,14)}
+ c.restore()}
+
+function BG(c,t,v,ic){
+ if($('use_custom_bg')?.checked){
+  c.fillStyle=$('custom_bg_color')?.value || '#050817';
+  c.fillRect(0,0,W,H);
+  return;
+ }
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,t.bg);g.addColorStop(1,t.b);c.fillStyle=g;c.fillRect(0,0,W,H);
+ g=c.createRadialGradient(W/2,260,10,W/2,260,300);g.addColorStop(0,t.a+(t.lt?'55':'99'));g.addColorStop(1,t.a+'00');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const sk=t.lt?'rgba(80,60,160,.07)':'rgba(255,255,255,.06)';c.strokeStyle=sk;c.fillStyle=sk;c.lineWidth=2;
+ if(v===0){for(let x=0;x<W+80;x+=80)for(let y=0;y<H+80;y+=80){c.save();c.translate(x,y);c.strokeRect(-24,-24,48,48);c.rotate(Math.PI/4);c.strokeRect(-24,-24,48,48);c.restore()}}
+ else if(v===1){for(let x=20;x<W;x+=40)for(let y=20;y<H;y+=40){c.beginPath();c.arc(x,y,3,0,7);c.fill()}}
+ else if(v===2){for(let k=0;k<24;k+=2){c.beginPath();c.moveTo(W/2,260);c.arc(W/2,260,900,k*Math.PI/12,(k+1)*Math.PI/12);c.closePath();c.fill()}}
+ else if(v===3){c.lineWidth=14;for(let i=-H;i<W;i+=46){c.beginPath();c.moveTo(i,0);c.lineTo(i+H,H);c.stroke()}}
+ else if(v===4){for(let r=60;r<900;r+=60){c.beginPath();c.arc(W/2,260,r,0,7);c.stroke()}}
+ else if(v===5){for(let y=30,r=0;y<H+40;y+=64,r++)for(let x=(r%2?40:0);x<W+60;x+=80){CRES(c,x,y,16);c.fill()}}
+ else if(v===6){for(let r=0,y=0;y<H+40;y+=45,r++)for(let x=(r%2?26:0);x<W+60;x+=52){HEX(c,x,y,30);c.stroke()}}
+ else if(v===7){c.lineWidth=3;for(let y=0;y<H+40;y+=36){c.beginPath();for(let x=0;x<=W;x+=10){const yy=y+9*Math.sin(x/25+y/18);x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}}
+ else if(v===8){for(let r=0,y=10;y<H+60;y+=84,r++)for(let x=(r%2?35:0);x<W+70;x+=70){ARCH(c,x,y,50,70);c.stroke()}}
+ else{for(let y=30,r=0;y<H+40;y+=60,r++)for(let x=(r%2?30:0);x<W+60;x+=60){ST4(c,x,y,11);c.fill()}}
+ ICON(c,t,ic,30,40);
+ c.fillStyle=t.l;[[420,80,3],[380,140,2],[455,180,2],[60,210,2],[130,70,2.5],[300,40,2]].forEach(s=>{if(v%2){ST4(c,s[0],s[1],s[2]*3.2);c.fill()}else{c.beginPath();c.arc(s[0],s[1],s[2],0,7);c.fill()}})}
+
+/* ---------- 22 تصميم (شامل التصاميم العصرية الفاخرة) ---------- */
+const L=[
+ /*0*/(c,t)=>{SUB(c,t,20,H*.2,W-40,H*.8);OV(c,t,.5);B(c,t,H-96);BD(c,t)},
+ /*1*/(c,t)=>{const R=160,x=W/2,y=250;c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=30;c.beginPath();c.arc(x,y,R+12,0,7);c.stroke();c.shadowBlur=0;
+  c.save();c.beginPath();c.arc(x,y,R,0,7);c.clip();COV(c,t,x-R,y-R,2*R,2*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*2*/(c,t)=>{SUB(c,t,-10,H*.22,W*.62,H*.78);const ws=NM().split(/\s+/).slice(0,5);ws.forEach((w,i)=>TX(c,w,W-28,150+i*68,W*.46,60,800,t.tx,'right'));
+  const y=150+ws.length*68-20;c.fillStyle=t.a;c.fillRect(W-88,y,60,4);TX(c,RN(),W-28,y+40,W*.46,24,600,t.lt?t.a:t.l,'right');BD(c,t)},
+ /*3*/(c,t)=>{const x=90,y=70,w=320,h=360;c.save();c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();
+  c.fillStyle=t.a+'33';c.fill();c.lineWidth=5;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=24;c.stroke();c.shadowBlur=0;c.clip();SUB(c,t,x,y,w,h);c.restore();B(c,t,505);BD(c,t)},
+ /*4*/(c,t)=>{const x=60,y=70,w=380,h=370;c.save();c.beginPath();c.roundRect(x,y,w,h,28);c.clip();c.fillStyle=t.a+'22';c.fillRect(x,y,w,h);if('filter' in c)c.filter='grayscale(1) contrast(1.1)';COV(c,t,x,y,w,h);c.filter='none';c.restore();
+  c.lineWidth=3;c.strokeStyle=t.lt?t.a:t.l;c.beginPath();c.roundRect(x,y,w,h,28);c.stroke();
+  c.fillStyle=t.ov+'.85)';c.beginPath();c.roundRect(x,H-170,w,110,22);c.fill();c.strokeStyle=t.a;c.stroke();TX(c,NM(),W/2,H-112,w-40,48,800,t.tx,'center');TX(c,RN(),W/2,H-76,w-40,22,600,t.lt?t.a:t.l,'center');BD(c,t)},
+ /*5*/(c,t)=>{const ws=NM().split(/\s+/).slice(0,4);c.globalAlpha=t.lt?.12:.14;ws.forEach((w,i)=>TX(c,w,W/2,200+i*150,W-40,150,800,t.l,'center'));c.globalAlpha=1;
+  SUB(c,t,30,H*.16,W-60,H*.84);OV(c,t,.62);TX(c,NM(),W/2,H-80,W*.86,52,800,t.tx,'center');TX(c,RN(),W/2,H-36,W*.8,24,600,t.lt?t.a:t.l,'center');BD(c,t)},
+ /*6 غلاف علوي: صورة بعرض الغلاف + لوح سفلي*/(c,t)=>{c.save();c.beginPath();c.rect(0,0,W,H*.66);c.clip();COV(c,t,0,0,W,H*.66);c.restore();
+  c.fillStyle=t.lt?'#ffffff':t.b;c.beginPath();c.roundRect(0,H*.62,W,H*.38+40,[38,38,0,0]);c.fill();
+  c.fillStyle=t.a;c.beginPath();c.roundRect(W/2-45,H*.62-3,90,6,3);c.fill();B(c,t,H-84);BD(c,t)},
+ /*7 سداسي*/(c,t)=>{const cx=W/2,cy=250,R=175;c.save();HEX(c,cx,cy,R+14);c.fillStyle=t.a+'33';c.fill();c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=28;c.stroke();c.shadowBlur=0;c.restore();
+  c.save();HEX(c,cx,cy,R);c.clip();COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*8 قطري: الشخص يمين والنص يسار*/(c,t)=>{c.beginPath();c.moveTo(W*.42,0);c.lineTo(W,0);c.lineTo(W,H);c.lineTo(W*.05,H);c.closePath();c.fillStyle=t.a+'44';c.fill();c.lineWidth=4;c.strokeStyle=t.lt?t.a:t.l;c.stroke();
+  SUB(c,t,W*.3,H*.14,W*.7,H*.86);const ws=NM().split(/\s+/).slice(0,5);ws.forEach((w,i)=>TX(c,w,26,150+i*66,W*.4,58,800,t.tx,'left'));
+  const y=150+ws.length*66-20;c.fillStyle=t.a;c.fillRect(26,y,60,4);TX(c,RN(),26,y+40,W*.4,22,600,t.lt?t.a:t.l,'left');BD(c,t)},
+ /*9 شارة دائرية + شريط*/(c,t)=>{const x=W/2,y=225,R=148;c.lineWidth=4;c.strokeStyle=t.lt?t.a:t.l;c.beginPath();c.arc(x,y,R+24,0,7);c.stroke();
+  c.lineWidth=10;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=22;c.beginPath();c.arc(x,y,R+8,0,7);c.stroke();c.shadowBlur=0;
+  c.save();c.beginPath();c.arc(x,y,R,0,7);c.clip();c.fillStyle=t.a+'22';c.fillRect(x-R,y-R,2*R,2*R);COV(c,t,x-R,y-R,2*R,2*R);c.restore();
+  c.fillStyle=t.a;c.beginPath();c.moveTo(24,H-225);c.lineTo(W-24,H-225);c.lineTo(W-48,H-185);c.lineTo(W-24,H-145);c.lineTo(24,H-145);c.lineTo(48,H-185);c.closePath();c.fill();
+  TXF(c,NM(),W/2,H-168,W-150,50,800,'#fff','center');TXF(c,RN(),W/2,H-86,W*.8,28,600,t.lt?t.a:t.l,'center');c.fillStyle=t.a;c.fillRect(W/2-30,H-120,60,4);BD(c,t)},
+ /*10 محراب مزدوج + كبسولة*/(c,t)=>{const x=60,y=60,w=380,h=400;ARCH(c,x-14,y-14,w+28,h+14);c.lineWidth=3;c.strokeStyle=t.lt?t.a:t.l;c.stroke();
+  c.save();ARCH(c,x,y,w,h);c.fillStyle=t.a+'2a';c.fill();c.lineWidth=6;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=22;c.stroke();c.shadowBlur=0;c.clip();SUB(c,t,x,y,w,h);c.restore();
+  c.fillStyle=t.a;c.beginPath();c.roundRect(60,H-150,380,84,42);c.fill();TXF(c,NM(),W/2,H-92,330,46,800,'#fff','center');TXF(c,RN(),W/2,H-24,W*.8,24,600,t.lt?t.a:t.l,'center');BD(c,t)},
+ /*11 إطار كلاسيكي*/(c,t)=>{c.lineWidth=4;c.strokeStyle=t.a;c.strokeRect(18,18,W-36,H-36);c.lineWidth=1.5;c.strokeStyle=t.lt?t.a:t.l;c.strokeRect(30,30,W-60,H-60);
+  TXF(c,NM(),W/2,118,W*.78,64,800,t.tx,'center');c.fillStyle=t.a;c.fillRect(W/2-34,134,68,4);TXF(c,RN(),W/2,176,W*.7,24,600,t.lt?t.a:t.l,'center');
+  c.save();c.beginPath();c.roundRect(52,200,W-104,H-292,22);c.clip();c.fillStyle=t.a+'22';c.fillRect(52,200,W-104,H-292);SUB(c,t,52,200,W-104,H-292);c.restore();
+  c.lineWidth=3;c.strokeStyle=t.a;c.beginPath();c.roundRect(52,200,W-104,H-292,22);c.stroke();
+  c.save();c.translate(W/2,H-52);c.rotate(Math.PI/4);c.fillStyle=t.a;c.fillRect(-7,-7,14,14);c.restore();TXF(c,$('mo').value,W/2-60,H-44,120,24,800,t.tx,'right');},
+ /*12 نجمة ثمانية*/(c,t)=>{const cx=W/2,cy=250,R=185;c.save();STAR(c,cx,cy,R+12,R-30,8);c.fillStyle=t.a+'33';c.fill();c.lineWidth=5;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=26;c.stroke();c.shadowBlur=0;c.restore();
+  c.save();STAR(c,cx,cy,R,R-30,8);c.clip();COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*13 معين*/(c,t)=>{const cx=W/2,cy=255,R=185;const f=()=>{c.beginPath();c.moveTo(cx,cy-R*1.15);c.lineTo(cx+R,cy);c.lineTo(cx,cy+R*1.15);c.lineTo(cx-R,cy);c.closePath()};
+  c.save();f();c.fillStyle=t.a+'33';c.fill();c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=26;c.stroke();c.shadowBlur=0;c.clip();COV(c,t,cx-R,cy-R*1.15,2*R,2.3*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*14 قبة*/(c,t)=>{const x=70,y=70,w=360,h=385;const f=()=>{c.beginPath();c.moveTo(x+w*.12,y+h);c.bezierCurveTo(x-w*.12,y+h*.55,x+w*.22,y+h*.28,x+w/2,y);c.bezierCurveTo(x+w*.78,y+h*.28,x+w*1.12,y+h*.55,x+w*.88,y+h);c.closePath()};
+  c.save();f();c.fillStyle=t.a+'2a';c.fill();c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=24;c.stroke();c.shadowBlur=0;c.clip();SUB(c,t,x,y,w,h);c.restore();
+  c.fillStyle=t.lt?t.a:t.l;c.beginPath();c.arc(W/2,y-12,7,0,7);c.fill();B(c,t,H-96);BD(c,t)},
+ /*15 زهرة*/(c,t)=>{const cx=W/2,cy=250,R=165;const f=()=>{c.beginPath();for(let k=0;k<14;k++){const a=Math.PI*2*k/14,bx=cx+R*.9*Math.cos(a),by=cy+R*.9*Math.sin(a);c.moveTo(bx+R*.23,by);c.arc(bx,by,R*.23,0,7)}c.moveTo(cx+R*.9,cy);c.arc(cx,cy,R*.9,0,7)};
+  c.save();f();c.fillStyle=t.a;c.shadowColor=t.a;c.shadowBlur=30;c.fill();c.restore();c.save();f();c.clip();c.fillStyle=t.a+'55';c.fillRect(0,0,W,H);COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*16 مثمن*/(c,t)=>{const cx=W/2,cy=250,R=175;const f=r=>{c.beginPath();for(let k=0;k<8;k++){const a=Math.PI/4*k+Math.PI/8;c[k?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}c.closePath()};
+  f(R+16);c.lineWidth=3;c.strokeStyle=t.lt?t.a:t.l;c.stroke();c.save();f(R);c.fillStyle=t.a+'2a';c.fill();c.lineWidth=7;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=22;c.stroke();c.shadowBlur=0;c.clip();COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();B(c,t,H-96);BD(c,t)},
+ /*17 قوس مدبب*/(c,t)=>{const x=70,y=55,w=360,h=410;const f=d=>{c.beginPath();c.moveTo(x-d,y+h);c.lineTo(x-d,y+h*.5);c.quadraticCurveTo(x-d,y+h*.2-d,x+w/2,y-d*2);c.quadraticCurveTo(x+w+d,y+h*.2-d,x+w+d,y+h*.5);c.lineTo(x+w+d,y+h);c.closePath()};
+  f(14);c.lineWidth=3;c.strokeStyle=t.lt?t.a:t.l;c.stroke();c.save();f(0);c.fillStyle=t.a+'2a';c.fill();c.lineWidth=6;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=22;c.stroke();c.shadowBlur=0;c.clip();SUB(c,t,x,y,w,h);c.restore();B(c,t,H-96);BD(c,t)},
+ /*18 إطار ذهبي فاخر*/(c,t)=>{
+  c.save();
+  c.lineWidth=12; c.strokeStyle=t.a; c.strokeRect(24,24,W-48,H-48);
+  c.lineWidth=3; c.strokeStyle=t.lt?t.a:t.l; c.strokeRect(34,34,W-68,H-68);
+  c.restore();
+  c.save(); c.beginPath(); c.rect(50,50,W-100,H-210); c.clip();
+  COV(c,t,50,50,W-100,H-210);
+  c.restore();
+  B(c,t,H-130); BD(c,t);
+ },
+ /*19 بطاقة مقسمة عصرية*/(c,t)=>{
+  c.save(); c.fillStyle=t.a+'22'; c.fillRect(0,0,W,H);
+  SUB(c,t,30,30,W-60,H-240);
+  c.fillStyle=t.b; c.beginPath(); c.roundRect(24,H-200,W-48,180,[24,24,0,0]); c.fill();
+  c.lineWidth=2; c.strokeStyle=t.a; c.stroke();
+  c.restore();
+  TXF(c,NM(),W/2,H-125,W-80,56,800,t.tx,'center');
+  c.fillStyle=t.a; c.fillRect(W/2-25,H-95,50,4);
+  TXF(c,RN(),W/2,H-55,W-80,24,600,t.lt?t.a:t.l,'center');
+  BD(c,t);
+ },
+ /*20 إطلالة مجلة عصرية*/(c,t)=>{
+  c.save(); c.fillStyle=t.a+'1a'; c.fillRect(0,0,W,H);
+  c.save(); c.beginPath(); c.roundRect(40,40,W-80,H-220,16); c.clip();
+  SUB(c,t,40,40,W-80,H-220); c.restore();
+  c.lineWidth=2; c.strokeStyle=t.a; c.beginPath(); c.roundRect(40,40,W-80,H-220,16); c.stroke();
+  c.fillStyle=t.tx;
+  TXF(c,RN(),W/2,H-130,W-80,22,600,t.lt?t.a:t.l,'center');
+  TXF(c,NM(),W/2,H-75,W-80,60,800,t.a,'center');
+  BD(c,t);
+ },
+ /*21 مرامح ملكية*/(c,t)=>{
+  const cx=W/2, cy=240, R=160;
+  c.save(); HEX(c,cx,cy,R+16); c.fillStyle=t.a+'33'; c.fill();
+  c.lineWidth=6; c.strokeStyle=t.a; c.stroke(); c.restore();
+  c.save(); HEX(c,cx,cy,R); c.clip(); COV(c,t,cx-R,cy-R,2*R,2*R); c.restore();
+  c.fillStyle=t.a+'15'; c.fillRect(24,H-180,W-48,150);
+  c.lineWidth=2; c.strokeStyle=t.a; c.strokeRect(24,H-180,W-48,150);
+  TXF(c,NM(),W/2,H-110,W-80,52,800,t.tx,'center');
+  TXF(c,RN(),W/2,H-60,W-80,24,600,t.lt?t.a:t.l,'center');
+  BD(c,t);
+ }];
+
+function R(cv,w,tp){const k=w/W;cv.width=w;cv.height=Math.round(w*H/W);const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.direction='rtl';const t=pal(tp.p);BG(c,t,(tp.l*3+tp.p)%10,(tp.l*5+tp.p)%6,(tp.l+tp.p)%3!==0);L[tp.l](c,t)}
+
+/* ---------- مصمم الصورة الدائرية ---------- */
+const AVP=[['سماء',0,'#bfe0ec','#eaf5f9','#ffffff'],['غيم وردي',0,'#f6cfe0','#fdeef5','#ffffff'],['غيم نعناعي',0,'#bfe9d6','#eefaf4','#ffffff'],['غيم بنفسجي',0,'#cfc4f5','#f1eefd','#ffffff'],['غيم ذهبي',0,'#f3dca0','#fdf6e0','#ffffff'],['أخضر',3,'#10b981','#064e3b','#d4a017'],['ليلي',3,'#3b3a8f','#0e0d1f','#a78bfa'],['ذهبي وأسود',2,'#2a1f05','#d4a017','#fde68a'],['أشعة زرقاء',4,'#1e3a8a','#93c5fd','#ffffff'],['بوكيه وردي',5,'#ec4899','#831843','#f9a8d4'],['زخرفة فيروزي',6,'#134e4a','#14b8a6','#5eead4'],['خطوط قرمزي',7,'#7f1d1d','#ef4444','#fca5a5'],['أبيض',1,'#ffffff','#ffffff','#e5e7eb'],['شفاف',8,'#000000','#000000','#ffffff']];
+let avraf=0;
+$('avpre').innerHTML=AVP.map((p,i)=>`<button data-i="${i}" title="${p[0]}"><canvas></canvas></button>`).join('');
+$('avpre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=AVP[+b.dataset.i];$('avs').value=p[1];$('av1').value=p[2];$('av2').value=p[3];$('avb').value=p[4];avGo()};
+['avs','av1','av2','avb','avw','avz','avx','avy','avn','avc','avt','avp'].forEach(id=>{$(id).addEventListener('input',avGo);$(id).addEventListener('change',avGo)});
+$('avsv').onclick=()=>{const cv=document.createElement('canvas');avDraw(cv,+$('avsz').value);
+ cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=`${NM().replace(/[\\/:*?"<>|]/g,'')}-circle-${$('avsz').value}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)},'image/png')};
+function getAV(){return{s:+$('avs').value,c1:$('av1').value,c2:$('av2').value,rg:$('avb').value,rw:+$('avw').value,z:+$('avz').value,x:+$('avx').value,y:+$('avy').value,nm:$('avn').checked,nc:$('avc').value,tr:$('avt').checked,pg:$('avp').value}}
+function rnd(a){let s=a;return()=>(s=(s*16807)%2147483647)/2147483647}
+function avBG(c,o,cx,cy,r){const x0=cx-r,y0=cy-r,D=2*r;let g;
+ const base=()=>{g=c.createLinearGradient(x0,y0,x0+D,y0+D);g.addColorStop(0,o.c1);g.addColorStop(1,o.c2);c.fillStyle=g;c.fillRect(x0,y0,D,D)};
+ const blob=(bx,by,br,col,a)=>{const q=c.createRadialGradient(bx,by,0,bx,by,br);q.addColorStop(0,col+a);q.addColorStop(1,col+'00');c.fillStyle=q;c.fillRect(x0,y0,D,D)};
+ switch(o.s){
+ case 0:base();[[.35,.45,.55],[.7,.4,.5],[.5,.85,.5]].forEach(b=>blob(x0+b[0]*D,y0+b[1]*D,b[2]*r,o.c1,'88'));
+  [[.2,.25,.6],[.8,.2,.55],[.55,.62,.65],[.15,.8,.5],[.9,.75,.45],[.5,.08,.45]].forEach(b=>blob(x0+b[0]*D,y0+b[1]*D,b[2]*r,'#ffffff','99'));break;
+ case 1:c.fillStyle=o.c1;c.fillRect(x0,y0,D,D);break;
+ case 2:g=c.createLinearGradient(0,y0,0,y0+D);g.addColorStop(0,o.c1);g.addColorStop(1,o.c2);c.fillStyle=g;c.fillRect(x0,y0,D,D);break;
+ case 3:g=c.createRadialGradient(cx,cy-r*.2,0,cx,cy,r*1.15);g.addColorStop(0,o.c1);g.addColorStop(1,o.c2);c.fillStyle=g;c.fillRect(x0,y0,D,D);break;
+ case 4:c.fillStyle=o.c1;c.fillRect(x0,y0,D,D);c.fillStyle=o.c2+'88';for(let k=0;k<20;k+=2){c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,r*2,k*Math.PI/10,(k+1)*Math.PI/10);c.closePath();c.fill()}break;
+ case 5:{base();const f=rnd(7);for(let k=0;k<26;k++){const bx=x0+f()*D,by=y0+f()*D,br=r*(.05+f()*.18);c.fillStyle=`rgba(255,255,255,${.1+f()*.2})`;c.beginPath();c.arc(bx,by,br,0,7);c.fill()}break}
+ case 6:{base();c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=Math.max(1,r*.012);const st=r*.5;for(let x=x0;x<x0+D+st;x+=st)for(let y=y0;y<y0+D+st;y+=st){c.save();c.translate(x,y);const h=st*.3;c.strokeRect(-h,-h,2*h,2*h);c.rotate(Math.PI/4);c.strokeRect(-h,-h,2*h,2*h);c.restore()}break}
+ case 7:c.fillStyle=o.c1;c.fillRect(x0,y0,D,D);c.strokeStyle=o.c2+'99';c.lineWidth=r*.12;for(let i=-D;i<D*2;i+=r*.3){c.beginPath();c.moveTo(x0+i,y0);c.lineTo(x0+i+D,y0+D);c.stroke()}break;
+ default:break}}
+function avDraw(cv,Z,ov){const o=Object.assign(getAV(),ov||{});const nh=o.nm?Math.round(Z*.3):0;cv.width=Z;cv.height=Z+nh;const c=cv.getContext('2d');c.direction='rtl';
+ if(!o.tr){c.fillStyle=o.pg;c.fillRect(0,0,cv.width,cv.height)}
+ const rw=o.rw*Z/400,r=Z/2-2-rw,cx=Z/2,cy=Z/2;
+ c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();avBG(c,o,cx,cy,r);
+ const im=S.img;
+ if(!im)PH(c,{a:'#6b6885'},cx,cy+r,r*1.7);
+ else{const w=2*r*o.z/100,h=im.height*w/im.width,x=cx-w/2+o.x/100*r;let y=h>2*r?cy-r:cy+r-h;y+=o.y/100*r;c.drawImage(im,x,y,w,h)}
+ c.restore();
+ if(rw>0){c.lineWidth=rw;c.strokeStyle=o.rg;c.beginPath();c.arc(cx,cy,r+rw/2,0,7);c.stroke()}
+ if(o.nm)TX(c,NM(),cx,Z+nh*.62,Z*.94,Math.round(Z*.1),800,o.nc,'center')}
+function avGo(){cancelAnimationFrame(avraf);avraf=requestAnimationFrame(()=>avDraw($('av'),400))}
+function presetThumbs(){document.querySelectorAll('#avpre button').forEach((b,i)=>{const p=AVP[i];avDraw(b.firstChild,96,{s:p[1],c1:p[2],c2:p[3],rg:p[4],rw:8,nm:false,tr:true})})}
+
+/* ---------- قوالب الصور المصغرة (يوتيوب: عرضي 16:9 أو طولي 125×160) ---------- */
+let WL=1280,HL=720,YPORT=0;
+const YLN=['شخص يمين','شخص يسار','شخص وسط','شريط سفلي','دائرة','قطري','بطاقة زجاجية','محراب','عنوان كبير','إطار مربع','سداسي','شارة وشريط'];
+const YTP=[];let YSEL=0,YV=0,yraf=0;
+for(let l=0;l<YLN.length;l++)for(let p=0;p<NP;p++)YTP.push({l,p});
+$('yly').innerHTML='<option value="-1">كل التصميمات</option>'+YLN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('yg').innerHTML=YTP.map((_,i)=>`<button data-i="${i}"><canvas></canvas></button>`).join('');
+const yCnt=()=>{$('ytc').textContent=document.querySelectorAll('#yg button:not([hidden])').length};yCnt();
+$('yg').onclick=e=>{const b=e.target.closest('button');if(b){YSEL=+b.dataset.i;ypre()}};
+$('yly').onchange=()=>{const v=+$('yly').value;document.querySelectorAll('#yg button').forEach((b,i)=>{b.hidden=v>=0&&YTP[i].l!==v});yCnt();ythumbs()};
+['yt1','yt2','yt3'].forEach(id=>$(id).addEventListener('input',ygo));
+$('ytf').addEventListener('change',()=>{const f=FT();document.fonts.load(`${f.w} 40px "${f.f}"`).then(ygo,ygo)});
+$('yfm').onchange=()=>{YPORT=+$('yfm').value;$('yg').className='g '+(YPORT?'pg':'yg');$('yc').style.maxWidth=YPORT?'400px':'';$('yc').style.margin=YPORT?'auto':'';ygo()};
+$('ytsv').onclick=()=>{const cv=document.createElement('canvas');RL(cv,YPORT?Math.round(+$('ytz').value*1000/1920):+$('ytz').value,YTP[YSEL]);
+ cv.toBlob(b=>{if(!b)return;const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=`${yv(1).replace(/[\\/:*?"<>|]/g,'')}-${NM().replace(/[\\/:*?"<>|]/g,'')}-${YSEL+1}${YPORT?'-portrait':''}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)},'image/png')};
+function yv(n){return $('yt'+n).value.trim()}
+function FT(){const a=$('ytf').value.split('|');return{f:a[0],w:a[1]}}
+function SB(){return yv(3)||RN()}
+function TXF(c,s,x,y,mx,sz,wt,col,al,fam){const f=`"${fam||'Cairo'}"`;c.font=`${wt} ${sz}px ${f}`;while(c.measureText(s).width>mx&&sz>28){sz-=2;c.font=`${wt} ${sz}px ${f}`}c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y);return sz}
+function TT(c,t,x,y,mx,sz,al){const F=FT(),ws=yv(1).split(/\s+/).filter(Boolean);let r;c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.shadowOffsetY=4;
+ if(ws.length>1){TXF(c,ws[0],x,y+sz*.5,mx,Math.round(sz*.52),F.w,t.lt?t.a:t.l,al,F.f);TXF(c,ws.slice(1).join(' '),x,y+sz*1.42,mx,sz,F.w,t.tx,al,F.f);r=y+sz*1.42+20}
+ else{TXF(c,ws[0]||'',x,y+sz*.95,mx,sz,F.w,t.tx,al,F.f);r=y+sz*.95+20}
+ c.restore();return r}
+function TB(c,t,x,y,mx,al,sz,nosub){let yy=y;const a=yv(2),sb=SB();
+ if(a){TXF(c,a,x,yy,mx,Math.round(sz*.4),600,t.lt?t.a:t.l,al);yy+=sz*.28}
+ yy=TT(c,t,x,yy,mx,sz,al);
+ const bw=100;c.fillStyle=t.a;c.fillRect(al==='right'?x-bw:al==='left'?x:x-bw/2,yy,bw,7);yy+=sz*.46;
+ TXF(c,NM(),x,yy,mx,Math.round(sz*.5),800,t.tx,al);yy+=sz*.34;
+ if(!nosub&&sb){TXF(c,sb,x,yy+sz*.14,mx,Math.round(sz*.28),600,t.lt?t.a:t.l,al)}return yy}
+function GL(c,t,x,y,R){const g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,t.a+(t.lt?'66':'aa'));g.addColorStop(1,t.a+'00');c.fillStyle=g;c.fillRect(0,0,WL,HL)}
+function SKY(c,t){c.save();c.fillStyle=t.l;c.globalAlpha=.14;const f=rnd(5);let x=0;c.fillRect(0,HL-26,WL,26);
+ while(x<WL){const q=f(),w=60+q*90,h=50+f()*90;c.fillRect(x,HL-h,w,h);
+  if(q>.5){c.beginPath();c.arc(x+w/2,HL-h,w*.38,Math.PI,0);c.fill()}
+  else{c.fillRect(x+w/2-6,HL-h-80,12,80);c.beginPath();c.moveTo(x+w/2-11,HL-h-80);c.lineTo(x+w/2,HL-h-122);c.lineTo(x+w/2+11,HL-h-80);c.fill()}
+  x+=w+12}c.restore()}
+function BGL(c,t,v,ic,sk){let g=c.createLinearGradient(0,0,WL,HL);g.addColorStop(0,t.bg);g.addColorStop(1,t.b);c.fillStyle=g;c.fillRect(0,0,WL,HL);
+ g=c.createRadialGradient(WL*.5,HL*.45,10,WL*.5,HL*.45,700);g.addColorStop(0,t.a+(t.lt?'44':'77'));g.addColorStop(1,t.a+'00');c.fillStyle=g;c.fillRect(0,0,WL,HL);
+ const k=t.lt?'rgba(80,60,160,.07)':'rgba(255,255,255,.06)';c.strokeStyle=k;c.fillStyle=k;c.lineWidth=2;
+ if(v===0){for(let x=0;x<WL+90;x+=90)for(let y=0;y<HL+90;y+=90){c.save();c.translate(x,y);c.strokeRect(-27,-27,54,54);c.rotate(Math.PI/4);c.strokeRect(-27,-27,54,54);c.restore()}}
+ else if(v===1){for(let x=25;x<WL;x+=50)for(let y=25;y<HL;y+=50){c.beginPath();c.arc(x,y,3.5,0,7);c.fill()}}
+ else if(v===2){for(let q=0;q<36;q+=2){c.beginPath();c.moveTo(WL/2,HL*.5);c.arc(WL/2,HL*.5,1600,q*Math.PI/18,(q+1)*Math.PI/18);c.closePath();c.fill()}}
+ else if(v===3){c.lineWidth=18;for(let i=-HL;i<WL;i+=60){c.beginPath();c.moveTo(i,0);c.lineTo(i+HL,HL);c.stroke()}}
+ else if(v===4){for(let r=70;r<1500;r+=70){c.beginPath();c.arc(WL/2,HL*.5,r,0,7);c.stroke()}}
+ else if(v===5){for(let y=30,r=0;y<HL+40;y+=70,r++)for(let x=(r%2?45:0);x<WL+60;x+=90){CRES(c,x,y,18);c.fill()}}
+ else if(v===6){for(let r=0,y=0;y<HL+40;y+=52,r++)for(let x=(r%2?30:0);x<WL+60;x+=60){HEX(c,x,y,34);c.stroke()}}
+ else if(v===7){c.lineWidth=3;for(let y=0;y<HL+40;y+=40){c.beginPath();c.moveTo(0,y);for(let x=0;x<=WL;x+=12){const yy=y+10*Math.sin(x/30+y/20);c.lineTo(x,yy)}c.stroke()}}
+ else if(v===8){for(let r=0,y=10;y<HL+60;y+=96,r++)for(let x=(r%2?40:0);x<WL+80;x+=80){ARCH(c,x,y,56,80);c.stroke()}}
+ else{for(let y=34,r=0;y<HL+40;y+=68,r++)for(let x=(r%2?34:0);x<WL+60;x+=68){ST4(c,x,y,12);c.fill()}}
+ if(sk)SKY(c,t);
+ ICA=.16;const pos=(YPORT?[[WL*.03,HL*.03,3.2],[WL*.7,HL*.03,3],[WL*.36,HL*.1,4]]:[[WL*.03,HL*.04,3.6],[WL*.8,HL*.05,3.2],[WL*.38,HL*.18,4.4]])[ic%3];c.save();c.translate(pos[0],pos[1]);c.scale(pos[2],pos[2]);ICON(c,t,ic,0,0);c.restore();ICA=.9;
+ c.fillStyle=t.l;(YPORT?[[920,90,3],[800,60,2],[90,1200,2.5],[560,40,2],[250,110,2]]:[[1180,90,3],[1000,60,2],[120,640,2.5],[700,40,2],[300,100,2]]).forEach(s=>{if(v%2){ST4(c,s[0],s[1],s[2]*4);c.fill()}else{c.beginPath();c.arc(s[0],s[1],s[2],0,7);c.fill()}})}
+const YL=[
+ /*0*/(c,t)=>{GL(c,t,WL*.76,HL*.5,420);SUB(c,t,WL*.48,30,WL*.5,HL-30);TB(c,t,WL*.26,150,WL*.46,'center',150)},
+ /*1*/(c,t)=>{GL(c,t,WL*.24,HL*.5,420);SUB(c,t,WL*.02,30,WL*.5,HL-30);TB(c,t,WL*.74,150,WL*.46,'center',150)},
+ /*2*/(c,t)=>{const F=FT();c.save();c.globalAlpha=t.lt?.12:.14;TXF(c,yv(1),WL/2,HL*.62,WL*.96,330,F.w,t.l,'center',F.f);c.restore();GL(c,t,WL/2,HL*.45,380);SUB(c,t,WL*.27,20,WL*.46,HL-20);
+  const g=c.createLinearGradient(0,HL*.58,0,HL);g.addColorStop(0,t.ov+'0)');g.addColorStop(1,t.ov+'.92)');c.fillStyle=g;c.fillRect(0,HL*.58,WL,HL*.42);
+  c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=14;TXF(c,yv(1),WL/2,HL-118,WL*.8,110,F.w,t.tx,'center',F.f);c.restore();TXF(c,NM(),WL/2,HL-40,WL*.8,56,800,t.lt?t.a:t.l,'center');
+  if(yv(2))TXF(c,yv(2),WL/2,70,WL*.6,46,600,t.lt?t.a:t.l,'center')},
+ /*3*/(c,t)=>{GL(c,t,WL*.27,HL*.45,400);SUB(c,t,30,20,WL*.46,HL-130);c.fillStyle=t.a;c.fillRect(0,HL-110,WL,110);TB(c,t,WL*.74,100,WL*.5,'center',150,true);TXF(c,SB(),WL/2,HL-38,WL*.9,48,800,'#fff','center')},
+ /*4*/(c,t)=>{const cx=WL*.26,cy=HL/2,R=270;GL(c,t,cx,cy,400);c.lineWidth=14;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=36;c.beginPath();c.arc(cx,cy,R+18,0,7);c.stroke();c.shadowBlur=0;
+  c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();c.fillStyle=t.a+'33';c.fillRect(cx-R,cy-R,2*R,2*R);COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();TB(c,t,WL*.72,150,WL*.5,'center',150)},
+ /*5*/(c,t)=>{c.beginPath();c.moveTo(WL*.46,0);c.lineTo(WL,0);c.lineTo(WL,HL);c.lineTo(WL*.3,HL);c.closePath();c.fillStyle=t.a+'44';c.fill();c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.stroke();
+  GL(c,t,WL*.76,HL*.5,400);SUB(c,t,WL*.5,30,WL*.5,HL-30);TB(c,t,WL*.24,150,WL*.4,'center',150)},
+ /*6*/(c,t)=>{const x=50,y=70,w=WL*.54,h=HL-140;GL(c,t,WL*.78,HL*.5,420);SUB(c,t,WL*.5,30,WL*.5,HL-30);c.fillStyle=t.ov+'.62)';c.beginPath();c.roundRect(x,y,w,h,36);c.fill();c.lineWidth=4;c.strokeStyle=t.a;c.stroke();TB(c,t,x+w/2,150,w-90,'center',140)},
+ /*7*/(c,t)=>{const x=WL-500,y=50,w=420,h=640;ARCH(c,x-16,y-16,w+32,h+16);c.lineWidth=3;c.strokeStyle=t.lt?t.a:t.l;c.stroke();
+  c.save();ARCH(c,x,y,w,h);c.fillStyle=t.a+'2a';c.fill();c.lineWidth=8;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=30;c.stroke();c.shadowBlur=0;c.clip();SUB(c,t,x,y,w,h);c.restore();TB(c,t,WL*.3,150,WL*.5,'center',150)},
+ /*8*/(c,t)=>{const yb=TT(c,t,WL/2,20,WL*.9,170,'center');GL(c,t,WL*.2,HL*.75,330);SUB(c,t,40,yb-10,WL*.34,HL-yb+10);
+  c.fillStyle=t.a;c.fillRect(WL*.66-50,HL-300,100,7);TXF(c,NM(),WL*.66,HL-230,WL*.52,92,800,t.tx,'center');
+  if(yv(2))TXF(c,yv(2),WL*.66,HL-140,WL*.52,54,600,t.lt?t.a:t.l,'center');TXF(c,SB(),WL*.66,HL-70,WL*.52,40,600,t.lt?t.a:t.l,'center')},
+ /*9*/(c,t)=>{const x=60,y=60,w=520,h=600;c.save();c.beginPath();c.roundRect(x,y,w,h,40);c.clip();c.fillStyle=t.a+'2a';c.fillRect(x,y,w,h);COV(c,t,x,y,w,h);c.restore();
+  c.lineWidth=8;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=26;c.beginPath();c.roundRect(x,y,w,h,40);c.stroke();c.shadowBlur=0;TB(c,t,WL*.7,150,WL*.5,'center',150)},
+ /*10*/(c,t)=>{const cx=WL*.26,cy=HL/2,R=300;GL(c,t,cx,cy,420);c.save();HEX(c,cx,cy,R+16);c.fillStyle=t.a+'33';c.fill();c.lineWidth=8;c.strokeStyle=t.lt?t.a:t.l;c.shadowColor=t.a;c.shadowBlur=30;c.stroke();c.restore();
+  c.save();HEX(c,cx,cy,R);c.clip();COV(c,t,cx-R,cy-R,2*R,2*R);c.restore();TB(c,t,WL*.72,150,WL*.5,'center',150)},
+ /*11*/(c,t)=>{GL(c,t,WL*.76,HL*.5,420);SUB(c,t,WL*.5,30,WL*.5,HL-30);const a=yv(2)||'تلاوات';c.font='800 44px Cairo';const tw=c.measureText(a).width+80;c.fillStyle=t.a;c.beginPath();c.roundRect(60,56,tw,72,36);c.fill();c.textAlign='center';c.fillStyle='#fff';c.fillText(a,60+tw/2,108);
+  const yb=TT(c,t,WL*.27,150,WL*.48,160,'center'),y=yb+10,x1=60,x2=WL*.5;c.fillStyle=t.a;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.lineTo(x2-28,y+46);c.lineTo(x2,y+92);c.lineTo(x1,y+92);c.lineTo(x1+28,y+46);c.closePath();c.fill();
+  TXF(c,NM(),(x1+x2)/2,y+64,x2-x1-130,56,800,'#fff','center');TXF(c,SB(),(x1+x2)/2,y+150,x2-x1-60,38,600,t.lt?t.a:t.l,'center')}];
+
+/* ---------- الشكل الطولي 125×160 (1000×1280) ---------- */
+function YTT(c,t,y,sz){const a=yv(2);if(a){TXF(c,a,WL/2,y+40,WL*.8,50,600,t.lt?t.a:t.l,'center');y+=60}return TT(c,t,WL/2,y,WL*.92,sz||150,'center')}
+function YN(c,t,y){c.fillStyle=t.a;c.fillRect(WL/2-50,y,100,7);TXF(c,NM(),WL/2,y+100,WL*.88,96,800,t.tx,'center');TXF(c,SB(),WL/2,y+175,WL*.8,46,600,t.lt?t.a:t.l,'center')}
+function YPh(c,t,k,x,y,w,h){c.save();if(k==='c'){c.beginPath();c.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,7)}else if(k==='h')HEX(c,x+w/2,y+h/2,Math.min(w,h)/2);else if(k==='a')ARCH(c,x,y,w,h);else{c.beginPath();c.roundRect(x,y,w,h,40)}
+ c.fillStyle=t.a+'2a';c.fill();c.lineWidth=9;c.strokeStyle=t.a;c.shadowColor=t.a;c.shadowBlur=30;c.stroke();c.shadowBlur=0;c.clip();COV(c,t,x,y,w,h);c.restore()}
+const YP=[
+ /*0 شخص يمين -> وسط*/(c,t)=>{const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,980-b);YN(c,t,990)},
+ /*1 شخص يسار -> وسط مع عنوان خلفي*/(c,t)=>{const F=FT(),b=YTT(c,t,20);c.save();c.globalAlpha=t.lt?.12:.14;TXF(c,yv(1),WL/2,b+500,WL*.98,300,F.w,t.l,'center',F.f);c.restore();GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,980-b);YN(c,t,990)},
+ /*2 شخص وسط*/(c,t)=>{const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,20,b-10,960,1280-b);const g=c.createLinearGradient(0,HL*.62,0,HL);g.addColorStop(0,t.ov+'0)');g.addColorStop(1,t.ov+'.94)');c.fillStyle=g;c.fillRect(0,HL*.62,WL,HL*.38);YN(c,t,1030)},
+ /*3 شريط سفلي*/(c,t)=>{const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,1010-b);c.fillStyle=t.a;c.fillRect(0,1010,WL,270);TXF(c,NM(),WL/2,1120,WL*.88,96,800,'#fff','center');TXF(c,SB(),WL/2,1210,WL*.8,46,600,'#fff','center')},
+ /*4 دائرة*/(c,t)=>{const b=YTT(c,t,20),s=Math.min(660,980-b);GL(c,t,WL/2,b+s/2,500);YPh(c,t,'c',WL/2-s/2,b+10,s,s);YN(c,t,990)},
+ /*5 قطري*/(c,t)=>{c.beginPath();c.moveTo(0,HL*.55);c.lineTo(WL,HL*.4);c.lineTo(WL,HL);c.lineTo(0,HL);c.closePath();c.fillStyle=t.a+'44';c.fill();c.lineWidth=6;c.strokeStyle=t.lt?t.a:t.l;c.stroke();const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,980-b);YN(c,t,990)},
+ /*6 بطاقة زجاجية*/(c,t)=>{const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,1010-b);c.fillStyle=t.ov+'.72)';c.beginPath();c.roundRect(40,970,920,290,40);c.fill();c.lineWidth=4;c.strokeStyle=t.a;c.stroke();YN(c,t,990)},
+ /*7 محراب*/(c,t)=>{const b=YTT(c,t,20),h=980-b,w=Math.min(500,h*.8);YPh(c,t,'a',WL/2-w/2,b+10,w,h);YN(c,t,990)},
+ /*8 عنوان كبير*/(c,t)=>{const b=YTT(c,t,20,230);GL(c,t,WL/2,b+280,460);SUB(c,t,130,b,740,980-b);YN(c,t,990)},
+ /*9 إطار مربع*/(c,t)=>{const b=YTT(c,t,20);YPh(c,t,'r',110,b+10,780,980-b);YN(c,t,990)},
+ /*10 سداسي*/(c,t)=>{const b=YTT(c,t,20),s=Math.min(660,980-b);GL(c,t,WL/2,b+s/2,500);YPh(c,t,'h',WL/2-s/2,b+10,s,s);YN(c,t,990)},
+ /*11 شارة وشريط*/(c,t)=>{const b=YTT(c,t,20);GL(c,t,WL/2,b+380,500);SUB(c,t,60,b,880,980-b);c.fillStyle=t.a;c.beginPath();c.moveTo(40,990);c.lineTo(960,990);c.lineTo(935,1055);c.lineTo(960,1120);c.lineTo(40,1120);c.lineTo(65,1055);c.closePath();c.fill();
+  TXF(c,NM(),WL/2,1075,WL*.72,72,800,'#fff','center');TXF(c,SB(),WL/2,1200,WL*.8,46,600,t.lt?t.a:t.l,'center')}];
+
+function RL(cv,w,tp){WL=YPORT?1000:1280;HL=YPORT?1280:720;const k=w/WL;cv.width=w;cv.height=Math.round(w*HL/WL);const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.direction='rtl';const t=pal(tp.p);BGL(c,t,(tp.l*3+tp.p)%10,(tp.l*5+tp.p)%6,(tp.l+tp.p)%3!==0);(YPORT?YP:YL)[tp.l](c,t)}
+</script>
+</body>
+</html>

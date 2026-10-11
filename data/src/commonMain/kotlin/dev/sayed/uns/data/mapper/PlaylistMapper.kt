@@ -6,24 +6,24 @@ import dev.sayed.uns.data.datasources.local.entity.PlaylistCacheEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.*
 
-fun PlaylistDto?.toEntity(isArabic: Boolean = true): Playlist? {
+fun PlaylistDto?.toPlaylist(isArabic: Boolean = true): Playlist? {
     if (this == null) return null
     return Playlist(
         id = id,
         title = title,
         description = description,
         coverImageUrl = coverImageUrl,
-        creatorId = creatorId,
+        ownerId = ownerId,
         isSystemCurated = isSystemCurated,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        items = items.mapNotNull { it.toEntity(isArabic) }
+        items = items.mapNotNull { it.toPlaylistItem(isArabic) }
     )
 }
 
-fun PlaylistItemDto?.toEntity(isArabic: Boolean = true): PlaylistItem? {
+fun PlaylistItemDto?.toPlaylistItem(isArabic: Boolean = true): PlaylistItem? {
     if (this == null) return null
-    val mappedTrack = track.toEntity(isArabic) ?: return null
+    val mappedTrack = track?.toSurahTrack(isArabic) ?: return null
     return PlaylistItem(
         id = id,
         playlistId = playlistId,
@@ -32,25 +32,25 @@ fun PlaylistItemDto?.toEntity(isArabic: Boolean = true): PlaylistItem? {
     )
 }
 
-fun PlaylistDto.toCacheEntity(): PlaylistCacheEntity {
+fun PlaylistDto.toPlaylistCacheEntity(): PlaylistCacheEntity {
     return PlaylistCacheEntity(
         id = id,
         title = title,
         description = description,
         coverImageUrl = coverImageUrl,
-        creatorId = creatorId,
+        ownerId = ownerId,
         isSystemCurated = isSystemCurated,
         cachedAt = getCurrentTimeMillis()
     )
 }
 
-fun PlaylistCacheEntity.toDomain(): Playlist {
+fun PlaylistCacheEntity.toPlaylist(): Playlist {
     return Playlist(
         id = id,
         title = title,
         description = description,
         coverImageUrl = coverImageUrl,
-        creatorId = creatorId,
+        ownerId = ownerId,
         isSystemCurated = isSystemCurated,
         createdAt = cachedAt,
         updatedAt = cachedAt,

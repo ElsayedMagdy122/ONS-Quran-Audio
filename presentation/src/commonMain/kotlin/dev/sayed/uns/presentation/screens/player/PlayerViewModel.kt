@@ -117,7 +117,7 @@ class PlayerViewModel(
                             coverImageUrl = metadata.imageUrl ?: "",
                             surahsCount = 114,
                             type = "",
-                            serverApiId = null,
+                            externalId = null,
                             reciter = dev.sayed.uns.entity.Reciter(
                                 id = "",
                                 name = metadata.artist,
@@ -255,7 +255,7 @@ class PlayerViewModel(
                     coverImageUrl = metadata?.imageUrl ?: "",
                     surahsCount = 114,
                     type = "",
-                    serverApiId = null,
+                    externalId = null,
                     reciter = dev.sayed.uns.entity.Reciter(
                         id = "",
                         name = metadata?.artist ?: "",

@@ -20,6 +20,9 @@ import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
+import org.jetbrains.compose.resources.painterResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
 fun QuranAlbumCard(
@@ -46,13 +49,16 @@ fun QuranAlbumCard(
         horizontalAlignment = Alignment.Start
     ) {
             Image(
-                model = imageUrl,
+                model = imageUrl.takeIf { it.isNotBlank() },
                 contentDescription = albumTitle,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(imageHeight)
                     .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(Res.drawable.uns_app_icon),
+                error = painterResource(Res.drawable.uns_app_icon),
+                fallback = painterResource(Res.drawable.uns_app_icon)
             )
         Spacer(modifier = Modifier.height(4.dp))
 

@@ -7,11 +7,11 @@ import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya
 
-fun RecitationAlbumDto.toCacheEntity(isArabic: Boolean): AlbumCacheEntity {
-    val albumTitle = if (isArabic) titleArabic.ifEmpty { titleEnglish } else titleEnglish.ifEmpty { titleArabic }
+fun RecitationAlbumDto.toAlbumCacheEntity(isArabic: Boolean): AlbumCacheEntity {
+    val albumTitle = if (isArabic) titleArabic.ifEmpty { titleEnglish ?: titleArabic } else titleEnglish?.ifEmpty { titleArabic } ?: titleArabic
     val reciterObj = reciter
     val rName = if (reciterObj != null) {
-        if (isArabic) reciterObj.nameArabic.ifEmpty { reciterObj.nameEnglish } else reciterObj.nameEnglish.ifEmpty { reciterObj.nameArabic }
+        if (isArabic) reciterObj.nameArabic.ifEmpty { reciterObj.nameEnglish ?: reciterObj.nameArabic } else reciterObj.nameEnglish?.ifEmpty { reciterObj.nameArabic } ?: reciterObj.nameArabic
     } else ""
     val rPhoto = reciterObj?.photoUrl ?: ""
 
@@ -24,23 +24,23 @@ fun RecitationAlbumDto.toCacheEntity(isArabic: Boolean): AlbumCacheEntity {
         coverImageUrl = coverImageUrl,
         surahsCount = surahsCount,
         playCount = playCount,
-        serverApiId = serverApiId,
+        externalId = externalId,
         reciterName = rName,
         reciterPhotoUrl = rPhoto,
         cachedAt = getCurrentTimeMillis()
     )
 }
 
-fun AlbumCacheEntity.toDomain(): RecitationAlbum {
+fun AlbumCacheEntity.toRecitationAlbum(): RecitationAlbum {
     return RecitationAlbum(
         id = id,
         reciterId = reciterId,
-        riwaya = Riwaya(riwayaId, "", "", null),
+        riwaya = Riwaya(riwayaId ?: "", "", "", null),
         title = title,
-        coverImageUrl = coverImageUrl,
+        coverImageUrl = coverImageUrl ?: "",
         surahsCount = surahsCount,
         type = type,
-        serverApiId = serverApiId,
+        externalId = externalId,
         reciter = Reciter(
             id = reciterId,
             name = reciterName,

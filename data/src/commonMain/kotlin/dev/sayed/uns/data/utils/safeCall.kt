@@ -10,6 +10,8 @@ suspend fun <T> safeCall(block: suspend () -> T): T {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
+        println("UNS_DEBUG: safeCall exception: ${e.message}")
+        e.printStackTrace()
         throw e.toAppException()
     }
 }
@@ -26,16 +28,23 @@ suspend fun <T, R> offlineFirstCall(
             saveCache(remoteData)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            println("UNS_DEBUG: saveCache exception: ${e.message}")
+            e.printStackTrace()
+        }
         mapRemote(remoteData)
     } catch (e: CancellationException) {
         throw e
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        println("UNS_DEBUG: offlineFirstCall remote fetch failed, falling back to cache. Error: ${e.message}")
+        e.printStackTrace()
         fetchCache()
     }
 }
 
 fun <T> Flow<T>.safeFlow(): Flow<T> =
     catch { e ->
+        println("UNS_DEBUG: safeFlow exception: ${e.message}")
+        e.printStackTrace()
         throw e.toAppException()
     }

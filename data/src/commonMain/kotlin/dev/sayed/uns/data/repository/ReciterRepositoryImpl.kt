@@ -2,9 +2,8 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
-import dev.sayed.uns.data.mapper.toCacheEntity
-import dev.sayed.uns.data.mapper.toDomain
-import dev.sayed.uns.data.mapper.toEntity as toDomainEntity
+import dev.sayed.uns.data.mapper.toReciterCacheEntity
+import dev.sayed.uns.data.mapper.toReciter
 import dev.sayed.uns.data.datasources.remote.ReciterRemoteDataSource
 import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.Reciter
@@ -21,9 +20,9 @@ class ReciterRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val reciters = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchTrendingReciters(page, pageSize) },
-            saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedReciters().map { it.toDomain() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toDomainEntity(isArabic) } }
+            saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedReciters().map { it.toReciter() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
         )
         emit(reciters)
     }
@@ -33,9 +32,9 @@ class ReciterRepositoryImpl(
             val isArabic = preferencesManager.isArabic()
             val reciters = offlineFirstCall(
                 fetchRemote = { remoteDataSource.searchReciters(query, page, pageSize) },
-                saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toCacheEntity(isArabic) }) },
-                fetchCache = { catalogCacheDao.getCachedReciters().filter { it.name.contains(query, ignoreCase = true) }.map { it.toDomain() } },
-                mapRemote = { dtos -> dtos.mapNotNull { it.toDomainEntity(isArabic) } }
+                saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
+                fetchCache = { catalogCacheDao.getCachedReciters().filter { it.name.contains(query, ignoreCase = true) }.map { it.toReciter() } },
+                mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
             )
             emit(reciters)
         }
@@ -44,9 +43,9 @@ class ReciterRepositoryImpl(
         val isArabic = preferencesManager.isArabic()
         val reciter = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchReciterById(reciterId) },
-            saveCache = { dto -> dto?.let { catalogCacheDao.upsertReciters(listOf(it.toCacheEntity(isArabic))) } },
-            fetchCache = { catalogCacheDao.getCachedReciters().find { it.id == reciterId }?.toDomain() },
-            mapRemote = { dto -> dto?.toDomainEntity(isArabic) }
+            saveCache = { dto -> dto?.let { catalogCacheDao.upsertReciters(listOf(it.toReciterCacheEntity(isArabic))) } },
+            fetchCache = { catalogCacheDao.getCachedReciters().find { it.id == reciterId }?.toReciter() },
+            mapRemote = { dto -> dto?.toReciter(isArabic) }
         )
         emit(reciter)
     }

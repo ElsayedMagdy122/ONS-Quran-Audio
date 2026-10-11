@@ -20,13 +20,13 @@ data class AlbumCacheEntity(
     @PrimaryKey
     val id: String,
     val reciterId: String,
-    val riwayaId: String,
+    val riwayaId: String?,
     val title: String,
     val type: String,
-    val coverImageUrl: String,
+    val coverImageUrl: String?,
     val surahsCount: Int,
     val playCount: Long,
-    val serverApiId: String?,
+    val externalId: String?,
     val reciterName: String,
     val reciterPhotoUrl: String,
     val cachedAt: Long
@@ -39,7 +39,7 @@ data class PlaylistCacheEntity(
     val title: String,
     val description: String?,
     val coverImageUrl: String?,
-    val creatorId: String,
+    val ownerId: String?,
     val isSystemCurated: Boolean,
     val cachedAt: Long
 )

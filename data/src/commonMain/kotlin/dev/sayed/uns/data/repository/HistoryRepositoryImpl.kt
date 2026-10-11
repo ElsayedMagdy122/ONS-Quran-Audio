@@ -2,8 +2,8 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.HistoryDao
-import dev.sayed.uns.data.mapper.toDomain
-import dev.sayed.uns.data.mapper.toHistoryEntity
+import dev.sayed.uns.data.mapper.toSurahTrack
+import dev.sayed.uns.data.mapper.toHistoryTrackEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.HistoryRepository
@@ -20,13 +20,13 @@ class HistoryRepositoryImpl(
             historyDao.getHistoryTracks(),
             preferencesManager.isArabicFlow
         ) { list, isArabic ->
-            list.map { it.toDomain(isArabic) }
+            list.map { it.toSurahTrack(isArabic) }
         }
     }
 
     override suspend fun addHistoryTrack(track: SurahTrack) {
         historyDao.insertHistoryTrack(
-            track.toHistoryEntity(getCurrentTimeMillis())
+            track.toHistoryTrackEntity(getCurrentTimeMillis())
         )
         try {
             historyDao.pruneOldHistoryTracks()

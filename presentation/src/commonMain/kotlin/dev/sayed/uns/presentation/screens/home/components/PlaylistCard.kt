@@ -23,6 +23,9 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import androidx.compose.ui.util.lerp as lerpFloat
+import org.jetbrains.compose.resources.painterResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.uns_app_icon
 
 val ActiveCardWidth = 312.dp
 val ActiveCardHeight = 200.dp
@@ -66,13 +69,16 @@ fun PlaylistCard(
             )
     ) {
         Image(
-            model = playlist.imageUrl,
+            model = playlist.imageUrl.takeIf { it.isNotBlank() },
             contentDescription = playlist.title,
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
                 .background(Theme.color.surfaces.surface),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(Res.drawable.uns_app_icon),
+            error = painterResource(Res.drawable.uns_app_icon),
+            fallback = painterResource(Res.drawable.uns_app_icon)
         )
     }
 }

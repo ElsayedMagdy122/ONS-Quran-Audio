@@ -5,12 +5,12 @@ import dev.sayed.uns.data.datasources.local.entity.ReciterCacheEntity
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.Reciter
 
-fun ReciterDto.toCacheEntity(isArabic: Boolean): ReciterCacheEntity {
-    val reciterName = if (isArabic) nameArabic.ifEmpty { nameEnglish } else nameEnglish.ifEmpty { nameArabic }
+fun ReciterDto.toReciterCacheEntity(isArabic: Boolean): ReciterCacheEntity {
+    val reciterName = if (isArabic) nameArabic.ifEmpty { nameEnglish?.ifEmpty { nameArabic } ?: nameArabic } else nameEnglish?.ifEmpty { nameArabic } ?: nameArabic
     return ReciterCacheEntity(
         id = id,
         name = reciterName,
-        photoUrl = photoUrl,
+        photoUrl = photoUrl ?: "",
         bio = bio,
         country = country,
         viewCount = viewCount,
@@ -18,7 +18,7 @@ fun ReciterDto.toCacheEntity(isArabic: Boolean): ReciterCacheEntity {
     )
 }
 
-fun ReciterCacheEntity.toDomain(): Reciter {
+fun ReciterCacheEntity.toReciter(): Reciter {
     return Reciter(
         id = id,
         name = name,
