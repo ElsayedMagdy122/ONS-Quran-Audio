@@ -3,6 +3,7 @@ package dev.sayed.uns.presentation.screens.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,6 +36,7 @@ import dev.sayed.uns.presentation.screens.library.components.CreateListBottomShe
 import dev.sayed.uns.presentation.screens.library.components.EmptyListContainer
 import dev.sayed.uns.presentation.screens.library.components.ListContainer
 import dev.sayed.uns.presentation.screens.library.components.SectionHeader
+import dev.sayed.uns.presentation.screens.library.model.LibraryItemUiState
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiEffect
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
@@ -168,44 +173,72 @@ fun FavoriteSection(
 
         if (screenState.favorites.isNotEmpty()) {
             Spacer(modifier = Modifier.height(16.dp))
-            Column(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                screenState.favorites.take(3).forEach { item ->
-                    val isPlaying =
-                        screenState.isPlaying && screenState.currentPlayingTrackId == item.id
-                    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
-                    TrackItem(
-                        title = item.title,
-                        subtitle = item.subtitle,
-                        duration = item.durationOrInfo ?: "",
-                        trackNumber = item.surahNumber.toString().padStart(2, '0'),
-                        albumName = item.subtitle,
-                        isPlaying = isPlaying,
-                        onClick = { listener.onTrackClick(item.id) },
-                        onMoreClick = {
-                            trackOptionsViewModel?.openOptions(
-                                SurahTrack(
-                                    id = item.id,
-                                    albumId = item.albumId,
-                                    surahNumber = item.surahNumber,
-                                    title = item.title,
-                                    audioUrl = item.audioUrl,
-                                    durationMs = 0L,
-                                    hasVerseTiming = false,
-                                    verseTimings = null,
-                                    album = null
-                                )
+                val isTablet = maxWidth >= 600.dp
+                val maxItems = if (isTablet) 10 else 6
+                val favoritesList = screenState.favorites.take(maxItems)
+
+                LazyHorizontalGrid(
+                    rows = GridCells.Fixed(2),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    items(favoritesList, key = { it.id }) { item ->
+                        val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
+                        Box(
+                            modifier = Modifier.width(320.dp)
+                        ) {
+                            FavoriteTrackCell(
+                                item = item,
+                                isPlaying = isPlaying,
+                                onClick = { listener.onTrackClick(item.id) }
                             )
                         }
-                    )
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+fun FavoriteTrackCell(
+    item: LibraryItemUiState,
+    isPlaying: Boolean,
+    onClick: () -> Unit
+) {
+    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+    TrackItem(
+        title = item.title,
+        subtitle = item.subtitle,
+        duration = item.subtitle,
+        trackNumber = item.surahNumber.toString().padStart(2, '0'),
+        albumName = item.subtitle,
+        isPlaying = isPlaying,
+        onClick = onClick,
+        onMoreClick = {
+            trackOptionsViewModel?.openOptions(
+                SurahTrack(
+                    id = item.id,
+                    albumId = item.albumId,
+                    surahNumber = item.surahNumber,
+                    title = item.title,
+                    audioUrl = item.audioUrl,
+                    durationMs = 0L,
+                    hasVerseTiming = false,
+                    verseTimings = null,
+                    album = null
+                )
+            )
+        }
+    )
 }
 
 @Composable
@@ -231,14 +264,14 @@ fun HistorySection(
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                screenState.history.take(3).forEach { item ->
+                screenState.history.take(10).forEach { item ->
                     val isPlaying =
                         screenState.isPlaying && screenState.currentPlayingTrackId == item.id
                     val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                     TrackItem(
                         title = item.title,
                         subtitle = item.subtitle,
-                        duration = item.durationOrInfo ?: "",
+                        duration = item.subtitle,
                         trackNumber = item.surahNumber.toString().padStart(2, '0'),
                         albumName = item.subtitle,
                         isPlaying = isPlaying,

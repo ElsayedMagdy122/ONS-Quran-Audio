@@ -96,7 +96,10 @@ fun AlbumDetailContent(
                 return@Box
             }
 
-            val effectiveSurahsCount = minOf(if (state.surahsCount > 0) state.surahsCount else lazyTracks.itemCount, 114).coerceAtLeast(1)
+            val effectiveSurahsCount = minOf(
+                if (state.surahsCount > 0) state.surahsCount else lazyTracks.itemCount,
+                114
+            ).coerceAtLeast(1)
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -122,7 +125,8 @@ fun AlbumDetailContent(
                 // Paginated Tracks (20 items per page)
                 items(lazyTracks.itemCount) { index ->
                     lazyTracks[index]?.let { track ->
-                        val isPlaying = state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                        val isPlaying =
+                            state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                         val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                         TrackItem(
                             title = track.title,
