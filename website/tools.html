@@ -43,6 +43,7 @@
                 <a href="index.html#recitations" class="nav-link transition duration-200" id="nav-recitations">التلاوات والقراء</a>
                 <a href="index.html#more-apps" class="nav-link transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
                 <a href="tools.html" class="nav-link text-[#724CF8] font-bold" id="nav-tools">أدوات المطورين</a>
+                <a href="covermaker.html" class="nav-link transition duration-200" id="nav-covermaker">استوديو الأغلفة</a>
                 <a href="privacy.html" class="nav-link transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
                 <a href="index.html#about" class="nav-link transition duration-200" id="nav-about">عن التطبيق</a>
             </nav>
@@ -126,6 +127,17 @@
                         <div class="space-y-2">
                             <label class="text-xs font-bold opacity-75" id="lbl-cover">رابط الغلاف (Cover URL)</label>
                             <input type="text" id="pl_cover" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="https://example.com/playlist-cover.jpg">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">نوع القائمة (System Curated)</label>
+                            <select id="pl_is_system" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" onchange="toggleOwnerField()">
+                                <option value="true" selected>قائمة نظامية (System Curated)</option>
+                                <option value="false">قائمة مستخدم (User Playlist)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2 md:col-span-2" id="owner_id_container" style="display: none;">
+                            <label class="text-xs font-bold opacity-75">معرف المالك (Owner UUID)</label>
+                            <input type="text" id="pl_owner_id" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
                         </div>
                     </div>
                 </div>
@@ -522,16 +534,31 @@
             }
         }
 
+        function getOrCreateReaderIds(reader) {
+            if (!reader) return { reciterId: generateUuid(), albumId: generateUuid() };
+            if (!reader._reciterId) {
+                reader._reciterId = generateUuid();
+            }
+            if (!reader._albumId) {
+                reader._albumId = generateUuid();
+            }
+            return { reciterId: reader._reciterId, albumId: reader._albumId };
+        }
+
         function addTrackToPlaylist() {
             const readerId = document.getElementById('pl_select_reader').value;
             const surahNum = document.getElementById('pl_select_surah').value;
             if (!readerId) return alert("يرجى جلب القراء واختيار قارئ أولاً!");
             const reader = completeReaders.find(r => String(r.id) === String(readerId));
+            const ids = getOrCreateReaderIds(reader);
             selectedPlaylistTracks.push({
                 trackId: generateUuid(),
+                albumId: ids.albumId,
+                reciterId: ids.reciterId,
                 surahNum,
                 surahName: surahNamesAr[surahNum - 1],
-                readerName: reader ? (reader.name || reader.title) : 'قارئ'
+                readerName: reader ? (reader.name || reader.title) : 'قارئ',
+                readerObj: reader
             });
             renderPlaylistTable();
         }
@@ -558,21 +585,42 @@
             `).join('');
         }
 
+        function toggleOwnerField() {
+            const isSystem = document.getElementById('pl_is_system').value === 'true';
+            const ownerContainer = document.getElementById('owner_id_container');
+            if (isSystem) {
+                ownerContainer.style.display = 'none';
+            } else {
+                ownerContainer.style.display = 'block';
+            }
+        }
+
         function generatePlaylistSQL() {
             if (selectedPlaylistTracks.length === 0) return alert("يرجى إضافة تراك واحد على الأقل للقائمة!");
             const playlistId = generateUuid();
+            const isSystem = document.getElementById('pl_is_system').value === 'true';
+            const ownerIdInput = document.getElementById('pl_owner_id').value.trim();
+            const ownerIdVal = isSystem ? 'null' : (ownerIdInput ? `'${escapeSql(ownerIdInput)}'` : 'null');
+
+            if (!isSystem && !ownerIdInput) {
+                return alert("يرجى إدخال معرف المالك (Owner UUID) لقوائم المستخدمين!");
+            }
+
             let sql = `-- ==========================================\n`;
-            sql += `-- إنشاء قائمة التشغيل (playlists)\n`;
+            sql += `-- إنشاء قائمة التشغيل وإضافة التراكات الموجودة مسبقاً في الكتالوج (playlists & playlist_items)\n`;
             sql += `-- ==========================================\n`;
             sql += `INSERT INTO playlists ("id", "owner_id", "title", "description", "cover_image_url", "is_system_curated") VALUES\n`;
-            sql += `('${playlistId}', null, '${escapeSql(document.getElementById('pl_title').value)}', '${escapeSql(document.getElementById('pl_description').value)}', '${escapeSql(document.getElementById('pl_cover').value)}', true);\n\n`;
+            sql += `('${playlistId}', ${ownerIdVal}, '${escapeSql(document.getElementById('pl_title').value)}', '${escapeSql(document.getElementById('pl_description').value)}', '${escapeSql(document.getElementById('pl_cover').value)}', ${isSystem})\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
 
-            sql += `-- ==========================================\n`;
-            sql += `-- إضافة التراكات داخل القائمة (playlist_items)\n`;
-            sql += `-- ==========================================\n`;
             sql += `INSERT INTO playlist_items ("id", "playlist_id", "track_id", "position") VALUES\n`;
-            const itemsInserts = selectedPlaylistTracks.map((item, idx) => `('${generateUuid()}', '${playlistId}', '${item.trackId}', ${idx})`);
-            sql += itemsInserts.join(',\n') + `;\n`;
+            const itemsInserts = selectedPlaylistTracks.map((item, idx) => {
+                const reader = item.readerObj;
+                const extId = reader ? reader.id : 'unknown';
+                const trackSubquery = `(SELECT t.id FROM tracks t JOIN albums a ON a.id = t.album_id WHERE a.external_id = '${extId}' AND t.surah_number = ${item.surahNum} LIMIT 1)`;
+                return `('${generateUuid()}', '${playlistId}', ${trackSubquery}, ${idx})`;
+            });
+            sql += itemsInserts.join(',\n') + `\nON CONFLICT ("playlist_id", "track_id") DO NOTHING;\n`;
 
             const modalSql = document.getElementById('modalSqlResult');
             const sqlArea = document.getElementById('sqlResult');
