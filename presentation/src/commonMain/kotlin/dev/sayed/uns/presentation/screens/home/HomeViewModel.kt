@@ -8,18 +8,37 @@ import dev.sayed.uns.presentation.screens.home.model.HomeUiState
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.PlaylistRepository
 import dev.sayed.uns.repository.ReciterRepository
+import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val albumRepository: AlbumRepository,
     private val reciterRepository: ReciterRepository,
     private val playlistRepository: PlaylistRepository,
+    private val userRepository: UserRepository
 ) : BaseViewModel<HomeUiState, HomeUiEffect>(HomeUiState()) {
 
     init {
         loadHomeData()
+        observeUser()
+    }
+
+    private fun observeUser() {
+        userRepository.currentUserFlow
+            .onEach { user ->
+                updateState { state ->
+                    state.copy(
+                        isUserLoggedIn = user != null,
+                        userName = user?.name,
+                        userProfileImage = user?.profilePictureUrl
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     fun retry() {

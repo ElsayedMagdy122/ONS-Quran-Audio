@@ -55,6 +55,9 @@ fun HomeScreen(
         },
         onViewAllClick = { sectionType, title ->
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType.name, title))
+        },
+        onProfileClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.More)
         }
     )
 }
@@ -67,7 +70,8 @@ fun HomeScreenContent(
     onReciterClick: (HomeReciterUiState) -> Unit = {},
     onPlaylistClick: (HomePlaylistUiState) -> Unit = {},
     onAlbumClick: (HomeAlbumUiState) -> Unit = {},
-    onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> }
+    onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
+    onProfileClick: () -> Unit = {}
 ) {
     val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
             state.isRecommendedAlbumsLoading
@@ -121,8 +125,12 @@ fun HomeScreenContent(
                         pagerState = pagerState,
                         playlists = state.playlists,
                         isLoading = state.isPlaylistsLoading,
+                        isUserLoggedIn = state.isUserLoggedIn,
+                        userName = state.userName,
+                        userProfileImage = state.userProfileImage,
                         onPlaylistSelected = onPlaylistClick,
-                        onViewAllClick = onViewAllClick
+                        onViewAllClick = onViewAllClick,
+                        onProfileClick = onProfileClick
                     )
 
                     // 2. Trending Reciters

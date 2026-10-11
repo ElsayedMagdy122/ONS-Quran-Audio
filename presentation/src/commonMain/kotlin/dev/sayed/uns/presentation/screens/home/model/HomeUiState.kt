@@ -16,6 +16,11 @@ data class HomeUiState(
     val isPlaylistsLoading: Boolean = true,
     val isRefreshing: Boolean = false,
 
+    // User state
+    val isUserLoggedIn: Boolean = false,
+    val userName: String? = null,
+    val userProfileImage: String? = null,
+
     val error: String? = null
 )
 

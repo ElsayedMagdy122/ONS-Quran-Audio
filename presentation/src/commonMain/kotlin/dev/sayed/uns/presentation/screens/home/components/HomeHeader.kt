@@ -19,13 +19,25 @@ import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.app_welcome_title
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.welcome_greeting
+import uns.presentation.generated.resources.profile_image
+
+import androidx.compose.foundation.clickable
 
 @Composable
 fun HomeHeader(
+    isUserLoggedIn: Boolean = false,
+    userName: String? = null,
+    userProfileImage: String? = null,
     modifier: Modifier = Modifier,
-    welcomeText: String = stringResource(Res.string.welcome_greeting),
-    titleText: String = stringResource(Res.string.app_welcome_title)
+    onProfileClick: () -> Unit = {}
 ) {
+    val welcomeText = stringResource(Res.string.welcome_greeting)
+    val titleText = if (isUserLoggedIn && !userName.isNullOrBlank()) {
+        "أهلاً بك، $userName"
+    } else {
+        "أهلاً بك في أنس"
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -33,19 +45,33 @@ fun HomeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable(onClick = onProfileClick)
+        ) {
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.uns_app_icon),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
+                if (isUserLoggedIn && !userProfileImage.isNullOrBlank()) {
+                    Image(
+                        model = userProfileImage,
+                        contentDescription = stringResource(Res.string.profile_image),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(Res.drawable.uns_app_icon),
+                        error = painterResource(Res.drawable.uns_app_icon)
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(Res.drawable.uns_app_icon),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
@@ -68,6 +94,10 @@ fun HomeHeader(
 @Composable
 private fun HomeHeaderPreview() {
     UNSTheme {
-        HomeHeader()
+        HomeHeader(
+            isUserLoggedIn = true,
+            userName = "محمد أحمد",
+            userProfileImage = null
+        )
     }
 }
