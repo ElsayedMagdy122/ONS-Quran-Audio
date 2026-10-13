@@ -37,4 +37,8 @@ class TrackRepositoryImpl(
             val dtos = remoteDataSource.searchTracks(query, page, pageSize)
             emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
         }
+
+    override suspend fun recordPlayEvent(trackId: String) {
+        remoteDataSource.recordPlayEvent(trackId)
+    }
 }

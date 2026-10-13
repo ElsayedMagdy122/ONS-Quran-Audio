@@ -49,4 +49,8 @@ class ReciterRepositoryImpl(
         )
         emit(reciter)
     }
+
+    override suspend fun recordReciterView(reciterId: String) {
+        remoteDataSource.recordReciterView(reciterId)
+    }
 }

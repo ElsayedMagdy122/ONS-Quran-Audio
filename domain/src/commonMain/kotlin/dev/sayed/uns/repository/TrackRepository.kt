@@ -9,4 +9,5 @@ interface TrackRepository {
     fun getTrendingTracks(page: Int = 1, pageSize: Int = 20): Flow<List<SurahTrack>>
     fun getVerseTimings(surahId: Int, albumId: String): Flow<List<VerseTiming>>
     fun searchTracks(query: String, page: Int, pageSize: Int): Flow<List<SurahTrack>>
+    suspend fun recordPlayEvent(trackId: String)
 }

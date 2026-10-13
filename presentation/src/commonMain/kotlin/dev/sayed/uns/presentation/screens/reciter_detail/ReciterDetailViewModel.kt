@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.screens.reciter_detail
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.navigation.Route
@@ -10,6 +11,7 @@ import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiSt
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.ReciterRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class ReciterDetailViewModel(
     savedStateHandle: SavedStateHandle,
@@ -33,6 +35,11 @@ class ReciterDetailViewModel(
         updateState { it.copy(reciterId = reciterId, isLoading = true, errorMessage = null) }
         fetchReciterDetails(reciterId)
         fetchReciterAlbums(reciterId)
+        viewModelScope.launch {
+            try {
+                reciterRepository.recordReciterView(reciterId)
+            } catch (_: Exception) {}
+        }
     }
 
     private fun fetchReciterDetails(reciterId: String) {
