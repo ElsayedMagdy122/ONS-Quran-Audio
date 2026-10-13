@@ -16,6 +16,7 @@ import dev.sayed.uns.presentation.screens.section_detail.SectionDetailViewModel
 import dev.sayed.uns.presentation.components.TrackOptionsViewModel
 import dev.sayed.uns.presentation.screens.login.LoginViewModel
 import dev.sayed.uns.presentation.screens.signup.SignUpViewModel
+import dev.sayed.uns.presentation.donation.DonationViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -37,4 +38,5 @@ val presentationModule = module {
     viewModelOf(::TrackOptionsViewModel)
     viewModelOf(::LoginViewModel)
     viewModelOf(::SignUpViewModel)
+    viewModelOf(::DonationViewModel)
 }

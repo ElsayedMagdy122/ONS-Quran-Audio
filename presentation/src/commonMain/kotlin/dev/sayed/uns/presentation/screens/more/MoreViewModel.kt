@@ -100,4 +100,12 @@ class MoreViewModel(
     override fun onMoreAppsClick() {
         // Handled via UriHandler in Screen
     }
+
+    override fun onSupportAppClick() {
+        updateState { it.copy(isDonationBottomSheetOpen = true) }
+    }
+
+    override fun onDonationBottomSheetDismiss() {
+        updateState { it.copy(isDonationBottomSheetOpen = false) }
+    }
 }

@@ -30,6 +30,8 @@ import dev.sayed.uns.presentation.utils.CollectEffect
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import dev.sayed.uns.presentation.donation.DonationBottomSheet
+import dev.sayed.uns.presentation.donation.DonationViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.*
 
@@ -123,6 +125,13 @@ fun MoreScreenContent(
                 onClick = onMoreAppsClick
             )
             SettingsItem(
+                icon = painterResource(Res.drawable.ic_heart_selected),
+                title = "دعم التطبيق وتطويره",
+                trailingIcon = painterResource(Res.drawable.ic_arrow),
+                modifier = Modifier.padding(bottom = 12.dp),
+                onClick = { listener.onSupportAppClick() }
+            )
+            SettingsItem(
                 icon = painterResource(Res.drawable.ic_app_version_24),
                 title = stringResource(Res.string.app_version),
                 trailingText = "v" + state.appVersion,
@@ -137,6 +146,12 @@ fun MoreScreenContent(
                 onClick = { listener.onLogoutClick() }
             )
         }
+
+        DonationBottomSheet(
+            isOpen = state.isDonationBottomSheetOpen,
+            onDismiss = { listener.onDonationBottomSheetDismiss() },
+            viewModel = koinViewModel()
+        )
 
         if (state.isLogoutButtonVisible) {
             BottomSheet(
