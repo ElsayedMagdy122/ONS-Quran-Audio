@@ -6,9 +6,12 @@ import dev.sayed.uns.data.datasources.remote.dto.track.VerseTimingDto
 import dev.sayed.uns.data.utils.safeCall
 import dev.sayed.uns.entity.VerseTiming
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 
 class RecitationRemoteDataSource(
     private val supabaseClient: SupabaseClient
@@ -179,6 +182,23 @@ class RecitationRemoteDataSource(
                     }
                     }
                 .decodeSingleOrNull<RecitationAlbumDto>()
+        }
+    }
+
+    suspend fun recordPlayEvent(trackId: String) {
+        safeCall {
+            val userId = try {
+                supabaseClient.auth.currentUserOrNull()?.id
+            } catch (_: Exception) {
+                null
+            }
+            val jsonObject = buildJsonObject {
+                put("track_id", JsonPrimitive(trackId))
+                if (userId != null) {
+                    put("user_id", JsonPrimitive(userId))
+                }
+            }
+            supabaseClient.postgrest.from("play_events").insert(jsonObject)
         }
     }
 }

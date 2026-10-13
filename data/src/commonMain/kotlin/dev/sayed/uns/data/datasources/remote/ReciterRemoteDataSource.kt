@@ -3,8 +3,10 @@ package dev.sayed.uns.data.datasources.remote
 import dev.sayed.uns.data.datasources.remote.dto.reciter.ReciterDto
 import dev.sayed.uns.data.utils.safeCall
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -52,6 +54,23 @@ class ReciterRemoteDataSource(
                     }
                 }
                 .decodeSingleOrNull<ReciterDto>()
+        }
+    }
+
+    suspend fun recordReciterView(reciterId: String) {
+        safeCall {
+            val userId = try {
+                supabaseClient.auth.currentUserOrNull()?.id
+            } catch (_: Exception) {
+                null
+            }
+            val jsonObject = buildJsonObject {
+                put("reciter_id", JsonPrimitive(reciterId))
+                if (userId != null) {
+                    put("user_id", JsonPrimitive(userId))
+                }
+            }
+            supabaseClient.postgrest.from("reciter_views").insert(jsonObject)
         }
     }
 }

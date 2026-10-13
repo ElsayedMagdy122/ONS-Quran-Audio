@@ -14,6 +14,7 @@ import dev.sayed.uns.presentation.screens.player.model.PlayerUiState
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.TrackRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +41,8 @@ class PlayerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlayerUiState())
 
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
+    private var playEventJob: kotlinx.coroutines.Job? = null
+    private var lastRecordedTrackId: String? = null
 
     init {
         observeCurrentSource()
@@ -129,6 +132,25 @@ class PlayerViewModel(
                     )
                     viewModelScope.launch {
                         historyRepository.addHistoryTrack(track)
+                    }
+
+                    playEventJob?.cancel()
+                    if (lastRecordedTrackId != trackId) {
+                        playEventJob = viewModelScope.launch {
+                            val duration = playerState.durationMs
+                            val thresholdMs = if (duration > 0) {
+                                minOf(duration / 2, 30_000L).coerceAtLeast(5_000L)
+                            } else {
+                                15_000L
+                            }
+                            delay(thresholdMs)
+                            if (lastRecordedTrackId != trackId) {
+                                lastRecordedTrackId = trackId
+                                try {
+                                    trackRepository.recordPlayEvent(trackId)
+                                } catch (_: Exception) {}
+                            }
+                        }
                     }
 
                     favoriteRepository.isFavorite(trackId, albumIdVal)
