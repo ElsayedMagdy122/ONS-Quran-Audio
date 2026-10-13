@@ -28,6 +28,7 @@ paging = "3.5.1"
 ksp = "2.3.12"
 sqlite = "2.6.2"
 datastore = "1.1.1"
+billing = "9.1.0"
 
 [libraries]
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "jetbrains-navigation" }
@@ -54,6 +55,7 @@ androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", versi
 androidx-media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
 androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 
 #coil
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
