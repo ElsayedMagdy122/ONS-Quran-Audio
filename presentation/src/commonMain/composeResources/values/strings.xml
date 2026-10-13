@@ -92,4 +92,15 @@
     <string name="album_label">Album</string>
     <string name="surahs_label">Surahs</string>
     <string name="search_placeholder">Search...</string>
+    <string name="donation_title">Support &amp; Develop the App ❤️</string>
+    <string name="donation_description">We always strive to provide great content without annoying ads. Your small donation helps us cover server costs and ongoing development.</string>
+    <string name="connecting_to_play_store">Connecting to Google Play...</string>
+    <string name="no_donation_packages">No donation packages available currently.\nPlease click the update button below.</string>
+    <string name="select_donation_package">Choose a donation package:</string>
+    <string name="update_retry">Update / Retry</string>
+    <string name="donate_now">Donate Now</string>
+    <string name="donation_success">Thank you so much for your generous support ❤️</string>
+    <string name="donation_processing_error">Payment was successful, but processing could not be completed. Please try again later.</string>
+    <string name="donation_pending">Payment is pending, it will be activated once complete.</string>
+    <string name="donation_error">An error occurred during payment, please try again.</string>
 </resources>

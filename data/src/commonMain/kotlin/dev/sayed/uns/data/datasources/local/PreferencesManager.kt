@@ -28,6 +28,7 @@ class PreferencesManager(
         val USER_EMAIL_KEY = stringPreferencesKey("cached_user_email")
         val USER_AVATAR_KEY = stringPreferencesKey("cached_user_avatar")
         val USER_CREATED_AT_KEY = longPreferencesKey("cached_user_created_at")
+        val LAST_DONATION_PROMPT_TIME_KEY = longPreferencesKey("last_donation_prompt_time")
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
@@ -52,6 +53,11 @@ class PreferencesManager(
             preferences[PreferencesKeys.IS_GUEST_KEY] ?: false
         }
 
+    val lastDonationPromptTimeFlow: Flow<Long> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.LAST_DONATION_PROMPT_TIME_KEY] ?: 0L
+        }
+
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
     suspend fun isArabic(): Boolean = languageFlow.first() == "ar"
@@ -71,6 +77,12 @@ class PreferencesManager(
     suspend fun setGuestState(isGuest: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.IS_GUEST_KEY] = isGuest
+        }
+    }
+
+    suspend fun setLastDonationPromptTime(timeMs: Long) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.LAST_DONATION_PROMPT_TIME_KEY] = timeMs
         }
     }
 

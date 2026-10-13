@@ -47,6 +47,8 @@ import dev.sayed.uns.presentation.screens.player.PlayerUiEffect
 import dev.sayed.uns.presentation.screens.player.PlayerViewModel
 import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.presentation.screens.search.SearchScreen
+import dev.sayed.uns.presentation.donation.DonationBottomSheet
+import dev.sayed.uns.presentation.donation.DonationViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
 import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.delay
@@ -293,6 +295,14 @@ fun MainContainer(
                 playlists = trackOptionsState.playlists,
                 onCreateNewListClick = { trackOptionsViewModel.showCreatePlaylistDialog(true) },
                 onPlaylistClick = { playlistId -> trackOptionsViewModel.togglePlaylist(playlistId) }
+            )
+
+            val donationViewModel: DonationViewModel = koinViewModel()
+            val isDonationOpen by donationViewModel.isDonationBottomSheetOpen.collectAsState()
+            DonationBottomSheet(
+                isOpen = isDonationOpen,
+                onDismiss = { donationViewModel.setDonationBottomSheetOpen(false) },
+                viewModel = donationViewModel
             )
 
         }

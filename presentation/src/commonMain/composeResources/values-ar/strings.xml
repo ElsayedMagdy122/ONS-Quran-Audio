@@ -92,4 +92,15 @@
     <string name="album_label">ألبوم</string>
     <string name="surahs_label">سورة</string>
     <string name="search_placeholder">بحث...</string>
+    <string name="donation_title">دعم التطبيق وتطويره ❤️</string>
+    <string name="donation_description">نحن نسعى دائماً لتقديم محتوى مميز بدون إعلانات مزعجة. تبرعك البسيط يساعدنا في تغطية تكاليف الخوادم والتطوير المستمر.</string>
+    <string name="connecting_to_play_store">جاري الاتصال بمتجر جوجل...</string>
+    <string name="no_donation_packages">لا توجد باقات تبرع متاحة حالياً.\nيرجى النقر على زر التحديث في الأسفل.</string>
+    <string name="select_donation_package">اختر باقة التبرع المناسبة:</string>
+    <string name="update_retry">تحديث / إعادة المحاولة</string>
+    <string name="donate_now">تبرع الآن</string>
+    <string name="donation_success">شكراً جزيلاً لدعمك الكريم ❤️</string>
+    <string name="donation_processing_error">تم الدفع بنجاح، ولكن تعذر استكمال المعالجة. يرجى المحاولة لاحقاً.</string>
+    <string name="donation_pending">عملية الدفع معلقة، سيتم تفعيلها فور اكتمال الدفع.</string>
+    <string name="donation_error">حدث خطأ في عملية الدفع، حاول مرة أخرى</string>
 </resources>

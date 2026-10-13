@@ -13,5 +13,6 @@ data class MoreUiState(
     val currentLanguage: AppLanguage = AppLanguage.ARABIC,
     val isThemeBottomSheetOpen: Boolean = false,
     val isLanguageBottomSheetOpen: Boolean = false,
+    val isDonationBottomSheetOpen: Boolean = false,
     val isLogoutButtonVisible: Boolean = false
 )
