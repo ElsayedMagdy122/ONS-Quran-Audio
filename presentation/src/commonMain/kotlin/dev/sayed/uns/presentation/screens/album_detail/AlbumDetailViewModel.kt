@@ -130,7 +130,7 @@ class AlbumDetailViewModel(
     fun onTrackClick(track: AlbumDetailTrackUiState) {
         viewModelScope.launch {
             try {
-                val albumTracks = trackRepository.getTracksByAlbum(track.albumId, 1, 100).first()
+                val albumTracks = trackRepository.getTracksByAlbum(track.albumId, 1, 114).first()
                 val sources = albumTracks.map { t ->
                     AudioSource.RemoteUrl(
                         url = t.audioUrl,
@@ -181,7 +181,7 @@ class AlbumDetailViewModel(
     fun onShuffleClick() {
         viewModelScope.launch {
             try {
-                val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 100).first()
+                val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
                 val sources = albumTracks.map { t ->
                     AudioSource.RemoteUrl(
                         url = t.audioUrl,
