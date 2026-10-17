@@ -80,6 +80,10 @@ fun AppNavigation() {
                 ) {
                     composable<Route.SplashRoute> {
                         LaunchedEffect(Unit) {
+                            try {
+                                settingsRepository.recordAppLaunch(dev.sayed.uns.presentation.utils.getCurrentTimeMillis())
+                            } catch (_: Throwable) {}
+
                             val currentUser = try {
                                 userRepository.getCurrentUser()
                             } catch (_: Throwable) {

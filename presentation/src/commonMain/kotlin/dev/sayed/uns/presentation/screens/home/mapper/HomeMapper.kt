@@ -21,7 +21,7 @@ fun Reciter.toUiState(): HomeReciterUiState = HomeReciterUiState(
 fun Playlist.toUiState(): HomePlaylistUiState = HomePlaylistUiState(
     id = id,
     title = title,
-    description = description ?: "قائمة تشغيل القرآن الكريم",
+    description = description?.takeIf { it.isNotBlank() } ?: "قائمة تشغيل القرآن الكريم",
     imageUrl = coverImageUrl ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
 )
 
