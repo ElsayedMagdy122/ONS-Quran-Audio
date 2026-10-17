@@ -105,4 +105,18 @@
     <string name="donation_error">حدث خطأ في عملية الدفع، حاول مرة أخرى</string>
     <string name="donation_remind_later">لاحقاً</string>
     <string name="donation_not_now">لن أتبرع</string>
+    <string name="downloads">التحميلات</string>
+    <string name="download">تحميل</string>
+    <string name="download_album">تحميل الألبوم بالكامل</string>
+    <string name="downloading">جاري التحميل…</string>
+    <string name="download_paused">متوقف مؤقتاً</string>
+    <string name="download_completed">تم التحميل</string>
+    <string name="download_failed">فشل التحميل</string>
+    <string name="delete_download">حذف التحميل</string>
+    <string name="confirm_delete_download">هل أنت متأكد من حذف هذه التلاوة المحملة؟</string>
+    <string name="no_downloads_yet">لا توجد تحميلات حتى الآن</string>
+    <string name="no_downloads_description">ستظهر السور والتلاوات التي قمت بتحميلها هنا للاستماع دون اتصال بالإنترنت.</string>
+    <string name="insufficient_storage_error">المساحة المتوفرة على هاتفك غير كافية لإتمام التحميل</string>
+    <string name="download_started">بدأ التحميل</string>
+    <string name="album_download_started">بدأ تحميل سور الألبوم</string>
 </resources>

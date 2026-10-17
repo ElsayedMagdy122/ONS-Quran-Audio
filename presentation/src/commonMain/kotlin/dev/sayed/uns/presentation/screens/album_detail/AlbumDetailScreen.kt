@@ -11,6 +11,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -51,13 +54,30 @@ fun AlbumDetailScreen(
         }
     }
 
+    var pendingDownloadTrack by remember { mutableStateOf<AlbumDetailTrackUiState?>(null) }
+    val launchTrackDownloadPermission = dev.sayed.uns.presentation.utils.rememberNotificationPermissionLauncher {
+        pendingDownloadTrack?.let { viewModel.onDownloadTrackClick(it) }
+        pendingDownloadTrack = null
+    }
+
+    val launchAlbumDownloadPermission = dev.sayed.uns.presentation.utils.rememberNotificationPermissionLauncher {
+        viewModel.onDownloadAlbumClick()
+    }
+
     AlbumDetailContent(
         state = state,
         lazyTracks = lazyTracks,
         onBackClick = { viewModel.onBackClick() },
         onPlayAllClick = { viewModel.onPlayAllClick() },
         onShuffleClick = { viewModel.onShuffleClick() },
-        onTrackClick = { track -> viewModel.onTrackClick(track) }
+        onTrackClick = { track -> viewModel.onTrackClick(track) },
+        onDownloadTrackClick = { track ->
+            pendingDownloadTrack = track
+            launchTrackDownloadPermission()
+        },
+        onDownloadAlbumClick = {
+            launchAlbumDownloadPermission()
+        }
     )
 }
 
@@ -69,6 +89,8 @@ fun AlbumDetailContent(
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onTrackClick: (AlbumDetailTrackUiState) -> Unit,
+    onDownloadTrackClick: (AlbumDetailTrackUiState) -> Unit,
+    onDownloadAlbumClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -117,7 +139,8 @@ fun AlbumDetailContent(
                             recitationType = album.recitationType,
                             isPlaying = state.isAudioPlaying,
                             onPlayAllClick = onPlayAllClick,
-                            onShuffleClick = onShuffleClick
+                            onShuffleClick = onShuffleClick,
+                            onDownloadAlbumClick = onDownloadAlbumClick
                         )
                     }
                 }
@@ -128,6 +151,7 @@ fun AlbumDetailContent(
                         val isPlaying =
                             state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                         val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+                        val downloadedTrack = state.downloadedTracksMap[track.id]
                         TrackItem(
                             title = track.title,
                             subtitle = track.artist,
@@ -135,7 +159,10 @@ fun AlbumDetailContent(
                             trackNumber = track.surahNumber.toString().padStart(2, '0'),
                             albumName = track.albumName,
                             isPlaying = isPlaying,
+                            downloadStatus = downloadedTrack?.status,
+                            downloadProgress = downloadedTrack?.progressPercent,
                             onClick = { onTrackClick(track) },
+                            onDownloadClick = { onDownloadTrackClick(track) },
                             onMoreClick = {
                                 trackOptionsViewModel?.openOptions(
                                     SurahTrack(
