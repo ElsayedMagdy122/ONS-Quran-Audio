@@ -103,4 +103,6 @@
     <string name="donation_processing_error">تم الدفع بنجاح، ولكن تعذر استكمال المعالجة. يرجى المحاولة لاحقاً.</string>
     <string name="donation_pending">عملية الدفع معلقة، سيتم تفعيلها فور اكتمال الدفع.</string>
     <string name="donation_error">حدث خطأ في عملية الدفع، حاول مرة أخرى</string>
+    <string name="donation_remind_later">لاحقاً</string>
+    <string name="donation_not_now">لن أتبرع</string>
 </resources>

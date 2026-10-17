@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.sayed.uns.entity.User
@@ -29,6 +30,10 @@ class PreferencesManager(
         val USER_AVATAR_KEY = stringPreferencesKey("cached_user_avatar")
         val USER_CREATED_AT_KEY = longPreferencesKey("cached_user_created_at")
         val LAST_DONATION_PROMPT_TIME_KEY = longPreferencesKey("last_donation_prompt_time")
+        val FIRST_LAUNCH_TIME_KEY = longPreferencesKey("first_launch_time")
+        val APP_LAUNCH_COUNT_KEY = intPreferencesKey("app_launch_count")
+        val NEXT_DONATION_PROMPT_TIME_KEY = longPreferencesKey("next_donation_prompt_time")
+        val HAS_DONATED_KEY = booleanPreferencesKey("has_donated")
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
@@ -58,6 +63,26 @@ class PreferencesManager(
             preferences[PreferencesKeys.LAST_DONATION_PROMPT_TIME_KEY] ?: 0L
         }
 
+    val hasDonatedFlow: Flow<Boolean> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.HAS_DONATED_KEY] ?: false
+        }
+
+    val nextDonationPromptTimeFlow: Flow<Long> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.NEXT_DONATION_PROMPT_TIME_KEY] ?: 0L
+        }
+
+    val firstLaunchTimeFlow: Flow<Long> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.FIRST_LAUNCH_TIME_KEY] ?: 0L
+        }
+
+    val appLaunchCountFlow: Flow<Int> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.APP_LAUNCH_COUNT_KEY] ?: 0
+        }
+
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
     suspend fun isArabic(): Boolean = languageFlow.first() == "ar"
@@ -85,6 +110,39 @@ class PreferencesManager(
             preferences[PreferencesKeys.LAST_DONATION_PROMPT_TIME_KEY] = timeMs
         }
     }
+
+    suspend fun recordAppLaunch(currentTimeMs: Long) {
+        dataStore.edit { preferences ->
+            val currentCount = preferences[PreferencesKeys.APP_LAUNCH_COUNT_KEY] ?: 0
+            preferences[PreferencesKeys.APP_LAUNCH_COUNT_KEY] = currentCount + 1
+
+            val firstLaunch = preferences[PreferencesKeys.FIRST_LAUNCH_TIME_KEY] ?: 0L
+            if (firstLaunch == 0L) {
+                preferences[PreferencesKeys.FIRST_LAUNCH_TIME_KEY] = currentTimeMs
+                // Grace period: initial prompt eligibility postponed by at least 3 days
+                val threeDaysMillis = 3L * 24L * 60L * 60L * 1000L
+                preferences[PreferencesKeys.NEXT_DONATION_PROMPT_TIME_KEY] = currentTimeMs + threeDaysMillis
+            }
+        }
+    }
+
+    suspend fun setHasDonated(hasDonated: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.HAS_DONATED_KEY] = hasDonated
+        }
+    }
+
+    suspend fun setNextDonationPromptTime(timeMs: Long) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.NEXT_DONATION_PROMPT_TIME_KEY] = timeMs
+        }
+    }
+
+    suspend fun getFirstLaunchTime(): Long = firstLaunchTimeFlow.first()
+
+    suspend fun getAppLaunchCount(): Int = appLaunchCountFlow.first()
+
+    suspend fun getNextDonationPromptTime(): Long = nextDonationPromptTimeFlow.first()
 
     suspend fun saveCachedUser(user: User) {
         dataStore.edit { preferences ->

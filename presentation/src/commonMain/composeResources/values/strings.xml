@@ -103,4 +103,6 @@
     <string name="donation_processing_error">Payment was successful, but processing could not be completed. Please try again later.</string>
     <string name="donation_pending">Payment is pending, it will be activated once complete.</string>
     <string name="donation_error">An error occurred during payment, please try again.</string>
+    <string name="donation_remind_later">Maybe Later</string>
+    <string name="donation_not_now">Not Now</string>
 </resources>

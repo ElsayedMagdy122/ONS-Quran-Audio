@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.billing.BillingEvent
 import dev.sayed.uns.billing.DonationProduct
+import dev.sayed.uns.billing.DonationPromptAction
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Text
@@ -210,6 +211,54 @@ fun DonationBottomSheet(
                 isEnabled = if (isActionNeeded) true else (selectedProduct != null),
                 text = if (isActionNeeded) stringResource(Res.string.update_retry) else stringResource(Res.string.donate_now)
             )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Secondary user choices (Maybe Later & Not Now)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(Res.string.donation_remind_later),
+                    style = Theme.textStyle.body.mediumMedium14,
+                    color = Theme.color.surfaces.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            viewModel.onUserChoice(DonationPromptAction.LATER)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(4.dp)
+                        .background(
+                            Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.4f),
+                            shape = RoundedCornerShape(2.dp)
+                        )
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = stringResource(Res.string.donation_not_now),
+                    style = Theme.textStyle.body.mediumMedium14,
+                    color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            viewModel.onUserChoice(DonationPromptAction.NOT_NOW)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
             
             Spacer(modifier = Modifier.height(16.dp))
         }
