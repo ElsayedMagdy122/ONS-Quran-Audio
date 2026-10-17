@@ -17,6 +17,8 @@ import dev.sayed.uns.data.datasources.local.entity.FavoriteTrackEntity
 import dev.sayed.uns.data.datasources.local.entity.HistoryEntity
 import dev.sayed.uns.data.datasources.local.entity.PlaylistCacheEntity
 import dev.sayed.uns.data.datasources.local.entity.ReciterCacheEntity
+import dev.sayed.uns.data.datasources.local.dao.DownloadedTrackDao
+import dev.sayed.uns.data.datasources.local.entity.DownloadedTrackEntity
 import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
 
 @Database(
@@ -28,9 +30,10 @@ import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
         CustomPlaylistTrackEntity::class,
         ReciterCacheEntity::class,
         AlbumCacheEntity::class,
-        PlaylistCacheEntity::class
+        PlaylistCacheEntity::class,
+        DownloadedTrackEntity::class
     ],
-    version = 3
+    version = 4
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {
@@ -40,6 +43,7 @@ abstract class UnsDatabase : RoomDatabase() {
     abstract fun customPlaylistDao(): CustomPlaylistDao
     abstract fun customPlaylistTrackDao(): CustomPlaylistTrackDao
     abstract fun catalogCacheDao(): CatalogCacheDao
+    abstract fun downloadedTrackDao(): DownloadedTrackDao
 }
 
 @Suppress("KotlinNoActualForExpect")

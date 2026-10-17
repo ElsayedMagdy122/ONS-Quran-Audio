@@ -105,4 +105,18 @@
     <string name="donation_error">An error occurred during payment, please try again.</string>
     <string name="donation_remind_later">Maybe Later</string>
     <string name="donation_not_now">Not Now</string>
+    <string name="downloads">Downloads</string>
+    <string name="download">Download</string>
+    <string name="download_album">Download Album</string>
+    <string name="downloading">Downloading…</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_completed">Downloaded</string>
+    <string name="download_failed">Download Failed</string>
+    <string name="delete_download">Delete Download</string>
+    <string name="confirm_delete_download">Are you sure you want to delete this downloaded recitation?</string>
+    <string name="no_downloads_yet">No downloaded recitations yet</string>
+    <string name="no_downloads_description">Downloaded surahs and recitations will appear here for offline listening.</string>
+    <string name="insufficient_storage_error">Insufficient storage space on your device</string>
+    <string name="download_started">Download started</string>
+    <string name="album_download_started">Album download started</string>
 </resources>

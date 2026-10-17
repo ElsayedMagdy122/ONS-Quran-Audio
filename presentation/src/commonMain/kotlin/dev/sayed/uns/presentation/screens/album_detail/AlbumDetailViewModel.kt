@@ -17,6 +17,7 @@ import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
+import dev.sayed.uns.repository.DownloadRepository
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -28,7 +29,8 @@ class AlbumDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val albumRepository: AlbumRepository,
     private val trackRepository: TrackRepository,
-    private val audioPlayer: AudioPlayer
+    private val audioPlayer: AudioPlayer,
+    private val downloadRepository: DownloadRepository
 ) : BaseViewModel<AlbumDetailUiState, AlbumDetailUiEffect>(AlbumDetailUiState()) {
 
     private var firstLoadedTrack: AlbumDetailTrackUiState? = null
@@ -45,6 +47,16 @@ class AlbumDetailViewModel(
         }
 
         observeAudioPlayerState()
+        observeDownloads()
+    }
+
+    private fun observeDownloads() {
+        downloadRepository.getDownloadedTracks()
+            .onEach { downloadsList ->
+                val map = downloadsList.associateBy { it.trackId }
+                updateState { it.copy(downloadedTracksMap = map) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeAudioPlayerState() {
@@ -132,18 +144,21 @@ class AlbumDetailViewModel(
             try {
                 val albumTracks = trackRepository.getTracksByAlbum(track.albumId, 1, 114).first()
                 val sources = albumTracks.map { t ->
-                    AudioSource.RemoteUrl(
-                        url = t.audioUrl,
-                        metadata = AudioMetadata(
-                            id = t.id,
-                            title = t.title,
-                            artist = t.album?.reciter?.name ?: track.artist,
-                            albumId = t.albumId,
-                            albumName = t.album?.title ?: track.albumName,
-                            imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
-                            surahId = t.surahNumber
-                        )
+                    val localPath = downloadRepository.getValidLocalAudioPath(t.id)
+                    val metadata = AudioMetadata(
+                        id = t.id,
+                        title = t.title,
+                        artist = t.album?.reciter?.name ?: track.artist,
+                        albumId = t.albumId,
+                        albumName = t.album?.title ?: track.albumName,
+                        imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
+                        surahId = t.surahNumber
                     )
+                    if (localPath != null) {
+                        AudioSource.LocalFile(path = localPath, metadata = metadata)
+                    } else {
+                        AudioSource.RemoteUrl(url = t.audioUrl, metadata = metadata)
+                    }
                 }
                 val startIndex = sources.indexOfFirst { it.metadata.id == track.id }.coerceAtLeast(0)
                 if (sources.isNotEmpty()) {
@@ -157,21 +172,23 @@ class AlbumDetailViewModel(
         }
     }
 
-    private fun playSingle(track: AlbumDetailTrackUiState) {
-        audioPlayer.play(
-            AudioSource.RemoteUrl(
-                url = track.audioUrl,
-                metadata = AudioMetadata(
-                    id = track.id,
-                    title = track.title,
-                    artist = track.artist,
-                    albumId = track.albumId,
-                    albumName = track.albumName,
-                    imageUrl = track.imageUrl,
-                    surahId = track.surahNumber
-                )
-            )
+    private suspend fun playSingle(track: AlbumDetailTrackUiState) {
+        val localPath = downloadRepository.getValidLocalAudioPath(track.id)
+        val metadata = AudioMetadata(
+            id = track.id,
+            title = track.title,
+            artist = track.artist,
+            albumId = track.albumId,
+            albumName = track.albumName,
+            imageUrl = track.imageUrl,
+            surahId = track.surahNumber
         )
+        val source = if (localPath != null) {
+            AudioSource.LocalFile(path = localPath, metadata = metadata)
+        } else {
+            AudioSource.RemoteUrl(url = track.audioUrl, metadata = metadata)
+        }
+        audioPlayer.play(source)
     }
 
     fun onPlayAllClick() {
@@ -183,18 +200,21 @@ class AlbumDetailViewModel(
             try {
                 val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
                 val sources = albumTracks.map { t ->
-                    AudioSource.RemoteUrl(
-                        url = t.audioUrl,
-                        metadata = AudioMetadata(
-                            id = t.id,
-                            title = t.title,
-                            artist = t.album?.reciter?.name ?: "قارئ غير معروف",
-                            albumId = t.albumId,
-                            albumName = t.album?.title,
-                            imageUrl = t.album?.coverImageUrl ?: "",
-                            surahId = t.surahNumber
-                        )
+                    val localPath = downloadRepository.getValidLocalAudioPath(t.id)
+                    val metadata = AudioMetadata(
+                        id = t.id,
+                        title = t.title,
+                        artist = t.album?.reciter?.name ?: "قارئ غير معروف",
+                        albumId = t.albumId,
+                        albumName = t.album?.title,
+                        imageUrl = t.album?.coverImageUrl ?: "",
+                        surahId = t.surahNumber
                     )
+                    if (localPath != null) {
+                        AudioSource.LocalFile(path = localPath, metadata = metadata)
+                    } else {
+                        AudioSource.RemoteUrl(url = t.audioUrl, metadata = metadata)
+                    }
                 }.shuffled()
                 if (sources.isNotEmpty()) {
                     audioPlayer.play(sources, 0)
@@ -209,5 +229,81 @@ class AlbumDetailViewModel(
 
     fun onBackClick() {
         sendEffect(AlbumDetailUiEffect.NavigateBack)
+    }
+
+    fun onDownloadTrackClick(track: AlbumDetailTrackUiState) {
+        viewModelScope.launch {
+            try {
+                val currentDownloaded = screenState.value.downloadedTracksMap[track.id]
+                when (currentDownloaded?.status) {
+                    dev.sayed.uns.entity.DownloadStatus.DOWNLOADING -> {
+                        downloadRepository.pauseDownload(track.id)
+                        sendEffect(AlbumDetailUiEffect.ShowMessage("تم إيقاف التحميل مؤقتاً"))
+                        return@launch
+                    }
+                    dev.sayed.uns.entity.DownloadStatus.PAUSED -> {
+                        downloadRepository.resumeDownload(track.id)
+                        sendEffect(AlbumDetailUiEffect.ShowMessage("جاري استئناف التحميل"))
+                        return@launch
+                    }
+                    dev.sayed.uns.entity.DownloadStatus.COMPLETED -> {
+                        sendEffect(AlbumDetailUiEffect.ShowMessage("التلاوة محملة بالفعل"))
+                        return@launch
+                    }
+                    else -> {
+                        val surahTrack = dev.sayed.uns.entity.SurahTrack(
+                            id = track.id,
+                            albumId = track.albumId,
+                            surahNumber = track.surahNumber,
+                            title = track.title,
+                            audioUrl = track.audioUrl,
+                            durationMs = track.durationMs,
+                            hasVerseTiming = false,
+                            verseTimings = null
+                        )
+                        downloadRepository.downloadTrack(surahTrack)
+                        sendEffect(AlbumDetailUiEffect.ShowMessage("بدأ التحميل"))
+                    }
+                }
+            } catch (e: dev.sayed.uns.exception.DownloadException.AlreadyDownloadedException) {
+                sendEffect(AlbumDetailUiEffect.ShowMessage("التلاوة محملة بالفعل"))
+            } catch (e: dev.sayed.uns.exception.DownloadException.InsufficientStorageException) {
+                sendEffect(AlbumDetailUiEffect.ShowMessage("المساحة غير كافية"))
+            } catch (e: Exception) {
+                sendEffect(AlbumDetailUiEffect.ShowMessage(e.message ?: "فشل بدء التحميل"))
+            }
+        }
+    }
+
+    fun onDownloadAlbumClick() {
+        viewModelScope.launch {
+            try {
+                if (!downloadRepository.canDownloadPlaylist()) {
+                    sendEffect(AlbumDetailUiEffect.ShowMessage("تحميل الألبوم كاملاً متاح للمشتركين"))
+                    return@launch
+                }
+                val albumId = screenState.value.albumId
+                val tracks = trackRepository.getTracksByAlbum(albumId, 1, 114).first()
+                val surahTracks = tracks.map { t ->
+                    dev.sayed.uns.entity.SurahTrack(
+                        id = t.id,
+                        albumId = t.albumId,
+                        surahNumber = t.surahNumber,
+                        title = t.title,
+                        audioUrl = t.audioUrl,
+                        durationMs = t.durationMs,
+                        hasVerseTiming = false,
+                        verseTimings = null,
+                        album = t.album
+                    )
+                }
+                downloadRepository.downloadPlaylist(surahTracks)
+                sendEffect(AlbumDetailUiEffect.ShowMessage("بدأ تحميل سور الألبوم"))
+            } catch (e: dev.sayed.uns.exception.DownloadException.InsufficientStorageException) {
+                sendEffect(AlbumDetailUiEffect.ShowMessage("المساحة غير كافية لتحميل الألبوم"))
+            } catch (e: Exception) {
+                sendEffect(AlbumDetailUiEffect.ShowMessage(e.message ?: "فشل تحميل الألبوم"))
+            }
+        }
     }
 }

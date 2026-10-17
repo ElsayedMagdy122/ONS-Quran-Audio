@@ -35,6 +35,8 @@ import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.recitation_murattal
 import uns.presentation.generated.resources.recitation_mujawwad
 import uns.presentation.generated.resources.album_label
+import uns.presentation.generated.resources.download_album
+import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.surahs_label
 
 @Composable
@@ -48,6 +50,7 @@ fun AlbumHeaderSection(
     isPlaying: Boolean = false,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
+    onDownloadAlbumClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -208,6 +211,28 @@ fun AlbumHeaderSection(
                         color = Theme.color.surfaces.onSurface
                     )
                 }
+            }
+
+            // Download Album Button
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Theme.color.surfaces.onSurface.copy(alpha = 0.08f))
+                    .border(
+                        width = 1.dp,
+                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(24.dp)
+                    )
+                    .clickable(onClick = onDownloadAlbumClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_download_24),
+                    contentDescription = stringResource(Res.string.download_album),
+                    tint = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

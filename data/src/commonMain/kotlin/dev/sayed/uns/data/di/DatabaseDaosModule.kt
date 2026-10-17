@@ -13,4 +13,5 @@ val databaseDaosModule = module {
     single { get<UnsDatabase>().customPlaylistTrackDao() }
     single { get<UnsDatabase>().searchHistoryDao() }
     single { get<UnsDatabase>().catalogCacheDao() }
+    single { get<UnsDatabase>().downloadedTrackDao() }
 }

@@ -3,6 +3,7 @@ package dev.sayed.uns.di
 import dev.sayed.uns.data.di.audioModule
 import dev.sayed.uns.data.di.billingModule
 import dev.sayed.uns.data.di.databaseModule
+import dev.sayed.uns.data.di.downloadModule
 import dev.sayed.uns.data.di.networkModule
 import dev.sayed.uns.data.di.remoteDataSourceModule
 import dev.sayed.uns.data.di.repositoryModule
@@ -17,6 +18,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
             networkModule,
             remoteDataSourceModule,
             repositoryModule,
+            downloadModule,
             audioModule,
             billingModule,
             dev.sayed.uns.presentation.di.presentationModule

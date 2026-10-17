@@ -55,4 +55,7 @@ sealed interface Route {
 
     @Serializable
     data class LibraryListDetail(val title: String = "Watchlist") : Route
+
+    @Serializable
+    data object Downloads : Route
 }

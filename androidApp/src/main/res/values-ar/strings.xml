@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أنس - رفيقك مع القرآن</string>
+
+    <!-- Notification Strings (Arabic) -->
+    <string name="notification_channel_name">تحميل التلاوات</string>
+    <string name="notification_channel_desc">إشعارات تقدم التحميل مع أزرار التحكم</string>
+    <string name="notification_action_resume">استئناف</string>
+    <string name="notification_action_pause">إيقاف مؤقت</string>
+    <string name="notification_action_cancel">إلغاء</string>
+    <string name="notification_status_preparing">جاري التحضير للتحميل…</string>
+    <string name="notification_status_downloading">جاري التحميل: %1$d%%</string>
+    <string name="notification_status_paused">متوقف مؤقتاً (%1$d%%)</string>
+    <string name="notification_status_connection_lost">توقف التحميل - انقطع الاتصال</string>
+    <string name="notification_status_completed">اكتمل التحميل</string>
+</resources>

@@ -37,6 +37,8 @@ import dev.sayed.uns.presentation.utils.getSurahImageResource
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
+import dev.sayed.uns.entity.DownloadStatus
+import dev.sayed.uns.presentation.components.DownloadActionButton
 import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_more_horizantal
 
@@ -53,6 +55,8 @@ fun TrackItem(
     onDownloadClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false,
+    downloadStatus: DownloadStatus? = null,
+    downloadProgress: Int? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -138,13 +142,10 @@ fun TrackItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_download_24),
-                contentDescription = "Download",
-                tint = Theme.color.surfaces.onSurfaceVariant,
-                modifier = Modifier
-                    .size(16.dp)
-                    .noRippleClickable(onDownloadClick)
+            DownloadActionButton(
+                status = downloadStatus,
+                progressPercent = downloadProgress,
+                onDownloadClick = onDownloadClick
             )
 
             Icon(
