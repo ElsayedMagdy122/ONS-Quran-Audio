@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.notifications
 
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
+import dev.sayed.uns.presentation.utils.calculateTargetTriggerTime
 import dev.sayed.uns.entity.NotificationEntity
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
@@ -104,18 +105,7 @@ class NotificationsViewModel(
                     hour24 += 12
                 }
 
-                val now = getCurrentTimeMillis()
-                val millisPerDay = 24L * 60L * 60L * 1000L
-                val millisPerHour = 60L * 60L * 1000L
-                val millisPerMinute = 60L * 1000L
-
-                val currentDayMidnight = now - (now % millisPerDay)
-                val targetToday = currentDayMidnight + (hour24 * millisPerHour) + (state.selectedMinute * millisPerMinute)
-                val triggerMillis = if (targetToday <= now) {
-                    targetToday + millisPerDay
-                } else {
-                    targetToday
-                }
+                val triggerMillis = calculateTargetTriggerTime(hour24, state.selectedMinute)
 
                 val notification = NotificationEntity(
                     title = state.titleInput,

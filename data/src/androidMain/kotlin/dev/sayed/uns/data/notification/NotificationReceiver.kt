@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import dev.sayed.uns.data.datasources.local.UnsDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -20,13 +21,20 @@ class NotificationReceiver : BroadcastReceiver(), KoinComponent {
     private val database: UnsDatabase by inject()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    companion object {
+        private const val TAG = "UNS_NotificationReceiver"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
+        Log.d(TAG, "onReceive triggered with action: $action")
+
         if (action == Intent.ACTION_BOOT_COMPLETED ||
             action == Intent.ACTION_MY_PACKAGE_REPLACED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED
         ) {
+            Log.i(TAG, "System broadcast received ($action). Rescheduling active alarms...")
             rescheduleAllAlarms(context)
             return
         }
@@ -36,13 +44,18 @@ class NotificationReceiver : BroadcastReceiver(), KoinComponent {
         val description = intent.getStringExtra("EXTRA_DESCRIPTION") ?: ""
         val isDaily = intent.getBooleanExtra("EXTRA_IS_DAILY", false)
 
+        Log.d(TAG, "Alarm fired -> ID: $id, Title: '$title', Desc: '$description', IsDaily: $isDaily")
+
         showNotification(context, id.toInt(), title, description)
 
         if (!isDaily && id != -1L) {
             scope.launch {
                 try {
                     database.notificationDao().updateNotificationEnabled(id, false)
-                } catch (_: Exception) {}
+                    Log.d(TAG, "One-time notification ID: $id disabled in DB.")
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to disable one-time notification ID: $id in DB", e)
+                }
             }
         }
     }
@@ -72,7 +85,12 @@ class NotificationReceiver : BroadcastReceiver(), KoinComponent {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
 
-        notificationManager.notify(id, builder.build())
+        try {
+            notificationManager.notify(id, builder.build())
+            Log.d(TAG, "Notification successfully displayed for ID: $id")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to show notification for ID: $id", e)
+        }
     }
 
     private fun rescheduleAllAlarms(context: Context) {
@@ -81,6 +99,7 @@ class NotificationReceiver : BroadcastReceiver(), KoinComponent {
                 val scheduler = AlarmScheduler(context)
                 val enabledNotifications = database.notificationDao().getEnabledNotifications()
                 val currentTime = System.currentTimeMillis()
+                Log.d(TAG, "Found ${enabledNotifications.size} enabled notifications to reschedule.")
                 for (notification in enabledNotifications) {
                     if (notification.isDaily || notification.triggerAtMillis > currentTime) {
                         scheduler.schedule(
@@ -93,7 +112,7 @@ class NotificationReceiver : BroadcastReceiver(), KoinComponent {
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(TAG, "Error during rescheduling all alarms", e)
             }
         }
     }

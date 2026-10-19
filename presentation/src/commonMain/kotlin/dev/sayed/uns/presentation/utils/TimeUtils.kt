@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.utils
 
 expect fun getCurrentTimeMillis(): Long
+expect fun calculateTargetTriggerTime(hour: Int, minute: Int): Long
 
 fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000

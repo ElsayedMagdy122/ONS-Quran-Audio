@@ -24,7 +24,11 @@ class DownloadsViewModel(
             .onEach { list ->
                 val uiList = list.map { track ->
                     val sizeMb = if (track.fileSizeBytes > 0) {
-                        String.format("%.1f MB", track.fileSizeBytes / 1_048_576.0)
+                        val mb = track.fileSizeBytes / 1_048_576.0
+                        val scaled = (mb * 10).toLong()
+                        val intPart = scaled / 10
+                        val decPart = kotlin.math.abs(scaled % 10)
+                        "$intPart.$decPart MB"
                     } else ""
                     DownloadTrackUiState(
                         trackId = track.trackId,
