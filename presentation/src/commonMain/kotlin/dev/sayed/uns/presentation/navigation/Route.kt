@@ -58,4 +58,7 @@ sealed interface Route {
 
     @Serializable
     data object Downloads : Route
+
+    @Serializable
+    data object Notifications : Route
 }

@@ -5,6 +5,7 @@ import dev.sayed.uns.data.di.billingModule
 import dev.sayed.uns.data.di.databaseModule
 import dev.sayed.uns.data.di.downloadModule
 import dev.sayed.uns.data.di.networkModule
+import dev.sayed.uns.data.di.notificationModule
 import dev.sayed.uns.data.di.remoteDataSourceModule
 import dev.sayed.uns.data.di.repositoryModule
 import org.koin.core.context.startKoin
@@ -21,6 +22,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
             downloadModule,
             audioModule,
             billingModule,
+            notificationModule,
             dev.sayed.uns.presentation.di.presentationModule
         )
     }
