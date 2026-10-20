@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -116,7 +117,7 @@ fun NotificationsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     StateMessage(
-                        imageDrawable = Res.drawable.img_scheduling_notifications_dark,
+                        imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
                         title = "لا توجد إشعارات مجدولة",
                         description = "اضغط على زر الإضافة (+) لإنشاء إشعار جديد"
                     )
@@ -342,18 +343,48 @@ fun NotificationItemCard(
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
+    val timeFormatted = remember(notification.triggerAtMillis) {
+        val totalSecs = notification.triggerAtMillis / 1000
+        val hours24 = ((totalSecs / 3600) % 24).toInt()
+        val minutes = ((totalSecs / 60) % 60).toInt()
+        val isPm = hours24 >= 12
+        val hour12 = when {
+            hours24 == 0 -> 12
+            hours24 > 12 -> hours24 - 12
+            else -> hours24
+        }
+        val period = if (isPm) "مساءً" else "صباحاً"
+        "${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} $period"
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Theme.color.surfaces.surfaceContainer)
             .padding(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_calender),
+                    contentDescription = null,
+                    tint = Theme.color.brand.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -363,13 +394,14 @@ fun NotificationItemCard(
                 ) {
                     Text(
                         text = notification.title,
-                        style = Theme.textStyle.title.largeBold16,
-                        color = Theme.color.surfaces.onSurface
+                        style = Theme.textStyle.title.mediumMedium14,
+                        color = Theme.color.surfaces.onSurface,
+                        maxLines = 1
                     )
                     if (notification.isDaily) {
                         Surface(
                             shape = RoundedCornerShape(4.dp),
-                            color = Theme.color.brand.primary.copy(alpha = 0.15f)
+                            color = Theme.color.brand.primary.copy(alpha = 0.2f)
                         ) {
                             Text(
                                 text = "يومي",
@@ -380,17 +412,26 @@ fun NotificationItemCard(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = notification.description,
                     style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurfaceVariant
+                    color = Theme.color.surfaces.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "⏰ $timeFormatted",
+                    style = Theme.textStyle.label.smallRegular12,
+                    color = Theme.color.brand.primary
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+
+            Spacer(modifier = Modifier.width(8.dp))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Switch(
                     checked = notification.isEnabled,
