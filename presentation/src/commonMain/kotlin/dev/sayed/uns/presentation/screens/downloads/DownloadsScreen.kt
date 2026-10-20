@@ -26,6 +26,7 @@ import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.DownloadStatus
+import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadTrackUiState
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiEffect
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiState
@@ -321,29 +322,10 @@ private fun DownloadStatusBadge(status: DownloadStatus, progress: Int) {
 
 @Composable
 private fun EmptyDownloadsView(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_download_24),
-            contentDescription = null,
-            tint = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.size(72.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(Res.string.no_downloads_yet),
-            style = Theme.textStyle.headline.mediumMedium16,
-            color = Theme.color.surfaces.onSurface,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(Res.string.no_downloads_description),
-            style = Theme.textStyle.body.mediumMedium12,
-            color = Theme.color.surfaces.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
+    StateMessage(
+        imageDrawable = if (Theme.isDark) Res.drawable.img_downloaded_tracks_dark else Res.drawable.img_downloaded_tracks_light,
+        titleId = Res.string.no_downloads_yet,
+        descriptionId = Res.string.no_downloads_description,
+        modifier = modifier
+    )
 }
