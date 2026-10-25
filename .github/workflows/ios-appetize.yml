@@ -3,7 +3,7 @@ name: iOS Appetize Deployment
 on:
   workflow_dispatch:
   push:
-    branches: [ main,fix/ui-issues ]
+    branches: [ main,feature/custom-notifications ]
     paths:
       - 'iosApp/**'
       - 'shared/**'

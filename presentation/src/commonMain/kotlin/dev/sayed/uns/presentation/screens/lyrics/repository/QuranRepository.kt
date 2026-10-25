@@ -54,8 +54,8 @@ class QuranRepositoryImpl : QuranRepository {
                     verses = dto.verses.map { v -> Verse(aya_no = v.aya_no, text = v.text) }
                 )
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+        } catch (_: Exception) {
+            // Ignored
         }
     }
 }

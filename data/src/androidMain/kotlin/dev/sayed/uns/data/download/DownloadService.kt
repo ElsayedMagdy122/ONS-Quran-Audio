@@ -114,6 +114,14 @@ class DownloadService : Service() {
     private fun startOrResumeDownload(trackId: String) {
         if (activeDownloadJobs[trackId]?.isActive == true) return
 
+        val notificationId = trackId.hashCode()
+        val initialNotification = buildForegroundNotification("جاري التحميل...", 0, trackId, notificationId, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(notificationId, initialNotification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(notificationId, initialNotification)
+        }
+
         val job = serviceScope.launch {
             val entity = downloadedTrackDao.getDownloadByTrackIdOnce(trackId) ?: return@launch
             val targetFile = File(entity.localFilePath)
@@ -127,7 +135,6 @@ class DownloadService : Service() {
             downloadedTrackDao.markResumed(trackId)
             updateMemoryState(entity, DownloadStatus.DOWNLOADING, (entity.progressPercent).coerceAtLeast(0))
 
-            val notificationId = trackId.hashCode()
             showInitialNotification(entity, notificationId)
 
             var connection: HttpURLConnection? = null

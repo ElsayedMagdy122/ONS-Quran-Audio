@@ -2,7 +2,6 @@ package dev.sayed.uns.presentation.screens.downloads
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -26,6 +25,7 @@ import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.DownloadStatus
+import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadTrackUiState
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiEffect
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiState
@@ -85,9 +85,12 @@ fun DownloadsContent(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> {
-                    dev.sayed.uns.designsystem.components.CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                    }
                 }
 
                 state.downloads.isEmpty() -> {
@@ -95,24 +98,102 @@ fun DownloadsContent(
                 }
 
                 else -> {
+                    val downloadingList = state.downloads.filter { 
+                        it.status == DownloadStatus.DOWNLOADING || 
+                        it.status == DownloadStatus.QUEUED || 
+                        it.status == DownloadStatus.PAUSED || 
+                        it.status == DownloadStatus.FAILED 
+                    }
+                    val completedList = state.downloads.filter { 
+                        it.status == DownloadStatus.COMPLETED 
+                    }
+
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            horizontal = 16.dp,
-                            vertical = 12.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(
-                            items = state.downloads,
-                            key = { it.trackId }
-                        ) { track ->
-                            DownloadItem(
-                                track = track,
-                                onPauseClick = { onPauseClick(track.trackId) },
-                                onResumeClick = { onResumeClick(track.trackId) },
-                                onDeleteClick = { onDeleteClick(track.trackId) }
-                            )
+                        // 1. Storage Header Card
+                        item {
+                            StorageHeaderCard(downloads = state.downloads)
+                        }
+
+                        // 2. Downloading Section
+                        if (downloadingList.isNotEmpty()) {
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "جاري التحميل",
+                                        style = Theme.textStyle.headline.largeBold18,
+                                        color = Theme.color.surfaces.onSurface
+                                    )
+                                    Text(
+                                        text = "${downloadingList.size} عناصر",
+                                        style = Theme.textStyle.body.mediumMedium12,
+                                        color = Theme.color.surfaces.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            items(items = downloadingList, key = { it.trackId }) { track ->
+                                DownloadItem(
+                                    track = track,
+                                    onPauseClick = { onPauseClick(track.trackId) },
+                                    onResumeClick = { onResumeClick(track.trackId) },
+                                    onDeleteClick = { onDeleteClick(track.trackId) }
+                                )
+                            }
+                        }
+
+                        // 3. Completed / Ready Offline Section
+                        if (completedList.isNotEmpty()) {
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(top = if (downloadingList.isNotEmpty()) 8.dp else 0.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "المكتملة (جاهزة بدون إنترنت)",
+                                        style = Theme.textStyle.headline.largeBold18,
+                                        color = Theme.color.surfaces.onSurface
+                                    )
+                                    Text(
+                                        text = "${completedList.size} عناصر",
+                                        style = Theme.textStyle.body.mediumMedium12,
+                                        color = Theme.color.surfaces.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            items(items = completedList, key = { it.trackId }) { track ->
+                                DownloadItem(
+                                    track = track,
+                                    onPauseClick = { onPauseClick(track.trackId) },
+                                    onResumeClick = { onResumeClick(track.trackId) },
+                                    onDeleteClick = { onDeleteClick(track.trackId) }
+                                )
+                            }
+                        }
+
+                        // 4. Footer info note
+                        item {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "🔒 تلاواتك المحملة متاحة للاستماع بدون إنترنت",
+                                    style = Theme.textStyle.body.mediumMedium12,
+                                    color = Theme.color.surfaces.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(24.dp))
                         }
                     }
                 }
@@ -158,18 +239,66 @@ fun DownloadsContent(
 }
 
 @Composable
+private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Theme.color.surfaces.surfaceContainer)
+            .padding(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "التخزين المستخدم للتحميلات",
+                    style = Theme.textStyle.title.largeBold16,
+                    color = Theme.color.surfaces.onSurface
+                )
+                Text(
+                    text = "${downloads.size} ملفات",
+                    style = Theme.textStyle.body.mediumMedium12,
+                    color = Theme.color.brand.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Theme.color.surfaces.surfaceVariant)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(if (downloads.isNotEmpty()) 0.35f else 0.05f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Theme.color.brand.primary)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "جميع التلاوات المحملة محفوظة بأمان على جهازك للاستماع في أي وقت.",
+                style = Theme.textStyle.body.mediumMedium12,
+                color = Theme.color.surfaces.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
 private fun DownloadItem(
     track: DownloadTrackUiState,
     onPauseClick: () -> Unit,
     onResumeClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    val progressAlpha by animateFloatAsState(
-        targetValue = if (track.status == DownloadStatus.DOWNLOADING) 1f else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "progressAlpha"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -184,8 +313,8 @@ private fun DownloadItem(
             // Surah icon
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .background(
                         when (track.status) {
                             DownloadStatus.COMPLETED ->
@@ -234,7 +363,6 @@ private fun DownloadItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(4.dp))
-                // Status badge
                 DownloadStatusBadge(status = track.status, progress = track.progressPercent)
             }
 
@@ -280,7 +408,7 @@ private fun DownloadItem(
             }
         }
 
-        // Progress bar — only visible while DOWNLOADING
+        // Progress bar — only visible while DOWNLOADING or QUEUED
         if (track.status == DownloadStatus.DOWNLOADING || track.status == DownloadStatus.QUEUED) {
             Spacer(Modifier.height(8.dp))
             Box(
@@ -308,7 +436,7 @@ private fun DownloadStatusBadge(status: DownloadStatus, progress: Int) {
         DownloadStatus.QUEUED -> stringResource(Res.string.downloading) to Theme.color.surfaces.onSurfaceVariant
         DownloadStatus.DOWNLOADING -> "${stringResource(Res.string.downloading)} $progress%" to Theme.color.brand.primary
         DownloadStatus.PAUSED -> stringResource(Res.string.download_paused) to Theme.color.system.warning
-        DownloadStatus.COMPLETED -> stringResource(Res.string.download_completed) to Theme.color.system.success
+        DownloadStatus.COMPLETED -> "جاهز للاستماع بدون إنترنت (Ready offline)" to Theme.color.system.success
         DownloadStatus.FAILED -> stringResource(Res.string.download_failed) to Theme.color.system.error
         DownloadStatus.CANCELLED -> stringResource(Res.string.download_failed) to Theme.color.surfaces.onSurfaceVariant
     }
@@ -321,29 +449,10 @@ private fun DownloadStatusBadge(status: DownloadStatus, progress: Int) {
 
 @Composable
 private fun EmptyDownloadsView(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_download_24),
-            contentDescription = null,
-            tint = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.size(72.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(Res.string.no_downloads_yet),
-            style = Theme.textStyle.headline.mediumMedium16,
-            color = Theme.color.surfaces.onSurface,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(Res.string.no_downloads_description),
-            style = Theme.textStyle.body.mediumMedium12,
-            color = Theme.color.surfaces.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
+    StateMessage(
+        imageDrawable = if (Theme.isDark) Res.drawable.img_downloaded_tracks_dark else Res.drawable.img_downloaded_tracks_light,
+        titleId = Res.string.no_downloads_yet,
+        descriptionId = Res.string.no_downloads_description,
+        modifier = modifier
+    )
 }

@@ -57,7 +57,8 @@ fun MoreScreen(
         state = state,
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
-        onDownloadsClick = { rootNavController.navigate(Route.Downloads) }
+        onDownloadsClick = { rootNavController.navigate(Route.Downloads) },
+        onNotificationsClick = { rootNavController.navigate(Route.Notifications) }
     )
 }
 
@@ -66,7 +67,8 @@ fun MoreScreenContent(
     state: MoreUiState,
     listener: MoreInteractionListener,
     onMoreAppsClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {}
+    onDownloadsClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
         if (state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen || state.isLogoutButtonVisible) 4.dp else 0.dp
@@ -120,11 +122,18 @@ fun MoreScreenContent(
                 onClick = { listener.onLanguageClick() }
             )
             SettingsItem(
-                icon = painterResource(Res.drawable.ic_download_24),
+                icon = painterResource(Res.drawable.ic_downloaded_tracks),
                 title = stringResource(Res.string.downloads),
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),
                 onClick = onDownloadsClick
+            )
+            SettingsItem(
+                icon = painterResource(Res.drawable.ic_notifications),
+                title = stringResource(Res.string.notifications),
+                trailingIcon = painterResource(Res.drawable.ic_arrow),
+                modifier = Modifier.padding(bottom = 12.dp),
+                onClick = onNotificationsClick
             )
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_playstore),
@@ -134,7 +143,7 @@ fun MoreScreenContent(
                 onClick = onMoreAppsClick
             )
             SettingsItem(
-                icon = painterResource(Res.drawable.ic_heart_selected),
+                icon = painterResource(Res.drawable.ic_donation),
                 title = "دعم التطبيق وتطويره",
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),

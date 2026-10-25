@@ -33,6 +33,7 @@ import dev.sayed.uns.presentation.screens.login.LoginScreen
 import dev.sayed.uns.presentation.screens.player.PlayerScreen
 import dev.sayed.uns.presentation.screens.signup.SignUpScreen
 import dev.sayed.uns.presentation.screens.downloads.DownloadsScreen
+import dev.sayed.uns.presentation.screens.notifications.NotificationsScreen
 import dev.sayed.uns.presentation.utils.UpdateLocale
 import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.UserRepository
@@ -189,6 +190,10 @@ fun AppNavigation() {
 
                     composable<Route.Downloads> {
                         DownloadsScreen(navController)
+                    }
+
+                    composable<Route.Notifications> {
+                        NotificationsScreen(navController)
                     }
                 }
             }

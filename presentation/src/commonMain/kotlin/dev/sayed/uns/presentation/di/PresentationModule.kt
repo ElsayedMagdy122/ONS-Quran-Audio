@@ -5,6 +5,8 @@ import dev.sayed.uns.presentation.screens.lyrics.LyricsViewModel
 import dev.sayed.uns.presentation.screens.home.HomeViewModel
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepository
 import dev.sayed.uns.presentation.screens.lyrics.repository.QuranRepositoryImpl
+import dev.sayed.uns.presentation.repository.BatteryOptimizationRepositoryImpl
+import dev.sayed.uns.repository.BatteryOptimizationRepository
 import dev.sayed.uns.presentation.screens.search.SearchViewModel
 import dev.sayed.uns.presentation.screens.reciter_detail.ReciterDetailViewModel
 import dev.sayed.uns.presentation.screens.album_detail.AlbumDetailViewModel
@@ -17,6 +19,7 @@ import dev.sayed.uns.presentation.components.TrackOptionsViewModel
 import dev.sayed.uns.presentation.screens.login.LoginViewModel
 import dev.sayed.uns.presentation.screens.signup.SignUpViewModel
 import dev.sayed.uns.presentation.screens.downloads.DownloadsViewModel
+import dev.sayed.uns.presentation.screens.notifications.NotificationsViewModel
 import dev.sayed.uns.presentation.donation.DonationViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -25,6 +28,7 @@ import org.koin.dsl.module
 
 val presentationModule = module {
     singleOf(::QuranRepositoryImpl) { bind<QuranRepository>() }
+    singleOf(::BatteryOptimizationRepositoryImpl) { bind<BatteryOptimizationRepository>() }
     viewModelOf(::PlayerViewModel)
     viewModelOf(::LyricsViewModel)
     viewModelOf(::HomeViewModel)
@@ -41,4 +45,5 @@ val presentationModule = module {
     viewModelOf(::SignUpViewModel)
     viewModelOf(::DonationViewModel)
     viewModelOf(::DownloadsViewModel)
+    viewModelOf(::NotificationsViewModel)
 }

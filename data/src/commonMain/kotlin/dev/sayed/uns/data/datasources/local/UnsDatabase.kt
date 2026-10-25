@@ -10,6 +10,7 @@ import dev.sayed.uns.data.datasources.local.dao.CustomPlaylistTrackDao
 import dev.sayed.uns.data.datasources.local.dao.FavoriteTrackDao
 import dev.sayed.uns.data.datasources.local.dao.HistoryDao
 import dev.sayed.uns.data.datasources.local.dao.SearchHistoryDao
+import dev.sayed.uns.data.datasources.local.dao.NotificationDao
 import dev.sayed.uns.data.datasources.local.entity.AlbumCacheEntity
 import dev.sayed.uns.data.datasources.local.entity.CustomPlaylistEntity
 import dev.sayed.uns.data.datasources.local.entity.CustomPlaylistTrackEntity
@@ -19,6 +20,7 @@ import dev.sayed.uns.data.datasources.local.entity.PlaylistCacheEntity
 import dev.sayed.uns.data.datasources.local.entity.ReciterCacheEntity
 import dev.sayed.uns.data.datasources.local.dao.DownloadedTrackDao
 import dev.sayed.uns.data.datasources.local.entity.DownloadedTrackEntity
+import dev.sayed.uns.data.datasources.local.entity.NotificationDbEntity
 import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
 
 @Database(
@@ -31,9 +33,10 @@ import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
         ReciterCacheEntity::class,
         AlbumCacheEntity::class,
         PlaylistCacheEntity::class,
-        DownloadedTrackEntity::class
+        DownloadedTrackEntity::class,
+        NotificationDbEntity::class
     ],
-    version = 4
+    version = 6
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {
@@ -44,6 +47,7 @@ abstract class UnsDatabase : RoomDatabase() {
     abstract fun customPlaylistTrackDao(): CustomPlaylistTrackDao
     abstract fun catalogCacheDao(): CatalogCacheDao
     abstract fun downloadedTrackDao(): DownloadedTrackDao
+    abstract fun notificationDao(): NotificationDao
 }
 
 @Suppress("KotlinNoActualForExpect")

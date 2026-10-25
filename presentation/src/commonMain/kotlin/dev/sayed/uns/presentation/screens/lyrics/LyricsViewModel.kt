@@ -77,8 +77,7 @@ class LyricsViewModel(
                 updateState { it.copy(isSurahLoading = true) }
                 val surah = quranRepository.getSurahById(surahId)
                 updateState { it.copy(currentSurah = surah?.toLyricsSurahUiState(), isSurahLoading = false) }
-            } catch (e: Exception) {
-                e.printStackTrace()
+            } catch (_: Exception) {
                 updateState { it.copy(isSurahLoading = false) }
             }
         }

@@ -54,7 +54,7 @@ interface DownloadRepository {
      * @throws DownloadException.InsufficientStorageException if not enough free space
      * @throws DownloadException.NoInternetException if no connectivity
      */
-    @Throws(DownloadException::class)
+    @Throws(DownloadException::class, kotlin.coroutines.cancellation.CancellationException::class)
     suspend fun downloadTrack(track: SurahTrack): Result<Unit>
 
     /**
@@ -66,7 +66,7 @@ interface DownloadRepository {
      * @throws DownloadException.PlaylistDownloadNotAllowedException if [canDownloadPlaylist] == false
      * @throws DownloadException.InsufficientStorageException if combined size exceeds free space
      */
-    @Throws(DownloadException::class)
+    @Throws(DownloadException::class, kotlin.coroutines.cancellation.CancellationException::class)
     suspend fun downloadPlaylist(tracks: List<SurahTrack>): Result<Unit>
 
     /**
@@ -81,7 +81,7 @@ interface DownloadRepository {
      *
      * @throws DownloadException.DownloadNotFoundException if trackId is unknown
      */
-    @Throws(DownloadException::class)
+    @Throws(DownloadException::class, kotlin.coroutines.cancellation.CancellationException::class)
     suspend fun resumeDownload(trackId: String)
 
     /**
