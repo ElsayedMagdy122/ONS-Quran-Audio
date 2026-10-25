@@ -1,20 +1,28 @@
 package dev.sayed.uns.presentation.screens.notifications
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
@@ -63,7 +71,7 @@ fun NotificationsScreen(
         topBar = {
             AppBar(
                 onBackClick = { viewModel.onBackClick() },
-                title = "الإشعارات والتنبيهات",
+                title = stringResource(Res.string.notifications),
                 actions = {
                     BatteryOptimizationAppBarAction {
                         viewModel.onOpenBatteryHelp()
@@ -95,46 +103,57 @@ fun NotificationsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Action button for quick test notification
-            Button(
-                text = "إرسال إشعار فوري للتجربة",
-                onClick = { viewModel.onTriggerRandomNotification() },
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Text(
-                text = "الإشعارات المجدولة",
+                text = stringResource(Res.string.scheduled_notifications),
                 style = Theme.textStyle.headline.largeBold18,
                 color = Theme.color.surfaces.onSurface,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 4.dp)
             )
 
-            if (state.notifications.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    StateMessage(
-                        imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
-                        title = "لا توجد إشعارات مجدولة",
-                        description = "اضغط على زر الإضافة (+) لإنشاء إشعار جديد"
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(state.notifications, key = { it.id }) { notification ->
-                        NotificationItemCard(
-                            notification = notification,
-                            onToggle = { enabled -> viewModel.onToggleNotification(notification.id, enabled) },
-                            onDelete = { viewModel.onDeleteNotification(notification.id) }
+            AnimatedContent(
+                targetState = state.isLoading,
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                label = "notifications_loading_transition"
+            ) { isLoading ->
+                if (isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = Theme.color.brand.primary
                         )
+                    }
+                } else {
+                    if (state.notifications.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StateMessage(
+                                imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
+                                title = stringResource(Res.string.no_scheduled_notifications),
+                                description = stringResource(Res.string.add_notification_hint)
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(state.notifications, key = { it.id }) { notification ->
+                                SwipeableNotificationItem(
+                                    notification = notification,
+                                    onToggle = { enabled -> viewModel.onToggleNotification(notification.id, enabled) },
+                                    onDelete = { viewModel.onDeleteNotification(notification.id) }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -154,13 +173,13 @@ fun NotificationsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "إضافة إشعار جديد",
+                        text = stringResource(Res.string.add_new_notification),
                         style = Theme.textStyle.headline.largeBold18,
                         color = Theme.color.surfaces.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     Text(
-                        text = "قم بكتابة العنوان ووصف الإشعار وتحديد الوقت ونوع التكرار",
+                        text = stringResource(Res.string.add_notification_desc),
                         style = Theme.textStyle.body.mediumMedium14,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -170,66 +189,38 @@ fun NotificationsScreen(
                     InputField(
                         value = state.titleInput,
                         onValueChange = { viewModel.onTitleChange(it) },
-                        placeholder = "عنوان الإشعار",
+                        placeholder = stringResource(Res.string.notification_title_placeholder),
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 
                     InputField(
                         value = state.descriptionInput,
                         onValueChange = { viewModel.onDescriptionChange(it) },
-                        placeholder = "وصف الإشعار",
+                        placeholder = stringResource(Res.string.notification_desc_placeholder),
                         modifier = Modifier.padding(bottom = 20.dp)
                     )
 
-                    // Clickable Time Display Trigger
-                    val timeString = buildString {
-                        append(state.selectedHour12.toString().padStart(2, '0'))
-                        append(":")
-                        append(state.selectedMinute.toString().padStart(2, '0'))
-                        append(" ")
-                        append(if (state.isPm) "مساءً" else "صباحاً")
-                    }
-
-                    Box(
+                    Text(
+                        text = stringResource(Res.string.select_alarm_time),
+                        style = Theme.textStyle.title.largeBold14,
+                        color = Theme.color.surfaces.onSurface,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .clickable { viewModel.onToggleTimePicker() }
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "اختر وقت التنبيه:",
-                                style = Theme.textStyle.title.largeBold14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                            Text(
-                                text = timeString,
-                                style = Theme.textStyle.headline.largeBold18,
-                                color = Theme.color.brand.primary
-                            )
-                        }
-                    }
+                            .padding(bottom = 8.dp),
+                        textAlign = TextAlign.Start
+                    )
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    if (state.showTimePickerWheel) {
-                        WheelTimePicker(
-                            selectedHour12 = state.selectedHour12,
-                            selectedMinute = state.selectedMinute,
-                            isPm = state.isPm,
-                            onTimeChanged = { h, m, pm ->
-                                viewModel.onTimeChanged(h, m, pm)
-                            },
-                            modifier = Modifier.padding(bottom = 20.dp)
-                        )
-                    }
+                    WheelTimePicker(
+                        selectedHour12 = state.selectedHour12,
+                        selectedMinute = state.selectedMinute,
+                        isPm = state.isPm,
+                        amText = stringResource(Res.string.time_am),
+                        pmText = stringResource(Res.string.time_pm),
+                        onTimeChanged = { h, m, pm ->
+                            viewModel.onTimeChanged(h, m, pm)
+                        },
+                        modifier = Modifier.padding(bottom = 20.dp)
+                    )
 
                     // Daily Repeat Switch Row
                     Row(
@@ -241,13 +232,13 @@ fun NotificationsScreen(
                     ) {
                         Column {
                             Text(
-                                text = "تنبيه يومي متكرر",
+                                text = stringResource(Res.string.daily_repeat_title),
                                 style = Theme.textStyle.title.largeBold14,
                                 color = Theme.color.surfaces.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "يتكرر هذا الإشعار كل يوم في نفس الوقت",
+                                text = stringResource(Res.string.daily_repeat_desc),
                                 style = Theme.textStyle.body.mediumMedium12,
                                 color = Theme.color.surfaces.onSurfaceVariant
                             )
@@ -263,7 +254,7 @@ fun NotificationsScreen(
                     }
 
                     Button(
-                        text = "حفظ وجدولة الإشعار",
+                        text = stringResource(Res.string.save_and_schedule_notification),
                         onClick = { viewModel.onSaveNotification() },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -285,13 +276,13 @@ fun NotificationsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "تعليمات استمرار الإشعارات",
+                        text = state.batteryHelpTitle,
                         style = Theme.textStyle.headline.largeBold18,
                         color = Theme.color.surfaces.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     Text(
-                        text = "لماذا تتأخر الإشعارات أو لا تظهر؟\nبعض هواتف أندرويد تقوم بإغلاق التطبيقات في الخلفية لتوفير البطارية.",
+                        text = state.batteryHelpMessage,
                         style = Theme.textStyle.body.mediumMedium14,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -309,12 +300,12 @@ fun NotificationsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "خطوات حل المشكلة:",
+                                text = stringResource(Res.string.troubleshooting_steps),
                                 style = Theme.textStyle.title.largeBold14,
                                 color = Theme.color.surfaces.onSurface
                             )
                             Text(
-                                text = "1. اضغط على الزر أدناه لفتح إعدادات تحسين البطارية.\n2. ابحث عن تطبيق (UNS) أو اختر جميع التطبيقات.\n3. قم بتعطيل تحسين البطارية أو اختر (عدم التحسين / غير مقيد).",
+                                text = state.batteryHelpSteps.joinToString("\n"),
                                 style = Theme.textStyle.body.mediumMedium12,
                                 color = Theme.color.surfaces.onSurfaceVariant
                             )
@@ -324,7 +315,7 @@ fun NotificationsScreen(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Button(
-                        text = "فتح إعدادات البطارية",
+                        text = stringResource(Res.string.open_battery_settings),
                         onClick = {
                             viewModel.onCloseBatteryHelp()
                             requestBatteryOptimization()
@@ -366,12 +357,13 @@ fun NotificationItemCard(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -379,14 +371,13 @@ fun NotificationItemCard(
                     painter = painterResource(Res.drawable.ic_calender),
                     contentDescription = null,
                     tint = Theme.color.brand.primary,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
-
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -394,17 +385,18 @@ fun NotificationItemCard(
                 ) {
                     Text(
                         text = notification.title,
-                        style = Theme.textStyle.title.mediumMedium14,
+                        style = Theme.textStyle.title.mediumMedium16,
                         color = Theme.color.surfaces.onSurface,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     if (notification.isDaily) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = Theme.color.brand.primary.copy(alpha = 0.2f)
+                            shape = RoundedCornerShape(6.dp),
+                            color = Theme.color.brand.primary.copy(alpha = 0.15f)
                         ) {
                             Text(
-                                text = "يومي",
+                                text = stringResource(Res.string.daily_badge),
                                 style = Theme.textStyle.label.smallRegular12,
                                 color = Theme.color.brand.primary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -412,22 +404,32 @@ fun NotificationItemCard(
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = notification.description,
-                    style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurfaceVariant,
-                    maxLines = 1
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "⏰ $timeFormatted",
-                    style = Theme.textStyle.label.smallRegular12,
-                    color = Theme.color.brand.primary
-                )
-            }
 
-            Spacer(modifier = Modifier.width(8.dp))
+                if (notification.description.isNotBlank()) {
+                    Text(
+                        text = notification.description,
+                        style = Theme.textStyle.body.mediumMedium12,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "⏰",
+                        style = Theme.textStyle.label.smallRegular12
+                    )
+                    Text(
+                        text = timeFormatted,
+                        style = Theme.textStyle.body.mediumMedium12,
+                        color = Theme.color.brand.primary
+                    )
+                }
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -441,15 +443,84 @@ fun NotificationItemCard(
                         checkedTrackColor = Theme.color.brand.primary
                     )
                 )
-                IconButton(onClick = onDelete) {
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(36.dp)
+                ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_delete_24),
                         contentDescription = "Delete",
                         tint = Theme.color.system.error,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun SwipeableNotificationItem(
+    notification: dev.sayed.uns.entity.NotificationEntity,
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit
+) {
+    val offsetX = remember { Animatable(0f) }
+    val coroutineScope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val maxSwipePx = with(density) { 88.dp.toPx() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Theme.color.brand.primary)
+    ) {
+        Row(
+            modifier = Modifier
+                .matchParentSize()
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_delete_24),
+                contentDescription = "Delete",
+                tint = Theme.color.brand.onPrimary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset { androidx.compose.ui.unit.IntOffset(offsetX.value.toInt(), 0) }
+                .pointerInput(notification.id) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            coroutineScope.launch {
+                                if (offsetX.value < -maxSwipePx / 2) {
+                                    offsetX.animateTo(-maxSwipePx)
+                                    onDelete()
+                                } else {
+                                    offsetX.animateTo(0f)
+                                }
+                            }
+                        },
+                        onHorizontalDrag = { _, dragAmount ->
+                            coroutineScope.launch {
+                                val newOffset = (offsetX.value + dragAmount).coerceIn(-maxSwipePx, 0f)
+                                offsetX.snapTo(newOffset)
+                            }
+                        }
+                    )
+                }
+        ) {
+            NotificationItemCard(
+                notification = notification,
+                onToggle = onToggle,
+                onDelete = onDelete
+            )
         }
     }
 }

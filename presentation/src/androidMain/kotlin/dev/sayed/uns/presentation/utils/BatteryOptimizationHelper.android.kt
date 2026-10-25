@@ -26,8 +26,8 @@ fun requestIgnoreBatteryOptimizations(context: Context) {
             try {
                 val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                 context.startActivity(intent)
-            } catch (ex: Exception) {
-                ex.printStackTrace()
+            } catch (_: Exception) {
+                // Ignored
             }
         }
     }

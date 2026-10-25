@@ -20,12 +20,14 @@ fun WheelTimePicker(
     selectedHour12: Int,
     selectedMinute: Int,
     isPm: Boolean,
+    amText: String = "صباحاً",
+    pmText: String = "مساءً",
     onTimeChanged: (hour12: Int, minute: Int, isPm: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val hours = (1..12).toList()
     val minutes = (0..59).toList()
-    val periods = listOf("صباحاً", "مساءً")
+    val periods = listOf(amText, pmText)
 
     val initialHourIndex = 1000 * hours.size + (selectedHour12 - 1).coerceIn(0, 11)
     val initialMinuteIndex = 1000 * minutes.size + selectedMinute.coerceIn(0, 59)
@@ -51,7 +53,7 @@ fun WheelTimePicker(
             .collect { (hIdx, mIdx, pIdx) ->
                 val h = hours[hIdx % hours.size]
                 val m = minutes[mIdx % minutes.size]
-                val pm = (pIdx % periods.size) == 1
+                val pm = pIdx.coerceIn(0, periods.size - 1) == 1
                 onTimeChanged(h, m, pm)
             }
     }
@@ -82,7 +84,8 @@ fun WheelTimePicker(
                 flingBehavior = hourFling,
                 items = hours,
                 formatter = { it.toString().padStart(2, '0') },
-                width = 64.dp
+                width = 64.dp,
+                isInfinite = true
             )
 
             Text(
@@ -97,7 +100,8 @@ fun WheelTimePicker(
                 flingBehavior = minuteFling,
                 items = minutes,
                 formatter = { it.toString().padStart(2, '0') },
-                width = 64.dp
+                width = 64.dp,
+                isInfinite = true
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -107,7 +111,8 @@ fun WheelTimePicker(
                 flingBehavior = periodFling,
                 items = periods,
                 formatter = { it },
-                width = 72.dp
+                width = 72.dp,
+                isInfinite = false
             )
         }
     }
@@ -120,6 +125,7 @@ fun <T> WheelColumn(
     items: List<T>,
     formatter: (T) -> String,
     width: androidx.compose.ui.unit.Dp,
+    isInfinite: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val visibleItemsCount = 3
@@ -139,9 +145,9 @@ fun <T> WheelColumn(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(
-                count = Int.MAX_VALUE,
+                count = if (isInfinite) Int.MAX_VALUE else items.size,
                 itemContent = { rawIndex ->
-                    val index = rawIndex % items.size
+                    val index = if (isInfinite) rawIndex % items.size else rawIndex
                     val item = items[index]
                     Box(
                         modifier = Modifier

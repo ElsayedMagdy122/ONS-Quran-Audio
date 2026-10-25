@@ -8,12 +8,18 @@ import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiState
 import dev.sayed.uns.repository.NotificationRepository
+import dev.sayed.uns.repository.BatteryOptimizationRepository
+import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.presentation.utils.getDeviceManufacturer
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class NotificationsViewModel(
-    private val notificationRepository: NotificationRepository
+    private val notificationRepository: NotificationRepository,
+    private val batteryOptimizationRepository: BatteryOptimizationRepository,
+    private val settingsRepository: SettingsRepository
 ) : BaseViewModel<NotificationsUiState, NotificationsUiEffect>(NotificationsUiState()) {
 
     init {
@@ -21,11 +27,14 @@ class NotificationsViewModel(
     }
 
     private fun observeNotifications() {
-        notificationRepository.getNotifications()
-            .onEach { list ->
-                updateState { it.copy(isLoading = false, notifications = list) }
-            }
-            .launchIn(viewModelScope)
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(350)
+            notificationRepository.getNotifications()
+                .onEach { list ->
+                    updateState { it.copy(isLoading = false, notifications = list) }
+                }
+                .launchIn(viewModelScope)
+        }
     }
 
     fun onTitleChange(title: String) {
@@ -38,10 +47,6 @@ class NotificationsViewModel(
 
     fun onTimeChanged(hour12: Int, minute: Int, isPm: Boolean) {
         updateState { it.copy(selectedHour12 = hour12, selectedMinute = minute, isPm = isPm) }
-    }
-
-    fun onToggleTimePicker() {
-        updateState { it.copy(showTimePickerWheel = !it.showTimePickerWheel) }
     }
 
     fun onDailyChanged(isDaily: Boolean) {
@@ -68,7 +73,6 @@ class NotificationsViewModel(
         updateState {
             it.copy(
                 showAddBottomSheet = true,
-                showTimePickerWheel = false,
                 titleInput = "",
                 descriptionInput = "",
                 selectedHour12 = hour12,
@@ -84,7 +88,23 @@ class NotificationsViewModel(
     }
 
     fun onOpenBatteryHelp() {
-        updateState { it.copy(showBatteryHelpBottomSheet = true) }
+        viewModelScope.launch {
+            try {
+                val lang = settingsRepository.languageFlow.first()
+                val manufacturer = getDeviceManufacturer()
+                val content = batteryOptimizationRepository.getBatteryOptimizationInstructions(manufacturer, lang)
+                updateState {
+                    it.copy(
+                        showBatteryHelpBottomSheet = true,
+                        batteryHelpTitle = content.title,
+                        batteryHelpMessage = content.message,
+                        batteryHelpSteps = content.steps
+                    )
+                }
+            } catch (e: Exception) {
+                updateState { it.copy(showBatteryHelpBottomSheet = true) }
+            }
+        }
     }
 
     fun onCloseBatteryHelp() {
@@ -140,20 +160,6 @@ class NotificationsViewModel(
                 notificationRepository.toggleNotification(id, isEnabled)
             } catch (e: Exception) {
                 sendEffect(NotificationsUiEffect.ShowSnackbar("فشل تحديث حالة الإشعار"))
-            }
-        }
-    }
-
-    fun onTriggerRandomNotification() {
-        viewModelScope.launch {
-            try {
-                notificationRepository.triggerRandomNotification(
-                    title = "تذكير قرآني",
-                    description = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾"
-                )
-                sendEffect(NotificationsUiEffect.ShowSnackbar("تم إرسال إشعار فوري"))
-            } catch (e: Exception) {
-                sendEffect(NotificationsUiEffect.ShowSnackbar("فشل إرسال الإشعار"))
             }
         }
     }

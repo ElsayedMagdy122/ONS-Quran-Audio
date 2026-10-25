@@ -119,4 +119,27 @@
     <string name="insufficient_storage_error">Insufficient storage space on your device</string>
     <string name="download_started">Download started</string>
     <string name="album_download_started">Album download started</string>
+    <string name="notifications">Notifications</string>
+    <string name="scheduled_notifications">Scheduled Notifications</string>
+    <string name="no_scheduled_notifications">No scheduled notifications</string>
+    <string name="add_notification_hint">Tap the plus (+) button to create a new notification</string>
+    <string name="add_new_notification">Add New Notification</string>
+    <string name="add_notification_desc">Enter the title, description, time, and repeat type</string>
+    <string name="notification_title_placeholder">Notification Title</string>
+    <string name="notification_desc_placeholder">Notification Description</string>
+    <string name="select_alarm_time">Select Notification Time:</string>
+    <string name="daily_repeat_title">Daily Repeat</string>
+    <string name="daily_repeat_desc">Repeat this notification every day at the same time</string>
+    <string name="save_and_schedule_notification">Save &amp; Schedule Notification</string>
+    <string name="daily_badge">Daily</string>
+    <string name="troubleshooting_steps">Troubleshooting Steps:</string>
+    <string name="open_battery_settings">Open Battery Settings</string>
+    <string name="time_pm">PM</string>
+    <string name="time_am">AM</string>
+    <string name="notification_title_required">Please enter the notification title</string>
+    <string name="notification_scheduled_success">Notification scheduled successfully</string>
+    <string name="notification_save_failed">Failed to save notification</string>
+    <string name="notification_deleted">Notification deleted</string>
+    <string name="notification_delete_failed">Failed to delete notification</string>
+    <string name="notification_update_failed">Failed to update notification status</string>
 </resources>

@@ -130,7 +130,7 @@ fun MoreScreenContent(
             )
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_notifications),
-                title = "الإشعارات والتنبيهات",
+                title = stringResource(Res.string.notifications),
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),
                 onClick = onNotificationsClick
