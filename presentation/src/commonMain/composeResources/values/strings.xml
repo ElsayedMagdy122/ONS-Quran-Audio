@@ -166,4 +166,7 @@
     <string name="texts_toggle">Texts</string>
     <string name="wallpaper_label">Wallpaper</string>
     <string name="quran_title">The Holy Quran</string>
+    <string name="new_reciters">New Reciters</string>
+    <string name="collections">Collections</string>
+    <string name="best_for_tajwid">Best for Tajwid</string>
 </resources>

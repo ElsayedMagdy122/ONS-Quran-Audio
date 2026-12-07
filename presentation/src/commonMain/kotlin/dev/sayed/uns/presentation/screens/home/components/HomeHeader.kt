@@ -1,5 +1,6 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,12 +22,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_notifications
 import uns.presentation.generated.resources.profile_image
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.welcome_greeting
@@ -38,7 +42,8 @@ fun HomeHeader(
     userName: String? = null,
     userProfileImage: String? = null,
     modifier: Modifier = Modifier,
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onNotificationClick: () -> Unit = {}
 ) {
     val welcomeText = stringResource(Res.string.welcome_greeting)
     val titleText = if (isUserLoggedIn && !userName.isNullOrBlank()) {
@@ -95,6 +100,23 @@ fun HomeHeader(
                     color = Theme.color.surfaces.onSurface
                 )
             }
+        }
+
+        // Notification Icon Button
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Theme.color.surfaces.surfaceContainer)
+                .clickable { onNotificationClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_notifications),
+                contentDescription = "Notifications",
+                tint = Theme.color.surfaces.onSurface,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
