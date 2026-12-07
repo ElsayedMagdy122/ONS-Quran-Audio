@@ -46,10 +46,17 @@ import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.StateMessage
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.choose_wallpaper
+import uns.presentation.generated.resources.confirm
 import uns.presentation.generated.resources.ic_check_circle
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
+import uns.presentation.generated.resources.no_wallpapers
+import uns.presentation.generated.resources.no_wallpapers_description
+import uns.presentation.generated.resources.wallpaper_label
+import uns.presentation.generated.resources.wallpaper_subtitle
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -71,8 +78,7 @@ fun WallpaperSelectionBottomSheet(
 ) {
     BottomSheet(
         isVisible = isBottomSheetOpen,
-        onDismiss = onDismiss,
-        containerColor = Color(0xFF0F1118)
+        onDismiss = onDismiss
     ) {
         Column(
             modifier = Modifier
@@ -89,14 +95,14 @@ fun WallpaperSelectionBottomSheet(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF222533))
+                        .background(Theme.color.surfaces.surfaceContainer)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "✕",
                         style = Theme.textStyle.label.mediumMedium14,
-                        color = Color.White
+                        color = Theme.color.surfaces.onSurface
                     )
                 }
 
@@ -104,15 +110,15 @@ fun WallpaperSelectionBottomSheet(
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
-                        text = "اختر خلفيتك",
+                        text = stringResource(Res.string.choose_wallpaper),
                         style = Theme.textStyle.headline.largeBold18,
-                        color = Color.White
+                        color = Theme.color.surfaces.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "مساحتك للسكينة، على طريقتك",
+                        text = stringResource(Res.string.wallpaper_subtitle),
                         style = Theme.textStyle.label.smallRegular12,
-                        color = Color(0xFF9EA3B0)
+                        color = Theme.color.surfaces.onSurfaceVariant
                     )
                 }
             }
@@ -142,8 +148,8 @@ fun WallpaperSelectionBottomSheet(
                                 .shimmer(
                                     visible = true,
                                     shape = RoundedCornerShape(20.dp),
-                                    baseColor = Color(0xFF1B1D28),
-                                    highlightColor = Color(0xFF2E3345)
+                                    baseColor = Theme.color.surfaces.surfaceContainer,
+                                    highlightColor = Theme.color.surfaces.surfaceVariant
                                 )
                         )
                     }
@@ -159,8 +165,8 @@ fun WallpaperSelectionBottomSheet(
 
                         StateMessage(
                             imageDrawable = illustration,
-                            title = "لا توجد خلفيات",
-                            description = "لم نتمكن من العثور على أي خلفيات حالياً. يرجى التأكد من الاتصال بالإنترنت والإعادة لاحقاً!",
+                            title = stringResource(Res.string.no_wallpapers),
+                            description = stringResource(Res.string.no_wallpapers_description),
                             width = 160.dp,
                             height = 130.dp,
                             modifier = Modifier.padding(vertical = 16.dp)
@@ -176,14 +182,14 @@ fun WallpaperSelectionBottomSheet(
                                 .fillMaxWidth()
                                 .aspectRatio(item.aspectRatio)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color(0xFF1E212D))
+                                .background(Theme.color.surfaces.surfaceContainer)
                                 .then(
                                     if (isImageLoading) {
                                         Modifier.shimmer(
                                             visible = true,
                                             shape = RoundedCornerShape(20.dp),
-                                            baseColor = Color(0xFF1B1D28),
-                                            highlightColor = Color(0xFF2E3345)
+                                            baseColor = Theme.color.surfaces.surfaceContainer,
+                                            highlightColor = Theme.color.surfaces.surfaceVariant
                                         )
                                     } else Modifier
                                 )
@@ -191,7 +197,7 @@ fun WallpaperSelectionBottomSheet(
                                     if (isSelected) {
                                         Modifier.border(
                                             width = 2.5.dp,
-                                            color = Color(0xFF724CF8),
+                                            color = Theme.color.brand.primary,
                                             shape = RoundedCornerShape(20.dp)
                                         )
                                     } else Modifier
@@ -215,7 +221,7 @@ fun WallpaperSelectionBottomSheet(
                                         .padding(8.dp)
                                         .size(22.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF724CF8)),
+                                        .background(Theme.color.brand.primary),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -233,18 +239,18 @@ fun WallpaperSelectionBottomSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Option for Original Background ("موفيو الأصلية" / "الخلفية الأصلية")
+            // Option for Original Background
             val isOriginalSelected = selectedWallpaperUrl.isNullOrEmpty() || selectedWallpaperUrl == "original"
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1B1D28))
+                    .background(Theme.color.surfaces.surfaceContainer)
                     .then(
                         if (isOriginalSelected) {
                             Modifier.border(
                                 width = 2.dp,
-                                color = Color(0xFF724CF8),
+                                color = Theme.color.brand.primary,
                                 shape = RoundedCornerShape(16.dp)
                             )
                         } else Modifier
@@ -261,7 +267,7 @@ fun WallpaperSelectionBottomSheet(
                         Icon(
                             painter = painterResource(Res.drawable.ic_check_circle),
                             contentDescription = null,
-                            tint = Color(0xFF724CF8),
+                            tint = Theme.color.brand.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     } else {
@@ -273,40 +279,29 @@ fun WallpaperSelectionBottomSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "موفيو الأصلية",
+                            text = stringResource(Res.string.wallpaper_label),
                             style = Theme.textStyle.label.mediumMedium14,
-                            color = Color.White
+                            color = Theme.color.surfaces.onSurface
                         )
                         NoBackgroundIcon()
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Footnote Text
-            Text(
-                text = "تُطبّق الخلفية فور اختيارها",
-                style = Theme.textStyle.label.smallRegular12,
-                color = Color(0xFF8E94A4),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Done ("تم") Button
+            // Done Button
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF6E56F8))
+                    .background(Theme.color.brand.primary)
                     .clickable { onDismiss() },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "تم",
+                    text = stringResource(Res.string.confirm),
                     style = Theme.textStyle.headline.largeBold18,
                     color = Color.White
                 )
@@ -319,11 +314,12 @@ fun WallpaperSelectionBottomSheet(
 
 @Composable
 private fun NoBackgroundIcon() {
+    val contentColor = Theme.color.surfaces.onSurface
     Canvas(modifier = Modifier.size(20.dp)) {
         val strokeWidth = 2.dp.toPx()
         val radius = (size.minDimension - strokeWidth) / 2f
         drawCircle(
-            color = Color.White.copy(alpha = 0.8f),
+            color = contentColor,
             radius = radius,
             style = Stroke(width = strokeWidth)
         )
@@ -331,7 +327,7 @@ private fun NoBackgroundIcon() {
         val dx = radius * cos(angle)
         val dy = radius * sin(angle)
         drawLine(
-            color = Color.White.copy(alpha = 0.8f),
+            color = contentColor,
             start = Offset(center.x - dx, center.y + dy),
             end = Offset(center.x + dx, center.y - dy),
             strokeWidth = strokeWidth

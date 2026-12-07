@@ -1,7 +1,6 @@
 package dev.sayed.uns.presentation.screens.player.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,10 +29,12 @@ import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_arrow_left_24
+import uns.presentation.generated.resources.background_sounds
 import uns.presentation.generated.resources.ic_check_circle
 import uns.presentation.generated.resources.ic_sleep_timer_24
+import uns.presentation.generated.resources.premium
 
 data class BackgroundThemeItem(
     val id: String,
@@ -67,8 +68,7 @@ fun BackgroundSoundsBottomSheet(
 ) {
     BottomSheet(
         isVisible = isBottomSheetOpen,
-        onDismiss = onDismiss,
-        containerColor = Color(0xFF16181C)
+        onDismiss = onDismiss
     ) {
         Column(
             modifier = Modifier
@@ -83,22 +83,22 @@ fun BackgroundSoundsBottomSheet(
             ) {
                 Spacer(modifier = Modifier.width(28.dp))
                 Text(
-                    text = "Background sounds",
+                    text = stringResource(Res.string.background_sounds),
                     style = Theme.textStyle.headline.largeBold18,
-                    color = Color.White
+                    color = Theme.color.surfaces.onSurface
                 )
                 Box(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF2B2E36))
+                        .background(Theme.color.surfaces.surfaceContainer)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "✕",
                         style = Theme.textStyle.label.mediumMedium12,
-                        color = Color.White
+                        color = Theme.color.surfaces.onSurface
                     )
                 }
             }
@@ -121,7 +121,7 @@ fun BackgroundSoundsBottomSheet(
                             .fillMaxWidth()
                             .height(100.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (isSelected) Color(0xFF333842) else Color(0xFF22252B))
+                            .background(if (isSelected) Theme.color.brand.primary.copy(alpha = 0.2f) else Theme.color.surfaces.surfaceContainer)
                             .clickable { onThemeSelected(item.id) }
                             .padding(8.dp),
                         contentAlignment = Alignment.Center
@@ -130,7 +130,7 @@ fun BackgroundSoundsBottomSheet(
                             Icon(
                                 painter = painterResource(Res.drawable.ic_check_circle),
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Theme.color.brand.primary,
                                 modifier = Modifier
                                     .size(16.dp)
                                     .align(Alignment.TopEnd)
@@ -144,27 +144,27 @@ fun BackgroundSoundsBottomSheet(
                             Icon(
                                 painter = painterResource(Res.drawable.ic_sleep_timer_24),
                                 contentDescription = item.title,
-                                tint = Color.White,
+                                tint = if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
                                 modifier = Modifier.size(28.dp)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = item.title,
                                 style = Theme.textStyle.label.mediumMedium12,
-                                color = Color.White
+                                color = Theme.color.surfaces.onSurface
                             )
                             if (item.isPremium && !isSelected) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF3A3F4B))
+                                        .background(Theme.color.surfaces.surfaceVariant)
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = "Premium",
+                                        text = stringResource(Res.string.premium),
                                         style = Theme.textStyle.body.smallRegular10,
-                                        color = Color.LightGray
+                                        color = Theme.color.surfaces.onSurfaceVariant
                                     )
                                 }
                             }

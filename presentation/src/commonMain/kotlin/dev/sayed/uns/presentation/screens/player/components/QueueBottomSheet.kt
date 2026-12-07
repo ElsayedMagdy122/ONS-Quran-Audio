@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
@@ -35,8 +34,11 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.continue_playing
 import uns.presentation.generated.resources.ic_more_horizantal
+import uns.presentation.generated.resources.search_placeholder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,8 +61,7 @@ fun QueueBottomSheet(
 
     BottomSheet(
         isVisible = isBottomSheetOpen,
-        onDismiss = onDismiss,
-        containerColor = Color(0xFF16181C)
+        onDismiss = onDismiss
     ) {
         Column(
             modifier = Modifier
@@ -74,22 +75,22 @@ fun QueueBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Continue playing",
+                    text = stringResource(Res.string.continue_playing),
                     style = Theme.textStyle.display.largeBold20,
-                    color = Color.White
+                    color = Theme.color.surfaces.onSurface
                 )
                 Box(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF2B2E36))
+                        .background(Theme.color.surfaces.surfaceContainer)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "✕",
                         style = Theme.textStyle.label.mediumMedium12,
-                        color = Color.White
+                        color = Theme.color.surfaces.onSurface
                     )
                 }
             }
@@ -100,7 +101,7 @@ fun QueueBottomSheet(
             InputField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = "Search surahs",
+                placeholder = stringResource(Res.string.search_placeholder),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -119,7 +120,7 @@ fun QueueBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(if (isCurrent) Color(0xFF2B2E36) else Color(0xFF1F2228))
+                            .background(if (isCurrent) Theme.color.brand.primary.copy(alpha = 0.2f) else Theme.color.surfaces.surfaceContainer)
                             .clickable { onTrackSelect(track.id) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -129,13 +130,13 @@ fun QueueBottomSheet(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF2B2E36)),
+                                .background(Theme.color.surfaces.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = track.surahNumber.toString(),
                                 style = Theme.textStyle.title.largeBold16,
-                                color = Color.White
+                                color = Theme.color.surfaces.onSurface
                             )
                         }
 
@@ -145,7 +146,7 @@ fun QueueBottomSheet(
                             Text(
                                 text = track.title,
                                 style = Theme.textStyle.title.largeBold16,
-                                color = if (isCurrent) Theme.color.brand.primary else Color.White,
+                                color = if (isCurrent) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -153,7 +154,7 @@ fun QueueBottomSheet(
                             Text(
                                 text = track.artist,
                                 style = Theme.textStyle.body.smallRegular16,
-                                color = Color.Gray,
+                                color = Theme.color.surfaces.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -162,7 +163,7 @@ fun QueueBottomSheet(
                         Icon(
                             painter = painterResource(Res.drawable.ic_more_horizantal),
                             contentDescription = "Options",
-                            tint = Color.Gray,
+                            tint = Theme.color.surfaces.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
