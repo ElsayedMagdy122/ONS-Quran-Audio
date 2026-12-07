@@ -17,4 +17,11 @@ interface PlayerInteractionListener {
     fun onFavoriteClick(trackId: String)
     fun onVerseClick(verseNumber: Int)
     fun onExpandLyrics()
+    fun onVolumeClick()
+    fun onBackgroundThemeClick()
+    fun onWallpaperClick()
+    fun onWallpaperSelect(wallpaperUrl: String?)
+    fun onDismissWallpaperSheet()
+    fun onQueueClick()
+    fun onShareClick()
 }

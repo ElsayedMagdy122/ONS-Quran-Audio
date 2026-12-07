@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,8 @@ fun PlayerTopBar(
     isFavorite: Boolean,
     onFavoriteClick: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasCustomBackground: Boolean = false
 ) {
     val scale = remember { Animatable(1f) }
     LaunchedEffect(isFavorite) {
@@ -46,15 +48,18 @@ fun PlayerTopBar(
         )
     }
 
+    val contentColor = if (hasCustomBackground) Color.White else Theme.color.surfaces.onSurface
+
     AppBar(
         modifier = modifier,
         onBackClick = onBackClick,
         backIcon = Res.drawable.ic_arrow_left_24,
+        contentColor = contentColor,
         titleContent = {
             Text(
                 text = title,
                 style = Theme.textStyle.title.largeBold16,
-                color = Theme.color.surfaces.onSurface,
+                color = contentColor,
                 modifier = Modifier.graphicsLayer(
                     alpha = (swipeFraction * 2f - 1f).coerceIn(0f, 1f),
                     translationY = (1f - swipeFraction) * 20f
@@ -65,14 +70,14 @@ fun PlayerTopBar(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Favorite Heart Icon
+                // Favorite Heart Icon - 24dp
                 Icon(
                     painter = painterResource(
                         if (isFavorite) Res.drawable.ic_heart_selected
                         else Res.drawable.ic_heart_not_selected
                     ),
                     contentDescription = "Favorite",
-                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurface,
+                    tint = if (isFavorite) Theme.color.system.onErrorContainer else contentColor,
                     modifier = Modifier
                         .size(24.dp)
                         .graphicsLayer {

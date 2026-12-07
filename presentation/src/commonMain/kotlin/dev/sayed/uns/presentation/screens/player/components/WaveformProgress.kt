@@ -12,10 +12,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import kotlin.random.Random
@@ -25,7 +24,8 @@ fun WaveformProgress(
     progress: Float,
     onProgressChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    trackId: String = "default"
+    trackId: String = "default",
+    hasCustomBackground: Boolean = false
 ) {
     val barCount = 50
     val waveData = remember(trackId) {
@@ -34,12 +34,12 @@ fun WaveformProgress(
     }
 
     val activeColor = Theme.color.brand.primary
-    val inactiveColor = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.3f)
+    val inactiveColor = if (hasCustomBackground) Color.White.copy(alpha = 0.45f) else Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.3f)
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(80.dp) // Increased height to ensure centering is visible
+            .height(80.dp)
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
                     onProgressChange(offset.x / size.width)
@@ -61,7 +61,7 @@ fun WaveformProgress(
             val isPlayed = (index.toFloat() / barCount) < progress
             val color = if (isPlayed) activeColor else inactiveColor
             
-            val barHeight = canvasHeight * 0.6f * heightFraction // Use 60% of canvas height for bars
+            val barHeight = canvasHeight * 0.6f * heightFraction
             val x = index * (barWidth + gap)
             val y = (canvasHeight - barHeight) / 2
             
