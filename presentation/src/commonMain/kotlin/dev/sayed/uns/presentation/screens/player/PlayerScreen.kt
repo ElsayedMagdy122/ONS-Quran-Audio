@@ -47,7 +47,6 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
 import dev.sayed.uns.presentation.screens.player.components.QueueBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.VersesOverlayCard
-import dev.sayed.uns.presentation.screens.player.components.VolumeControlCard
 import dev.sayed.uns.presentation.screens.player.components.WallpaperSelectionBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.WaveformProgress
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
@@ -106,13 +105,10 @@ fun PlayerScreenContent(
 
     var isSpeedSheetOpen by remember { mutableStateOf(false) }
     var isSleepTimerSheetOpen by remember { mutableStateOf(false) }
-    var isVolumeCardVisible by remember { mutableStateOf(false) }
+    var isTextsVisible by remember { mutableStateOf(true) }
     var isBackgroundThemeSheetOpen by remember { mutableStateOf(false) }
     var isWallpaperSheetOpen by remember { mutableStateOf(false) }
     var isQueueSheetOpen by remember { mutableStateOf(false) }
-
-    var quranVolume by remember { mutableStateOf(0.86f) }
-    var backgroundVolume by remember { mutableStateOf(0.28f) }
     var selectedBackgroundTheme by remember { mutableStateOf("none") }
     var selectedWallpaperUrl by remember { mutableStateOf<String?>(null) }
 
@@ -168,11 +164,13 @@ fun PlayerScreenContent(
                                 .fillMaxHeight(),
                             contentAlignment = Alignment.Center
                         ) {
-                            VersesOverlayCard(
-                                lyricsState = lyricsState,
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                hasCustomBackground = hasCustomBackground
-                            )
+                            if (isTextsVisible) {
+                                VersesOverlayCard(
+                                    lyricsState = lyricsState,
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    hasCustomBackground = hasCustomBackground
+                                )
+                            }
                         }
 
                         Column(
@@ -245,23 +243,16 @@ fun PlayerScreenContent(
                                 ) {
                                     PlayerSecondaryControlsRow(
                                         onQueueClick = { isQueueSheetOpen = true },
-                                        onVolumeClick = { isVolumeCardVisible = !isVolumeCardVisible },
+                                        onToggleTextsClick = { isTextsVisible = !isTextsVisible },
                                         onSleepTimerClick = { isSleepTimerSheetOpen = true },
                                         onBackgroundThemeClick = { isBackgroundThemeSheetOpen = true },
                                         onWallpaperClick = { isWallpaperSheetOpen = true },
                                         modifier = Modifier.fillMaxWidth(),
-                                        hasCustomBackground = hasCustomBackground
+                                        hasCustomBackground = hasCustomBackground,
+                                        isTextsVisible = isTextsVisible
                                     )
                                 }
                             }
-
-                            VolumeControlCard(
-                                isVisible = isVolumeCardVisible,
-                                quranVolume = quranVolume,
-                                backgroundVolume = backgroundVolume,
-                                onQuranVolumeChange = { quranVolume = it },
-                                onBackgroundVolumeChange = { backgroundVolume = it }
-                            )
                         }
                     }
                 } else {
@@ -287,11 +278,15 @@ fun PlayerScreenContent(
                         Spacer(modifier = Modifier.weight(1f))
 
                         // Center Area: ONLY Active Verse Text (pure white when wallpaper is set)
-                        VersesOverlayCard(
-                            lyricsState = lyricsState,
-                            modifier = Modifier.padding(horizontal = 8.dp),
-                            hasCustomBackground = hasCustomBackground
-                        )
+                        if (isTextsVisible) {
+                            VersesOverlayCard(
+                                lyricsState = lyricsState,
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                hasCustomBackground = hasCustomBackground
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
 
                         Spacer(modifier = Modifier.weight(1f))
 
@@ -348,23 +343,15 @@ fun PlayerScreenContent(
                             ) {
                                 PlayerSecondaryControlsRow(
                                     onQueueClick = { isQueueSheetOpen = true },
-                                    onVolumeClick = { isVolumeCardVisible = !isVolumeCardVisible },
+                                    onToggleTextsClick = { isTextsVisible = !isTextsVisible },
                                     onSleepTimerClick = { isSleepTimerSheetOpen = true },
                                     onBackgroundThemeClick = { isBackgroundThemeSheetOpen = true },
                                     onWallpaperClick = { isWallpaperSheetOpen = true },
                                     modifier = Modifier.fillMaxWidth(),
-                                    hasCustomBackground = hasCustomBackground
+                                    hasCustomBackground = hasCustomBackground,
+                                    isTextsVisible = isTextsVisible
                                 )
                             }
-
-                            // Volume Control Card (appears BELOW bottom toolbar when toggled)
-                            VolumeControlCard(
-                                isVisible = isVolumeCardVisible,
-                                quranVolume = quranVolume,
-                                backgroundVolume = backgroundVolume,
-                                onQuranVolumeChange = { quranVolume = it },
-                                onBackgroundVolumeChange = { backgroundVolume = it }
-                            )
                         }
                     }
                 }

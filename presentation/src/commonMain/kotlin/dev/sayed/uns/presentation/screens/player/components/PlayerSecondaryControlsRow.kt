@@ -19,21 +19,23 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_eye_not_visible
+import uns.presentation.generated.resources.ic_eye_visible
 import uns.presentation.generated.resources.ic_image
 import uns.presentation.generated.resources.ic_playlist_24
 import uns.presentation.generated.resources.ic_sleep_timer
 import uns.presentation.generated.resources.ic_sound
-import uns.presentation.generated.resources.ic_volume
 
 @Composable
 fun PlayerSecondaryControlsRow(
     onQueueClick: () -> Unit,
-    onVolumeClick: () -> Unit,
+    onToggleTextsClick: () -> Unit,
     onSleepTimerClick: () -> Unit,
     onBackgroundThemeClick: () -> Unit,
     onWallpaperClick: () -> Unit,
     modifier: Modifier = Modifier,
-    hasCustomBackground: Boolean = false
+    hasCustomBackground: Boolean = false,
+    isTextsVisible: Boolean = true
 ) {
     val contentColor = if (hasCustomBackground) Color.White else Theme.color.surfaces.onSurface
 
@@ -50,11 +52,11 @@ fun PlayerSecondaryControlsRow(
             color = contentColor
         )
 
-        // 2. الصوت (Volume)
+        // 2. النصوص (Texts Visibility)
         ToolBarItem(
-            icon = Res.drawable.ic_volume,
-            label = "الصوت",
-            onClick = onVolumeClick,
+            icon = if (isTextsVisible) Res.drawable.ic_eye_visible else Res.drawable.ic_eye_not_visible,
+            label = "النصوص",
+            onClick = onToggleTextsClick,
             color = contentColor
         )
 
