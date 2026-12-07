@@ -205,6 +205,8 @@ fun PlayerScreenContent(
                                 Spacer(modifier = Modifier.height(8.dp))
 
                                 WaveformProgress(
+                                    currentPositionMs = state.currentPositionMs,
+                                    durationMs = state.durationMs,
                                     progress = state.progress,
                                     onProgressChange = { progress: Float ->
                                         listener.onSeek((progress * state.durationMs).toLong())
@@ -305,6 +307,8 @@ fun PlayerScreenContent(
 
                             // Waveform Progress
                             WaveformProgress(
+                                currentPositionMs = state.currentPositionMs,
+                                durationMs = state.durationMs,
                                 progress = state.progress,
                                 onProgressChange = { progress: Float ->
                                     listener.onSeek((progress * state.durationMs).toLong())
