@@ -50,7 +50,7 @@ class AlbumRepositoryImpl(
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.searchAlbums(query, page, pageSize) },
             saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.title.contains(query, ignoreCase = true) }.map { it.toRecitationAlbum() } },
+            fetchCache = { catalogCacheDao.searchCachedAlbums(query).map { it.toRecitationAlbum() } },
             mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
         )
         emit(albums)
@@ -61,7 +61,7 @@ class AlbumRepositoryImpl(
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumsByReciter(reciterId, page, pageSize) },
             saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedAlbums().filter { it.reciterId == reciterId }.map { it.toRecitationAlbum() } },
+            fetchCache = { catalogCacheDao.getCachedAlbumsByReciter(reciterId).map { it.toRecitationAlbum() } },
             mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
         )
         emit(albums)

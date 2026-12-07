@@ -177,6 +177,7 @@ class DownloadService : Service() {
                 val buffer = ByteArray(8 * 1024)
                 var bytesRead: Int
                 var lastProgressUpdate = System.currentTimeMillis()
+                var lastSavedProgress = (entity.progressPercent).coerceAtLeast(0)
 
                 while (inputStream.read(buffer).also { bytesRead = it } != -1) {
                     if (!isActive) break
@@ -188,7 +189,10 @@ class DownloadService : Service() {
                     if (now - lastProgressUpdate > 500 && totalLength > 0) {
                         lastProgressUpdate = now
                         val progress = ((downloadedBytes * 100) / totalLength).toInt().coerceIn(0, 99)
-                        downloadedTrackDao.updateProgress(trackId, progress, DownloadStatus.DOWNLOADING.name)
+                        if (progress >= lastSavedProgress + 10) {
+                            lastSavedProgress = progress
+                            downloadedTrackDao.updateProgress(trackId, progress, DownloadStatus.DOWNLOADING.name)
+                        }
                         updateMemoryState(entity, DownloadStatus.DOWNLOADING, progress)
                         updateNotification(entity.title, progress, trackId, notificationId)
                     }

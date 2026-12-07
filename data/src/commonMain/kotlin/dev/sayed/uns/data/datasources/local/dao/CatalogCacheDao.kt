@@ -12,11 +12,20 @@ interface CatalogCacheDao {
     @Query("SELECT * FROM reciter_cache ORDER BY viewCount DESC")
     suspend fun getCachedReciters(): List<ReciterCacheEntity>
 
+    @Query("SELECT * FROM reciter_cache WHERE name LIKE '%' || :query || '%' ORDER BY viewCount DESC")
+    suspend fun searchCachedReciters(query: String): List<ReciterCacheEntity>
+
     @Upsert
     suspend fun upsertReciters(reciters: List<ReciterCacheEntity>)
 
     @Query("SELECT * FROM album_cache ORDER BY playCount DESC")
     suspend fun getCachedAlbums(): List<AlbumCacheEntity>
+
+    @Query("SELECT * FROM album_cache WHERE title LIKE '%' || :query || '%' ORDER BY playCount DESC")
+    suspend fun searchCachedAlbums(query: String): List<AlbumCacheEntity>
+
+    @Query("SELECT * FROM album_cache WHERE reciterId = :reciterId ORDER BY playCount DESC")
+    suspend fun getCachedAlbumsByReciter(reciterId: String): List<AlbumCacheEntity>
 
     @Query("SELECT * FROM album_cache WHERE type LIKE '%' || :type || '%' ORDER BY playCount DESC")
     suspend fun getCachedAlbumsByType(type: String): List<AlbumCacheEntity>

@@ -4,6 +4,7 @@ import dev.sayed.uns.data.BuildKonfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.storage.Storage
 import org.koin.dsl.module
 
 val networkModule = module {
@@ -14,6 +15,7 @@ val networkModule = module {
         ) {
             install(Postgrest)
             install(Auth)
+            install(Storage)
         }
     }
 }
