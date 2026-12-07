@@ -1,6 +1,7 @@
 package dev.sayed.uns.designsystem.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -9,6 +10,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import dev.sayed.uns.designsystem.theme.UNSTheme
 
 @Composable
@@ -43,7 +48,10 @@ fun Image(
     colorFilter: ColorFilter? = null,
     placeholder: Painter? = null,
     error: Painter? = null,
-    fallback: Painter? = null
+    fallback: Painter? = null,
+    onLoading: (() -> Unit)? = null,
+    onSuccess: (() -> Unit)? = null,
+    onError: (() -> Unit)? = null
 ) {
     AsyncImage(
         model = model,
@@ -55,7 +63,10 @@ fun Image(
         colorFilter = colorFilter,
         placeholder = placeholder,
         error = error,
-        fallback = fallback
+        fallback = fallback,
+        onLoading = { onLoading?.invoke() },
+        onSuccess = { onSuccess?.invoke() },
+        onError = { onError?.invoke() }
     )
 }
 
