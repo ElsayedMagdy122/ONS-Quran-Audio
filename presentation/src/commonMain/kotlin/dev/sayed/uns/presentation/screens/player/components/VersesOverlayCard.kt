@@ -1,17 +1,20 @@
 package dev.sayed.uns.presentation.screens.player.components
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,39 +36,52 @@ fun VersesOverlayCard(
     val textColor = if (hasCustomBackground) Color.White else Theme.color.surfaces.onSurface
     val subTextColor = if (hasCustomBackground) Color.White.copy(alpha = 0.85f) else Theme.color.surfaces.onSurfaceVariant
 
+    var displayedVerse by remember { mutableStateOf(activeVerse) }
+    var targetAlpha by remember { mutableStateOf(1f) }
+
+    LaunchedEffect(activeVerse) {
+        if (activeVerse != displayedVerse) {
+            targetAlpha = 0f
+            kotlinx.coroutines.delay(180)
+            displayedVerse = activeVerse
+            targetAlpha = 1f
+        }
+    }
+
+    val alpha by animateFloatAsState(
+        targetValue = targetAlpha,
+        animationSpec = tween(200),
+        label = "verse_fade"
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Dynamic Verse-by-Verse (آية آية) ONLY - Pure White when wallpaper background is active
-        AnimatedContent(
-            targetState = activeVerse,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(500)) togetherWith fadeOut(animationSpec = tween(300))
-            },
-            label = "verse_animation"
-        ) { verse ->
-            if (verse != null) {
-                Text(
-                    text = verse.text,
-                    style = Theme.textStyle.quran.copy(
-                        fontSize = 28.sp,
-                        lineHeight = 44.sp,
-                        textAlign = TextAlign.Center
-                    ),
-                    color = textColor,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                Text(
-                    text = "استمع للآيات الكريمة...",
-                    style = Theme.textStyle.body.smallRegular16,
-                    color = subTextColor,
+        val verse = displayedVerse
+        if (verse != null) {
+            Text(
+                text = verse.text,
+                style = Theme.textStyle.quran.copy(
+                    fontSize = 28.sp,
+                    lineHeight = 44.sp,
                     textAlign = TextAlign.Center
-                )
-            }
+                ),
+                color = textColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { this.alpha = alpha }
+            )
+        } else {
+            Text(
+                text = "استمع للآيات الكريمة...",
+                style = Theme.textStyle.body.smallRegular16,
+                color = subTextColor,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.graphicsLayer { this.alpha = alpha }
+            )
         }
     }
 }
