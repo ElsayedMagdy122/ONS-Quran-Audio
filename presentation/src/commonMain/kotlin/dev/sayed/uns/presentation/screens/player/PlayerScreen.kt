@@ -18,6 +18,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -114,6 +119,20 @@ fun PlayerScreenContent(
 
     val hasCustomBackground = !selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original"
 
+    val versesAlpha by animateFloatAsState(
+        targetValue = if (isTextsVisible) 1f else 0f,
+        animationSpec = tween(350),
+        label = "verses_alpha"
+    )
+    val versesScale by animateFloatAsState(
+        targetValue = if (isTextsVisible) 1f else 0.92f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "verses_scale"
+    )
+
     if (lyricsState.currentSurah != null && lyricsState.activeVerseNumber != -1) {
         val activeIndex =
             lyricsState.currentSurah.verses.indexOfFirst { it.verseNumber == lyricsState.activeVerseNumber }
@@ -161,10 +180,15 @@ fun PlayerScreenContent(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight(),
+                                .fillMaxHeight()
+                                .graphicsLayer {
+                                    alpha = versesAlpha
+                                    scaleX = versesScale
+                                    scaleY = versesScale
+                                },
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isTextsVisible) {
+                            if (versesAlpha > 0.01f) {
                                 VersesOverlayCard(
                                     lyricsState = lyricsState,
                                     modifier = Modifier.padding(vertical = 4.dp),
@@ -280,14 +304,23 @@ fun PlayerScreenContent(
                         Spacer(modifier = Modifier.weight(1f))
 
                         // Center Area: ONLY Active Verse Text (pure white when wallpaper is set)
-                        if (isTextsVisible) {
-                            VersesOverlayCard(
-                                lyricsState = lyricsState,
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                                hasCustomBackground = hasCustomBackground
-                            )
-                        } else {
-                            Spacer(modifier = Modifier.weight(1f))
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .graphicsLayer {
+                                    alpha = versesAlpha
+                                    scaleX = versesScale
+                                    scaleY = versesScale
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (versesAlpha > 0.01f) {
+                                VersesOverlayCard(
+                                    lyricsState = lyricsState,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    hasCustomBackground = hasCustomBackground
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.weight(1f))
