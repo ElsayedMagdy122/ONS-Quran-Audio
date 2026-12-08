@@ -128,6 +128,7 @@ fun HomeScreenContent(
                         isUserLoggedIn = state.isUserLoggedIn,
                         userName = state.userName,
                         userProfileImage = state.userProfileImage,
+                        unreadNotificationsCount = state.unreadNotificationsCount,
                         onProfileClick = onProfileClick,
                         onNotificationsClick = onNotificationsClick,
                         onStatsClick = onStatsClick

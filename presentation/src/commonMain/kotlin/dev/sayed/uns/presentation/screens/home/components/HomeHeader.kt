@@ -1,5 +1,6 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,15 +12,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
@@ -39,6 +43,7 @@ fun HomeHeader(
     isUserLoggedIn: Boolean = false,
     userName: String? = null,
     userProfileImage: String? = null,
+    unreadNotificationsCount: Int = 0,
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
@@ -122,7 +127,7 @@ fun HomeHeader(
                 )
             }
 
-            // Notifications Icon Button
+            // Notifications Icon Button with Badge
             Box(
                 modifier = Modifier
                     .size(42.dp)
@@ -136,6 +141,25 @@ fun HomeHeader(
                     tint = Theme.color.surfaces.onSurface,
                     modifier = Modifier.size(22.dp)
                 )
+
+                if (unreadNotificationsCount > 0) {
+                    val badgeText = if (unreadNotificationsCount > 15) "+15" else unreadNotificationsCount.toString()
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 4.dp, end = 4.dp)
+                            .clip(CircleShape)
+                            .background(Theme.color.system.error)
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = badgeText,
+                            style = Theme.textStyle.label.smallRegular12.copy(fontSize = 9.sp),
+                            color = Color.White
+                        )
+                    }
+                }
             }
         }
     }
@@ -148,7 +172,8 @@ private fun HomeHeaderPreview() {
         HomeHeader(
             isUserLoggedIn = true,
             userName = "محمد أحمد",
-            userProfileImage = null
+            userProfileImage = null,
+            unreadNotificationsCount = 18
         )
     }
 }

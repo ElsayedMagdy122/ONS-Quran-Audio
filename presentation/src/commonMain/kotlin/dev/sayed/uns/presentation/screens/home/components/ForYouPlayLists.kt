@@ -24,6 +24,7 @@ fun LazyStaggeredGridScope.homeHeaderSection(
     isUserLoggedIn: Boolean = false,
     userName: String? = null,
     userProfileImage: String? = null,
+    unreadNotificationsCount: Int = 0,
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
@@ -39,6 +40,7 @@ fun LazyStaggeredGridScope.homeHeaderSection(
                 isUserLoggedIn = isUserLoggedIn,
                 userName = userName,
                 userProfileImage = userProfileImage,
+                unreadNotificationsCount = unreadNotificationsCount,
                 onProfileClick = onProfileClick,
                 onNotificationsClick = onNotificationsClick,
                 onStatsClick = onStatsClick

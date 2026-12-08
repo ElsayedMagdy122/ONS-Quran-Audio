@@ -6,6 +6,7 @@ import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeUiEffect
 import dev.sayed.uns.presentation.screens.home.model.HomeUiState
 import dev.sayed.uns.repository.AlbumRepository
+import dev.sayed.uns.repository.NotificationRepository
 import dev.sayed.uns.repository.PlaylistRepository
 import dev.sayed.uns.repository.ReciterRepository
 import dev.sayed.uns.repository.UserRepository
@@ -19,12 +20,22 @@ class HomeViewModel(
     private val albumRepository: AlbumRepository,
     private val reciterRepository: ReciterRepository,
     private val playlistRepository: PlaylistRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val notificationRepository: NotificationRepository
 ) : BaseViewModel<HomeUiState, HomeUiEffect>(HomeUiState()) {
 
     init {
         loadHomeData()
         observeUser()
+        observeUnreadNotifications()
+    }
+
+    private fun observeUnreadNotifications() {
+        notificationRepository.getUnreadCount()
+            .onEach { count ->
+                updateState { it.copy(unreadNotificationsCount = count) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeUser() {
