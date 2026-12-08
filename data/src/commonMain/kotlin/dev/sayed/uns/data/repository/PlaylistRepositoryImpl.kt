@@ -30,15 +30,28 @@ class PlaylistRepositoryImpl(
 ) : PlaylistRepository {
 
     override fun getRandomSystemPlaylists(limit: Int): Flow<List<Playlist>> = flow {
+        println("UNS_DEBUG: PlaylistRepositoryImpl - getRandomSystemPlaylists called")
         val isArabic = preferencesManager.isArabic()
         val playlists = offlineFirstCall(
-            fetchRemote = { remoteDataSource.fetchRandomSystemPlaylists(limit) },
-            saveCache = { catalogCacheDao.upsertPlaylists(it.map { dto -> dto.toPlaylistCacheEntity() }) },
+            fetchRemote = { 
+                println("UNS_DEBUG: PlaylistRepositoryImpl - fetching remote system playlists...")
+                remoteDataSource.fetchRandomSystemPlaylists(limit).also {
+                    println("UNS_DEBUG: PlaylistRepositoryImpl - remote system playlists fetched: ${it.size}")
+                }
+            },
+            saveCache = { dtos ->
+                println("UNS_DEBUG: PlaylistRepositoryImpl - saving system playlists to cache: ${dtos.size}")
+                catalogCacheDao.upsertPlaylists(dtos.map { dto -> dto.toPlaylistCacheEntity() })
+            },
             fetchCache = { 
-                catalogCacheDao.getCachedSystemPlaylists().map { it.toPlaylist() }
+                println("UNS_DEBUG: PlaylistRepositoryImpl - fetching system playlists from cache...")
+                catalogCacheDao.getCachedSystemPlaylists().map { it.toPlaylist() }.also {
+                    println("UNS_DEBUG: PlaylistRepositoryImpl - cached system playlists count: ${it.size}")
+                }
             },
             mapRemote = { dtos -> dtos.mapNotNull { it.toPlaylist(isArabic) } }
         )
+        println("UNS_DEBUG: PlaylistRepositoryImpl - emitting playlists count: ${playlists.size}")
         emit(playlists)
     }
 

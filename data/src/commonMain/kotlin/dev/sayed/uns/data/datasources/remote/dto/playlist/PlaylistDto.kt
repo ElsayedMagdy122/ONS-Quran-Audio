@@ -16,5 +16,5 @@ data class PlaylistDto(
     @SerialName("created_at") val createdAt: Long = 0L,
     @Serializable(with = TimestampSerializer::class)
     @SerialName("updated_at") val updatedAt: Long = 0L,
-    @SerialName("playlist_items") val items: List<PlaylistItemDto> = emptyList()
+    @SerialName("playlist_items") val items: List<PlaylistItemDto>? = emptyList()
 )
