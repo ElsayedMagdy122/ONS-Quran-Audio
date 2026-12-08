@@ -1,0 +1,65 @@
+package dev.sayed.uns.presentation.screens.random_reciter
+
+import androidx.lifecycle.viewModelScope
+import dev.sayed.uns.presentation.base.BaseViewModel
+import dev.sayed.uns.presentation.screens.home.mapper.toUiState
+import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
+import dev.sayed.uns.repository.ReciterRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+class RandomReciterViewModel(
+    private val reciterRepository: ReciterRepository
+) : BaseViewModel<RandomReciterUiState, RandomReciterUiEffect>(RandomReciterUiState()) {
+
+    init {
+        loadReciters()
+    }
+
+    fun loadReciters() {
+        tryToCall(
+            block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 30).first() },
+            onSuccess = { list ->
+                val uiReciters = list.map { it.toUiState() }
+                val initialSelected = uiReciters.firstOrNull()
+                updateState {
+                    it.copy(
+                        reciters = uiReciters,
+                        selectedReciter = initialSelected,
+                        selectedIndex = 0,
+                        isLoading = false,
+                        error = null
+                    )
+                }
+            },
+            onError = { error ->
+                updateState {
+                    it.copy(
+                        isLoading = false,
+                        error = error.message ?: "حدث خطأ في جلب بيانات القرّاء"
+                    )
+                }
+            },
+            onStart = {
+                updateState { it.copy(isLoading = true, error = null) }
+            }
+        )
+    }
+
+    fun onReciterSelected(reciter: HomeReciterUiState, index: Int) {
+        updateState {
+            it.copy(
+                selectedReciter = reciter,
+                selectedIndex = index
+            )
+        }
+    }
+
+    fun onBackClick() {
+        sendEffect(RandomReciterUiEffect.NavigateBack)
+    }
+
+    fun onGoToReciterClick(reciterId: String) {
+        sendEffect(RandomReciterUiEffect.NavigateToReciterDetail(reciterId))
+    }
+}

@@ -31,7 +31,8 @@ fun LazyStaggeredGridScope.recitersSection(
     reciters: List<HomeReciterUiState>,
     isLoading: Boolean,
     onReciterClick: (HomeReciterUiState) -> Unit = {},
-    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> },
+    onRandomReciterClick: () -> Unit = {}
 ) {
     if (!isLoading && reciters.isEmpty()) return
 
@@ -61,12 +62,10 @@ fun LazyStaggeredGridScope.recitersSection(
                     }
                 } else {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitle(
-                            modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-                            title = titleText,
-                            trailingText = stringResource(Res.string.see_all),
-                            trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) }
+                        RecitersHeaderBar(
+                            modifier = Modifier.padding(top = 8.dp),
+                            onBrowseAllClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) },
+                            onRandomReciterClick = onRandomReciterClick
                         )
 
                         LazyRow(

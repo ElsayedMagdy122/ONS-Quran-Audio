@@ -10,6 +10,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -58,6 +61,9 @@ fun HomeScreen(
         onViewAllClick = { sectionType, title ->
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType.name, title))
         },
+        onRandomReciterClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.RandomReciter)
+        },
         onProfileClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.More)
         }
@@ -73,6 +79,7 @@ fun HomeScreenContent(
     onPlaylistClick: (HomePlaylistUiState) -> Unit = {},
     onAlbumClick: (HomeAlbumUiState) -> Unit = {},
     onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
+    onRandomReciterClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
     Scaffold(
@@ -130,7 +137,8 @@ fun HomeScreenContent(
                         reciters = state.trendingReciters,
                         isLoading = state.isTrendingRecitersLoading,
                         onReciterClick = onReciterClick,
-                        onViewAllClick = onViewAllClick
+                        onViewAllClick = onViewAllClick,
+                        onRandomReciterClick = onRandomReciterClick
                     )
 
                     // 3. Recommended Albums

@@ -1,6 +1,12 @@
 <resources>
     <string name="featured_playlists">Handpicked for You</string>
     <string name="featured_reciters">Popular Reciters</string>
+    <string name="browse_all_reciters">Browse all reciters</string>
+    <string name="random_reciter">Random Reciter</string>
+    <string name="random_reciter_dialog_title">Random Reciter</string>
+    <string name="spin_again">Spin Again 🔀</string>
+    <string name="go_to_reciter_profile">Go to Reciter Profile</string>
+    <string name="picking_random_reciter">Picking a random reciter...</string>
     <string name="recommended_albums">Complete Recitations</string>
     <string name="murattal_albums">Murattal Recitations</string>
     <string name="mujawwad_albums">Mujawwad Recitations</string>
