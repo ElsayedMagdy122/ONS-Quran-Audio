@@ -74,9 +74,11 @@ class HomeViewModel(
     }
 
     private fun fetchMurattalAlbums() {
+        println("UNS_DEBUG: HomeViewModel - fetching murattal albums...")
         tryToCall(
             block = { albumRepository.getMurattalAlbums(limit = 10).first() },
             onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - murattal albums success, count: ${list.size}")
                 updateState {
                     it.copy(
                         murattalAlbums = list.map { it.toUiState() },
@@ -85,6 +87,8 @@ class HomeViewModel(
                 }
             },
             onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - murattal albums error: ${error.message}")
+                error.printStackTrace()
                 updateState {
                     it.copy(
                         isMurattalLoading = false,
@@ -97,9 +101,11 @@ class HomeViewModel(
     }
 
     private fun fetchMujawwadAlbums() {
+        println("UNS_DEBUG: HomeViewModel - fetching mujawwad albums...")
         tryToCall(
             block = { albumRepository.getMujawwadAlbums(limit = 10).first() },
             onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - mujawwad albums success, count: ${list.size}")
                 updateState {
                     it.copy(
                         mujawwadAlbums = list.map { it.toUiState() },
@@ -108,6 +114,8 @@ class HomeViewModel(
                 }
             },
             onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - mujawwad albums error: ${error.message}")
+                error.printStackTrace()
                 updateState {
                     it.copy(
                         isMujawwadLoading = false,
@@ -120,9 +128,11 @@ class HomeViewModel(
     }
 
     private fun fetchTrendingReciters() {
+        println("UNS_DEBUG: HomeViewModel - fetching trending reciters...")
         tryToCall(
             block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 10).first() },
             onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - trending reciters success, count: ${list.size}")
                 updateState {
                     it.copy(
                         trendingReciters = list.map { it.toUiState() },
@@ -131,6 +141,8 @@ class HomeViewModel(
                 }
             },
             onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - trending reciters error: ${error.message}")
+                error.printStackTrace()
                 updateState {
                     it.copy(
                         isTrendingRecitersLoading = false,
@@ -143,9 +155,11 @@ class HomeViewModel(
     }
 
     private fun fetchRecommendedAlbums() {
+        println("UNS_DEBUG: HomeViewModel - fetching recommended albums...")
         tryToCall(
             block = { albumRepository.getRecommendedAlbums(page = 1, pageSize = 10).first() },
             onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - recommended albums success, count: ${list.size}")
                 updateState {
                     it.copy(
                         recommendedAlbums = list.map { it.toUiState() },
@@ -154,6 +168,8 @@ class HomeViewModel(
                 }
             },
             onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - recommended albums error: ${error.message}")
+                error.printStackTrace()
                 updateState {
                     it.copy(
                         isRecommendedAlbumsLoading = false,
@@ -166,9 +182,11 @@ class HomeViewModel(
     }
 
     private fun fetchSystemPlaylists() {
+        println("UNS_DEBUG: HomeViewModel - fetching system playlists...")
         tryToCall(
             block = { playlistRepository.getRandomSystemPlaylists(limit = 10).first() },
             onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - system playlists success, count: ${list.size}")
                 updateState {
                     it.copy(
                         playlists = list.map { it.toUiState() },
@@ -177,6 +195,8 @@ class HomeViewModel(
                 }
             },
             onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - system playlists error: ${error.message}")
+                error.printStackTrace()
                 updateState {
                     it.copy(
                         isPlaylistsLoading = false,

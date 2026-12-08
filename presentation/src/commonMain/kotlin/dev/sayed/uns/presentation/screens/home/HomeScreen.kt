@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.screens.home
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -18,9 +19,10 @@ import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.screens.home.components.forYouPlayLists
+import dev.sayed.uns.presentation.screens.home.components.homeHeaderSection
 import dev.sayed.uns.presentation.screens.home.components.mujawwadAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.murattalAlbumsSection
+import dev.sayed.uns.presentation.screens.home.components.playlistsSection
 import dev.sayed.uns.presentation.screens.home.components.recitersSection
 import dev.sayed.uns.presentation.screens.home.components.recommendedAlbumsSection
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
@@ -118,19 +120,24 @@ fun HomeScreenContent(
             ) {
                 LazyVerticalStaggeredGrid(
                     columns = StaggeredGridCells.Adaptive(320.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 128.dp)
                 ) {
-                    // 1. Playlists (Featured / System Curated)
-                    forYouPlayLists(
-                        pagerState = pagerState,
-                        playlists = state.playlists,
-                        isLoading = state.isPlaylistsLoading,
+                    // 1. Home Header (App Bar) - Always visible at top
+                    homeHeaderSection(
                         isUserLoggedIn = state.isUserLoggedIn,
                         userName = state.userName,
                         userProfileImage = state.userProfileImage,
-                        onPlaylistSelected = onPlaylistClick,
-                        onViewAllClick = onViewAllClick,
                         onProfileClick = onProfileClick
+                    )
+
+                    // 2. Playlists Carousel (Featured / System Curated)
+                    playlistsSection(
+                        pagerState = pagerState,
+                        playlists = state.playlists,
+                        isLoading = state.isPlaylistsLoading,
+                        onPlaylistSelected = onPlaylistClick,
+                        onViewAllClick = onViewAllClick
                     )
 
                     // 2. Trending Reciters

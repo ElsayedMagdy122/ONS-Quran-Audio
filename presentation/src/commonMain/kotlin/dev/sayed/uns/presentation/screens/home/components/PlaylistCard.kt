@@ -34,7 +34,7 @@ val InactiveCardHeight = 230.dp
 val InactiveCardOffsetY = 24.dp
 val InactiveCardAlpha = 0.60f
 val PlaylistCardCorner = 16.dp
-val PlaylistCarouselHeight = InactiveCardOffsetY + InactiveCardHeight
+val PlaylistCarouselHeight = ActiveCardHeight + 48.dp
 
 @Composable
 fun PlaylistCard(
