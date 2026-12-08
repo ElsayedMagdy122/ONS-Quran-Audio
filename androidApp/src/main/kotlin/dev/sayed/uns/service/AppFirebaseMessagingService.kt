@@ -51,7 +51,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             title = title,
             description = body,
             triggerAtMillis = System.currentTimeMillis(),
-            isEnabled = true,
+            isEnabled = false, // Pure notification (separated from local scheduled alarms)
             isDaily = false,
             type = type,
             targetId = targetId,

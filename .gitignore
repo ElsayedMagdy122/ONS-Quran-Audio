@@ -20,3 +20,4 @@ node_modules/
 /shared/uns-jks
 /androidApp/release/androidApp-release.aab
 /schema.md
+/androidApp/google-services.json
