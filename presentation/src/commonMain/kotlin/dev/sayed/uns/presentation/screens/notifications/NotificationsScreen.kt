@@ -26,14 +26,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,8 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -55,44 +52,29 @@ import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Icon
-import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
-import dev.sayed.uns.designsystem.components.WheelTimePicker
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.NotificationEntity
+import dev.sayed.uns.entity.NotificationType
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationFilter
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
 import dev.sayed.uns.presentation.utils.CollectEffect
-import dev.sayed.uns.presentation.utils.rememberBatteryOptimizationLauncher
-import dev.sayed.uns.presentation.utils.rememberNotificationPermissionLauncher
+import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.add_new_notification
-import uns.presentation.generated.resources.add_notification_desc
-import uns.presentation.generated.resources.add_notification_hint
-import uns.presentation.generated.resources.daily_badge
-import uns.presentation.generated.resources.daily_repeat_desc
-import uns.presentation.generated.resources.daily_repeat_title
 import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_notifications
-import uns.presentation.generated.resources.ic_plus_add
+import uns.presentation.generated.resources.ic_play_24
+import uns.presentation.generated.resources.ic_quran_24
 import uns.presentation.generated.resources.img_scheduling_notifications_dark
 import uns.presentation.generated.resources.img_scheduling_notifications_light
-import uns.presentation.generated.resources.no_scheduled_notifications
-import uns.presentation.generated.resources.notification_desc_placeholder
-import uns.presentation.generated.resources.notification_title_placeholder
 import uns.presentation.generated.resources.notifications
-import uns.presentation.generated.resources.open_battery_settings
-import uns.presentation.generated.resources.save_and_schedule_notification
-import uns.presentation.generated.resources.select_alarm_time
-import uns.presentation.generated.resources.time_am
-import uns.presentation.generated.resources.time_pm
-import uns.presentation.generated.resources.troubleshooting_steps
 
 @Composable
 fun NotificationsScreen(
@@ -102,11 +84,6 @@ fun NotificationsScreen(
     val state by viewModel.screenState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val uriHandler = LocalUriHandler.current
-
-    val requestNotificationPermission = rememberNotificationPermissionLauncher {
-        viewModel.onOpenAddBottomSheet()
-    }
-    val requestBatteryOptimization = rememberBatteryOptimizationLauncher()
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -139,27 +116,8 @@ fun NotificationsScreen(
         topBar = {
             AppBar(
                 onBackClick = { viewModel.onBackClick() },
-                title = stringResource(Res.string.notifications),
-                actions = {
-                    BatteryOptimizationAppBarAction {
-                        viewModel.onOpenBatteryHelp()
-                    }
-                }
+                title = stringResource(Res.string.notifications)
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { requestNotificationPermission() },
-                containerColor = Theme.color.brand.primary,
-                contentColor = Theme.color.brand.onPrimary
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_plus_add),
-                    contentDescription = "Add Notification",
-                    tint = Theme.color.brand.onPrimary,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         },
         containerColor = Theme.color.surfaces.surface
     ) { paddingValues ->
@@ -171,7 +129,7 @@ fun NotificationsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Filter Chips Row
+            // Filter Chips Row (Only الكل and غير مقروء)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -186,11 +144,6 @@ fun NotificationsScreen(
                     text = "غير مقروء (${state.unreadCount})",
                     isSelected = state.filter == NotificationFilter.UNREAD,
                     onClick = { viewModel.onFilterSelected(NotificationFilter.UNREAD) }
-                )
-                FilterChipItem(
-                    text = "المجدولة (${state.notifications.count { it.isEnabled }})",
-                    isSelected = state.filter == NotificationFilter.SCHEDULED,
-                    onClick = { viewModel.onFilterSelected(NotificationFilter.SCHEDULED) }
                 )
             }
 
@@ -220,8 +173,8 @@ fun NotificationsScreen(
                     ) {
                         StateMessage(
                             imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
-                            title = stringResource(Res.string.no_scheduled_notifications),
-                            description = stringResource(Res.string.add_notification_hint)
+                            title = "لا توجد إشعارات حالياً",
+                            description = "ستصلك الإشعارات الجديدة فور إضافتها"
                         )
                     }
                 } else {
@@ -233,7 +186,6 @@ fun NotificationsScreen(
                             SwipeableNotificationItem(
                                 notification = notification,
                                 onClick = { viewModel.onNotificationClick(notification) },
-                                onToggle = { enabled -> viewModel.onToggleNotification(notification.id, enabled) },
                                 onDelete = { pendingDeleteNotification = notification }
                             )
                         }
@@ -411,173 +363,6 @@ fun NotificationsScreen(
                 }
             }
         }
-
-        // Add Notification Bottom Sheet
-        if (state.showAddBottomSheet) {
-            BottomSheet(
-                isVisible = state.showAddBottomSheet,
-                onDismiss = { viewModel.onCloseAddBottomSheet() }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(Res.string.add_new_notification),
-                        style = Theme.textStyle.headline.largeBold18,
-                        color = Theme.color.surfaces.onSurface,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                    Text(
-                        text = stringResource(Res.string.add_notification_desc),
-                        style = Theme.textStyle.body.mediumMedium14,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 24.dp)
-                    )
-
-                    InputField(
-                        value = state.titleInput,
-                        onValueChange = { viewModel.onTitleChange(it) },
-                        placeholder = stringResource(Res.string.notification_title_placeholder),
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-
-                    InputField(
-                        value = state.descriptionInput,
-                        onValueChange = { viewModel.onDescriptionChange(it) },
-                        placeholder = stringResource(Res.string.notification_desc_placeholder),
-                        modifier = Modifier.padding(bottom = 20.dp)
-                    )
-
-                    Text(
-                        text = stringResource(Res.string.select_alarm_time),
-                        style = Theme.textStyle.title.largeBold14,
-                        color = Theme.color.surfaces.onSurface,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        textAlign = TextAlign.Start
-                    )
-
-                    WheelTimePicker(
-                        selectedHour12 = state.selectedHour12,
-                        selectedMinute = state.selectedMinute,
-                        isPm = state.isPm,
-                        amText = stringResource(Res.string.time_am),
-                        pmText = stringResource(Res.string.time_pm),
-                        onTimeChanged = { h, m, pm ->
-                            viewModel.onTimeChanged(h, m, pm)
-                        },
-                        modifier = Modifier.padding(bottom = 20.dp)
-                    )
-
-                    // Daily Repeat Switch Row
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 24.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.daily_repeat_title),
-                                style = Theme.textStyle.title.largeBold14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(Res.string.daily_repeat_desc),
-                                style = Theme.textStyle.body.mediumMedium12,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = state.isDaily,
-                            onCheckedChange = { viewModel.onDailyChanged(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Theme.color.brand.onPrimary,
-                                checkedTrackColor = Theme.color.brand.primary
-                            )
-                        )
-                    }
-
-                    Button(
-                        text = stringResource(Res.string.save_and_schedule_notification),
-                        onClick = { viewModel.onSaveNotification() },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-
-        // Battery Optimization Help Bottom Sheet
-        if (state.showBatteryHelpBottomSheet) {
-            BottomSheet(
-                isVisible = state.showBatteryHelpBottomSheet,
-                onDismiss = { viewModel.onCloseBatteryHelp() }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = state.batteryHelpTitle,
-                        style = Theme.textStyle.headline.largeBold18,
-                        color = Theme.color.surfaces.onSurface,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                    Text(
-                        text = state.batteryHelpMessage,
-                        style = Theme.textStyle.body.mediumMedium14,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 20.dp)
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.troubleshooting_steps),
-                                style = Theme.textStyle.title.largeBold14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                            Text(
-                                text = state.batteryHelpSteps.joinToString("\n"),
-                                style = Theme.textStyle.body.mediumMedium12,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Button(
-                        text = stringResource(Res.string.open_battery_settings),
-                        onClick = {
-                            viewModel.onCloseBatteryHelp()
-                            requestBatteryOptimization()
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -607,79 +392,83 @@ fun FilterChipItem(
 fun NotificationItemCard(
     notification: NotificationEntity,
     onClick: () -> Unit,
-    onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
-    val timeFormatted = remember(notification.triggerAtMillis) {
-        if (notification.triggerAtMillis <= 0L) ""
-        else {
-            val totalSecs = notification.triggerAtMillis / 1000
-            val hours24 = ((totalSecs / 3600) % 24).toInt()
-            val minutes = ((totalSecs / 60) % 60).toInt()
-            val isPm = hours24 >= 12
-            val hour12 = when {
-                hours24 == 0 -> 12
-                hours24 > 12 -> hours24 - 12
-                else -> hours24
-            }
-            val period = if (isPm) "مساءً" else "صباحاً"
-            "${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} $period"
-        }
+    val typeIconColor = when (notification.type) {
+        NotificationType.NEW_RECITER -> Color(0xFF10B981) // Green
+        NotificationType.NEW_RADIO -> Color(0xFF3B82F6)   // Blue
+        NotificationType.APP_UPDATE -> Color(0xFFF59E0B)  // Orange
+        NotificationType.GENERAL -> Theme.color.brand.primary
     }
 
-    val cardBg = if (!notification.isRead) Theme.color.surfaces.surfaceContainer else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.4f)
+    val iconResource = when (notification.type) {
+        NotificationType.NEW_RECITER -> Res.drawable.ic_quran_24
+        NotificationType.NEW_RADIO -> Res.drawable.ic_play_24
+        NotificationType.APP_UPDATE -> Res.drawable.ic_download_24
+        NotificationType.GENERAL -> Res.drawable.ic_notifications
+    }
+
+    val backgroundColor = if (!notification.isRead) {
+        Theme.color.surfaces.surfaceContainer
+    } else {
+        Theme.color.surfaces.surfaceVariant.copy(alpha = 0.4f)
+    }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(cardBg)
+            .clip(RoundedCornerShape(12.dp))
+            .background(backgroundColor)
             .clickable(onClick = onClick)
-            .padding(14.dp)
+            .padding(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Type Icon Container
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(typeIconColor.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(iconResource),
+                    contentDescription = null,
+                    tint = typeIconColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = notification.title,
                         style = Theme.textStyle.title.mediumMedium16,
+                        fontWeight = if (!notification.isRead) FontWeight.Bold else FontWeight.SemiBold,
                         color = Theme.color.surfaces.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f)
                     )
 
                     if (!notification.isRead) {
                         Box(
                             modifier = Modifier
+                                .padding(start = 6.dp)
                                 .size(8.dp)
                                 .clip(CircleShape)
                                 .background(Theme.color.brand.primary)
                         )
-                    }
-
-                    if (notification.isDaily) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Theme.color.brand.primary.copy(alpha = 0.15f)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.daily_badge),
-                                style = Theme.textStyle.label.smallRegular12,
-                                color = Theme.color.brand.primary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
                     }
                 }
 
@@ -688,52 +477,16 @@ fun NotificationItemCard(
                         text = notification.description,
                         style = Theme.textStyle.body.mediumMedium12,
                         color = Theme.color.surfaces.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                if (timeFormatted.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "⏰",
-                            style = Theme.textStyle.label.smallRegular12
-                        )
-                        Text(
-                            text = timeFormatted,
-                            style = Theme.textStyle.body.mediumMedium12,
-                            color = Theme.color.brand.primary
-                        )
-                    }
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Switch(
-                    checked = notification.isEnabled,
-                    onCheckedChange = onToggle,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Theme.color.brand.onPrimary,
-                        checkedTrackColor = Theme.color.brand.primary
-                    )
+                Text(
+                    text = formatTimeAgo(notification.createdAt),
+                    style = Theme.textStyle.label.smallRegular12,
+                    color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.6f)
                 )
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_delete_24),
-                        contentDescription = "Delete",
-                        tint = Theme.color.system.error,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
             }
         }
     }
@@ -743,7 +496,6 @@ fun NotificationItemCard(
 fun SwipeableNotificationItem(
     notification: NotificationEntity,
     onClick: () -> Unit,
-    onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
     val offsetX = remember { Animatable(0f) }
@@ -800,9 +552,20 @@ fun SwipeableNotificationItem(
             NotificationItemCard(
                 notification = notification,
                 onClick = onClick,
-                onToggle = onToggle,
                 onDelete = onDelete
             )
         }
+    }
+}
+
+private fun formatTimeAgo(timestamp: Long): String {
+    if (timestamp <= 0L) return ""
+    val now = getCurrentTimeMillis()
+    val diffInSeconds = (now - timestamp) / 1000L
+    return when {
+        diffInSeconds < 60L -> "الآن"
+        diffInSeconds < 3600L -> "منذ ${diffInSeconds / 60L} دقيقة"
+        diffInSeconds < 86400L -> "منذ ${diffInSeconds / 3600L} ساعة"
+        else -> "منذ ${diffInSeconds / 86400L} يوم"
     }
 }
