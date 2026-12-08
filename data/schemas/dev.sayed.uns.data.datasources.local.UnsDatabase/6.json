@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "58cd8ca52faef1067c1bb54f1a2ae8d0",
+    "identityHash": "089c042151b40ab8f51e9e9aeab08f55",
     "entities": [
       {
         "tableName": "search_history",
@@ -603,7 +603,7 @@
       },
       {
         "tableName": "notifications",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `triggerAtMillis` INTEGER NOT NULL, `isEnabled` INTEGER NOT NULL, `isDaily` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `triggerAtMillis` INTEGER NOT NULL, `isEnabled` INTEGER NOT NULL, `isDaily` INTEGER NOT NULL, `type` TEXT NOT NULL, `targetId` TEXT, `deepLink` TEXT, `isRead` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -640,6 +640,34 @@
             "columnName": "isDaily",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetId",
+            "columnName": "targetId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "deepLink",
+            "columnName": "deepLink",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isRead",
+            "columnName": "isRead",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -652,7 +680,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '58cd8ca52faef1067c1bb54f1a2ae8d0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '089c042151b40ab8f51e9e9aeab08f55')"
     ]
   }
 }

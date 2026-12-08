@@ -7,22 +7,52 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
@@ -31,17 +61,41 @@ import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.components.WheelTimePicker
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.entity.NotificationEntity
 import dev.sayed.uns.presentation.components.StateMessage
+import dev.sayed.uns.presentation.navigation.Route
+import dev.sayed.uns.presentation.screens.notifications.model.NotificationFilter
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
 import dev.sayed.uns.presentation.utils.CollectEffect
 import dev.sayed.uns.presentation.utils.rememberBatteryOptimizationLauncher
 import dev.sayed.uns.presentation.utils.rememberNotificationPermissionLauncher
-import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.*
+import uns.presentation.generated.resources.add_new_notification
+import uns.presentation.generated.resources.add_notification_desc
+import uns.presentation.generated.resources.add_notification_hint
+import uns.presentation.generated.resources.daily_badge
+import uns.presentation.generated.resources.daily_repeat_desc
+import uns.presentation.generated.resources.daily_repeat_title
+import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.ic_notifications
+import uns.presentation.generated.resources.ic_plus_add
+import uns.presentation.generated.resources.img_scheduling_notifications_dark
+import uns.presentation.generated.resources.img_scheduling_notifications_light
+import uns.presentation.generated.resources.no_scheduled_notifications
+import uns.presentation.generated.resources.notification_desc_placeholder
+import uns.presentation.generated.resources.notification_title_placeholder
+import uns.presentation.generated.resources.notifications
+import uns.presentation.generated.resources.open_battery_settings
+import uns.presentation.generated.resources.save_and_schedule_notification
+import uns.presentation.generated.resources.select_alarm_time
+import uns.presentation.generated.resources.time_am
+import uns.presentation.generated.resources.time_pm
+import uns.presentation.generated.resources.troubleshooting_steps
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(
     navController: NavController,
@@ -49,6 +103,7 @@ fun NotificationsScreen(
 ) {
     val state by viewModel.screenState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val uriHandler = LocalUriHandler.current
 
     val requestNotificationPermission = rememberNotificationPermissionLauncher {
         viewModel.onOpenAddBottomSheet()
@@ -63,8 +118,23 @@ fun NotificationsScreen(
             NotificationsUiEffect.NavigateBack -> {
                 navController.popBackStack()
             }
+            is NotificationsUiEffect.NavigateToReciter -> {
+                navController.navigate(Route.ReciterDetail(effect.reciterId))
+            }
+            NotificationsUiEffect.NavigateToRadio -> {
+                navController.navigate(Route.Library)
+            }
+            is NotificationsUiEffect.NavigateToUrl -> {
+                try {
+                    uriHandler.openUri(effect.url)
+                } catch (_: Throwable) {
+                }
+            }
         }
     }
+
+    var pendingDeleteNotification by remember { mutableStateOf<NotificationEntity?>(null) }
+    var showClearAllDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -100,15 +170,31 @@ fun NotificationsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .background(Theme.color.surfaces.surface)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(Res.string.scheduled_notifications),
-                style = Theme.textStyle.headline.largeBold18,
-                color = Theme.color.surfaces.onSurface,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+            // Filter Chips Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChipItem(
+                    text = "الكل (${state.notifications.size})",
+                    isSelected = state.filter == NotificationFilter.ALL,
+                    onClick = { viewModel.onFilterSelected(NotificationFilter.ALL) }
+                )
+                FilterChipItem(
+                    text = "غير مقروء (${state.unreadCount})",
+                    isSelected = state.filter == NotificationFilter.UNREAD,
+                    onClick = { viewModel.onFilterSelected(NotificationFilter.UNREAD) }
+                )
+                FilterChipItem(
+                    text = "المجدولة (${state.notifications.count { it.isEnabled }})",
+                    isSelected = state.filter == NotificationFilter.SCHEDULED,
+                    onClick = { viewModel.onFilterSelected(NotificationFilter.SCHEDULED) }
+                )
+            }
 
             AnimatedContent(
                 targetState = state.isLoading,
@@ -129,34 +215,153 @@ fun NotificationsScreen(
                             color = Theme.color.brand.primary
                         )
                     }
+                } else if (state.filteredNotifications.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        StateMessage(
+                            imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
+                            title = stringResource(Res.string.no_scheduled_notifications),
+                            description = stringResource(Res.string.add_notification_hint)
+                        )
+                    }
                 } else {
-                    if (state.notifications.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            StateMessage(
-                                imageDrawable = if (Theme.isDark) Res.drawable.img_scheduling_notifications_dark else Res.drawable.img_scheduling_notifications_light,
-                                title = stringResource(Res.string.no_scheduled_notifications),
-                                description = stringResource(Res.string.add_notification_hint)
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(state.filteredNotifications, key = { it.id }) { notification ->
+                            SwipeableNotificationItem(
+                                notification = notification,
+                                onClick = { viewModel.onNotificationClick(notification) },
+                                onToggle = { enabled -> viewModel.onToggleNotification(notification.id, enabled) },
+                                onDelete = { pendingDeleteNotification = notification }
                             )
-                        }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(state.notifications, key = { it.id }) { notification ->
-                                SwipeableNotificationItem(
-                                    notification = notification,
-                                    onToggle = { enabled -> viewModel.onToggleNotification(notification.id, enabled) },
-                                    onDelete = { viewModel.onDeleteNotification(notification.id) }
-                                )
-                            }
                         }
                     }
                 }
             }
+
+            // Bottom Action Buttons
+            if (state.notifications.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (state.unreadCount > 0) {
+                        Button(
+                            text = "تحديد الكل كمقروء",
+                            onClick = { viewModel.onMarkAllAsReadClick() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Theme.color.system.error.copy(alpha = 0.12f))
+                            .clickable { showClearAllDialog = true }
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "مسح جميع الإشعارات",
+                            style = Theme.textStyle.title.mediumMedium14,
+                            color = Theme.color.system.error
+                        )
+                    }
+                }
+            }
+        }
+
+        // Delete item confirmation dialog
+        val itemToDelete = pendingDeleteNotification
+        if (itemToDelete != null) {
+            AlertDialog(
+                onDismissRequest = { pendingDeleteNotification = null },
+                title = {
+                    Text(
+                        text = "حذف الإشعار",
+                        style = Theme.textStyle.title.mediumMedium16,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                },
+                text = {
+                    Text(
+                        text = "هل أنت متأكد من رغبتك في حذف هذا الإشعار؟",
+                        style = Theme.textStyle.body.mediumMedium12,
+                        color = Theme.color.surfaces.onSurfaceVariant
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.onDeleteNotification(itemToDelete.id)
+                        pendingDeleteNotification = null
+                    }) {
+                        Text(
+                            text = "حذف",
+                            style = Theme.textStyle.label.mediumMedium14,
+                            color = Theme.color.system.error
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDeleteNotification = null }) {
+                        Text(
+                            text = "إلغاء",
+                            style = Theme.textStyle.label.mediumMedium14,
+                            color = Theme.color.surfaces.onSurfaceVariant
+                        )
+                    }
+                },
+                containerColor = Theme.color.surfaces.surfaceContainer
+            )
+        }
+
+        // Clear all confirmation dialog
+        if (showClearAllDialog) {
+            AlertDialog(
+                onDismissRequest = { showClearAllDialog = false },
+                title = {
+                    Text(
+                        text = "مسح جميع الإشعارات",
+                        style = Theme.textStyle.title.mediumMedium16,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                },
+                text = {
+                    Text(
+                        text = "هل أنت متأكد من رغبتك في حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.",
+                        style = Theme.textStyle.body.mediumMedium12,
+                        color = Theme.color.surfaces.onSurfaceVariant
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        viewModel.onClearAllClick()
+                        showClearAllDialog = false
+                    }) {
+                        Text(
+                            text = "مسح الكل",
+                            style = Theme.textStyle.label.mediumMedium14,
+                            color = Theme.color.system.error
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showClearAllDialog = false }) {
+                        Text(
+                            text = "إلغاء",
+                            style = Theme.textStyle.label.mediumMedium14,
+                            color = Theme.color.surfaces.onSurfaceVariant
+                        )
+                    }
+                },
+                containerColor = Theme.color.surfaces.surfaceContainer
+            )
         }
 
         // Add Notification Bottom Sheet
@@ -329,46 +534,75 @@ fun NotificationsScreen(
 }
 
 @Composable
+fun FilterChipItem(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = Theme.textStyle.body.mediumMedium12,
+            color = if (isSelected) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurface
+        )
+    }
+}
+
+@Composable
 fun NotificationItemCard(
-    notification: dev.sayed.uns.entity.NotificationEntity,
+    notification: NotificationEntity,
+    onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
     val timeFormatted = remember(notification.triggerAtMillis) {
-        val totalSecs = notification.triggerAtMillis / 1000
-        val hours24 = ((totalSecs / 3600) % 24).toInt()
-        val minutes = ((totalSecs / 60) % 60).toInt()
-        val isPm = hours24 >= 12
-        val hour12 = when {
-            hours24 == 0 -> 12
-            hours24 > 12 -> hours24 - 12
-            else -> hours24
+        if (notification.triggerAtMillis <= 0L) ""
+        else {
+            val totalSecs = notification.triggerAtMillis / 1000
+            val hours24 = ((totalSecs / 3600) % 24).toInt()
+            val minutes = ((totalSecs / 60) % 60).toInt()
+            val isPm = hours24 >= 12
+            val hour12 = when {
+                hours24 == 0 -> 12
+                hours24 > 12 -> hours24 - 12
+                else -> hours24
+            }
+            val period = if (isPm) "مساءً" else "صباحاً"
+            "${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} $period"
         }
-        val period = if (isPm) "مساءً" else "صباحاً"
-        "${hour12.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} $period"
     }
+
+    val cardBg = if (!notification.isRead) Theme.color.surfaces.surfaceContainer else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.4f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Theme.color.surfaces.surfaceContainer)
-            .padding(16.dp)
+            .background(cardBg)
+            .clickable(onClick = onClick)
+            .padding(14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(42.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(Res.drawable.ic_calender),
+                    painter = painterResource(Res.drawable.ic_notifications),
                     contentDescription = null,
                     tint = Theme.color.brand.primary,
                     modifier = Modifier.size(22.dp)
@@ -381,15 +615,26 @@ fun NotificationItemCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = notification.title,
                         style = Theme.textStyle.title.mediumMedium16,
                         color = Theme.color.surfaces.onSurface,
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
+
+                    if (!notification.isRead) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(Theme.color.brand.primary)
+                        )
+                    }
+
                     if (notification.isDaily) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
@@ -411,23 +656,25 @@ fun NotificationItemCard(
                         style = Theme.textStyle.body.mediumMedium12,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = "⏰",
-                        style = Theme.textStyle.label.smallRegular12
-                    )
-                    Text(
-                        text = timeFormatted,
-                        style = Theme.textStyle.body.mediumMedium12,
-                        color = Theme.color.brand.primary
-                    )
+                if (timeFormatted.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "⏰",
+                            style = Theme.textStyle.label.smallRegular12
+                        )
+                        Text(
+                            text = timeFormatted,
+                            style = Theme.textStyle.body.mediumMedium12,
+                            color = Theme.color.brand.primary
+                        )
+                    }
                 }
             }
 
@@ -461,7 +708,8 @@ fun NotificationItemCard(
 
 @Composable
 fun SwipeableNotificationItem(
-    notification: dev.sayed.uns.entity.NotificationEntity,
+    notification: NotificationEntity,
+    onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
@@ -494,7 +742,7 @@ fun SwipeableNotificationItem(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset { androidx.compose.ui.unit.IntOffset(offsetX.value.toInt(), 0) }
+                .offset { IntOffset(offsetX.value.toInt(), 0) }
                 .pointerInput(notification.id) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -518,6 +766,7 @@ fun SwipeableNotificationItem(
         ) {
             NotificationItemCard(
                 notification = notification,
+                onClick = onClick,
                 onToggle = onToggle,
                 onDelete = onDelete
             )

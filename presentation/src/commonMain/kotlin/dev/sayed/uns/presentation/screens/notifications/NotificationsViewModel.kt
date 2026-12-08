@@ -1,16 +1,18 @@
 package dev.sayed.uns.presentation.screens.notifications
 
 import androidx.lifecycle.viewModelScope
-import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
-import dev.sayed.uns.presentation.utils.calculateTargetTriggerTime
 import dev.sayed.uns.entity.NotificationEntity
+import dev.sayed.uns.entity.NotificationType
 import dev.sayed.uns.presentation.base.BaseViewModel
+import dev.sayed.uns.presentation.screens.notifications.model.NotificationFilter
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiState
-import dev.sayed.uns.repository.NotificationRepository
-import dev.sayed.uns.repository.BatteryOptimizationRepository
-import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.presentation.utils.calculateTargetTriggerTime
+import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
 import dev.sayed.uns.presentation.utils.getDeviceManufacturer
+import dev.sayed.uns.repository.BatteryOptimizationRepository
+import dev.sayed.uns.repository.NotificationRepository
+import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -24,16 +26,91 @@ class NotificationsViewModel(
 
     init {
         observeNotifications()
+        observeUnreadCount()
     }
 
     private fun observeNotifications() {
         viewModelScope.launch {
-            kotlinx.coroutines.delay(350)
+            kotlinx.coroutines.delay(200)
             notificationRepository.getNotifications()
                 .onEach { list ->
-                    updateState { it.copy(isLoading = false, notifications = list) }
+                    updateState { state ->
+                        val filtered = applyFilter(list, state.filter)
+                        state.copy(
+                            isLoading = false,
+                            notifications = list,
+                            filteredNotifications = filtered
+                        )
+                    }
                 }
                 .launchIn(viewModelScope)
+        }
+    }
+
+    private fun observeUnreadCount() {
+        notificationRepository.getUnreadCount()
+            .onEach { unread ->
+                updateState { it.copy(unreadCount = unread) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun applyFilter(
+        list: List<NotificationEntity>,
+        filter: NotificationFilter
+    ): List<NotificationEntity> {
+        return when (filter) {
+            NotificationFilter.ALL -> list
+            NotificationFilter.UNREAD -> list.filter { !it.isRead }
+            NotificationFilter.SCHEDULED -> list.filter { it.isEnabled }
+        }
+    }
+
+    fun onFilterSelected(filter: NotificationFilter) {
+        updateState { state ->
+            val filtered = applyFilter(state.notifications, filter)
+            state.copy(filter = filter, filteredNotifications = filtered)
+        }
+    }
+
+    fun onNotificationClick(notification: NotificationEntity) {
+        viewModelScope.launch {
+            if (!notification.isRead) {
+                notificationRepository.markAsRead(notification.id)
+            }
+            when (notification.type) {
+                NotificationType.NEW_RECITER -> {
+                    notification.targetId?.let { reciterId ->
+                        sendEffect(NotificationsUiEffect.NavigateToReciter(reciterId))
+                    }
+                }
+                NotificationType.NEW_RADIO -> {
+                    sendEffect(NotificationsUiEffect.NavigateToRadio)
+                }
+                NotificationType.APP_UPDATE -> {
+                    val url = notification.deepLink ?: "https://play.google.com/store/apps/details?id=dev.sayed.uns"
+                    sendEffect(NotificationsUiEffect.NavigateToUrl(url))
+                }
+                NotificationType.GENERAL -> {
+                    notification.deepLink?.let { url ->
+                        sendEffect(NotificationsUiEffect.NavigateToUrl(url))
+                    }
+                }
+            }
+        }
+    }
+
+    fun onMarkAllAsReadClick() {
+        viewModelScope.launch {
+            notificationRepository.markAllAsRead()
+            sendEffect(NotificationsUiEffect.ShowSnackbar("تم تحديد جميع الإشعارات كمقروءة"))
+        }
+    }
+
+    fun onClearAllClick() {
+        viewModelScope.launch {
+            notificationRepository.clearAll()
+            sendEffect(NotificationsUiEffect.ShowSnackbar("تم مسح جميع الإشعارات"))
         }
     }
 
@@ -132,7 +209,10 @@ class NotificationsViewModel(
                     description = state.descriptionInput,
                     triggerAtMillis = triggerMillis,
                     isEnabled = true,
-                    isDaily = state.isDaily
+                    isDaily = state.isDaily,
+                    type = NotificationType.GENERAL,
+                    isRead = true,
+                    createdAt = getCurrentTimeMillis()
                 )
                 notificationRepository.saveNotification(notification)
                 updateState { it.copy(showAddBottomSheet = false) }
