@@ -39,10 +39,35 @@ fun SectionTitleShimmer(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun RecitersHeaderShimmer(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(140.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .shimmer(shape = RoundedCornerShape(4.dp))
+        )
+        Box(
+            modifier = Modifier
+                .width(110.dp)
+                .height(34.dp)
+                .clip(RoundedCornerShape(50.dp))
+                .shimmer(shape = RoundedCornerShape(50.dp))
+        )
+    }
+}
+
+@Composable
 fun ReciterCardShimmer(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .width(88.dp)
             .padding(horizontal = 6.5.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

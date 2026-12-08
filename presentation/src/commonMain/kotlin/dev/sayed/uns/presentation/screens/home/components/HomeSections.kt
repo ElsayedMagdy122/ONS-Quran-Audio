@@ -49,7 +49,7 @@ fun LazyStaggeredGridScope.recitersSection(
             ) { loading ->
                 if (loading) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitleShimmer()
+                        RecitersHeaderShimmer()
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
