@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
@@ -35,7 +34,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -277,91 +275,141 @@ fun NotificationsScreen(
             }
         }
 
-        // Delete item confirmation dialog
+        // Delete item confirmation Bottom Sheet
         val itemToDelete = pendingDeleteNotification
         if (itemToDelete != null) {
-            AlertDialog(
-                onDismissRequest = { pendingDeleteNotification = null },
-                title = {
+            BottomSheet(
+                isVisible = true,
+                onDismiss = { pendingDeleteNotification = null }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = "حذف الإشعار",
-                        style = Theme.textStyle.title.mediumMedium16,
-                        color = Theme.color.surfaces.onSurface
+                        style = Theme.textStyle.headline.largeBold18,
+                        color = Theme.color.surfaces.onSurface,
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
-                },
-                text = {
                     Text(
                         text = "هل أنت متأكد من رغبتك في حذف هذا الإشعار؟",
-                        style = Theme.textStyle.body.mediumMedium12,
-                        color = Theme.color.surfaces.onSurfaceVariant
+                        style = Theme.textStyle.body.mediumMedium14,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 24.dp)
                     )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.onDeleteNotification(itemToDelete.id)
-                        pendingDeleteNotification = null
-                    }) {
-                        Text(
-                            text = "حذف",
-                            style = Theme.textStyle.label.mediumMedium14,
-                            color = Theme.color.system.error
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.surfaces.surfaceContainer)
+                                .clickable { pendingDeleteNotification = null }
+                                .padding(vertical = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "إلغاء",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.system.error)
+                                .clickable {
+                                    viewModel.onDeleteNotification(itemToDelete.id)
+                                    pendingDeleteNotification = null
+                                }
+                                .padding(vertical = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "حذف",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.brand.onPrimary
+                            )
+                        }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingDeleteNotification = null }) {
-                        Text(
-                            text = "إلغاء",
-                            style = Theme.textStyle.label.mediumMedium14,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                    }
-                },
-                containerColor = Theme.color.surfaces.surfaceContainer
-            )
+                }
+            }
         }
 
-        // Clear all confirmation dialog
+        // Clear all confirmation Bottom Sheet
         if (showClearAllDialog) {
-            AlertDialog(
-                onDismissRequest = { showClearAllDialog = false },
-                title = {
+            BottomSheet(
+                isVisible = true,
+                onDismiss = { showClearAllDialog = false }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = "مسح جميع الإشعارات",
-                        style = Theme.textStyle.title.mediumMedium16,
-                        color = Theme.color.surfaces.onSurface
+                        style = Theme.textStyle.headline.largeBold18,
+                        color = Theme.color.surfaces.onSurface,
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
-                },
-                text = {
                     Text(
                         text = "هل أنت متأكد من رغبتك في حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.",
-                        style = Theme.textStyle.body.mediumMedium12,
-                        color = Theme.color.surfaces.onSurfaceVariant
+                        style = Theme.textStyle.body.mediumMedium14,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 24.dp)
                     )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.onClearAllClick()
-                        showClearAllDialog = false
-                    }) {
-                        Text(
-                            text = "مسح الكل",
-                            style = Theme.textStyle.label.mediumMedium14,
-                            color = Theme.color.system.error
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.surfaces.surfaceContainer)
+                                .clickable { showClearAllDialog = false }
+                                .padding(vertical = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "إلغاء",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.system.error)
+                                .clickable {
+                                    viewModel.onClearAllClick()
+                                    showClearAllDialog = false
+                                }
+                                .padding(vertical = 14.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "مسح الكل",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.brand.onPrimary
+                            )
+                        }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showClearAllDialog = false }) {
-                        Text(
-                            text = "إلغاء",
-                            style = Theme.textStyle.label.mediumMedium14,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                    }
-                },
-                containerColor = Theme.color.surfaces.surfaceContainer
-            )
+                }
+            }
         }
 
         // Add Notification Bottom Sheet
