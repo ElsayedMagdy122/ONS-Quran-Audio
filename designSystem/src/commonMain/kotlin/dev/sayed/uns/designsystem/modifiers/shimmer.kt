@@ -14,14 +14,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import dev.sayed.uns.designsystem.theme.Theme
 
 fun Modifier.shimmer(
     visible: Boolean = true,
     shape: Shape? = null,
-    baseColor: Color = Color(0xFF1A162F),
-    highlightColor: Color = Color(0xFF232940),
 ): Modifier = composed {
-    if (!visible) return@composed this
+    if (!visible)return@composed this
+
+    val resolvedBaseColor = Theme.color.surfaces.surfaceContainer
+    val resolvedHighlightColor =  Theme.color.surfaces.surfaceVariant
 
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by transition.animateFloat(
@@ -36,9 +38,9 @@ fun Modifier.shimmer(
 
     val brush = Brush.linearGradient(
         colors = listOf(
-            baseColor,
-            highlightColor,
-            baseColor,
+            resolvedBaseColor,
+            resolvedHighlightColor,
+            resolvedBaseColor,
         ),
         start = Offset.Zero,
         end = Offset(x = translateAnim, y = translateAnim)
