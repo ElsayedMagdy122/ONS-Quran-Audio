@@ -277,7 +277,7 @@ fun NotificationsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.system.error)
+                                .background(Color(0xFFE53935))
                                 .clickable {
                                     viewModel.onDeleteNotification(itemToDelete.id)
                                     pendingDeleteNotification = null
@@ -287,8 +287,8 @@ fun NotificationsScreen(
                         ) {
                             Text(
                                 text = "حذف",
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.brand.onPrimary
+                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White
                             )
                         }
                     }
@@ -345,7 +345,7 @@ fun NotificationsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.system.error)
+                                .background(Color(0xFFE53935))
                                 .clickable {
                                     viewModel.onClearAllClick()
                                     showClearAllDialog = false
@@ -355,8 +355,8 @@ fun NotificationsScreen(
                         ) {
                             Text(
                                 text = "مسح الكل",
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.brand.onPrimary
+                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White
                             )
                         }
                     }
