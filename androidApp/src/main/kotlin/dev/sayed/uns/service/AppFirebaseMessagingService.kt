@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
 import dev.sayed.uns.MainActivity
 import dev.sayed.uns.entity.NotificationEntity
 import dev.sayed.uns.entity.NotificationType
@@ -15,10 +17,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.koin.android.ext.android.inject
 
-class AppFirebaseMessagingService : KoinComponent {
+class AppFirebaseMessagingService : FirebaseMessagingService() {
 
     private val repository: NotificationRepository by inject()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -28,14 +29,12 @@ class AppFirebaseMessagingService : KoinComponent {
         private const val SOUND_THROTTLE_INTERVAL_MS = 15_000L
     }
 
-    fun handleIncomingMessage(
-        context: Context,
-        data: Map<String, String>,
-        remoteTitle: String?,
-        remoteBody: String?
-    ) {
-        val title = data["title"] ?: remoteTitle ?: "أنُس"
-        val body = data["body"] ?: remoteBody ?: ""
+    override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        super.onMessageReceived(remoteMessage)
+
+        val data = remoteMessage.data
+        val title = data["title"] ?: remoteMessage.notification?.title ?: "أنُس"
+        val body = data["body"] ?: remoteMessage.notification?.body ?: ""
         val typeStr = data["type"] ?: "GENERAL"
         val targetId = data["target_id"]
         val deepLink = data["deep_link"]
@@ -68,11 +67,10 @@ class AppFirebaseMessagingService : KoinComponent {
             }
         }
 
-        showSystemNotification(context, notificationId.hashCode(), title, body, type, targetId, deepLink)
+        showSystemNotification(notificationId.hashCode(), title, body, type, targetId, deepLink)
     }
 
     private fun showSystemNotification(
-        context: Context,
         notificationId: Int,
         title: String,
         body: String,
@@ -80,7 +78,7 @@ class AppFirebaseMessagingService : KoinComponent {
         targetId: String?,
         deepLink: String?
     ) {
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "uns_app_notifications_channel"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -94,7 +92,7 @@ class AppFirebaseMessagingService : KoinComponent {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("notification_type", type.name)
             putExtra("target_id", targetId)
@@ -102,7 +100,7 @@ class AppFirebaseMessagingService : KoinComponent {
         }
 
         val pendingIntent = PendingIntent.getActivity(
-            context,
+            this,
             notificationId,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -114,10 +112,10 @@ class AppFirebaseMessagingService : KoinComponent {
             lastSoundTimestamp = currentTime
         }
 
-        val iconRes = context.resources.getIdentifier("ic_launcher", "mipmap", context.packageName).takeIf { it != 0 }
+        val iconRes = resources.getIdentifier("ic_launcher", "mipmap", packageName).takeIf { it != 0 }
             ?: android.R.drawable.ic_popup_reminder
 
-        val notificationBuilder = NotificationCompat.Builder(context, channelId)
+        val notificationBuilder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(iconRes)
             .setContentTitle(title)
             .setContentText(body)
