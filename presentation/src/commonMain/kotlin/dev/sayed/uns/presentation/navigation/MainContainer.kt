@@ -234,6 +234,11 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.Notifications> {
+                                dev.sayed.uns.presentation.screens.notifications.NotificationsScreen(
+                                    navController = bottomNavController
+                                )
+                            }
                         }
 
                         if (isPlayerVisible) {
