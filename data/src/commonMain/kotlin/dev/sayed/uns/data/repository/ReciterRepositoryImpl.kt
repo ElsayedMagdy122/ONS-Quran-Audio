@@ -33,7 +33,7 @@ class ReciterRepositoryImpl(
             val reciters = offlineFirstCall(
                 fetchRemote = { remoteDataSource.searchReciters(query, page, pageSize) },
                 saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
-                fetchCache = { catalogCacheDao.getCachedReciters().filter { it.name.contains(query, ignoreCase = true) }.map { it.toReciter() } },
+                fetchCache = { catalogCacheDao.searchCachedReciters(query).map { it.toReciter() } },
                 mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
             )
             emit(reciters)

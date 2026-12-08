@@ -1,0 +1,336 @@
+package dev.sayed.uns.presentation.screens.player.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.modifiers.shimmer
+import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.components.StateMessage
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.choose_wallpaper
+import uns.presentation.generated.resources.confirm
+import uns.presentation.generated.resources.ic_check_circle
+import uns.presentation.generated.resources.img_search_no_result_dark
+import uns.presentation.generated.resources.img_search_no_result_light
+import uns.presentation.generated.resources.no_wallpapers
+import uns.presentation.generated.resources.no_wallpapers_description
+import uns.presentation.generated.resources.wallpaper_label
+import uns.presentation.generated.resources.wallpaper_subtitle
+import kotlin.math.cos
+import kotlin.math.sin
+
+data class WallpaperItem(
+    val id: String,
+    val imageUrl: String,
+    val aspectRatio: Float = 1.0f
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WallpaperSelectionBottomSheet(
+    isBottomSheetOpen: Boolean,
+    selectedWallpaperUrl: String?,
+    onWallpaperSelected: (String?) -> Unit,
+    onDismiss: () -> Unit,
+    wallpapers: List<WallpaperItem> = emptyList(),
+    isLoading: Boolean = false
+) {
+    BottomSheet(
+        isVisible = isBottomSheetOpen,
+        onDismiss = onDismiss
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            // Header: Title, Subtitle, Close Button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Theme.color.surfaces.surfaceContainer)
+                        .clickable { onDismiss() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "✕",
+                        style = Theme.textStyle.label.mediumMedium14,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(
+                        text = stringResource(Res.string.choose_wallpaper),
+                        style = Theme.textStyle.headline.largeBold18,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.wallpaper_subtitle),
+                        style = Theme.textStyle.label.smallRegular12,
+                        color = Theme.color.surfaces.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Staggered Grid with dynamic card heights and shimmer loading / empty state
+            val placeholderRatios = listOf(0.85f, 1.25f, 1.10f, 0.75f, 1.30f, 0.90f)
+
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalItemSpacing = 16.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+            ) {
+                if (isLoading && wallpapers.isEmpty()) {
+                    // Shimmer loading placeholders
+                    items(6) { index ->
+                        val ratio = placeholderRatios[index % placeholderRatios.size]
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(ratio)
+                                .clip(RoundedCornerShape(20.dp))
+                                .shimmer(
+                                    visible = true,
+                                    shape = RoundedCornerShape(20.dp),
+                                    baseColor = Theme.color.surfaces.surfaceContainer,
+                                    highlightColor = Theme.color.surfaces.surfaceVariant
+                                )
+                        )
+                    }
+                } else if (wallpapers.isEmpty()) {
+                    // Empty State matching search empty state
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        val isDark = Theme.isDark
+                        val illustration = if (isDark) {
+                            Res.drawable.img_search_no_result_dark
+                        } else {
+                            Res.drawable.img_search_no_result_light
+                        }
+
+                        StateMessage(
+                            imageDrawable = illustration,
+                            title = stringResource(Res.string.no_wallpapers),
+                            description = stringResource(Res.string.no_wallpapers_description),
+                            width = 160.dp,
+                            height = 130.dp,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
+                    }
+                } else {
+                    items(wallpapers) { item ->
+                        val isSelected = item.imageUrl == selectedWallpaperUrl
+                        var isImageLoading by remember { mutableStateOf(true) }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(item.aspectRatio)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Theme.color.surfaces.surfaceContainer)
+                                .then(
+                                    if (isImageLoading) {
+                                        Modifier.shimmer(
+                                            visible = true,
+                                            shape = RoundedCornerShape(20.dp),
+                                            baseColor = Theme.color.surfaces.surfaceContainer,
+                                            highlightColor = Theme.color.surfaces.surfaceVariant
+                                        )
+                                    } else Modifier
+                                )
+                                .then(
+                                    if (isSelected) {
+                                        Modifier.border(
+                                            width = 2.5.dp,
+                                            color = Theme.color.brand.primary,
+                                            shape = RoundedCornerShape(20.dp)
+                                        )
+                                    } else Modifier
+                                )
+                                .clickable { onWallpaperSelected(item.imageUrl) }
+                        ) {
+                            Image(
+                                model = item.imageUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                                onLoading = { isImageLoading = true },
+                                onSuccess = { isImageLoading = false },
+                                onError = { isImageLoading = false }
+                            )
+
+                            if (isSelected) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(8.dp)
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(Theme.color.brand.primary),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_check_circle),
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Option for Original Background
+            val isOriginalSelected = selectedWallpaperUrl.isNullOrEmpty() || selectedWallpaperUrl == "original"
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .then(
+                        if (isOriginalSelected) {
+                            Modifier.border(
+                                width = 2.dp,
+                                color = Theme.color.brand.primary,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                        } else Modifier
+                    )
+                    .clickable { onWallpaperSelected("original") }
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (isOriginalSelected) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_check_circle),
+                            contentDescription = null,
+                            tint = Theme.color.brand.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.width(20.dp))
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.wallpaper_label),
+                            style = Theme.textStyle.label.mediumMedium14,
+                            color = Theme.color.surfaces.onSurface
+                        )
+                        NoBackgroundIcon()
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Done Button
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .clip(CircleShape)
+                    .background(Theme.color.brand.primary)
+                    .clickable { onDismiss() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(Res.string.confirm),
+                    style = Theme.textStyle.headline.largeBold18,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun NoBackgroundIcon() {
+    val contentColor = Theme.color.surfaces.onSurface
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val strokeWidth = 2.dp.toPx()
+        val radius = (size.minDimension - strokeWidth) / 2f
+        drawCircle(
+            color = contentColor,
+            radius = radius,
+            style = Stroke(width = strokeWidth)
+        )
+        val angle = 45f * (kotlin.math.PI.toFloat() / 180f)
+        val dx = radius * cos(angle)
+        val dy = radius * sin(angle)
+        drawLine(
+            color = contentColor,
+            start = Offset(center.x - dx, center.y + dy),
+            end = Offset(center.x + dx, center.y - dy),
+            strokeWidth = strokeWidth
+        )
+    }
+}

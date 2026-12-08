@@ -68,6 +68,7 @@ kotlin {
                 // Supabase
                 implementation(libs.supabase.postgrest)
                 implementation(libs.supabase.auth)
+                implementation(libs.supabase.storage)
 
                 // Room & Paging
                 implementation(libs.androidx.room.runtime)

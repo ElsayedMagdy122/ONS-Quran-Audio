@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -33,7 +34,8 @@ class PlayerViewModel(
     private val trackRepository: TrackRepository,
     private val quranRepository: QuranRepository,
     private val favoriteRepository: FavoriteRepository,
-    private val historyRepository: HistoryRepository
+    private val historyRepository: HistoryRepository,
+    private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -47,6 +49,35 @@ class PlayerViewModel(
     init {
         observeCurrentSource()
         observeActiveVerse()
+        fetchWallpapers()
+    }
+
+    private fun fetchWallpapers() {
+        println("UNS_WALLPAPER_DEBUG: PlayerViewModel.fetchWallpapers() called")
+        updateState { it.copy(isWallpapersLoading = true) }
+        wallpaperRepository.getWallpapers()
+            .onEach { remoteWallpapers ->
+                println("UNS_WALLPAPER_DEBUG: PlayerViewModel received wallpapers count: ${remoteWallpapers.size}")
+                if (remoteWallpapers.isNotEmpty()) {
+                    val wallpaperItems = remoteWallpapers.map { w ->
+                        dev.sayed.uns.presentation.screens.player.components.WallpaperItem(
+                            id = w.id,
+                            imageUrl = w.url,
+                            aspectRatio = w.aspectRatio
+                        )
+                    }
+                    updateState { it.copy(wallpapers = wallpaperItems, isWallpapersLoading = false) }
+                } else {
+                    println("UNS_WALLPAPER_DEBUG: Remote wallpapers list is empty!")
+                    updateState { it.copy(isWallpapersLoading = false) }
+                }
+            }
+            .catch { e ->
+                println("UNS_WALLPAPER_DEBUG: Flow exception in fetchWallpapers: ${e.message}")
+                e.printStackTrace()
+                updateState { it.copy(isWallpapersLoading = false) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeActiveVerse() {
@@ -305,4 +336,24 @@ class PlayerViewModel(
     override fun onExpandLyrics() {
         sendEffect(PlayerUiEffect.ExpandLyrics)
     }
+
+    override fun onVolumeClick() {}
+
+    override fun onBackgroundThemeClick() {}
+
+    override fun onWallpaperClick() {
+        updateState { it.copy(isWallpaperSheetOpen = true) }
+    }
+
+    override fun onWallpaperSelect(wallpaperUrl: String?) {
+        updateState { it.copy(selectedWallpaperUrl = wallpaperUrl) }
+    }
+
+    override fun onDismissWallpaperSheet() {
+        updateState { it.copy(isWallpaperSheetOpen = false) }
+    }
+
+    override fun onQueueClick() {}
+
+    override fun onShareClick() {}
 }

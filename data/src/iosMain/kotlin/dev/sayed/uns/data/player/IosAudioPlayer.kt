@@ -281,18 +281,34 @@ class IosAudioPlayer : AudioPlayer {
         _playerState.update { it.copy(sleepTimerOption = option) }
     }
 
+    @OptIn(ExperimentalForeignApi::class)
     override fun pause() {
         avPlayer.pause()
         _playerState.update { it.copy(status = AudioPlayerStatus.PAUSED) }
+        val currentSource = _playerState.value.currentSource
+        if (currentSource != null) {
+            val currentItem = avPlayer.currentItem
+            val durationMs = if (currentItem != null) (CMTimeGetSeconds(currentItem.duration) * 1000).toLong() else 0L
+            val currentPosMs = (CMTimeGetSeconds(avPlayer.currentTime()) * 1000).toLong()
+            updateNowPlayingInfo(currentSource.metadata.title, currentSource.metadata.artist, durationMs, currentPosMs)
+        }
         stopProgressTracker()
     }
 
+    @OptIn(ExperimentalForeignApi::class)
     override fun resume() {
         avPlayer.play()
         if (playbackSpeed != 1.0f) {
             avPlayer.setRate(playbackSpeed)
         }
         _playerState.update { it.copy(status = AudioPlayerStatus.PLAYING) }
+        val currentSource = _playerState.value.currentSource
+        if (currentSource != null) {
+            val currentItem = avPlayer.currentItem
+            val durationMs = if (currentItem != null) (CMTimeGetSeconds(currentItem.duration) * 1000).toLong() else 0L
+            val currentPosMs = (CMTimeGetSeconds(avPlayer.currentTime()) * 1000).toLong()
+            updateNowPlayingInfo(currentSource.metadata.title, currentSource.metadata.artist, durationMs, currentPosMs)
+        }
         startProgressTracker()
     }
 
@@ -310,6 +326,12 @@ class IosAudioPlayer : AudioPlayer {
         val time = CMTimeMakeWithSeconds(positionMs / 1000.0, 1000)
         avPlayer.seekToTime(time)
         _playerState.update { it.copy(currentPositionMs = positionMs) }
+        val currentSource = _playerState.value.currentSource
+        if (currentSource != null) {
+            val currentItem = avPlayer.currentItem
+            val durationMs = if (currentItem != null) (CMTimeGetSeconds(currentItem.duration) * 1000).toLong() else 0L
+            updateNowPlayingInfo(currentSource.metadata.title, currentSource.metadata.artist, durationMs, positionMs)
+        }
     }
 
     override fun release() {
@@ -340,16 +362,6 @@ class IosAudioPlayer : AudioPlayer {
                     it.copy(
                         currentPositionMs = currentPosMs.coerceAtLeast(0L),
                         durationMs = durationMs.coerceAtLeast(0L)
-                    )
-                }
-
-                val currentSource = _playerState.value.currentSource
-                if (currentSource != null) {
-                    updateNowPlayingInfo(
-                        currentSource.metadata.title,
-                        currentSource.metadata.artist,
-                        durationMs,
-                        currentPosMs
                     )
                 }
 

@@ -10,6 +10,7 @@ import dev.sayed.uns.data.repository.SettingsRepositoryImpl
 import dev.sayed.uns.data.repository.TrackRepositoryImpl
 import dev.sayed.uns.data.repository.UserRepositoryImpl
 import dev.sayed.uns.data.repository.NotificationRepositoryImpl
+import dev.sayed.uns.data.repository.WallpaperRepositoryImpl
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
@@ -20,6 +21,7 @@ import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.TrackRepository
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.NotificationRepository
+import dev.sayed.uns.repository.WallpaperRepository
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -35,4 +37,5 @@ val repositoryModule = module {
     singleOf(::SettingsRepositoryImpl) { bind<SettingsRepository>() }
     singleOf(::UserRepositoryImpl) { bind<UserRepository>() }
     singleOf(::NotificationRepositoryImpl) { bind<NotificationRepository>() }
+    singleOf(::WallpaperRepositoryImpl) { bind<WallpaperRepository>() }
 }
