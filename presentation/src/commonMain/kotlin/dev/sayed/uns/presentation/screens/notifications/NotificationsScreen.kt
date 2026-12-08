@@ -212,14 +212,14 @@ fun NotificationsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Theme.color.system.error.copy(alpha = 0.12f))
+                            .background(Theme.color.surfaces.surfaceContainer)
                             .clickable { showClearAllDialog = true }
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 14.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "مسح جميع الإشعارات",
-                            style = Theme.textStyle.title.mediumMedium14,
+                            style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
                             color = Theme.color.system.error
                         )
                     }
