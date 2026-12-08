@@ -287,8 +287,7 @@ fun PlayerScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(bottom = 4.dp),
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -301,12 +300,12 @@ fun PlayerScreenContent(
                             hasCustomBackground = hasCustomBackground
                         )
 
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        // Center Area: ONLY Active Verse Text (pure white when wallpaper is set)
+                        // Center Area: Active Verse Text with vertical scroll for long verses
                         Box(
                             modifier = Modifier
+                                .fillMaxWidth()
                                 .weight(1f)
+                                .verticalScroll(rememberScrollState())
                                 .graphicsLayer {
                                     alpha = versesAlpha
                                     scaleX = versesScale
@@ -317,18 +316,16 @@ fun PlayerScreenContent(
                             if (versesAlpha > 0.01f) {
                                 VersesOverlayCard(
                                     lyricsState = lyricsState,
-                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                                     hasCustomBackground = hasCustomBackground
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.weight(1f))
-
                         // Lower Section: Track Info, WaveformProgress, Controls, Bottom Toolbar
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Track Info
                             PlayerTrackInfo(
@@ -376,7 +373,7 @@ fun PlayerScreenContent(
                                         if (hasCustomBackground) Theme.color.surfaces.surfaceContainer.copy(alpha = 0.6f)
                                         else Theme.color.surfaces.surfaceContainer
                                     )
-                                    .padding(14.dp)
+                                    .padding(10.dp)
                             ) {
                                 PlayerSecondaryControlsRow(
                                     onQueueClick = { isQueueSheetOpen = true },
