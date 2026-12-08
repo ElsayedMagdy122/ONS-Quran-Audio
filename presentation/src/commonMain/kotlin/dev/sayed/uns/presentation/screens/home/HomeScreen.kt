@@ -64,6 +64,12 @@ fun HomeScreen(
         onRandomReciterClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.RandomReciter)
         },
+        onNotificationsClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Notifications)
+        },
+        onStatsClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Library)
+        },
         onProfileClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.More)
         }
@@ -80,6 +86,8 @@ fun HomeScreenContent(
     onAlbumClick: (HomeAlbumUiState) -> Unit = {},
     onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
     onRandomReciterClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
     Scaffold(
@@ -120,7 +128,9 @@ fun HomeScreenContent(
                         isUserLoggedIn = state.isUserLoggedIn,
                         userName = state.userName,
                         userProfileImage = state.userProfileImage,
-                        onProfileClick = onProfileClick
+                        onProfileClick = onProfileClick,
+                        onNotificationsClick = onNotificationsClick,
+                        onStatsClick = onStatsClick
                     )
 
                     // 2. Playlists Carousel (Featured / System Curated)

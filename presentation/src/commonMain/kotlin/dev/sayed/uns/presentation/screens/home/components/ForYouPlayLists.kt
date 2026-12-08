@@ -25,7 +25,9 @@ fun LazyStaggeredGridScope.homeHeaderSection(
     userName: String? = null,
     userProfileImage: String? = null,
     modifier: Modifier = Modifier,
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {}
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         Column(
@@ -37,7 +39,9 @@ fun LazyStaggeredGridScope.homeHeaderSection(
                 isUserLoggedIn = isUserLoggedIn,
                 userName = userName,
                 userProfileImage = userProfileImage,
-                onProfileClick = onProfileClick
+                onProfileClick = onProfileClick,
+                onNotificationsClick = onNotificationsClick,
+                onStatsClick = onStatsClick
             )
         }
     }

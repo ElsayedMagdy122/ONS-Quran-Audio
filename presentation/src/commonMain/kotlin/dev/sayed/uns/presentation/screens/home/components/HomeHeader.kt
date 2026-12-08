@@ -26,6 +26,8 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_history_24
+import uns.presentation.generated.resources.ic_notifications
 import uns.presentation.generated.resources.profile_image
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.welcome_greeting
@@ -38,7 +40,9 @@ fun HomeHeader(
     userName: String? = null,
     userProfileImage: String? = null,
     modifier: Modifier = Modifier,
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {}
 ) {
     val welcomeText = stringResource(Res.string.welcome_greeting)
     val titleText = if (isUserLoggedIn && !userName.isNullOrBlank()) {
@@ -93,6 +97,44 @@ fun HomeHeader(
                     text = titleText,
                     style = Theme.textStyle.display.largeBold18,
                     color = Theme.color.surfaces.onSurface
+                )
+            }
+        }
+
+        // Top Action Icons: Statistics & Notifications
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Statistics Icon Button
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onStatsClick),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = painterResource(Res.drawable.ic_history_24),
+                    contentDescription = "Statistics",
+                    tint = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            // Notifications Icon Button
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onNotificationsClick),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = painterResource(Res.drawable.ic_notifications),
+                    contentDescription = "Notifications",
+                    tint = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }

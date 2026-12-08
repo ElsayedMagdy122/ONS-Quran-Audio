@@ -474,7 +474,7 @@ fun SwipeableNotificationItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Theme.color.brand.primary)
+            .background(Theme.color.system.error.copy(alpha = 0.85f))
     ) {
         Row(
             modifier = Modifier
