@@ -75,24 +75,9 @@ fun HomeScreenContent(
     onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
     onProfileClick: () -> Unit = {}
 ) {
-    val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
-            state.isRecommendedAlbumsLoading
-
     Scaffold(
         fullScreen = false
     ) { paddingValues ->
-        if (isInitialLoading && !state.isRefreshing) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-            return@Scaffold
-        }
-
         if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
             Box(
                 modifier = Modifier

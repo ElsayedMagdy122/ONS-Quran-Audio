@@ -26,14 +26,14 @@ fun SectionTitleShimmer(modifier: Modifier = Modifier) {
                 .width(140.dp)
                 .height(20.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
         Box(
             modifier = Modifier
                 .width(60.dp)
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
     }
 }
@@ -50,7 +50,7 @@ fun ReciterCardShimmer(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(88.dp)
                 .clip(CircleShape)
-                .shimmer()
+                .shimmer(shape = CircleShape)
         )
         Spacer(modifier = Modifier.height(8.dp))
         Box(
@@ -58,7 +58,7 @@ fun ReciterCardShimmer(modifier: Modifier = Modifier) {
                 .width(64.dp)
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
     }
 }
@@ -75,7 +75,7 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(160.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(8.dp))
         )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
@@ -84,7 +84,7 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
                 .height(16.dp)
                 .padding(horizontal = 4.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
         Spacer(modifier = Modifier.height(4.dp))
         Box(
@@ -93,7 +93,7 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
                 .height(14.dp)
                 .padding(horizontal = 4.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
     }
 }
@@ -110,7 +110,7 @@ fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
                 .width(ActiveCardWidth)
                 .height(ActiveCardHeight)
                 .clip(RoundedCornerShape(PlaylistCardCorner))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(PlaylistCardCorner))
         )
         Spacer(modifier = Modifier.height(12.dp))
         Box(
@@ -118,7 +118,7 @@ fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
                 .width(180.dp)
                 .height(18.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
@@ -126,7 +126,7 @@ fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
                 .width(220.dp)
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .shimmer()
+                .shimmer(shape = RoundedCornerShape(4.dp))
         )
     }
 }

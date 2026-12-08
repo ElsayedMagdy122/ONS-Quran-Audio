@@ -1,5 +1,10 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -54,37 +59,47 @@ fun LazyStaggeredGridScope.playlistsSection(
                 .fillMaxWidth()
                 .padding(top = 8.dp)
         ) {
-            if (isLoading) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitleShimmer()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(PlaylistCarouselHeight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PlaylistCardShimmer()
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "PlaylistsShimmerTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(PlaylistCarouselHeight),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PlaylistCardShimmer()
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        val titleText = stringResource(Res.string.featured_playlists)
+                        SectionTitle(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .padding(bottom = 12.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.PLAYLISTS, titleText) }
+                        )
+
+                        PlaylistCarousel(
+                            playlists = playlists,
+                            pagerState = pagerState,
+                            onPlaylistSelected = onPlaylistSelected,
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
                     }
                 }
-            } else {
-                val titleText = stringResource(Res.string.featured_playlists)
-                SectionTitle(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 12.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.PLAYLISTS, titleText) }
-                )
-
-                PlaylistCarousel(
-                    playlists = playlists,
-                    pagerState = pagerState,
-                    onPlaylistSelected = onPlaylistSelected,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
             }
         }
     }

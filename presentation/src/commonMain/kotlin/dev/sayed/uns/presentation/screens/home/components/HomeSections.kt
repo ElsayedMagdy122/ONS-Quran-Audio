@@ -1,5 +1,10 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -34,41 +39,51 @@ fun LazyStaggeredGridScope.recitersSection(
         Column {
             val titleText = stringResource(Res.string.new_reciters)
 
-            if (isLoading) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitleShimmer()
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.padding(top = 8.dp)
-                    ) {
-                        items(4) {
-                            ReciterCardShimmer()
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "RecitersSectionTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            items(4) {
+                                ReciterCardShimmer()
+                            }
                         }
                     }
-                }
-            } else {
-                SectionTitle(
-                    modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) }
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(top = 8.dp)
-                ) {
-                    items(reciters.indices.toList()) { index ->
-                        val reciter = reciters[index]
-                        ReciterCard(
-                            reciterName = reciter.name,
-                            reciterImageUrl = reciter.imageUrl,
-                            isNew = index < 3,
-                            onClick = { onReciterClick(reciter) }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 8.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) }
                         )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            items(reciters.indices.toList()) { index ->
+                                val reciter = reciters[index]
+                                ReciterCard(
+                                    reciterName = reciter.name,
+                                    reciterImageUrl = reciter.imageUrl,
+                                    isNew = index < 3,
+                                    onClick = { onReciterClick(reciter) }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -88,41 +103,51 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
         Column {
             val titleText = "الألبومات الأكثر مشاهدة"
 
-            if (isLoading) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitleShimmer()
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                    ) {
-                        items(4) {
-                            QuranAlbumCardShimmer()
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "RecommendedAlbumsTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(4) {
+                                QuranAlbumCardShimmer()
+                            }
                         }
                     }
-                }
-            } else {
-                SectionTitle(
-                    modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                ) {
-                    items(albums) { album ->
-                        QuranAlbumCard(
-                            albumTitle = album.title,
-                            reciterName = album.reciterName,
-                            imageUrl = album.imageUrl,
-                            riwayaName = album.riwayaName,
-                            onClick = { onAlbumClick(album) }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
                         )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(albums) { album ->
+                                QuranAlbumCard(
+                                    albumTitle = album.title,
+                                    reciterName = album.reciterName,
+                                    imageUrl = album.imageUrl,
+                                    riwayaName = album.riwayaName,
+                                    onClick = { onAlbumClick(album) }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -142,41 +167,51 @@ fun LazyStaggeredGridScope.murattalAlbumsSection(
         Column {
             val titleText = stringResource(Res.string.murattal_albums)
 
-            if (isLoading) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitleShimmer()
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                    ) {
-                        items(4) {
-                            QuranAlbumCardShimmer()
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "MurattalAlbumsTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(4) {
+                                QuranAlbumCardShimmer()
+                            }
                         }
                     }
-                }
-            } else {
-                SectionTitle(
-                    modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.MURATTAL_ALBUMS, titleText) }
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                ) {
-                    items(albums) { album ->
-                        QuranAlbumCard(
-                            albumTitle = album.title,
-                            reciterName = album.reciterName,
-                            imageUrl = album.imageUrl,
-                            riwayaName = album.riwayaName,
-                            onClick = { onAlbumClick(album) }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.MURATTAL_ALBUMS, titleText) }
                         )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(albums) { album ->
+                                QuranAlbumCard(
+                                    albumTitle = album.title,
+                                    reciterName = album.reciterName,
+                                    imageUrl = album.imageUrl,
+                                    riwayaName = album.riwayaName,
+                                    onClick = { onAlbumClick(album) }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -196,41 +231,51 @@ fun LazyStaggeredGridScope.mujawwadAlbumsSection(
         Column {
             val titleText = stringResource(Res.string.mujawwad_albums)
 
-            if (isLoading) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitleShimmer()
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                    ) {
-                        items(4) {
-                            QuranAlbumCardShimmer()
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "MujawwadAlbumsTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(4) {
+                                QuranAlbumCardShimmer()
+                            }
                         }
                     }
-                }
-            } else {
-                SectionTitle(
-                    modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_ALBUMS, titleText) }
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                ) {
-                    items(albums) { album ->
-                        QuranAlbumCard(
-                            albumTitle = album.title,
-                            reciterName = album.reciterName,
-                            imageUrl = album.imageUrl,
-                            riwayaName = album.riwayaName,
-                            onClick = { onAlbumClick(album) }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_ALBUMS, titleText) }
                         )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(albums) { album ->
+                                QuranAlbumCard(
+                                    albumTitle = album.title,
+                                    reciterName = album.reciterName,
+                                    imageUrl = album.imageUrl,
+                                    riwayaName = album.riwayaName,
+                                    onClick = { onAlbumClick(album) }
+                                )
+                            }
+                        }
                     }
                 }
             }
