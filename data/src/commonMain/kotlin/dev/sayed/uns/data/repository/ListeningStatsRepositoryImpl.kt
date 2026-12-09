@@ -122,7 +122,8 @@ class ListeningStatsRepositoryImpl(
                         daySeconds >= targetGoalSeconds
                     }
 
-                    val currentStreak = calculateStreak(sessions, goalMins, now)
+                    val currentStreak = calculateCurrentStreak(sessions, goalMins, now)
+                    val bestStreak = calculateBestStreak(sessions, goalMins)
 
                     // 91 days contribution activity levels (0..4)
                     val dailyActivityLevels = List(91) { idx ->
@@ -143,7 +144,7 @@ class ListeningStatsRepositoryImpl(
                         totalListeningMinutes = totalMinutes,
                         totalListeningSeconds = totalSeconds,
                         currentStreakDays = currentStreak,
-                        bestStreakDays = currentStreak,
+                        bestStreakDays = bestStreak,
                         longestSessionMinutes = longestSession,
                         topReciter = topReciterDomain,
                         dailyGoalMinutes = goalMins,
@@ -160,7 +161,7 @@ class ListeningStatsRepositoryImpl(
         }
     }
 
-    private fun calculateStreak(sessions: List<ListeningSessionDbEntity>, goalMins: Int, now: Long): Int {
+    private fun calculateCurrentStreak(sessions: List<ListeningSessionDbEntity>, goalMins: Int, now: Long): Int {
         if (sessions.isEmpty()) return 0
         val millisPerDay = 24L * 60L * 60L * 1000L
         val goalSecs = goalMins * 60
@@ -178,5 +179,35 @@ class ListeningStatsRepositoryImpl(
             }
         }
         return streak
+    }
+
+    private fun calculateBestStreak(sessions: List<ListeningSessionDbEntity>, goalMins: Int): Int {
+        if (sessions.isEmpty()) return 0
+        val millisPerDay = 24L * 60L * 60L * 1000L
+        val goalSecs = goalMins * 60
+
+        val successfulDays = sessions
+            .groupBy { it.timestamp / millisPerDay }
+            .mapValues { (_, daySessions) -> daySessions.sumOf { it.durationSeconds } >= goalSecs }
+            .filterValues { it }
+            .keys
+            .sorted()
+
+        if (successfulDays.isEmpty()) return 0
+
+        var maxStreak = 0
+        var currentStreak = 0
+        var prevDay: Long? = null
+
+        for (day in successfulDays) {
+            if (prevDay == null || day == prevDay + 1) {
+                currentStreak++
+            } else {
+                currentStreak = 1
+            }
+            maxStreak = maxOf(maxStreak, currentStreak)
+            prevDay = day
+        }
+        return maxStreak
     }
 }
