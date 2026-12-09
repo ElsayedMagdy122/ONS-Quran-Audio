@@ -54,7 +54,8 @@ class InsightsViewModel(
                         weekDaysCompleted = data.weekDaysCompleted,
                         topSurahs = surahUiList,
                         peakListeningHourText = data.peakListeningHourText,
-                        isLoading = false
+                        isLoading = false,
+                        isRefreshing = false
                     )
                 }
             }
@@ -63,10 +64,9 @@ class InsightsViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            updateState { it.copy(isRefreshing = true) }
+            updateState { it.copy(isRefreshing = true, isLoading = true) }
             kotlinx.coroutines.delay(600)
             observeInsights()
-            updateState { it.copy(isRefreshing = false) }
         }
     }
 
@@ -92,7 +92,7 @@ class InsightsViewModel(
     }
 
     fun onTimeRangeSelected(range: String) {
-        updateState { it.copy(selectedTimeRange = range) }
+        updateState { it.copy(selectedTimeRange = range, isLoading = true) }
         observeInsights()
     }
 

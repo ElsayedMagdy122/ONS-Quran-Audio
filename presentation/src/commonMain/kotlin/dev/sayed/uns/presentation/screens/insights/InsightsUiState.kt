@@ -33,6 +33,6 @@ data class InsightsUiState(
     // Hourly Activity
     val peakListeningHourText: String = "-",
 
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val isRefreshing: Boolean = false
 )
