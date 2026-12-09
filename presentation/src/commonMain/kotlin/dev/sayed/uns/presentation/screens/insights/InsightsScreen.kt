@@ -568,11 +568,11 @@ fun InsightsContent(
                                                     val levelIndex = col * 7 + row
                                                     val level = state.dailyActivityLevels.getOrElse(levelIndex) { 0 }
                                                     val color = when (level) {
-                                                        1 -> Theme.color.brand.primary.copy(alpha = 0.25f)
-                                                        2 -> Theme.color.brand.primary.copy(alpha = 0.50f)
-                                                        3 -> Theme.color.brand.primary.copy(alpha = 0.75f)
+                                                        1 -> Theme.color.brand.primary.copy(alpha = 0.35f)
+                                                        2 -> Theme.color.brand.primary.copy(alpha = 0.60f)
+                                                        3 -> Theme.color.brand.primary.copy(alpha = 0.85f)
                                                         4 -> Theme.color.brand.primary
-                                                        else -> Theme.color.surfaces.surfaceVariant.copy(alpha = 0.2f)
+                                                        else -> Theme.color.surfaces.onSurface.copy(alpha = 0.08f)
                                                     }
                                                     Box(
                                                         modifier = Modifier
