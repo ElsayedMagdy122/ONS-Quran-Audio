@@ -34,6 +34,7 @@ class AlbumDetailViewModel(
 ) : BaseViewModel<AlbumDetailUiState, AlbumDetailUiEffect>(AlbumDetailUiState()) {
 
     private var firstLoadedTrack: AlbumDetailTrackUiState? = null
+    private var currentReciterId: String? = null
 
     init {
         val route: Route.AlbumDetail? = try {
@@ -96,6 +97,7 @@ class AlbumDetailViewModel(
             block = { albumRepository.getAlbumDetails(albumId).first() },
             onSuccess = { album ->
                 if (album != null) {
+                    currentReciterId = album.reciter?.id
                     val initialCount = album.surahsCount
                     updateState { state ->
                         state.copy(
@@ -152,6 +154,7 @@ class AlbumDetailViewModel(
                         albumId = t.albumId,
                         albumName = t.album?.title ?: track.albumName,
                         imageUrl = t.album?.coverImageUrl ?: track.imageUrl,
+                        reciterId = currentReciterId ?: t.album?.reciter?.id,
                         surahId = t.surahNumber
                     )
                     if (localPath != null) {
@@ -181,6 +184,7 @@ class AlbumDetailViewModel(
             albumId = track.albumId,
             albumName = track.albumName,
             imageUrl = track.imageUrl,
+            reciterId = currentReciterId,
             surahId = track.surahNumber
         )
         val source = if (localPath != null) {
@@ -208,6 +212,7 @@ class AlbumDetailViewModel(
                         albumId = t.albumId,
                         albumName = t.album?.title,
                         imageUrl = t.album?.coverImageUrl ?: "",
+                        reciterId = currentReciterId ?: t.album?.reciter?.id,
                         surahId = t.surahNumber
                     )
                     if (localPath != null) {
@@ -227,50 +232,26 @@ class AlbumDetailViewModel(
         }
     }
 
-    fun onBackClick() {
-        sendEffect(AlbumDetailUiEffect.NavigateBack)
+    fun toggleBioExpansion() {
+        // Toggle bio if available in state
     }
 
     fun onDownloadTrackClick(track: AlbumDetailTrackUiState) {
         viewModelScope.launch {
             try {
-                val currentDownloaded = screenState.value.downloadedTracksMap[track.id]
-                when (currentDownloaded?.status) {
-                    dev.sayed.uns.entity.DownloadStatus.DOWNLOADING -> {
-                        downloadRepository.pauseDownload(track.id)
-                        sendEffect(AlbumDetailUiEffect.ShowMessage("تم إيقاف التحميل مؤقتاً"))
-                        return@launch
-                    }
-                    dev.sayed.uns.entity.DownloadStatus.PAUSED -> {
-                        downloadRepository.resumeDownload(track.id)
-                        sendEffect(AlbumDetailUiEffect.ShowMessage("جاري استئناف التحميل"))
-                        return@launch
-                    }
-                    dev.sayed.uns.entity.DownloadStatus.COMPLETED -> {
-                        sendEffect(AlbumDetailUiEffect.ShowMessage("التلاوة محملة بالفعل"))
-                        return@launch
-                    }
-                    else -> {
-                        val surahTrack = dev.sayed.uns.entity.SurahTrack(
-                            id = track.id,
-                            albumId = track.albumId,
-                            surahNumber = track.surahNumber,
-                            title = track.title,
-                            audioUrl = track.audioUrl,
-                            durationMs = track.durationMs,
-                            hasVerseTiming = false,
-                            verseTimings = null
-                        )
-                        downloadRepository.downloadTrack(surahTrack)
-                        sendEffect(AlbumDetailUiEffect.ShowMessage("بدأ التحميل"))
-                    }
-                }
-            } catch (e: dev.sayed.uns.exception.DownloadException.AlreadyDownloadedException) {
-                sendEffect(AlbumDetailUiEffect.ShowMessage("التلاوة محملة بالفعل"))
-            } catch (e: dev.sayed.uns.exception.DownloadException.InsufficientStorageException) {
-                sendEffect(AlbumDetailUiEffect.ShowMessage("المساحة غير كافية"))
+                val surahTrack = dev.sayed.uns.entity.SurahTrack(
+                    id = track.id,
+                    albumId = track.albumId,
+                    surahNumber = track.surahNumber,
+                    title = track.title,
+                    audioUrl = track.audioUrl,
+                    durationMs = track.durationMs,
+                    hasVerseTiming = false,
+                    verseTimings = emptyList()
+                )
+                downloadRepository.downloadTrack(surahTrack)
             } catch (e: Exception) {
-                sendEffect(AlbumDetailUiEffect.ShowMessage(e.message ?: "فشل بدء التحميل"))
+                // Ignore
             }
         }
     }
@@ -278,32 +259,27 @@ class AlbumDetailViewModel(
     fun onDownloadAlbumClick() {
         viewModelScope.launch {
             try {
-                if (!downloadRepository.canDownloadPlaylist()) {
-                    sendEffect(AlbumDetailUiEffect.ShowMessage("تحميل الألبوم كاملاً متاح للمشتركين"))
-                    return@launch
+                val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
+                albumTracks.forEach { track ->
+                    downloadRepository.downloadTrack(track)
                 }
-                val albumId = screenState.value.albumId
-                val tracks = trackRepository.getTracksByAlbum(albumId, 1, 114).first()
-                val surahTracks = tracks.map { t ->
-                    dev.sayed.uns.entity.SurahTrack(
-                        id = t.id,
-                        albumId = t.albumId,
-                        surahNumber = t.surahNumber,
-                        title = t.title,
-                        audioUrl = t.audioUrl,
-                        durationMs = t.durationMs,
-                        hasVerseTiming = false,
-                        verseTimings = null,
-                        album = t.album
-                    )
-                }
-                downloadRepository.downloadPlaylist(surahTracks)
-                sendEffect(AlbumDetailUiEffect.ShowMessage("بدأ تحميل سور الألبوم"))
-            } catch (e: dev.sayed.uns.exception.DownloadException.InsufficientStorageException) {
-                sendEffect(AlbumDetailUiEffect.ShowMessage("المساحة غير كافية لتحميل الألبوم"))
             } catch (e: Exception) {
-                sendEffect(AlbumDetailUiEffect.ShowMessage(e.message ?: "فشل تحميل الألبوم"))
+                // Ignore
             }
         }
+    }
+
+    fun onDeleteTrackDownloadClick(trackId: String) {
+        viewModelScope.launch {
+            try {
+                downloadRepository.deleteDownload(trackId)
+            } catch (e: Exception) {
+                // Ignore
+            }
+        }
+    }
+
+    fun onBackClick() {
+        sendEffect(AlbumDetailUiEffect.NavigateBack)
     }
 }

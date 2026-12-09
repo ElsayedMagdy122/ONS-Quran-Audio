@@ -21,3 +21,5 @@ node_modules/
 /androidApp/release/androidApp-release.aab
 /schema.md
 /androidApp/google-services.json
+/DESIGN_SYSTEM.md
+/designSystem/README.md

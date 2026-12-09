@@ -68,7 +68,7 @@ fun HomeScreen(
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.Notifications)
         },
         onStatsClick = {
-            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Library)
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Insights)
         },
         onProfileClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.More)

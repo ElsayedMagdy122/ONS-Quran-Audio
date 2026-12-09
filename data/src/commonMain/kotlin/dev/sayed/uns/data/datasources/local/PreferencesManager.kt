@@ -85,6 +85,17 @@ class PreferencesManager(
 
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
+    val dailyGoalMinutesFlow: Flow<Int> = dataStore.data
+        .map { preferences ->
+            preferences[intPreferencesKey("daily_goal_minutes")] ?: 10
+        }
+
+    suspend fun setDailyGoalMinutes(minutes: Int) {
+        dataStore.edit { preferences ->
+            preferences[intPreferencesKey("daily_goal_minutes")] = minutes
+        }
+    }
+
     suspend fun isArabic(): Boolean = languageFlow.first() == "ar"
 
     suspend fun setLanguage(language: String) {

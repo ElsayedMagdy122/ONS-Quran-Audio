@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.player
 
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.player.RepeatMode
 import dev.sayed.uns.player.SleepTimerOption
@@ -35,7 +36,8 @@ class PlayerViewModel(
     private val quranRepository: QuranRepository,
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
-    private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository
+    private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository,
+    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -46,10 +48,106 @@ class PlayerViewModel(
     private var playEventJob: kotlinx.coroutines.Job? = null
     private var lastRecordedTrackId: String? = null
 
+    private var activeTrackTitle: String? = null
+    private var activeReciterId: String? = null
+    private var activeReciterName: String? = null
+    private var activeReciterImageUrl: String? = null
+
     init {
         observeCurrentSource()
         observeActiveVerse()
         fetchWallpapers()
+        observePlaybackForInsights()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        stopTrackingAndFlush()
+    }
+
+    private var trackingJob: kotlinx.coroutines.Job? = null
+    private var sessionElapsedSeconds = 0
+    private var currentSessionDbId: Long = 0L
+
+    private fun observePlaybackForInsights() {
+        audioPlayer.playerState
+            .map { state ->
+                val isPlaying = state.status == AudioPlayerStatus.PLAYING
+                val metadata = state.currentSource?.metadata
+                Pair(isPlaying, metadata)
+            }
+            .distinctUntilChanged()
+            .onEach { (isPlaying, metadata) ->
+                if (isPlaying && metadata != null) {
+                    val newTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
+                    val newReciterName = metadata.artist.ifEmpty { "قارئ" }
+                    val newReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
+                    val newImageUrl = metadata.imageUrl ?: ""
+
+                    if (activeTrackTitle != null && activeTrackTitle != newTitle) {
+                        stopTrackingAndFlush()
+                    }
+
+                    activeTrackTitle = newTitle
+                    activeReciterName = newReciterName
+                    activeReciterId = newReciterId
+                    activeReciterImageUrl = newImageUrl
+
+                    if (trackingJob == null || trackingJob?.isActive != true) {
+                        trackingJob = viewModelScope.launch {
+                            while (true) {
+                                delay(1000L) // 1 second tick
+                                sessionElapsedSeconds++
+
+                                // Live sync to Room DB every 5 seconds!
+                                if (sessionElapsedSeconds % 5 == 0) {
+                                    saveSessionLive()
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    stopTrackingAndFlush()
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun saveSessionLive() {
+        if (sessionElapsedSeconds >= 2 && activeTrackTitle != null) {
+            val title = activeTrackTitle ?: "تلاوة"
+            val rId = activeReciterId ?: "1"
+            val rName = activeReciterName ?: "قارئ"
+            val rImg = activeReciterImageUrl ?: ""
+            val secs = sessionElapsedSeconds
+            val dbId = currentSessionDbId
+
+            viewModelScope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    try {
+                        val returnedId = listeningStatsRepository.recordOrUpdateListeningSession(
+                            sessionId = dbId,
+                            surahName = title,
+                            reciterId = rId,
+                            reciterName = rName,
+                            reciterImageUrl = rImg,
+                            durationSeconds = secs
+                        )
+                        currentSessionDbId = returnedId
+                    } catch (e: Throwable) {
+                        e.printStackTrace()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun stopTrackingAndFlush() {
+        trackingJob?.cancel()
+        trackingJob = null
+        saveSessionLive()
+        currentSessionDbId = 0L
+        sessionElapsedSeconds = 0
     }
 
     private fun fetchWallpapers() {

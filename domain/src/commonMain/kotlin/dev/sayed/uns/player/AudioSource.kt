@@ -11,6 +11,7 @@ data class AudioMetadata(
     val albumId: String? = null,
     val albumName: String? = null,
     val imageUrl: String? = null,
+    val reciterId: String? = null,
     val surahId: Int? = null,
     val verseTimings: List<VerseTiming> = emptyList()
 )
