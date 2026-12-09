@@ -27,7 +27,8 @@ data class InsightsDataEntity(
     val todayListenedSeconds: Int,
     val weekDaysCompleted: List<Boolean>,
     val topSurahs: List<SurahStatDomainEntity>,
-    val peakListeningHourText: String
+    val peakListeningHourText: String,
+    val dailyActivityLevels: List<Int>
 )
 
 interface ListeningStatsRepository {

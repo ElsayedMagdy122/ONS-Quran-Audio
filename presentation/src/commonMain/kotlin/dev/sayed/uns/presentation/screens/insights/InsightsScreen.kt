@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -128,11 +131,17 @@ fun InsightsContent(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize()
             ) {
+                val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 12.dp,
+                            bottom = navBarBottom + 24.dp
+                        ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Time Range Filter Chips
@@ -474,22 +483,28 @@ fun InsightsContent(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            // Grid representation of activity squares
+                            // GitHub style contribution heatmap grid (13 columns x 7 rows = 91 days)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                repeat(18) { col ->
+                                repeat(13) { col ->
                                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        repeat(5) { row ->
-                                            val isActive = (col == 2 && row == 4) || (col == 15 && row == 3) || (col == 16 && row == 4)
+                                        repeat(7) { row ->
+                                            val levelIndex = col * 7 + row
+                                            val level = state.dailyActivityLevels.getOrElse(levelIndex) { 0 }
+                                            val color = when (level) {
+                                                1 -> Theme.color.brand.primary.copy(alpha = 0.25f)
+                                                2 -> Theme.color.brand.primary.copy(alpha = 0.50f)
+                                                3 -> Theme.color.brand.primary.copy(alpha = 0.75f)
+                                                4 -> Theme.color.brand.primary
+                                                else -> Theme.color.surfaces.surfaceVariant.copy(alpha = 0.2f)
+                                            }
                                             Box(
                                                 modifier = Modifier
                                                     .size(14.dp)
                                                     .clip(RoundedCornerShape(3.dp))
-                                                    .background(
-                                                        if (isActive && state.totalListeningMinutes > 0) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.3f)
-                                                    )
+                                                    .background(color)
                                             )
                                         }
                                     }
@@ -498,8 +513,9 @@ fun InsightsContent(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
+                            val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
                             Text(
-                                text = "تحقيق الهدف: ${if (state.totalListeningMinutes > 0) 1.toLocalizedNumber() else 0.toLocalizedNumber()}/٣٦٥ يوم".toLocalizedNumber(),
+                                text = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم".toLocalizedNumber(),
                                 style = Theme.textStyle.body.smallRegular10,
                                 color = Theme.color.surfaces.onSurfaceVariant
                             )

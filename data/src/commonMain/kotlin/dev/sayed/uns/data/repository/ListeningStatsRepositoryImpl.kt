@@ -70,6 +70,7 @@ class ListeningStatsRepositoryImpl(
 
             dao.getSessionsSince(sinceTimestamp).map { sessions ->
                 val goalMins = preferencesManager.dailyGoalMinutesFlow.first()
+                val startOfToday = (now / millisPerDay) * millisPerDay
 
                 if (sessions.isEmpty()) {
                     InsightsDataEntity(
@@ -82,7 +83,8 @@ class ListeningStatsRepositoryImpl(
                         todayListenedSeconds = 0,
                         weekDaysCompleted = List(7) { false },
                         topSurahs = emptyList(),
-                        peakListeningHourText = "-"
+                        peakListeningHourText = "-",
+                        dailyActivityLevels = List(91) { 0 }
                     )
                 } else {
                     val totalSeconds = sessions.sumOf { it.durationSeconds }
@@ -112,10 +114,15 @@ class ListeningStatsRepositoryImpl(
                         )
                     }
 
+                    val isArabic = preferencesManager.isArabic()
                     val peakHourResult = dao.getPeakHourSince(sinceTimestamp)
                     val peakHourText = peakHourResult?.let {
                         val h = it.hourOfDay
-                        val period = if (h >= 12) "PM" else "AM"
+                        val period = if (h >= 12) {
+                            if (isArabic) "م" else "PM"
+                        } else {
+                            if (isArabic) "ص" else "AM"
+                        }
                         val hour12 = when {
                             h == 0 -> 12
                             h > 12 -> h - 12
@@ -125,7 +132,6 @@ class ListeningStatsRepositoryImpl(
                     } ?: "-"
 
                     // Calculate today's listened seconds
-                    val startOfToday = (now / millisPerDay) * millisPerDay
                     val todaySessions = sessions.filter { it.timestamp >= startOfToday }
                     val todaySeconds = todaySessions.sumOf { it.durationSeconds }
 
@@ -140,6 +146,21 @@ class ListeningStatsRepositoryImpl(
 
                     val currentStreak = calculateStreak(sessions, goalMins, now)
 
+                    // 91 days contribution activity levels (0..4)
+                    val dailyActivityLevels = List(91) { idx ->
+                        val dayOffset = 90 - idx
+                        val dayStart = startOfToday - (dayOffset * millisPerDay)
+                        val dayEnd = dayStart + millisPerDay
+                        val dayMins = sessions.filter { it.timestamp in dayStart until dayEnd }.sumOf { it.durationSeconds } / 60
+                        when {
+                            dayMins == 0 -> 0
+                            dayMins < 5 -> 1
+                            dayMins < 15 -> 2
+                            dayMins < 30 -> 3
+                            else -> 4
+                        }
+                    }
+
                     InsightsDataEntity(
                         totalListeningMinutes = totalMinutes,
                         currentStreakDays = currentStreak,
@@ -150,7 +171,8 @@ class ListeningStatsRepositoryImpl(
                         todayListenedSeconds = todaySeconds,
                         weekDaysCompleted = weekDaysCompleted,
                         topSurahs = topSurahsDomain,
-                        peakListeningHourText = peakHourText
+                        peakListeningHourText = peakHourText,
+                        dailyActivityLevels = dailyActivityLevels
                     )
                 }
             }.collect { insights ->
