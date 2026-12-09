@@ -61,6 +61,15 @@ class InsightsViewModel(
         }
     }
 
+    fun refresh() {
+        viewModelScope.launch {
+            updateState { it.copy(isRefreshing = true) }
+            kotlinx.coroutines.delay(600)
+            observeInsights()
+            updateState { it.copy(isRefreshing = false) }
+        }
+    }
+
     fun onOpenEditGoalBottomSheet() {
         updateState { it.copy(isEditingGoalBottomSheetOpen = true) }
     }

@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.player
 
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.player.AudioPlayerStatus
 import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.player.RepeatMode
 import dev.sayed.uns.player.SleepTimerOption
@@ -35,7 +36,8 @@ class PlayerViewModel(
     private val quranRepository: QuranRepository,
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
-    private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository
+    private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository,
+    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -46,10 +48,77 @@ class PlayerViewModel(
     private var playEventJob: kotlinx.coroutines.Job? = null
     private var lastRecordedTrackId: String? = null
 
+    private var lastRecordedPositionMs = 0L
+    private var sessionAccumulatedSeconds = 0
+    private var activeTrackTitle: String? = null
+    private var activeReciterId: String? = null
+    private var activeReciterName: String? = null
+    private var activeReciterImageUrl: String? = null
+
     init {
         observeCurrentSource()
         observeActiveVerse()
         fetchWallpapers()
+        observePlaybackForInsights()
+    }
+
+    private fun observePlaybackForInsights() {
+        audioPlayer.playerState
+            .onEach { playerState ->
+                val source = playerState.currentSource
+                val metadata = source?.metadata
+                val isPlaying = playerState.status == AudioPlayerStatus.PLAYING
+                val currentPos = playerState.currentPositionMs
+
+                if (isPlaying && metadata != null) {
+                    val trackTitle = metadata.title
+                    val reciterName = metadata.artist ?: "قارئ"
+                    val reciterId = metadata.albumId ?: "1"
+                    val imageUrl = metadata.imageUrl ?: ""
+
+                    if (activeTrackTitle != trackTitle) {
+                        flushListeningSession()
+                        activeTrackTitle = trackTitle
+                        activeReciterId = reciterId
+                        activeReciterName = reciterName
+                        activeReciterImageUrl = imageUrl
+                        lastRecordedPositionMs = currentPos
+                    } else {
+                        val deltaMs = currentPos - lastRecordedPositionMs
+                        if (deltaMs in 1000..15000) {
+                            sessionAccumulatedSeconds += (deltaMs / 1000).toInt()
+                        }
+                        lastRecordedPositionMs = currentPos
+                    }
+                } else {
+                    flushListeningSession()
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun flushListeningSession() {
+        if (sessionAccumulatedSeconds >= 5 && activeTrackTitle != null) {
+            val title = activeTrackTitle ?: "تلاوة"
+            val rId = activeReciterId ?: "1"
+            val rName = activeReciterName ?: "قارئ"
+            val rImg = activeReciterImageUrl ?: ""
+            val secs = sessionAccumulatedSeconds
+
+            viewModelScope.launch {
+                try {
+                    listeningStatsRepository.recordListeningSession(
+                        surahName = title,
+                        reciterId = rId,
+                        reciterName = rName,
+                        reciterImageUrl = rImg,
+                        durationSeconds = secs
+                    )
+                } catch (_: Throwable) {}
+            }
+        }
+        sessionAccumulatedSeconds = 0
+        lastRecordedPositionMs = 0L
     }
 
     private fun fetchWallpapers() {
