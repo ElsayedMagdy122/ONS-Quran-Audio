@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,6 +53,8 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.utils.CollectEffect
+import dev.sayed.uns.presentation.utils.toLocalizedNumber
+import dev.sayed.uns.presentation.utils.toLocalizedPercentage
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -73,7 +74,6 @@ import uns.presentation.generated.resources.day_wednesday
 import uns.presentation.generated.resources.edit_daily_goal_subtitle
 import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
-import uns.presentation.generated.resources.from_goal
 import uns.presentation.generated.resources.goal_achievement
 import uns.presentation.generated.resources.insights_empty_reciter
 import uns.presentation.generated.resources.insights_empty_surahs
@@ -227,7 +227,10 @@ fun InsightsContent(
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    Row(verticalAlignment = Alignment.Bottom) {
+                                    Row(
+                                        verticalAlignment = Alignment.Bottom,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
                                         val displayVal = if (state.totalListeningMinutes > 0) {
                                             state.totalListeningMinutes.toLocalizedNumber()
                                         } else {
@@ -239,7 +242,6 @@ fun InsightsContent(
                                             style = Theme.textStyle.display.largeBold24.copy(fontSize = 36.sp),
                                             color = Theme.color.surfaces.onSurface
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = unitText,
                                             style = Theme.textStyle.title.mediumMedium16,
@@ -396,7 +398,7 @@ fun InsightsContent(
                                             color = Theme.color.surfaces.onSurface
                                         )
                                         Text(
-                                            text = stringResource(Res.string.from_goal, state.dailyGoalMinutes.toLocalizedNumber()),
+                                            text = "من هدف ${state.dailyGoalMinutes.toLocalizedNumber()} دقائق اليومي",
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -478,7 +480,7 @@ fun InsightsContent(
                                                         color = Theme.color.surfaces.onSurface
                                                     )
                                                     Text(
-                                                        text = "${surah.durationMinutes.toLocalizedNumber()} دقيقة • ${surah.percentage.toLocalizedNumber()}%",
+                                                        text = "${surah.durationMinutes.toLocalizedNumber()} دقيقة • ${surah.percentage.toLocalizedPercentage()}",
                                                         style = Theme.textStyle.body.mediumMedium12,
                                                         color = Theme.color.surfaces.onSurfaceVariant
                                                     )
@@ -571,8 +573,9 @@ fun InsightsContent(
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
+                                    val achievementText = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم"
                                     Text(
-                                        text = stringResource(Res.string.goal_achievement, activeDaysCount.toLocalizedNumber()).toLocalizedNumber(),
+                                        text = achievementText,
                                         style = Theme.textStyle.body.smallRegular10,
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
@@ -609,8 +612,9 @@ fun InsightsContent(
                                     Text(
                                         text = peakHourFormatted,
                                         style = Theme.textStyle.display.largeBold24,
-                                        color = Theme.color.brand.primary
+                                        color = Theme.color.surfaces.onSurface // Use onSurface instead of brand.primary or keep brand.primary
                                     )
+                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = stringResource(Res.string.best_time_desc),
                                         style = Theme.textStyle.body.mediumMedium12,
@@ -710,24 +714,8 @@ private fun StatMiniBadge(
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
-            style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+            style = Theme.textStyle.title.mediumMedium16.copy(fontWeight = FontWeight.Bold),
             color = Theme.color.surfaces.onSurface
         )
     }
-}
-
-private fun Int.toLocalizedNumber(): String = this.toString().toLocalizedNumber()
-
-private fun String.toLocalizedNumber(): String {
-    return this
-        .replace('0', '٠')
-        .replace('1', '١')
-        .replace('2', '٢')
-        .replace('3', '٣')
-        .replace('4', '٤')
-        .replace('5', '٥')
-        .replace('6', '٦')
-        .replace('7', '٧')
-        .replace('8', '٨')
-        .replace('9', '٩')
 }

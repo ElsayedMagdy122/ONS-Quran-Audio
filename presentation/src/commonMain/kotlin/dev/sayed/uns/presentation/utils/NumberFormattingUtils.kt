@@ -18,3 +18,8 @@ fun String.toLocalizedNumber(isArabic: Boolean = true): String {
         .replace('8', '٨')
         .replace('9', '٩')
 }
+
+fun Int.toLocalizedPercentage(isArabic: Boolean = true): String {
+    val localizedNum = this.toLocalizedNumber(isArabic)
+    return if (isArabic) "$localizedNum٪" else "$localizedNum%"
+}
