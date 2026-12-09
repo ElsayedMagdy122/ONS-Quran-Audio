@@ -594,8 +594,20 @@ fun InsightsContent(
                                         color = Theme.color.surfaces.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
+                                    val peakHourFormatted = if (state.peakHourOfDay >= 0) {
+                                        val h = state.peakHourOfDay
+                                        val hour12 = when {
+                                            h == 0 -> 12
+                                            h > 12 -> h - 12
+                                            else -> h
+                                        }
+                                        val period = if (h >= 12) "م" else "ص"
+                                        "${hour12.toLocalizedNumber()}:٠٠ $period"
+                                    } else {
+                                        "-"
+                                    }
                                     Text(
-                                        text = state.peakListeningHourText,
+                                        text = peakHourFormatted,
                                         style = Theme.textStyle.display.largeBold24,
                                         color = Theme.color.brand.primary
                                     )

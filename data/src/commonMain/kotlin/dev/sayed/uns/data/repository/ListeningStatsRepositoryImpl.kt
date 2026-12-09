@@ -75,7 +75,7 @@ class ListeningStatsRepositoryImpl(
                         todayListenedSeconds = 0,
                         weekDaysCompleted = List(7) { false },
                         topSurahs = emptyList(),
-                        peakListeningHourText = "-",
+                        peakHourOfDay = -1,
                         dailyActivityLevels = List(91) { 0 }
                     )
                 } else {
@@ -106,34 +106,8 @@ class ListeningStatsRepositoryImpl(
                         )
                     }
 
-                    val isArabic = preferencesManager.isArabic()
                     val peakHourResult = dao.getPeakHourSince(sinceTimestamp)
-                    val peakHourText = peakHourResult?.let {
-                        val h = it.hourOfDay
-                        val hour12 = when {
-                            h == 0 -> 12
-                            h > 12 -> h - 12
-                            else -> h
-                        }
-                        if (isArabic) {
-                            val period = if (h >= 12) "م" else "ص"
-                            val localizedHour = hour12.toString()
-                                .replace('0', '٠')
-                                .replace('1', '١')
-                                .replace('2', '٢')
-                                .replace('3', '٣')
-                                .replace('4', '٤')
-                                .replace('5', '٥')
-                                .replace('6', '٦')
-                                .replace('7', '٧')
-                                .replace('8', '٨')
-                                .replace('9', '٩')
-                            "$localizedHour:٠٠ $period"
-                        } else {
-                            val period = if (h >= 12) "PM" else "AM"
-                            "$hour12:00 $period"
-                        }
-                    } ?: "-"
+                    val peakHourOfDay = peakHourResult?.hourOfDay ?: -1
 
                     // Calculate today's listened seconds
                     val todaySessions = sessions.filter { it.timestamp >= startOfToday }
@@ -176,7 +150,7 @@ class ListeningStatsRepositoryImpl(
                         todayListenedSeconds = todaySeconds,
                         weekDaysCompleted = weekDaysCompleted,
                         topSurahs = topSurahsDomain,
-                        peakListeningHourText = peakHourText,
+                        peakHourOfDay = peakHourOfDay,
                         dailyActivityLevels = dailyActivityLevels
                     )
                 }

@@ -32,7 +32,7 @@ data class InsightsUiState(
     val topSurahs: List<SurahStatUiState> = emptyList(),
 
     // Hourly Activity
-    val peakListeningHourText: String = "-",
+    val peakHourOfDay: Int = -1,
     val dailyActivityLevels: List<Int> = List(91) { 0 },
 
     val isLoading: Boolean = true,

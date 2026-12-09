@@ -54,7 +54,7 @@ class InsightsViewModel(
                         todayListenedSeconds = data.todayListenedSeconds,
                         weekDaysCompleted = data.weekDaysCompleted,
                         topSurahs = surahUiList,
-                        peakListeningHourText = data.peakListeningHourText,
+                        peakHourOfDay = data.peakHourOfDay,
                         dailyActivityLevels = data.dailyActivityLevels,
                         isLoading = false,
                         isRefreshing = false
