@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -121,6 +123,7 @@ fun InsightsScreen(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InsightsContent(
     state: InsightsUiState,
@@ -683,12 +686,13 @@ fun InsightsContent(
                         modifier = Modifier.padding(bottom = 24.dp)
                     )
 
-                    // Goal Selector Pills (Design System aligned colors for light/dark)
-                    Row(
+                    // Goal Selector Pills (FlowRow for responsive wrapping without overflow)
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 24.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         val goals = listOf(5, 10, 15, 20, 30, 45, 60)
                         goals.forEach { minutes ->
@@ -698,7 +702,7 @@ fun InsightsContent(
                                     .clip(RoundedCornerShape(50.dp))
                                     .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
                                     .clickable { tempGoalMinutes = minutes }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
