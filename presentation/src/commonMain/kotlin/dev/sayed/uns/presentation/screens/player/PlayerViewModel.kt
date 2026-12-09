@@ -62,23 +62,12 @@ class PlayerViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        try {
-            kotlinx.coroutines.runBlocking(kotlinx.coroutines.NonCancellable) {
-                if (sessionElapsedSeconds >= 5 && activeTrackTitle != null) {
-                    listeningStatsRepository.recordListeningSession(
-                        surahName = activeTrackTitle ?: "تلاوة",
-                        reciterId = activeReciterId ?: "1",
-                        reciterName = activeReciterName ?: "قارئ",
-                        reciterImageUrl = activeReciterImageUrl ?: "",
-                        durationSeconds = sessionElapsedSeconds
-                    )
-                }
-            }
-        } catch (_: Throwable) {}
+        stopTrackingAndFlush()
     }
 
     private var trackingJob: kotlinx.coroutines.Job? = null
     private var sessionElapsedSeconds = 0
+    private var currentSessionDbId: Long = 0L
 
     private fun observePlaybackForInsights() {
         audioPlayer.playerState
@@ -89,56 +78,75 @@ class PlayerViewModel(
             }
             .distinctUntilChanged()
             .onEach { (isPlaying, metadata) ->
-                trackingJob?.cancel()
-                trackingJob = null
-
                 if (isPlaying && metadata != null) {
-                    activeTrackTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
-                    activeReciterName = metadata.artist.ifEmpty { "قارئ" }
-                    activeReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
-                    activeReciterImageUrl = metadata.imageUrl ?: ""
+                    val newTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
+                    val newReciterName = metadata.artist.ifEmpty { "قارئ" }
+                    val newReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
+                    val newImageUrl = metadata.imageUrl ?: ""
 
-                    if (trackingJob == null) {
+                    if (activeTrackTitle != null && activeTrackTitle != newTitle) {
+                        stopTrackingAndFlush()
+                    }
+
+                    activeTrackTitle = newTitle
+                    activeReciterName = newReciterName
+                    activeReciterId = newReciterId
+                    activeReciterImageUrl = newImageUrl
+
+                    if (trackingJob == null || trackingJob?.isActive != true) {
                         trackingJob = viewModelScope.launch {
                             while (true) {
                                 delay(1000L) // 1 second tick
                                 sessionElapsedSeconds++
+
+                                // Live sync to Room DB every 5 seconds!
+                                if (sessionElapsedSeconds % 5 == 0) {
+                                    saveSessionLive()
+                                }
                             }
                         }
                     }
                 } else {
-                    flushListeningSession()
+                    stopTrackingAndFlush()
                 }
             }
             .launchIn(viewModelScope)
     }
 
-    private fun flushListeningSession() {
-        trackingJob?.cancel()
-        trackingJob = null
-
-        if (sessionElapsedSeconds >= 5 && activeTrackTitle != null) {
+    private fun saveSessionLive() {
+        if (sessionElapsedSeconds >= 2 && activeTrackTitle != null) {
             val title = activeTrackTitle ?: "تلاوة"
             val rId = activeReciterId ?: "1"
             val rName = activeReciterName ?: "قارئ"
             val rImg = activeReciterImageUrl ?: ""
             val secs = sessionElapsedSeconds
-            sessionElapsedSeconds = 0
+            val dbId = currentSessionDbId
 
             viewModelScope.launch {
-                try {
-                    listeningStatsRepository.recordListeningSession(
-                        surahName = title,
-                        reciterId = rId,
-                        reciterName = rName,
-                        reciterImageUrl = rImg,
-                        durationSeconds = secs
-                    )
-                } catch (e: Throwable) {
-                    e.printStackTrace()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    try {
+                        val returnedId = listeningStatsRepository.recordOrUpdateListeningSession(
+                            sessionId = dbId,
+                            surahName = title,
+                            reciterId = rId,
+                            reciterName = rName,
+                            reciterImageUrl = rImg,
+                            durationSeconds = secs
+                        )
+                        currentSessionDbId = returnedId
+                    } catch (e: Throwable) {
+                        e.printStackTrace()
+                    }
                 }
             }
         }
+    }
+
+    private fun stopTrackingAndFlush() {
+        trackingJob?.cancel()
+        trackingJob = null
+        saveSessionLive()
+        currentSessionDbId = 0L
         sessionElapsedSeconds = 0
     }
 

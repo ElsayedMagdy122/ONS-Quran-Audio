@@ -42,6 +42,14 @@ interface ListeningStatsRepository {
         reciterImageUrl: String,
         durationSeconds: Int
     )
+    suspend fun recordOrUpdateListeningSession(
+        sessionId: Long,
+        surahName: String,
+        reciterId: String,
+        reciterName: String,
+        reciterImageUrl: String,
+        durationSeconds: Int
+    ): Long
     suspend fun setDailyGoalMinutes(minutes: Int)
     fun getDailyGoalMinutes(): Flow<Int>
 }

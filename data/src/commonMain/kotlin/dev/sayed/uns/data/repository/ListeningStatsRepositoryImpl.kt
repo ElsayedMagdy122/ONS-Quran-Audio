@@ -53,6 +53,35 @@ class ListeningStatsRepositoryImpl(
         dao.insertSession(session)
     }
 
+    override suspend fun recordOrUpdateListeningSession(
+        sessionId: Long,
+        surahName: String,
+        reciterId: String,
+        reciterName: String,
+        reciterImageUrl: String,
+        durationSeconds: Int
+    ): Long {
+        if (durationSeconds <= 0) return sessionId
+        val now = getCurrentTimeMillis()
+        val millisPerDay = 24L * 60L * 60L * 1000L
+        val millisPerHour = 60L * 60L * 1000L
+        val hourOfDay = (((now / millisPerHour) % 24).toInt() + 2) % 24
+        val dayOfWeek = (((now / millisPerDay) % 7).toInt() + 1)
+
+        val session = ListeningSessionDbEntity(
+            id = sessionId,
+            surahName = surahName,
+            reciterId = reciterId.ifBlank { "unknown" },
+            reciterName = reciterName.ifBlank { "قارئ" },
+            reciterImageUrl = reciterImageUrl,
+            durationSeconds = durationSeconds,
+            timestamp = now,
+            hourOfDay = hourOfDay,
+            dayOfWeek = dayOfWeek
+        )
+        return dao.insertSession(session)
+    }
+
     override fun getInsights(timeRangeDays: Int): Flow<InsightsDataEntity> {
         return flow {
             val now = getCurrentTimeMillis()
@@ -170,6 +199,12 @@ class ListeningStatsRepositoryImpl(
         val goalSecs = goalMins * 60
         var streak = 0
         var currentDayStart = (now / millisPerDay) * millisPerDay
+
+        // Check if today has met the goal; if not, start checking from yesterday so streak isn't lost before today's goal is met
+        val todaySecs = sessions.filter { it.timestamp in currentDayStart until (currentDayStart + millisPerDay) }.sumOf { it.durationSeconds }
+        if (todaySecs < goalSecs) {
+            currentDayStart -= millisPerDay
+        }
 
         while (true) {
             val dayEnd = currentDayStart + millisPerDay
