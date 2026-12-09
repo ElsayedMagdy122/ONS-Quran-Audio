@@ -33,7 +33,7 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_history_24
+import uns.presentation.generated.resources.ic_activity
 import uns.presentation.generated.resources.ic_notifications
 import uns.presentation.generated.resources.profile_image
 import uns.presentation.generated.resources.uns_app_icon
@@ -123,7 +123,7 @@ fun HomeHeader(
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.material3.Icon(
-                    painter = painterResource(Res.drawable.ic_history_24),
+                    painter = painterResource(Res.drawable.ic_activity),
                     contentDescription = "Statistics",
                     tint = Theme.color.surfaces.onSurface,
                     modifier = Modifier.size(22.dp)
@@ -175,7 +175,7 @@ fun HomeHeader(
 
 @Preview
 @Composable
-private fun HomeHeaderPreview() {
+private fun HomeHeader() {
     UNSTheme {
         HomeHeader(
             isUserLoggedIn = true,
