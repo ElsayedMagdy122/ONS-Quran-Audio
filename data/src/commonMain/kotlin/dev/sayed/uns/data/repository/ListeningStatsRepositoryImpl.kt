@@ -117,10 +117,21 @@ class ListeningStatsRepositoryImpl(
                         }
                         if (isArabic) {
                             val period = if (h >= 12) "م" else "ص"
-                            "$hour12:00 $period" // e.g. 11:00 م
+                            val localizedHour = hour12.toString()
+                                .replace('0', '٠')
+                                .replace('1', '١')
+                                .replace('2', '٢')
+                                .replace('3', '٣')
+                                .replace('4', '٤')
+                                .replace('5', '٥')
+                                .replace('6', '٦')
+                                .replace('7', '٧')
+                                .replace('8', '٨')
+                                .replace('9', '٩')
+                            "$localizedHour:٠٠ $period"
                         } else {
                             val period = if (h >= 12) "PM" else "AM"
-                            "$hour12:00 $period" // e.g. 11:00 PM
+                            "$hour12:00 $period"
                         }
                     } ?: "-"
 
