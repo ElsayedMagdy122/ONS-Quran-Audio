@@ -1,5 +1,12 @@
 package dev.sayed.uns.presentation.screens.insights
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,12 +14,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -169,384 +174,405 @@ fun InsightsContent(
                         }
                     }
 
-                    // Main Metric Highlight Card (Total Listening Time)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(20.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.total_listening_time),
-                                style = Theme.textStyle.body.mediumMedium14,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(
-                                    text = state.totalListeningMinutes.toLocalizedNumber(),
-                                    style = Theme.textStyle.display.largeBold24.copy(fontSize = 36.sp),
-                                    color = Theme.color.surfaces.onSurface
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "دقيقة",
-                                    style = Theme.textStyle.title.mediumMedium16,
-                                    color = Theme.color.surfaces.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 6.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // 3 Sub Stats Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                    // Animated Content for Insights Cards Transition
+                    AnimatedContent(
+                        targetState = state.selectedTimeRange,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(300)) + scaleIn(initialScale = 0.98f, animationSpec = tween(300)) togetherWith
+                                    fadeOut(animationSpec = tween(300)) + scaleOut(targetScale = 1.02f, animationSpec = tween(300))
+                        },
+                        label = "InsightsTransition"
+                    ) { _ ->
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            // Main Metric Highlight Card (Total Listening Time)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(20.dp)
                             ) {
-                                StatMiniBadge(
-                                    label = stringResource(Res.string.current_streak),
-                                    value = "${state.currentStreakDays.toLocalizedNumber()} أيام"
-                                )
-                                StatMiniBadge(
-                                    label = stringResource(Res.string.best_streak),
-                                    value = "${state.bestStreakDays.toLocalizedNumber()} أيام"
-                                )
-                                StatMiniBadge(
-                                    label = stringResource(Res.string.longest_session),
-                                    value = "${state.longestSessionMinutes.toLocalizedNumber()} دقيقة"
-                                )
-                            }
-                        }
-                    }
-
-                    // Top Reciter Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.top_reciter),
-                                style = Theme.textStyle.title.mediumMedium16,
-                                color = Theme.color.surfaces.onSurface
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            val reciter = state.topReciter
-                            if (reciter != null) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                ) {
-                                    Image(
-                                        model = reciter.imageUrl.takeIf { it.isNotBlank() },
-                                        contentDescription = reciter.name,
-                                        modifier = Modifier
-                                            .size(70.dp)
-                                            .clip(CircleShape),
-                                        contentScale = ContentScale.Crop,
-                                        placeholder = painterResource(Res.drawable.uns_app_icon),
-                                        error = painterResource(Res.drawable.uns_app_icon)
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.total_listening_time),
+                                        style = Theme.textStyle.body.mediumMedium14,
+                                        color = Theme.color.surfaces.onSurfaceVariant
                                     )
-
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(verticalAlignment = Alignment.Bottom) {
+                                        val displayVal = if (state.totalListeningMinutes > 0) {
+                                            state.totalListeningMinutes.toLocalizedNumber()
+                                        } else {
+                                            state.totalListeningSeconds.toLocalizedNumber()
+                                        }
+                                        val unitText = if (state.totalListeningMinutes > 0) "دقيقة" else "ثانية"
                                         Text(
-                                            text = reciter.name,
-                                            style = Theme.textStyle.title.largeBold16,
+                                            text = displayVal,
+                                            style = Theme.textStyle.display.largeBold24.copy(fontSize = 36.sp),
                                             color = Theme.color.surfaces.onSurface
                                         )
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "${state.topReciterListenMinutes.toLocalizedNumber()} دقيقة استماع • ${state.topReciterSurahsCount.toLocalizedNumber()} سور",
+                                            text = unitText,
+                                            style = Theme.textStyle.title.mediumMedium16,
+                                            color = Theme.color.surfaces.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 6.dp)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // 3 Sub Stats Row
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        StatMiniBadge(
+                                            label = stringResource(Res.string.current_streak),
+                                            value = "${state.currentStreakDays.toLocalizedNumber()} أيام"
+                                        )
+                                        StatMiniBadge(
+                                            label = stringResource(Res.string.best_streak),
+                                            value = "${state.bestStreakDays.toLocalizedNumber()} أيام"
+                                        )
+                                        StatMiniBadge(
+                                            label = stringResource(Res.string.longest_session),
+                                            value = "${state.longestSessionMinutes.toLocalizedNumber()} دقيقة"
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Top Reciter Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.top_reciter),
+                                        style = Theme.textStyle.title.mediumMedium16,
+                                        color = Theme.color.surfaces.onSurface
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    val reciter = state.topReciter
+                                    if (reciter != null) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                        ) {
+                                            Image(
+                                                model = reciter.imageUrl.takeIf { it.isNotBlank() },
+                                                contentDescription = reciter.name,
+                                                modifier = Modifier
+                                                    .size(70.dp)
+                                                    .clip(CircleShape),
+                                                contentScale = ContentScale.Crop,
+                                                placeholder = painterResource(Res.drawable.uns_app_icon),
+                                                error = painterResource(Res.drawable.uns_app_icon)
+                                            )
+
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = reciter.name,
+                                                    style = Theme.textStyle.title.largeBold16,
+                                                    color = Theme.color.surfaces.onSurface
+                                                )
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = "${state.topReciterListenMinutes.toLocalizedNumber()} دقيقة استماع • ${state.topReciterSurahsCount.toLocalizedNumber()} سور",
+                                                    style = Theme.textStyle.body.mediumMedium12,
+                                                    color = Theme.color.surfaces.onSurfaceVariant
+                                                )
+                                                Spacer(modifier = Modifier.height(10.dp))
+                                                Box(
+                                                    modifier = Modifier
+                                                        .clip(RoundedCornerShape(50.dp))
+                                                        .background(Brush.linearGradient(Theme.color.gradients.primary))
+                                                        .clickable { onTopReciterClick(reciter.id) }
+                                                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = "استمع الآن",
+                                                        style = Theme.textStyle.label.smallRegular12.copy(fontWeight = FontWeight.Bold),
+                                                        color = Color.White
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        Text(
+                                            text = "ستظهر تلاواتك المفضلة والقارئ الأكثر استماعاً بعد الاستماع للتلاوات.",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant,
+                                            modifier = Modifier.padding(vertical = 8.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Daily Goal Progress Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(Res.string.daily_goal),
+                                            style = Theme.textStyle.title.mediumMedium16,
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.edit_goal),
+                                            style = Theme.textStyle.label.mediumMedium14,
+                                            color = Theme.color.brand.primary,
+                                            modifier = Modifier.clickable(onClick = onOpenEditGoal)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Progress Representation
+                                    val todayMins = state.todayListenedSeconds / 60
+                                    val todaySecs = state.todayListenedSeconds % 60
+                                    val formattedToday = "${todayMins.toLocalizedNumber()}:${todaySecs.toString().padStart(2, '0').toLocalizedNumber()}"
+
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = "استماع اليوم",
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
-                                        Spacer(modifier = Modifier.height(10.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50.dp))
-                                                .background(Brush.linearGradient(Theme.color.gradients.primary))
-                                                .clickable { onTopReciterClick(reciter.id) }
-                                                .padding(horizontal = 14.dp, vertical = 6.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = "استمع الآن",
-                                                style = Theme.textStyle.label.smallRegular12.copy(fontWeight = FontWeight.Bold),
-                                                color = Color.White
-                                            )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = formattedToday,
+                                            style = Theme.textStyle.display.largeBold24.copy(fontSize = 32.sp),
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = "من هدف ${state.dailyGoalMinutes.toLocalizedNumber()} دقائق اليومي",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Days of week checklist
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        val days = listOf("إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد")
+                                        days.forEachIndexed { idx, dayName ->
+                                            val isDone = state.weekDaysCompleted.getOrElse(idx) { false }
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(24.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            if (isDone) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f)
+                                                        ),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = if (isDone) "✓" else "◦",
+                                                        style = Theme.textStyle.label.smallRegular12,
+                                                        color = if (isDone) Color.White else Theme.color.surfaces.onSurfaceVariant
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = dayName,
+                                                    style = Theme.textStyle.body.smallRegular10,
+                                                    color = Theme.color.surfaces.onSurfaceVariant
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            } else {
-                                Text(
-                                    text = "ستظهر تلاواتك المفضلة والقارئ الأكثر استماعاً بعد الاستماع للتلاوات.",
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant,
-                                    modifier = Modifier.padding(vertical = 8.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    // Daily Goal Progress Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.daily_goal),
-                                    style = Theme.textStyle.title.mediumMedium16,
-                                    color = Theme.color.surfaces.onSurface
-                                )
-                                Text(
-                                    text = stringResource(Res.string.edit_goal),
-                                    style = Theme.textStyle.label.mediumMedium14,
-                                    color = Theme.color.brand.primary,
-                                    modifier = Modifier.clickable(onClick = onOpenEditGoal)
-                                )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // Progress Representation
-                            val todayMins = state.todayListenedSeconds / 60
-                            val todaySecs = state.todayListenedSeconds % 60
-                            val formattedToday = "${todayMins.toLocalizedNumber()}:${todaySecs.toString().padStart(2, '0').toLocalizedNumber()}"
-
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                            // Top Surahs List Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(16.dp)
                             ) {
-                                Text(
-                                    text = "استماع اليوم",
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = formattedToday,
-                                    style = Theme.textStyle.display.largeBold24.copy(fontSize = 32.sp),
-                                    color = Theme.color.surfaces.onSurface
-                                )
-                                Text(
-                                    text = "من هدف ${state.dailyGoalMinutes.toLocalizedNumber()} دقائق اليومي",
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant
-                                )
-                            }
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.surahs_listened),
+                                        style = Theme.textStyle.title.mediumMedium16,
+                                        color = Theme.color.surfaces.onSurface
+                                    )
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                                    Spacer(modifier = Modifier.height(12.dp))
 
-                            // Days of week checklist
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                val days = listOf("إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد")
-                                days.forEachIndexed { idx, dayName ->
-                                    val isDone = state.weekDaysCompleted.getOrElse(idx) { false }
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(24.dp)
-                                                .clip(CircleShape)
-                                                .background(
-                                                    if (isDone) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f)
-                                                ),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = if (isDone) "✓" else "◦",
-                                                style = Theme.textStyle.label.smallRegular12,
-                                                color = if (isDone) Color.White else Theme.color.surfaces.onSurfaceVariant
-                                            )
+                                    if (state.topSurahs.isNotEmpty()) {
+                                        state.topSurahs.forEach { surah ->
+                                            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = surah.name,
+                                                        style = Theme.textStyle.title.largeBold14,
+                                                        color = Theme.color.surfaces.onSurface
+                                                    )
+                                                    Text(
+                                                        text = "${surah.durationMinutes.toLocalizedNumber()} دقيقة • ${surah.percentage.toLocalizedNumber()}%",
+                                                        style = Theme.textStyle.body.mediumMedium12,
+                                                        color = Theme.color.surfaces.onSurfaceVariant
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(6.dp)
+                                                        .clip(RoundedCornerShape(50.dp))
+                                                        .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth(surah.percentage / 100f)
+                                                            .height(6.dp)
+                                                            .clip(RoundedCornerShape(50.dp))
+                                                            .background(Theme.color.brand.primary)
+                                                    )
+                                                }
+                                            }
                                         }
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                    } else {
                                         Text(
-                                            text = dayName,
-                                            style = Theme.textStyle.body.smallRegular10,
-                                            color = Theme.color.surfaces.onSurfaceVariant
+                                            text = "لا توجد سور مسجلة بعد. ابدأ بالاستماع للقرآن الكريم لتحديث الإحصائيات.",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant,
+                                            modifier = Modifier.padding(vertical = 8.dp)
                                         )
                                     }
                                 }
                             }
-                        }
-                    }
 
-                    // Top Surahs List Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.surahs_listened),
-                                style = Theme.textStyle.title.mediumMedium16,
-                                color = Theme.color.surfaces.onSurface
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            if (state.topSurahs.isNotEmpty()) {
-                                state.topSurahs.forEach { surah ->
-                                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = surah.name,
-                                                style = Theme.textStyle.title.largeBold14,
-                                                color = Theme.color.surfaces.onSurface
-                                            )
-                                            Text(
-                                                text = "${surah.durationMinutes.toLocalizedNumber()} دقيقة • ${surah.percentage.toLocalizedNumber()}%",
-                                                style = Theme.textStyle.body.mediumMedium12,
-                                                color = Theme.color.surfaces.onSurfaceVariant
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(6.dp)
-                                                .clip(RoundedCornerShape(50.dp))
-                                                .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth(surah.percentage / 100f)
-                                                    .height(6.dp)
-                                                    .clip(RoundedCornerShape(50.dp))
-                                                    .background(Theme.color.brand.primary)
-                                            )
-                                        }
+                            // Year Overview Activity Grid
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(Res.string.year_overview),
+                                            style = Theme.textStyle.title.mediumMedium16,
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = "٢٠٢٦".toLocalizedNumber(),
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant
+                                        )
                                     }
-                                }
-                            } else {
-                                Text(
-                                    text = "لا توجد سور مسجلة بعد. ابدأ بالاستماع للقرآن الكريم لتحديث الإحصائيات.",
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant,
-                                    modifier = Modifier.padding(vertical = 8.dp)
-                                )
-                            }
-                        }
-                    }
 
-                    // Year Overview Activity Grid
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.year_overview),
-                                    style = Theme.textStyle.title.mediumMedium16,
-                                    color = Theme.color.surfaces.onSurface
-                                )
-                                Text(
-                                    text = "٢٠٢٦".toLocalizedNumber(),
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant
-                                )
-                            }
+                                    Spacer(modifier = Modifier.height(12.dp))
 
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            // GitHub style contribution heatmap grid (13 columns x 7 rows = 91 days)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                repeat(13) { col ->
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        repeat(7) { row ->
-                                            val levelIndex = col * 7 + row
-                                            val level = state.dailyActivityLevels.getOrElse(levelIndex) { 0 }
-                                            val color = when (level) {
-                                                1 -> Theme.color.brand.primary.copy(alpha = 0.25f)
-                                                2 -> Theme.color.brand.primary.copy(alpha = 0.50f)
-                                                3 -> Theme.color.brand.primary.copy(alpha = 0.75f)
-                                                4 -> Theme.color.brand.primary
-                                                else -> Theme.color.surfaces.surfaceVariant.copy(alpha = 0.2f)
+                                    // GitHub style contribution heatmap grid (13 columns x 7 rows = 91 days)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        repeat(13) { col ->
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                repeat(7) { row ->
+                                                    val levelIndex = col * 7 + row
+                                                    val level = state.dailyActivityLevels.getOrElse(levelIndex) { 0 }
+                                                    val color = when (level) {
+                                                        1 -> Theme.color.brand.primary.copy(alpha = 0.25f)
+                                                        2 -> Theme.color.brand.primary.copy(alpha = 0.50f)
+                                                        3 -> Theme.color.brand.primary.copy(alpha = 0.75f)
+                                                        4 -> Theme.color.brand.primary
+                                                        else -> Theme.color.surfaces.surfaceVariant.copy(alpha = 0.2f)
+                                                    }
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(14.dp)
+                                                        .clip(RoundedCornerShape(3.dp))
+                                                        .background(color)
+                                                    )
+                                                }
                                             }
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(14.dp)
-                                                    .clip(RoundedCornerShape(3.dp))
-                                                    .background(color)
-                                            )
                                         }
                                     }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
+                                    Text(
+                                        text = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم".toLocalizedNumber(),
+                                        style = Theme.textStyle.body.smallRegular10,
+                                        color = Theme.color.surfaces.onSurfaceVariant
+                                    )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
-                            Text(
-                                text = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم".toLocalizedNumber(),
-                                style = Theme.textStyle.body.smallRegular10,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    // Best Listening Time Peak Hour Card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.best_listening_time),
-                                style = Theme.textStyle.title.mediumMedium16,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = state.peakListeningHourText,
-                                style = Theme.textStyle.display.largeBold24,
-                                color = Theme.color.brand.primary
-                            )
-                            Text(
-                                text = "أعلى نشاط للاستماع خلال اليوم في هذا الوقت",
-                                style = Theme.textStyle.body.mediumMedium12,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
+                            // Best Listening Time Peak Hour Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Text(
+                                        text = stringResource(Res.string.best_listening_time),
+                                        style = Theme.textStyle.title.mediumMedium16,
+                                        color = Theme.color.surfaces.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = state.peakListeningHourText,
+                                        style = Theme.textStyle.display.largeBold24,
+                                        color = Theme.color.brand.primary
+                                    )
+                                    Text(
+                                        text = "أعلى نشاط للاستماع خلال اليوم في هذا الوقت",
+                                        style = Theme.textStyle.body.mediumMedium12,
+                                        color = Theme.color.surfaces.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -601,7 +627,7 @@ fun InsightsContent(
                                 Text(
                                     text = "${minutes.toLocalizedNumber()} م",
                                     style = Theme.textStyle.body.mediumMedium12,
-                                    color = if (isSelected) Color.White else Theme.color.surfaces.onSurface
+                                    color = Color.White
                                 )
                             }
                         }
