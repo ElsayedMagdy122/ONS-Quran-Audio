@@ -95,7 +95,7 @@ class PlayerViewModel(
                 if (isPlaying && metadata != null) {
                     activeTrackTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
                     activeReciterName = metadata.artist.ifEmpty { "قارئ" }
-                    activeReciterId = metadata.albumId ?: "1"
+                    activeReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
                     activeReciterImageUrl = metadata.imageUrl ?: ""
 
                     if (trackingJob == null) {
