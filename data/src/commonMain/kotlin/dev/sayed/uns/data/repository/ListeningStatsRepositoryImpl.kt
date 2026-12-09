@@ -1,8 +1,10 @@
 package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
 import dev.sayed.uns.data.datasources.local.dao.ListeningStatsDao
 import dev.sayed.uns.data.datasources.local.entity.ListeningSessionDbEntity
+import dev.sayed.uns.data.mapper.toReciter
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.repository.InsightsDataEntity
 import dev.sayed.uns.repository.ListeningStatsRepository
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.map
 
 class ListeningStatsRepositoryImpl(
     private val dao: ListeningStatsDao,
+    private val catalogCacheDao: CatalogCacheDao,
     private val preferencesManager: PreferencesManager
 ) : ListeningStatsRepository {
 
@@ -115,13 +118,14 @@ class ListeningStatsRepositoryImpl(
                     val longestMins = longestSecs / 60
 
                     val topReciterResult = dao.getTopReciterSince(sinceTimestamp)
-                    val topReciterDomain = topReciterResult?.let {
+                    val topReciterDomain = topReciterResult?.let { result ->
+                        val cachedReciter = catalogCacheDao.getCachedReciters().find { it.id == result.reciterId }?.toReciter()
                         TopReciterDomainEntity(
-                            reciterId = it.reciterId,
-                            reciterName = it.reciterName,
-                            reciterImageUrl = it.reciterImageUrl,
-                            totalDurationSeconds = it.totalDurationSeconds,
-                            surahsCount = it.surahsCount
+                            reciterId = result.reciterId,
+                            reciterName = cachedReciter?.name ?: result.reciterName,
+                            reciterImageUrl = cachedReciter?.photoUrl ?: result.reciterImageUrl,
+                            totalDurationSeconds = result.totalDurationSeconds,
+                            surahsCount = result.surahsCount
                         )
                     }
 
@@ -200,7 +204,6 @@ class ListeningStatsRepositoryImpl(
         var streak = 0
         var currentDayStart = (now / millisPerDay) * millisPerDay
 
-        // Check if today has met the goal; if not, start checking from yesterday so streak isn't lost before today's goal is met
         val todaySecs = sessions.filter { it.timestamp in currentDayStart until (currentDayStart + millisPerDay) }.sumOf { it.durationSeconds }
         if (todaySecs < goalSecs) {
             currentDayStart -= millisPerDay
