@@ -472,7 +472,7 @@
             sql += `-- 3. جدول الألبومات (albums)\n`;
             sql += `-- ==========================================\n`;
             sql += `INSERT INTO albums ("id", "reciter_id", "riwaya_id", "title_arabic", "title_english", "type", "cover_image_url", "external_id") VALUES\n`;
-            sql += `('${albumId}', '${reciterId}', '${riwayaId}', '${escapeSql(albumTitleAr)}', '${escapeSql(reader.name_en || '')}', '${escapeSql(albumType)}', '${escapeSql(albumCover)}', '${reader.id}')\n`;
+            sql += `('${albumId}', '${reciterId}', (SELECT id FROM riwayas WHERE name_arabic = '${escapeSql(reader.rewaya || 'حفص عن عاصم')}'), '${escapeSql(albumTitleAr)}', '${escapeSql(reader.name_en || '')}', '${escapeSql(albumType)}', '${escapeSql(albumCover)}', '${reader.id}')\n`;
             sql += `ON CONFLICT ("external_id") DO NOTHING;\n\n`;
 
             let tracksSql = `-- ==========================================\n`;

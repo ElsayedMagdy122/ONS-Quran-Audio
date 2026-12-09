@@ -1,7 +1,6 @@
 package dev.sayed.uns.presentation.screens.reciter_detail
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.navigation.Route
@@ -11,7 +10,6 @@ import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiSt
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.ReciterRepository
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class ReciterDetailViewModel(
     savedStateHandle: SavedStateHandle,
@@ -35,19 +33,16 @@ class ReciterDetailViewModel(
         updateState { it.copy(reciterId = reciterId, isLoading = true, errorMessage = null) }
         fetchReciterDetails(reciterId)
         fetchReciterAlbums(reciterId)
-        viewModelScope.launch {
-            try {
-                reciterRepository.recordReciterView(reciterId)
-            } catch (_: Exception) {}
-        }
+        fetchSuggestedReciters(reciterId)
     }
 
     fun refresh() {
         val reciterId = screenState.value.reciterId
         if (reciterId.isNotEmpty()) {
-            updateState { it.copy(isRefreshing = true, errorMessage = null) }
+            updateState { it.copy(isRefreshing = true, isLoading = true, errorMessage = null) }
             fetchReciterDetails(reciterId)
             fetchReciterAlbums(reciterId)
+            fetchSuggestedReciters(reciterId)
         }
     }
 
@@ -93,6 +88,17 @@ class ReciterDetailViewModel(
         )
     }
 
+    private fun fetchSuggestedReciters(reciterId: String) {
+        tryToCall(
+            block = { reciterRepository.getTrendingReciters().first() },
+            onSuccess = { reciters ->
+                val shuffled = reciters.filter { it.id != reciterId }.shuffled().take(20)
+                updateState { it.copy(suggestedReciters = shuffled) }
+            },
+            onError = {}
+        )
+    }
+
     fun toggleBioExpansion() {
         updateState { it.copy(isBioExpanded = !it.isBioExpanded) }
     }
@@ -103,5 +109,13 @@ class ReciterDetailViewModel(
 
     fun onAlbumClick(albumId: String) {
         sendEffect(ReciterDetailUiEffect.NavigateToAlbum(albumId))
+    }
+
+    fun onSuggestedReciterClick(reciterId: String) {
+        sendEffect(ReciterDetailUiEffect.NavigateToReciter(reciterId))
+    }
+
+    fun onViewAllRecitersClick() {
+        sendEffect(ReciterDetailUiEffect.NavigateToAllReciters)
     }
 }

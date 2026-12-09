@@ -13,7 +13,6 @@ fun ReciterDto.toReciterCacheEntity(isArabic: Boolean): ReciterCacheEntity {
         photoUrl = photoUrl ?: "",
         bio = bio,
         country = country,
-        viewCount = viewCount,
         cachedAt = getCurrentTimeMillis()
     )
 }

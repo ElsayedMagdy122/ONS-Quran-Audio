@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,10 +79,12 @@ fun ReciterInfoSection(
             )
 
             // Location Chip
-            InfoChip(
-                iconRes = Res.drawable.ic_location,
-                text = displayCountry
-            )
+            if (!displayCountry.isNullOrBlank()) {
+                InfoChip(
+                    iconRes = Res.drawable.ic_location,
+                    text = displayCountry
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))

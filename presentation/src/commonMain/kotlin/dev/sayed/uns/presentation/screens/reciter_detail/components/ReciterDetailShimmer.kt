@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCardShimmer
+import dev.sayed.uns.presentation.screens.home.components.ReciterCardShimmer
 
 @Composable
 fun ReciterDetailShimmer(
@@ -139,6 +140,33 @@ fun ReciterDetailShimmer(
             ) {
                 items(3) {
                     QuranAlbumCardShimmer()
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // Suggested Reciters Section Shimmer
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .width(140.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmer(shape = RoundedCornerShape(4.dp))
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                items(4) {
+                    ReciterCardShimmer()
                 }
             }
         }

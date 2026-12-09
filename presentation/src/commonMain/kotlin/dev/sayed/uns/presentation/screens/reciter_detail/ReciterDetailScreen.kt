@@ -18,10 +18,13 @@ import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.entity.Reciter
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterAlbumsSection
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterDetailShimmer
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterHeader
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterInfoSection
+import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterSuggestedSection
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbumUiState
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiEffect
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiState
@@ -42,7 +45,13 @@ fun ReciterDetailScreen(
                 navController.popBackStack()
             }
             is ReciterDetailUiEffect.NavigateToAlbum -> {
-                navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(effect.albumId))
+                navController.navigate(Route.AlbumDetail(effect.albumId))
+            }
+            is ReciterDetailUiEffect.NavigateToReciter -> {
+                navController.navigate(Route.ReciterDetail(effect.reciterId))
+            }
+            is ReciterDetailUiEffect.NavigateToAllReciters -> {
+                navController.navigate(Route.SectionDetail(Route.SectionType.TRENDING_RECITERS.name, "جميع القرّاء"))
             }
         }
     }
@@ -58,6 +67,12 @@ fun ReciterDetailScreen(
             } else {
                 viewModel.onAlbumClick(album.id)
             }
+        },
+        onSuggestedReciterClick = { reciter ->
+            viewModel.onSuggestedReciterClick(reciter.id)
+        },
+        onViewAllClick = {
+            viewModel.onViewAllRecitersClick()
         }
     )
 }
@@ -69,6 +84,8 @@ fun ReciterDetailContent(
     onToggleBioExpansion: () -> Unit,
     onRefresh: () -> Unit,
     onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
+    onSuggestedReciterClick: (Reciter) -> Unit,
+    onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold {
@@ -80,7 +97,7 @@ fun ReciterDetailContent(
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                if (state.isLoading) {
+                if (state.isLoading || state.isRefreshing) {
                     ReciterDetailShimmer()
                     return@Box
                 }
@@ -128,6 +145,15 @@ fun ReciterDetailContent(
                         onAlbumClick = onAlbumClick
                     )
 
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Suggested Reciters Section ("قراء مقترحة")
+                    ReciterSuggestedSection(
+                        reciters = state.suggestedReciters,
+                        onReciterClick = onSuggestedReciterClick,
+                        onViewAllClick = onViewAllClick
+                    )
+
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
@@ -153,12 +179,18 @@ private fun ReciterDetailContentPreview() {
                     ReciterDetailAlbumUiState("1", "Spider-Man: Into the Spider-Verse", "", "Keanu Reeves", "Hafs", "Murattal"),
                     ReciterDetailAlbumUiState("2", "The Dark Knight", "", "Keanu Reeves", "Hafs", "Murattal"),
                     ReciterDetailAlbumUiState("3", "Grave of the Fireflies", "", "Keanu Reeves", "Hafs", "Murattal")
+                ),
+                suggestedReciters = listOf(
+                    Reciter("1", "الشيخ عبدالباسط عبدالصمد", "", null, null),
+                    Reciter("2", "الشيخ محمد صديق المنشاوي", "", null, null)
                 )
             ),
             onBackClick = {},
             onToggleBioExpansion = {},
             onRefresh = {},
-            onAlbumClick = {}
+            onAlbumClick = {},
+            onSuggestedReciterClick = {},
+            onViewAllClick = {}
         )
     }
 }

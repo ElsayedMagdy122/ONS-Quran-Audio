@@ -1,5 +1,7 @@
 package dev.sayed.uns.presentation.screens.reciter_detail.model
 
+import dev.sayed.uns.entity.Reciter
+
 data class ReciterDetailUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -12,5 +14,6 @@ data class ReciterDetailUiState(
     val bio: String? = null,
     val isBioExpanded: Boolean = false,
     val albums: List<ReciterDetailAlbumUiState> = emptyList(),
+    val suggestedReciters: List<Reciter> = emptyList(),
     val errorMessage: String? = null
 )
