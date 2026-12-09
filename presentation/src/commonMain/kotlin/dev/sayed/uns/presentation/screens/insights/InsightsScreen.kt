@@ -74,8 +74,6 @@ import uns.presentation.generated.resources.day_wednesday
 import uns.presentation.generated.resources.edit_daily_goal_subtitle
 import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
-import uns.presentation.generated.resources.from_goal
-import uns.presentation.generated.resources.goal_achievement_text
 import uns.presentation.generated.resources.insights_empty_reciter
 import uns.presentation.generated.resources.insights_empty_surahs
 import uns.presentation.generated.resources.insights_title
@@ -85,8 +83,6 @@ import uns.presentation.generated.resources.range_7_days
 import uns.presentation.generated.resources.range_month
 import uns.presentation.generated.resources.range_year
 import uns.presentation.generated.resources.reciter_stats_subtext
-import uns.presentation.generated.resources.save_goal
-import uns.presentation.generated.resources.save_goal_format
 import uns.presentation.generated.resources.surahs_listened
 import uns.presentation.generated.resources.today_listening
 import uns.presentation.generated.resources.top_reciter
@@ -412,8 +408,13 @@ fun InsightsContent(
                                             style = Theme.textStyle.display.largeBold24.copy(fontSize = 32.sp),
                                             color = Theme.color.surfaces.onSurface
                                         )
+                                        val fromGoalText = if (isArabic) {
+                                            "من هدف ${state.dailyGoalMinutes.toLocalizedNumber(isArabic)} دقائق اليومي"
+                                        } else {
+                                            "of ${state.dailyGoalMinutes.toLocalizedNumber(isArabic)} min daily goal"
+                                        }
                                         Text(
-                                            text = stringResource(Res.string.from_goal, state.dailyGoalMinutes.toLocalizedNumber(isArabic)),
+                                            text = fromGoalText,
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -588,7 +589,11 @@ fun InsightsContent(
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
-                                    val achievementText = stringResource(Res.string.goal_achievement_text, activeDaysCount.toLocalizedNumber(isArabic))
+                                    val achievementText = if (isArabic) {
+                                        "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber(true)}/٣٦٥ يوم"
+                                    } else {
+                                        "Goal reached: ${activeDaysCount.toLocalizedNumber(false)}/365 days"
+                                    }
                                     Text(
                                         text = achievementText,
                                         style = Theme.textStyle.body.smallRegular10,
@@ -624,7 +629,11 @@ fun InsightsContent(
                                         } else {
                                             if (isArabic) "ص" else "AM"
                                         }
-                                        "${hour12.toLocalizedNumber(isArabic)}:00 $period"
+                                        if (isArabic) {
+                                            "${hour12.toLocalizedNumber(true)}:٠٠ $period"
+                                        } else {
+                                            "$hour12:00 $period"
+                                        }
                                     } else {
                                         "-"
                                     }
@@ -674,7 +683,7 @@ fun InsightsContent(
                         modifier = Modifier.padding(bottom = 24.dp)
                     )
 
-                    // Goal Selector Pills
+                    // Goal Selector Pills (Design System aligned colors for light/dark)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -695,14 +704,20 @@ fun InsightsContent(
                                 Text(
                                     text = "${minutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}",
                                     style = Theme.textStyle.body.mediumMedium12,
-                                    color = Color.White
+                                    color = if (isSelected) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurface
                                 )
                             }
                         }
                     }
 
+                    val saveGoalText = if (isArabic) {
+                        "حفظ الهدف (${tempGoalMinutes.toLocalizedNumber(true)} دقيقة/يوم)"
+                    } else {
+                        "Save Goal (${tempGoalMinutes.toLocalizedNumber(false)} min/day)"
+                    }
+
                     Button(
-                        text = stringResource(Res.string.save_goal_format, tempGoalMinutes.toLocalizedNumber(isArabic)),
+                        text = saveGoalText,
                         onClick = { onSaveDailyGoal(tempGoalMinutes) },
                         modifier = Modifier.fillMaxWidth()
                     )
