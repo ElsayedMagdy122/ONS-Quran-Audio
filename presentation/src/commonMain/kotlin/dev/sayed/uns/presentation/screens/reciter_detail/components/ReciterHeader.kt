@@ -1,23 +1,13 @@
 package dev.sayed.uns.presentation.screens.reciter_detail.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -25,19 +15,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.AppBar
-import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.theme.Theme
-import org.jetbrains.compose.resources.painterResource
-import uns.designsystem.generated.resources.Res
-import uns.designsystem.generated.resources.ic_back_arrow
 
 @Composable
 fun ReciterHeader(
     reciterImageUrl: String,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    height: Dp = 335.dp
+    height: Dp = 260.dp
 ) {
     val backgroundColor = Theme.color.surfaces.surface
 
@@ -74,26 +60,6 @@ fun ReciterHeader(
             contentColor = Theme.color.surfaces.onSurface,
             modifier = Modifier.align(Alignment.TopStart)
         )
-
-        // Crisp Center Avatar
-        Box(
-            modifier = Modifier.align(Alignment.Center),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                model = reciterImageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(CircleShape)
-                    .border(
-                        width = 2.dp,
-                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.15f),
-                        shape = CircleShape
-                    )
-            )
-        }
     }
 }
 

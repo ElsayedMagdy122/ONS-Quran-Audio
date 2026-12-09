@@ -2,6 +2,7 @@ package dev.sayed.uns.presentation.screens.reciter_detail.model
 
 data class ReciterDetailUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val reciterId: String = "",
     val reciterName: String = "",
     val reciterRole: String = "قارئ قرآن",

@@ -42,6 +42,15 @@ class ReciterDetailViewModel(
         }
     }
 
+    fun refresh() {
+        val reciterId = screenState.value.reciterId
+        if (reciterId.isNotEmpty()) {
+            updateState { it.copy(isRefreshing = true, errorMessage = null) }
+            fetchReciterDetails(reciterId)
+            fetchReciterAlbums(reciterId)
+        }
+    }
+
     private fun fetchReciterDetails(reciterId: String) {
         tryToCall(
             block = { reciterRepository.getReciterDetails(reciterId).first() },
@@ -53,15 +62,16 @@ class ReciterDetailViewModel(
                             photoUrl = reciter.photoUrl,
                             country = reciter.country,
                             bio = reciter.bio,
-                            isLoading = false
+                            isLoading = false,
+                            isRefreshing = false
                         )
                     }
                 } else {
-                    updateState { it.copy(isLoading = false, errorMessage = "لم يتم العثور على القارئ") }
+                    updateState { it.copy(isLoading = false, isRefreshing = false, errorMessage = "لم يتم العثور على القارئ") }
                 }
             },
             onError = { error ->
-                updateState { it.copy(isLoading = false, errorMessage = error.message ?: "حدث خطأ ما") }
+                updateState { it.copy(isLoading = false, isRefreshing = false, errorMessage = error.message ?: "حدث خطأ ما") }
             }
         )
     }
@@ -72,11 +82,14 @@ class ReciterDetailViewModel(
             onSuccess = { albums ->
                 updateState { state ->
                     state.copy(
-                        albums = albums.map { it.toReciterDetailAlbumUiState() }
+                        albums = albums.map { it.toReciterDetailAlbumUiState() },
+                        isRefreshing = false
                     )
                 }
             },
-            onError = { }
+            onError = {
+                updateState { it.copy(isRefreshing = false) }
+            }
         )
     }
 
