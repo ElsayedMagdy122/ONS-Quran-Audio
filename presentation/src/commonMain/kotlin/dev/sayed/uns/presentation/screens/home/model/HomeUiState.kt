@@ -20,6 +20,7 @@ data class HomeUiState(
     val isUserLoggedIn: Boolean = false,
     val userName: String? = null,
     val userProfileImage: String? = null,
+    val unreadNotificationsCount: Int = 0,
 
     val error: String? = null
 )

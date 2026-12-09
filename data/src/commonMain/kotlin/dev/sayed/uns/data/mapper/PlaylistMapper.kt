@@ -17,7 +17,7 @@ fun PlaylistDto?.toPlaylist(isArabic: Boolean = true): Playlist? {
         isSystemCurated = isSystemCurated,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        items = items.mapNotNull { it.toPlaylistItem(isArabic) }
+        items = items?.mapNotNull { it.toPlaylistItem(isArabic) } ?: emptyList()
     )
 }
 

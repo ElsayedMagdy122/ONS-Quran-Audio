@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
@@ -37,8 +39,8 @@ import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
-import kotlinx.coroutines.delay
 import kotlin.math.absoluteValue
+import kotlinx.coroutines.delay
 
 @Composable
 fun PlaylistCarousel(
@@ -84,7 +86,7 @@ fun PlaylistCarousel(
             targetState = currentPlaylist,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = ActiveCardHeight),
+                .offset(y = ActiveCardHeight + 6.dp),
             transitionSpec = {
                 fadeIn(tween(220)) togetherWith fadeOut(tween(220))
             },
@@ -93,9 +95,9 @@ fun PlaylistCarousel(
             if (playlist != null) {
                 Column(
                     modifier = Modifier
-                        .width(264.dp)
-                        .height(54.dp)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .width(ActiveCardWidth)
+                        .wrapContentHeight()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                 ) {
@@ -112,7 +114,7 @@ fun PlaylistCarousel(
                         style = Theme.textStyle.body.mediumMedium14,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -136,7 +138,7 @@ private fun PlaylistCarouselPreview() {
 }
 
 @Composable
-private fun AutoScrollingPager(
+internal fun AutoScrollingPager(
     pagerState: PagerState,
     itemCount: Int,
     intervalMillis: Long = 3000

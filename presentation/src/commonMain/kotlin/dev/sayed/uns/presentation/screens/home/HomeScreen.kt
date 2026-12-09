@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.screens.home
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -9,6 +10,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,9 +22,10 @@ import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
-import dev.sayed.uns.presentation.screens.home.components.forYouPlayLists
+import dev.sayed.uns.presentation.screens.home.components.homeHeaderSection
 import dev.sayed.uns.presentation.screens.home.components.mujawwadAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.murattalAlbumsSection
+import dev.sayed.uns.presentation.screens.home.components.playlistsSection
 import dev.sayed.uns.presentation.screens.home.components.recitersSection
 import dev.sayed.uns.presentation.screens.home.components.recommendedAlbumsSection
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
@@ -56,6 +61,15 @@ fun HomeScreen(
         onViewAllClick = { sectionType, title ->
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.SectionDetail(sectionType.name, title))
         },
+        onRandomReciterClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.RandomReciter)
+        },
+        onNotificationsClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Notifications)
+        },
+        onStatsClick = {
+            navController.navigate(dev.sayed.uns.presentation.navigation.Route.Library)
+        },
         onProfileClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.More)
         }
@@ -71,26 +85,14 @@ fun HomeScreenContent(
     onPlaylistClick: (HomePlaylistUiState) -> Unit = {},
     onAlbumClick: (HomeAlbumUiState) -> Unit = {},
     onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
+    onRandomReciterClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    val isInitialLoading = state.isPlaylistsLoading && state.isTrendingRecitersLoading &&
-            state.isRecommendedAlbumsLoading
-
     Scaffold(
         fullScreen = false
     ) { paddingValues ->
-        if (isInitialLoading && !state.isRefreshing) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-            return@Scaffold
-        }
-
         if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -118,19 +120,27 @@ fun HomeScreenContent(
             ) {
                 LazyVerticalStaggeredGrid(
                     columns = StaggeredGridCells.Adaptive(320.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 128.dp)
                 ) {
-                    // 1. Playlists (Featured / System Curated)
-                    forYouPlayLists(
-                        pagerState = pagerState,
-                        playlists = state.playlists,
-                        isLoading = state.isPlaylistsLoading,
+                    // 1. Home Header (App Bar) - Always visible at top
+                    homeHeaderSection(
                         isUserLoggedIn = state.isUserLoggedIn,
                         userName = state.userName,
                         userProfileImage = state.userProfileImage,
+                        unreadNotificationsCount = state.unreadNotificationsCount,
+                        onProfileClick = onProfileClick,
+                        onNotificationsClick = onNotificationsClick,
+                        onStatsClick = onStatsClick
+                    )
+
+                    // 2. Playlists Carousel (Featured / System Curated)
+                    playlistsSection(
+                        pagerState = pagerState,
+                        playlists = state.playlists,
+                        isLoading = state.isPlaylistsLoading,
                         onPlaylistSelected = onPlaylistClick,
-                        onViewAllClick = onViewAllClick,
-                        onProfileClick = onProfileClick
+                        onViewAllClick = onViewAllClick
                     )
 
                     // 2. Trending Reciters
@@ -138,7 +148,8 @@ fun HomeScreenContent(
                         reciters = state.trendingReciters,
                         isLoading = state.isTrendingRecitersLoading,
                         onReciterClick = onReciterClick,
-                        onViewAllClick = onViewAllClick
+                        onViewAllClick = onViewAllClick,
+                        onRandomReciterClick = onRandomReciterClick
                     )
 
                     // 3. Recommended Albums

@@ -1,18 +1,17 @@
 package dev.sayed.uns.presentation.screens.home.components
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import org.jetbrains.compose.resources.stringResource
@@ -21,20 +20,16 @@ import uns.presentation.generated.resources.featured_playlists
 import uns.presentation.generated.resources.ic_arrow
 import uns.presentation.generated.resources.see_all
 
-fun LazyStaggeredGridScope.forYouPlayLists(
-    pagerState: PagerState,
-    playlists: List<HomePlaylistUiState>,
-    isLoading: Boolean,
+fun LazyStaggeredGridScope.homeHeaderSection(
     isUserLoggedIn: Boolean = false,
     userName: String? = null,
     userProfileImage: String? = null,
+    unreadNotificationsCount: Int = 0,
     modifier: Modifier = Modifier,
-    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {},
-    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> },
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {}
 ) {
-    if (!isLoading && playlists.isEmpty()) return
-
     item(span = StaggeredGridItemSpan.FullLine) {
         Column(
             modifier = modifier
@@ -45,34 +40,72 @@ fun LazyStaggeredGridScope.forYouPlayLists(
                 isUserLoggedIn = isUserLoggedIn,
                 userName = userName,
                 userProfileImage = userProfileImage,
-                onProfileClick = onProfileClick
+                unreadNotificationsCount = unreadNotificationsCount,
+                onProfileClick = onProfileClick,
+                onNotificationsClick = onNotificationsClick,
+                onStatsClick = onStatsClick
             )
+        }
+    }
+}
 
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+fun LazyStaggeredGridScope.playlistsSection(
+    pagerState: PagerState,
+    playlists: List<HomePlaylistUiState>,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    onPlaylistSelected: (HomePlaylistUiState) -> Unit = {},
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+) {
+    if (!isLoading && playlists.isEmpty()) return
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        ) {
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "PlaylistsShimmerTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(PlaylistCarouselHeight),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PlaylistCardShimmer()
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        val titleText = stringResource(Res.string.featured_playlists)
+                        SectionTitle(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .padding(bottom = 12.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.PLAYLISTS, titleText) }
+                        )
+
+                        PlaylistCarousel(
+                            playlists = playlists,
+                            pagerState = pagerState,
+                            onPlaylistSelected = onPlaylistSelected,
+                            modifier = Modifier.padding(bottom = 12.dp)
+                        )
+                    }
                 }
-            } else {
-                val titleText = stringResource(Res.string.featured_playlists)
-                SectionTitle(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(top = 12.dp, bottom = 12.dp),
-                    title = titleText,
-                    trailingText = stringResource(Res.string.see_all),
-                    trailingIcon = Res.drawable.ic_arrow,
-                    onTrailingClick = { onViewAllClick(Route.SectionType.PLAYLISTS, titleText) }
-                )
-
-                PlaylistCarousel(
-                    playlists = playlists,
-                    pagerState = pagerState,
-                    onPlaylistSelected = onPlaylistSelected,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
             }
         }
     }

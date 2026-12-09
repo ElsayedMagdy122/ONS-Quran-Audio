@@ -30,7 +30,7 @@ fun Scaffold(
     statusBarColor: Color = backgroundColor,
     fullScreen: Boolean = false,
     topBar: @Composable () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     snackbar: @Composable () -> Unit = {},
     bottomSheet: @Composable () -> Unit = {},
     dialog: @Composable () -> Unit = {},
@@ -64,13 +64,15 @@ fun Scaffold(
                 content(PaddingValues(0.dp))
             }
 
-            AnimatedVisibility(
-                visible = isBottomBarVisible,
-                enter = slideInVertically(animationSpec = tween(300)) { it },
-                exit = slideOutVertically(animationSpec = tween(300)) { it },
-            ) {
-                Box(modifier = Modifier.navigationBarsPadding()) {
-                    bottomBar()
+            if (bottomBar != null) {
+                AnimatedVisibility(
+                    visible = isBottomBarVisible,
+                    enter = slideInVertically(animationSpec = tween(300)) { it },
+                    exit = slideOutVertically(animationSpec = tween(300)) { it },
+                ) {
+                    Box(modifier = Modifier.navigationBarsPadding()) {
+                        bottomBar()
+                    }
                 }
             }
         }
@@ -81,7 +83,7 @@ fun Scaffold(
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
-                .padding(bottom = if (isBottomBarVisible) 80.dp + 24.dp else 24.dp + 16.dp)
+                .padding(bottom = if (isBottomBarVisible && bottomBar != null) 80.dp + 8.dp else 24.dp + 16.dp)
                 .fillMaxWidth()
         ) {
             snackbar()

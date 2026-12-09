@@ -229,6 +229,16 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.RandomReciter> {
+                                dev.sayed.uns.presentation.screens.random_reciter.RandomReciterScreen(
+                                    navController = bottomNavController
+                                )
+                            }
+                            composable<Route.Notifications> {
+                                dev.sayed.uns.presentation.screens.notifications.NotificationsScreen(
+                                    navController = bottomNavController
+                                )
+                            }
                         }
 
                         if (isPlayerVisible) {

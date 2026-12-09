@@ -17,13 +17,28 @@ class ReciterRepositoryImpl(
     private val preferencesManager: PreferencesManager
 ) : ReciterRepository {
     override fun getTrendingReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
+        println("UNS_DEBUG: ReciterRepositoryImpl - getTrendingReciters called")
         val isArabic = preferencesManager.isArabic()
         val reciters = offlineFirstCall(
-            fetchRemote = { remoteDataSource.fetchTrendingReciters(page, pageSize) },
-            saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
-            fetchCache = { catalogCacheDao.getCachedReciters().map { it.toReciter() } },
+            fetchRemote = { 
+                println("UNS_DEBUG: ReciterRepositoryImpl - fetching remote trending reciters...")
+                remoteDataSource.fetchTrendingReciters(page, pageSize).also {
+                    println("UNS_DEBUG: ReciterRepositoryImpl - remote trending reciters fetched: ${it.size}")
+                }
+            },
+            saveCache = { dtos ->
+                println("UNS_DEBUG: ReciterRepositoryImpl - saving trending reciters to cache: ${dtos.size}")
+                catalogCacheDao.upsertReciters(dtos.map { dto -> dto.toReciterCacheEntity(isArabic) })
+            },
+            fetchCache = { 
+                println("UNS_DEBUG: ReciterRepositoryImpl - fetching trending reciters from cache...")
+                catalogCacheDao.getCachedReciters().map { it.toReciter() }.also {
+                    println("UNS_DEBUG: ReciterRepositoryImpl - cached reciters count: ${it.size}")
+                }
+            },
             mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
         )
+        println("UNS_DEBUG: ReciterRepositoryImpl - emitting reciters count: ${reciters.size}")
         emit(reciters)
     }
 

@@ -147,9 +147,7 @@ fun WallpaperSelectionBottomSheet(
                                 .clip(RoundedCornerShape(20.dp))
                                 .shimmer(
                                     visible = true,
-                                    shape = RoundedCornerShape(20.dp),
-                                    baseColor = Theme.color.surfaces.surfaceContainer,
-                                    highlightColor = Theme.color.surfaces.surfaceVariant
+                                    shape = RoundedCornerShape(20.dp)
                                 )
                         )
                     }
@@ -187,9 +185,7 @@ fun WallpaperSelectionBottomSheet(
                                     if (isImageLoading) {
                                         Modifier.shimmer(
                                             visible = true,
-                                            shape = RoundedCornerShape(20.dp),
-                                            baseColor = Theme.color.surfaces.surfaceContainer,
-                                            highlightColor = Theme.color.surfaces.surfaceVariant
+                                            shape = RoundedCornerShape(20.dp)
                                         )
                                     } else Modifier
                                 )

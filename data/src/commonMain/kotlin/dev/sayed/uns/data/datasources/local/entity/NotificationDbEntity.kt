@@ -11,5 +11,10 @@ data class NotificationDbEntity(
     val description: String,
     val triggerAtMillis: Long,
     val isEnabled: Boolean,
-    val isDaily: Boolean = false
+    val isDaily: Boolean = false,
+    val type: String = "GENERAL",
+    val targetId: String? = null,
+    val deepLink: String? = null,
+    val isRead: Boolean = false,
+    val createdAt: Long = 0L
 )

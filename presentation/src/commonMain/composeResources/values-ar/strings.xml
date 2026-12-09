@@ -1,6 +1,12 @@
 <resources>
     <string name="featured_playlists">مختارات لك</string>
     <string name="featured_reciters">كبار القراء</string>
+    <string name="browse_all_reciters">تصفّح كل القرّاء</string>
+    <string name="random_reciter">قارئ عشوائي</string>
+    <string name="random_reciter_dialog_title">القارئ العشوائي</string>
+    <string name="spin_again">اختر قارئاً آخر 🔀</string>
+    <string name="go_to_reciter_profile">الانتقال لصفحة القارئ</string>
+    <string name="picking_random_reciter">جاري اختيار قارئ عشوائي...</string>
     <string name="recommended_albums">المصاحف الكاملة</string>
     <string name="murattal_albums">المصحف المرتل</string>
     <string name="mujawwad_albums">المصحف المجود</string>
