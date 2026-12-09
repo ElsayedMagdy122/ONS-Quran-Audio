@@ -10,6 +10,7 @@ data class SurahStatUiState(
 )
 
 data class InsightsUiState(
+    val isArabic: Boolean = true,
     val selectedTimeRange: String = "آخر 7 أيام",
     val totalListeningMinutes: Int = 0,
     val totalListeningSeconds: Int = 0,

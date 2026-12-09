@@ -24,11 +24,14 @@
     <string name="unit_minutes">min</string>
     <string name="unit_seconds">sec</string>
     <string name="unit_days">days</string>
-    <string name="today_listening">Today\'s listening</string>
+    <string name="today_listening">Today's listening</string>
     <string name="from_goal">of %s min daily goal</string>
+    <string name="listen_now">Listen now</string>
+    <string name="reciter_stats_subtext">%1$s min listened • %2$s surahs</string>
+    <string name="goal_achievement_text">Goal reached: %1$s/365 days</string>
+    <string name="save_goal_format">Save Goal (%s min/day)</string>
     <string name="insights_empty_reciter">Your favorite reciters and top listening stats will appear here after listening.</string>
     <string name="insights_empty_surahs">No surahs recorded yet. Start listening to the Quran to update your stats.</string>
-    <string name="goal_achievement">Goal reached: %s/365 days</string>
     <string name="best_time_desc">Your peak listening activity time during the day</string>
     <string name="edit_daily_goal_title">Edit Daily Listening Goal</string>
     <string name="edit_daily_goal_subtitle">Choose the daily minutes goal you want to listen to the Quran</string>

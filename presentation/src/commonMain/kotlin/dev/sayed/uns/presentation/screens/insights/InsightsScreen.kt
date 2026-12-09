@@ -74,18 +74,24 @@ import uns.presentation.generated.resources.day_wednesday
 import uns.presentation.generated.resources.edit_daily_goal_subtitle
 import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
+import uns.presentation.generated.resources.from_goal
+import uns.presentation.generated.resources.goal_achievement_text
 import uns.presentation.generated.resources.insights_empty_reciter
 import uns.presentation.generated.resources.insights_empty_surahs
 import uns.presentation.generated.resources.insights_title
+import uns.presentation.generated.resources.listen_now
 import uns.presentation.generated.resources.longest_session
 import uns.presentation.generated.resources.range_7_days
 import uns.presentation.generated.resources.range_month
 import uns.presentation.generated.resources.range_year
+import uns.presentation.generated.resources.reciter_stats_subtext
 import uns.presentation.generated.resources.save_goal
+import uns.presentation.generated.resources.save_goal_format
 import uns.presentation.generated.resources.surahs_listened
 import uns.presentation.generated.resources.today_listening
 import uns.presentation.generated.resources.top_reciter
 import uns.presentation.generated.resources.total_listening_time
+import uns.presentation.generated.resources.unit_days
 import uns.presentation.generated.resources.unit_minutes
 import uns.presentation.generated.resources.unit_seconds
 import uns.presentation.generated.resources.uns_app_icon
@@ -131,6 +137,7 @@ fun InsightsContent(
     onSaveDailyGoal: (Int) -> Unit
 ) {
     var tempGoalMinutes by remember(state.dailyGoalMinutes) { mutableIntStateOf(state.dailyGoalMinutes) }
+    val isArabic = state.isArabic
 
     Scaffold(
         topBar = {
@@ -231,9 +238,9 @@ fun InsightsContent(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         val displayVal = if (state.totalListeningMinutes > 0) {
-                                            state.totalListeningMinutes.toLocalizedNumber()
+                                            state.totalListeningMinutes.toLocalizedNumber(isArabic)
                                         } else {
-                                            state.totalListeningSeconds.toLocalizedNumber()
+                                            state.totalListeningSeconds.toLocalizedNumber(isArabic)
                                         }
                                         val unitText = if (state.totalListeningMinutes > 0) stringResource(Res.string.unit_minutes) else stringResource(Res.string.unit_seconds)
                                         Text(
@@ -258,18 +265,18 @@ fun InsightsContent(
                                     ) {
                                         StatMiniBadge(
                                             label = stringResource(Res.string.current_streak),
-                                            value = "${state.currentStreakDays.toLocalizedNumber()} أيام"
+                                            value = "${state.currentStreakDays.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_days)}"
                                         )
                                         StatMiniBadge(
                                             label = stringResource(Res.string.best_streak),
-                                            value = "${state.bestStreakDays.toLocalizedNumber()} أيام"
+                                            value = "${state.bestStreakDays.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_days)}"
                                         )
                                         val longestVal = if (state.longestSessionMinutes > 0) {
-                                            "${state.longestSessionMinutes.toLocalizedNumber()} دقيقة"
+                                            "${state.longestSessionMinutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}"
                                         } else if (state.longestSessionSeconds > 0) {
-                                            "${state.longestSessionSeconds.toLocalizedNumber()} ثانية"
+                                            "${state.longestSessionSeconds.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_seconds)}"
                                         } else {
-                                            "٠ دقيقة".toLocalizedNumber()
+                                            "0".toLocalizedNumber(isArabic) + " " + stringResource(Res.string.unit_minutes)
                                         }
                                         StatMiniBadge(
                                             label = stringResource(Res.string.longest_session),
@@ -321,8 +328,10 @@ fun InsightsContent(
                                                     color = Theme.color.surfaces.onSurface
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
+                                                val listenMinsText = state.topReciterListenMinutes.toLocalizedNumber(isArabic)
+                                                val surahsCountText = state.topReciterSurahsCount.toLocalizedNumber(isArabic)
                                                 Text(
-                                                    text = "${state.topReciterListenMinutes.toLocalizedNumber()} دقيقة استماع • ${state.topReciterSurahsCount.toLocalizedNumber()} سور",
+                                                    text = stringResource(Res.string.reciter_stats_subtext, listenMinsText, surahsCountText),
                                                     style = Theme.textStyle.body.mediumMedium12,
                                                     color = Theme.color.surfaces.onSurfaceVariant
                                                 )
@@ -336,7 +345,7 @@ fun InsightsContent(
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Text(
-                                                        text = "استمع الآن",
+                                                        text = stringResource(Res.string.listen_now),
                                                         style = Theme.textStyle.label.smallRegular12.copy(fontWeight = FontWeight.Bold),
                                                         color = Color.White
                                                     )
@@ -386,7 +395,7 @@ fun InsightsContent(
                                     // Progress Representation
                                     val todayMins = state.todayListenedSeconds / 60
                                     val todaySecs = state.todayListenedSeconds % 60
-                                    val formattedToday = "${todayMins.toLocalizedNumber()}:${todaySecs.toString().padStart(2, '0').toLocalizedNumber()}"
+                                    val formattedToday = "${todayMins.toLocalizedNumber(isArabic)}:${todaySecs.toString().padStart(2, '0').toLocalizedNumber(isArabic)}"
 
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
@@ -404,7 +413,7 @@ fun InsightsContent(
                                             color = Theme.color.surfaces.onSurface
                                         )
                                         Text(
-                                            text = "من هدف ${state.dailyGoalMinutes.toLocalizedNumber()} دقائق اليومي",
+                                            text = stringResource(Res.string.from_goal, state.dailyGoalMinutes.toLocalizedNumber(isArabic)),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -486,7 +495,7 @@ fun InsightsContent(
                                                         color = Theme.color.surfaces.onSurface
                                                     )
                                                     Text(
-                                                        text = "${surah.durationMinutes.toLocalizedNumber()} دقيقة • ${surah.percentage.toLocalizedPercentage()}",
+                                                        text = "${surah.durationMinutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)} • ${surah.percentage.toLocalizedPercentage(isArabic)}",
                                                         style = Theme.textStyle.body.mediumMedium12,
                                                         color = Theme.color.surfaces.onSurfaceVariant
                                                     )
@@ -540,7 +549,7 @@ fun InsightsContent(
                                             color = Theme.color.surfaces.onSurface
                                         )
                                         Text(
-                                            text = 2026.toLocalizedNumber(),
+                                            text = 2026.toLocalizedNumber(isArabic),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -579,7 +588,7 @@ fun InsightsContent(
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
-                                    val achievementText = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/${365.toLocalizedNumber()} يوم"
+                                    val achievementText = stringResource(Res.string.goal_achievement_text, activeDaysCount.toLocalizedNumber(isArabic))
                                     Text(
                                         text = achievementText,
                                         style = Theme.textStyle.body.smallRegular10,
@@ -610,8 +619,12 @@ fun InsightsContent(
                                             h > 12 -> h - 12
                                             else -> h
                                         }
-                                        val period = if (h >= 12) "م" else "ص"
-                                        "${hour12.toLocalizedNumber()}:٠٠ $period"
+                                        val period = if (h >= 12) {
+                                            if (isArabic) "م" else "PM"
+                                        } else {
+                                            if (isArabic) "ص" else "AM"
+                                        }
+                                        "${hour12.toLocalizedNumber(isArabic)}:00 $period"
                                     } else {
                                         "-"
                                     }
@@ -680,7 +693,7 @@ fun InsightsContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "${minutes.toLocalizedNumber()} م",
+                                    text = "${minutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}",
                                     style = Theme.textStyle.body.mediumMedium12,
                                     color = Color.White
                                 )
@@ -689,7 +702,7 @@ fun InsightsContent(
                     }
 
                     Button(
-                        text = "${stringResource(Res.string.save_goal)} (${tempGoalMinutes.toLocalizedNumber()} دقيقة/يوم)",
+                        text = stringResource(Res.string.save_goal_format, tempGoalMinutes.toLocalizedNumber(isArabic)),
                         onClick = { onSaveDailyGoal(tempGoalMinutes) },
                         modifier = Modifier.fillMaxWidth()
                     )

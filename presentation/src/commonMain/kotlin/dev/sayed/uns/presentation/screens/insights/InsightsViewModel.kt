@@ -4,11 +4,14 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.repository.ListeningStatsRepository
-import kotlinx.coroutines.flow.collectLatest
+import dev.sayed.uns.repository.SettingsRepository
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 
 class InsightsViewModel(
-    private val listeningStatsRepository: ListeningStatsRepository
+    private val listeningStatsRepository: ListeningStatsRepository,
+    private val settingsRepository: SettingsRepository
 ) : BaseViewModel<InsightsUiState, InsightsUiEffect>(InsightsUiState()) {
 
     init {
@@ -18,11 +21,15 @@ class InsightsViewModel(
     private fun observeInsights() {
         viewModelScope.launch {
             val rangeDays = when (screenState.value.selectedTimeRange) {
-                "هذا الشهر" -> 30
-                "هذا العام" -> 365
+                "This month", "هذا الشهر" -> 30
+                "This year", "هذا العام" -> 365
                 else -> 7
             }
-            listeningStatsRepository.getInsights(rangeDays).collectLatest { data ->
+            combine(
+                listeningStatsRepository.getInsights(rangeDays),
+                settingsRepository.languageFlow
+            ) { data, lang ->
+                val isArabic = lang == "ar"
                 val topReciterUi = data.topReciter?.let { r ->
                     HomeReciterUiState(
                         id = r.reciterId,
@@ -42,6 +49,7 @@ class InsightsViewModel(
 
                 updateState {
                     it.copy(
+                        isArabic = isArabic,
                         totalListeningMinutes = data.totalListeningMinutes,
                         totalListeningSeconds = data.totalListeningSeconds,
                         currentStreakDays = data.currentStreakDays,
@@ -61,7 +69,7 @@ class InsightsViewModel(
                         isRefreshing = false
                     )
                 }
-            }
+            }.launchIn(viewModelScope)
         }
     }
 

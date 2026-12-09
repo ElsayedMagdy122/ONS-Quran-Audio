@@ -26,6 +26,10 @@
     <string name="unit_days">أيام</string>
     <string name="today_listening">استماع اليوم</string>
     <string name="from_goal">من هدف %s دقائق اليومي</string>
+    <string name="listen_now">استمع الآن</string>
+    <string name="reciter_stats_subtext">%1$s دقيقة استماع • %2$s سور</string>
+    <string name="goal_achievement_text">تحقيق الهدف: %1$s/٣٦٥ يوم</string>
+    <string name="save_goal_format">حفظ الهدف (%s دقيقة/يوم)</string>
     <string name="insights_empty_reciter">ستظهر تلاواتك المفضلة والقارئ الأكثر استماعاً بعد الاستماع للتلاوات.</string>
     <string name="insights_empty_surahs">لا توجد سور مسجلة بعد. ابدأ بالاستماع للقرآن الكريم لتحديث الإحصائيات.</string>
     <string name="goal_achievement">تحقيق الهدف: %s/٣٦٥ يوم</string>
