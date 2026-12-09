@@ -74,7 +74,6 @@ import uns.presentation.generated.resources.day_wednesday
 import uns.presentation.generated.resources.edit_daily_goal_subtitle
 import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
-import uns.presentation.generated.resources.goal_achievement
 import uns.presentation.generated.resources.insights_empty_reciter
 import uns.presentation.generated.resources.insights_empty_surahs
 import uns.presentation.generated.resources.insights_title
@@ -170,7 +169,7 @@ fun InsightsContent(
                         ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Time Range Filter Chips
+                    // Time Range Filter Chips (Design System aligned)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -187,12 +186,12 @@ fun InsightsContent(
                                     .clip(RoundedCornerShape(50.dp))
                                     .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
                                     .clickable { onTimeRangeSelected(range) }
-                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = range,
-                                    style = Theme.textStyle.body.mediumMedium12,
+                                    style = Theme.textStyle.title.mediumMedium14,
                                     color = if (isSelected) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurface
                                 )
                             }
@@ -270,7 +269,7 @@ fun InsightsContent(
                                         } else if (state.longestSessionSeconds > 0) {
                                             "${state.longestSessionSeconds.toLocalizedNumber()} ثانية"
                                         } else {
-                                            "٠ دقيقة"
+                                            "٠ دقيقة".toLocalizedNumber()
                                         }
                                         StatMiniBadge(
                                             label = stringResource(Res.string.longest_session),
@@ -541,7 +540,7 @@ fun InsightsContent(
                                             color = Theme.color.surfaces.onSurface
                                         )
                                         Text(
-                                            text = "٢٠٢٦".toLocalizedNumber(),
+                                            text = 2026.toLocalizedNumber(),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -580,7 +579,7 @@ fun InsightsContent(
                                     Spacer(modifier = Modifier.height(8.dp))
 
                                     val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
-                                    val achievementText = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم"
+                                    val achievementText = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/${365.toLocalizedNumber()} يوم"
                                     Text(
                                         text = achievementText,
                                         style = Theme.textStyle.body.smallRegular10,
@@ -619,7 +618,7 @@ fun InsightsContent(
                                     Text(
                                         text = peakHourFormatted,
                                         style = Theme.textStyle.display.largeBold24,
-                                        color = Theme.color.surfaces.onSurface // Use onSurface instead of brand.primary or keep brand.primary
+                                        color = Theme.color.surfaces.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
@@ -674,7 +673,7 @@ fun InsightsContent(
                             val isSelected = tempGoalMinutes == minutes
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
+                                    .clip(RoundedCornerShape(50.dp))
                                     .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
                                     .clickable { tempGoalMinutes = minutes }
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
