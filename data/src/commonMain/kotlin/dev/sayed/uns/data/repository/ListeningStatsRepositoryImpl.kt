@@ -18,6 +18,8 @@ class ListeningStatsRepositoryImpl(
     private val preferencesManager: PreferencesManager
 ) : ListeningStatsRepository {
 
+    private var hasClearedOldSeed = false
+
     override fun getDailyGoalMinutes(): Flow<Int> {
         return preferencesManager.dailyGoalMinutesFlow
     }
@@ -55,6 +57,13 @@ class ListeningStatsRepositoryImpl(
 
     override fun getInsights(timeRangeDays: Int): Flow<InsightsDataEntity> {
         return flow {
+            if (!hasClearedOldSeed) {
+                hasClearedOldSeed = true
+                try {
+                    dao.clearAllSessions()
+                } catch (_: Throwable) {}
+            }
+
             val now = getCurrentTimeMillis()
             val millisPerDay = 24L * 60L * 60L * 1000L
             val sinceTimestamp = if (timeRangeDays <= 0) 0L else now - (timeRangeDays * millisPerDay)

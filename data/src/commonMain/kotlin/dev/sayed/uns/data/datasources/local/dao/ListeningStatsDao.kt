@@ -48,4 +48,7 @@ interface ListeningStatsDao {
 
     @Query("SELECT hourOfDay, SUM(durationSeconds) as totalDurationSeconds FROM listening_sessions WHERE timestamp >= :sinceTimestamp GROUP BY hourOfDay ORDER BY totalDurationSeconds DESC LIMIT 1")
     suspend fun getPeakHourSince(sinceTimestamp: Long): HourlyStatQueryResult?
+
+    @Query("DELETE FROM listening_sessions")
+    suspend fun clearAllSessions()
 }
