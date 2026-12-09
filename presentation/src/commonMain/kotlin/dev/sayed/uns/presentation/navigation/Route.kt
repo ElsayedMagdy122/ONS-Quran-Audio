@@ -64,4 +64,7 @@ sealed interface Route {
 
     @Serializable
     data object RandomReciter : Route
+
+    @Serializable
+    data object Insights : Route
 }

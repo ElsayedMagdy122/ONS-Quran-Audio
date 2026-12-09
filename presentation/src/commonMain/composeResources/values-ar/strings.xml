@@ -7,6 +7,17 @@
     <string name="spin_again">اختر قارئاً آخر 🔀</string>
     <string name="go_to_reciter_profile">الانتقال لصفحة القارئ</string>
     <string name="picking_random_reciter">جاري اختيار قارئ عشوائي...</string>
+    <string name="insights_title">الإحصائيات ونشاط التلاوة</string>
+    <string name="total_listening_time">إجمالي وقت الاستماع</string>
+    <string name="current_streak">السلسلة الحالية</string>
+    <string name="best_streak">أفضل سلسلة</string>
+    <string name="longest_session">أطول جلسة</string>
+    <string name="top_reciter">القارئ الأكثر استماعاً</string>
+    <string name="daily_goal">الهدف اليومي</string>
+    <string name="edit_goal">تعديل</string>
+    <string name="surahs_listened">السور الأكثر استماعاً</string>
+    <string name="year_overview">النشاط السنوي</string>
+    <string name="best_listening_time">أفضل وقت للاستماع</string>
     <string name="recommended_albums">المصاحف الكاملة</string>
     <string name="murattal_albums">المصحف المرتل</string>
     <string name="mujawwad_albums">المصحف المجود</string>

@@ -22,6 +22,7 @@ import dev.sayed.uns.presentation.screens.downloads.DownloadsViewModel
 import dev.sayed.uns.presentation.screens.notifications.NotificationsViewModel
 import dev.sayed.uns.presentation.donation.DonationViewModel
 import dev.sayed.uns.presentation.screens.random_reciter.RandomReciterViewModel
+import dev.sayed.uns.presentation.screens.insights.InsightsViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -48,4 +49,5 @@ val presentationModule = module {
     viewModelOf(::DownloadsViewModel)
     viewModelOf(::NotificationsViewModel)
     viewModelOf(::RandomReciterViewModel)
+    viewModelOf(::InsightsViewModel)
 }

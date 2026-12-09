@@ -22,6 +22,8 @@ import dev.sayed.uns.repository.TrackRepository
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.NotificationRepository
 import dev.sayed.uns.repository.WallpaperRepository
+import dev.sayed.uns.data.repository.ListeningStatsRepositoryImpl
+import dev.sayed.uns.repository.ListeningStatsRepository
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -38,4 +40,5 @@ val repositoryModule = module {
     singleOf(::UserRepositoryImpl) { bind<UserRepository>() }
     singleOf(::NotificationRepositoryImpl) { bind<NotificationRepository>() }
     singleOf(::WallpaperRepositoryImpl) { bind<WallpaperRepository>() }
+    singleOf(::ListeningStatsRepositoryImpl) { bind<ListeningStatsRepository>() }
 }

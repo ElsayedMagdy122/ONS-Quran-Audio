@@ -7,6 +7,17 @@
     <string name="spin_again">Spin Again 🔀</string>
     <string name="go_to_reciter_profile">Go to Reciter Profile</string>
     <string name="picking_random_reciter">Picking a random reciter...</string>
+    <string name="insights_title">Insights</string>
+    <string name="total_listening_time">Total Listening Time</string>
+    <string name="current_streak">Current streak</string>
+    <string name="best_streak">Best streak</string>
+    <string name="longest_session">Longest session</string>
+    <string name="top_reciter">Top reciter</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="edit_goal">Edit</string>
+    <string name="surahs_listened">Surahs</string>
+    <string name="year_overview">Year overview</string>
+    <string name="best_listening_time">Best listening time</string>
     <string name="recommended_albums">Complete Recitations</string>
     <string name="murattal_albums">Murattal Recitations</string>
     <string name="mujawwad_albums">Mujawwad Recitations</string>
