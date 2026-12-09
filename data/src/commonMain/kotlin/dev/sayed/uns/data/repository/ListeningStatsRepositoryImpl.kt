@@ -66,6 +66,7 @@ class ListeningStatsRepositoryImpl(
                 if (sessions.isEmpty()) {
                     InsightsDataEntity(
                         totalListeningMinutes = 0,
+                        totalListeningSeconds = 0,
                         currentStreakDays = 0,
                         bestStreakDays = 0,
                         longestSessionMinutes = 0,
@@ -109,17 +110,18 @@ class ListeningStatsRepositoryImpl(
                     val peakHourResult = dao.getPeakHourSince(sinceTimestamp)
                     val peakHourText = peakHourResult?.let {
                         val h = it.hourOfDay
-                        val period = if (h >= 12) {
-                            if (isArabic) "م" else "PM"
-                        } else {
-                            if (isArabic) "ص" else "AM"
-                        }
                         val hour12 = when {
                             h == 0 -> 12
                             h > 12 -> h - 12
                             else -> h
                         }
-                        "$hour12:00 $period"
+                        if (isArabic) {
+                            val period = if (h >= 12) "م" else "ص"
+                            "$hour12:00 $period" // e.g. 11:00 م
+                        } else {
+                            val period = if (h >= 12) "PM" else "AM"
+                            "$hour12:00 $period" // e.g. 11:00 PM
+                        }
                     } ?: "-"
 
                     // Calculate today's listened seconds
@@ -154,6 +156,7 @@ class ListeningStatsRepositoryImpl(
 
                     InsightsDataEntity(
                         totalListeningMinutes = totalMinutes,
+                        totalListeningSeconds = totalSeconds,
                         currentStreakDays = currentStreak,
                         bestStreakDays = currentStreak,
                         longestSessionMinutes = longestSession,

@@ -19,6 +19,7 @@ data class SurahStatDomainEntity(
 
 data class InsightsDataEntity(
     val totalListeningMinutes: Int,
+    val totalListeningSeconds: Int,
     val currentStreakDays: Int,
     val bestStreakDays: Int,
     val longestSessionMinutes: Int,

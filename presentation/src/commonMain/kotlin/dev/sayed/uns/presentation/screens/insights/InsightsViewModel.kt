@@ -43,6 +43,7 @@ class InsightsViewModel(
                 updateState {
                     it.copy(
                         totalListeningMinutes = data.totalListeningMinutes,
+                        totalListeningSeconds = data.totalListeningSeconds,
                         currentStreakDays = data.currentStreakDays,
                         bestStreakDays = data.bestStreakDays,
                         longestSessionMinutes = data.longestSessionMinutes,

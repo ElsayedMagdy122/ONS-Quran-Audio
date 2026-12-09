@@ -12,6 +12,7 @@ data class SurahStatUiState(
 data class InsightsUiState(
     val selectedTimeRange: String = "آخر 7 أيام",
     val totalListeningMinutes: Int = 0,
+    val totalListeningSeconds: Int = 0,
     val currentStreakDays: Int = 0,
     val bestStreakDays: Int = 0,
     val longestSessionMinutes: Int = 0,
