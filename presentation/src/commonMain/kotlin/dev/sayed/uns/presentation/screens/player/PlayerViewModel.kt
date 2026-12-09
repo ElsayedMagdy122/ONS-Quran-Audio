@@ -62,6 +62,23 @@ class PlayerViewModel(
         observePlaybackForInsights()
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        try {
+            kotlinx.coroutines.runBlocking(kotlinx.coroutines.NonCancellable) {
+                if (sessionAccumulatedSeconds > 0 && activeTrackTitle != null) {
+                    listeningStatsRepository.recordListeningSession(
+                        surahName = activeTrackTitle ?: "تلاوة",
+                        reciterId = activeReciterId ?: "1",
+                        reciterName = activeReciterName ?: "قارئ",
+                        reciterImageUrl = activeReciterImageUrl ?: "",
+                        durationSeconds = sessionAccumulatedSeconds
+                    )
+                }
+            }
+        } catch (_: Throwable) {}
+    }
+
     private var trackingJob: kotlinx.coroutines.Job? = null
 
     private fun observePlaybackForInsights() {
@@ -87,10 +104,26 @@ class PlayerViewModel(
                             delay(1000L) // 1 second tick while playing
                             sessionAccumulatedSeconds++
 
-                            // Flush every 10 seconds so stats update live
+                            // Save to Room database every 10 seconds instantly
                             if (sessionAccumulatedSeconds >= 10) {
-                                recordSessionChunk(activeTrackTitle!!, activeReciterId!!, activeReciterName!!, activeReciterImageUrl!!, sessionAccumulatedSeconds)
+                                val title = activeTrackTitle ?: "تلاوة"
+                                val rId = activeReciterId ?: "1"
+                                val rName = activeReciterName ?: "قارئ"
+                                val rImg = activeReciterImageUrl ?: ""
+                                val secs = sessionAccumulatedSeconds
                                 sessionAccumulatedSeconds = 0
+
+                                try {
+                                    listeningStatsRepository.recordListeningSession(
+                                        surahName = title,
+                                        reciterId = rId,
+                                        reciterName = rName,
+                                        reciterImageUrl = rImg,
+                                        durationSeconds = secs
+                                    )
+                                } catch (e: Throwable) {
+                                    e.printStackTrace()
+                                }
                             }
                         }
                     }
@@ -101,35 +134,31 @@ class PlayerViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun recordSessionChunk(title: String, rId: String, rName: String, rImg: String, secs: Int) {
-        viewModelScope.launch {
-            try {
-                listeningStatsRepository.recordListeningSession(
-                    surahName = title,
-                    reciterId = rId,
-                    reciterName = rName,
-                    reciterImageUrl = rImg,
-                    durationSeconds = secs
-                )
-            } catch (e: Throwable) {
-                e.printStackTrace()
-            }
-        }
-    }
-
     private fun flushListeningSession() {
         trackingJob?.cancel()
         trackingJob = null
         if (sessionAccumulatedSeconds > 0 && activeTrackTitle != null) {
-            recordSessionChunk(
-                activeTrackTitle ?: "تلاوة",
-                activeReciterId ?: "1",
-                activeReciterName ?: "قارئ",
-                activeReciterImageUrl ?: "",
-                sessionAccumulatedSeconds
-            )
+            val title = activeTrackTitle ?: "تلاوة"
+            val rId = activeReciterId ?: "1"
+            val rName = activeReciterName ?: "قارئ"
+            val rImg = activeReciterImageUrl ?: ""
+            val secs = sessionAccumulatedSeconds
+            sessionAccumulatedSeconds = 0
+
+            viewModelScope.launch {
+                try {
+                    listeningStatsRepository.recordListeningSession(
+                        surahName = title,
+                        reciterId = rId,
+                        reciterName = rName,
+                        reciterImageUrl = rImg,
+                        durationSeconds = secs
+                    )
+                } catch (e: Throwable) {
+                    e.printStackTrace()
+                }
+            }
         }
-        sessionAccumulatedSeconds = 0
     }
 
     private fun fetchWallpapers() {
