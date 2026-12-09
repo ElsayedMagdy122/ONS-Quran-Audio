@@ -93,24 +93,17 @@ class PlayerViewModel(
                 trackingJob = null
 
                 if (isPlaying && metadata != null) {
-                    val newTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
-                    val newReciterName = metadata.artist.ifEmpty { "قارئ" }
-                    val newReciterId = metadata.albumId ?: "1"
-                    val newImageUrl = metadata.imageUrl ?: ""
+                    activeTrackTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
+                    activeReciterName = metadata.artist.ifEmpty { "قارئ" }
+                    activeReciterId = metadata.albumId ?: "1"
+                    activeReciterImageUrl = metadata.imageUrl ?: ""
 
-                    if (activeTrackTitle != null && activeTrackTitle != newTitle) {
-                        flushListeningSession()
-                    }
-
-                    activeTrackTitle = newTitle
-                    activeReciterName = newReciterName
-                    activeReciterId = newReciterId
-                    activeReciterImageUrl = newImageUrl
-
-                    trackingJob = viewModelScope.launch {
-                        while (true) {
-                            delay(1000L) // 1 second tick
-                            sessionElapsedSeconds++
+                    if (trackingJob == null) {
+                        trackingJob = viewModelScope.launch {
+                            while (true) {
+                                delay(1000L) // 1 second tick
+                                sessionElapsedSeconds++
+                            }
                         }
                     }
                 } else {
