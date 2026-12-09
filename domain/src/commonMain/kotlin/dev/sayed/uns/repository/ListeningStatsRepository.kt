@@ -23,6 +23,7 @@ data class InsightsDataEntity(
     val currentStreakDays: Int,
     val bestStreakDays: Int,
     val longestSessionMinutes: Int,
+    val longestSessionSeconds: Int,
     val topReciter: TopReciterDomainEntity?,
     val dailyGoalMinutes: Int,
     val todayListenedSeconds: Int,

@@ -47,6 +47,7 @@ class InsightsViewModel(
                         currentStreakDays = data.currentStreakDays,
                         bestStreakDays = data.bestStreakDays,
                         longestSessionMinutes = data.longestSessionMinutes,
+                        longestSessionSeconds = data.longestSessionSeconds,
                         topReciter = topReciterUi,
                         topReciterListenMinutes = data.topReciter?.totalDurationSeconds?.div(60) ?: 0,
                         topReciterSurahsCount = data.topReciter?.surahsCount ?: 0,

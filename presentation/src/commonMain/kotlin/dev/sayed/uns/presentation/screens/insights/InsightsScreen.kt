@@ -265,9 +265,16 @@ fun InsightsContent(
                                             label = stringResource(Res.string.best_streak),
                                             value = "${state.bestStreakDays.toLocalizedNumber()} أيام"
                                         )
+                                        val longestVal = if (state.longestSessionMinutes > 0) {
+                                            "${state.longestSessionMinutes.toLocalizedNumber()} دقيقة"
+                                        } else if (state.longestSessionSeconds > 0) {
+                                            "${state.longestSessionSeconds.toLocalizedNumber()} ثانية"
+                                        } else {
+                                            "٠ دقيقة"
+                                        }
                                         StatMiniBadge(
                                             label = stringResource(Res.string.longest_session),
-                                            value = "${state.longestSessionMinutes.toLocalizedNumber()} دقيقة"
+                                            value = longestVal
                                         )
                                     }
                                 }

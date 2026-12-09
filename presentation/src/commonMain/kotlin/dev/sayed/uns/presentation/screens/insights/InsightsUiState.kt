@@ -16,6 +16,7 @@ data class InsightsUiState(
     val currentStreakDays: Int = 0,
     val bestStreakDays: Int = 0,
     val longestSessionMinutes: Int = 0,
+    val longestSessionSeconds: Int = 0,
 
     // Top Reciter
     val topReciter: HomeReciterUiState? = null,

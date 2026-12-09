@@ -70,6 +70,7 @@ class ListeningStatsRepositoryImpl(
                         currentStreakDays = 0,
                         bestStreakDays = 0,
                         longestSessionMinutes = 0,
+                        longestSessionSeconds = 0,
                         topReciter = null,
                         dailyGoalMinutes = goalMins,
                         todayListenedSeconds = 0,
@@ -81,7 +82,8 @@ class ListeningStatsRepositoryImpl(
                 } else {
                     val totalSeconds = sessions.sumOf { it.durationSeconds }
                     val totalMinutes = totalSeconds / 60
-                    val longestSession = (sessions.maxOfOrNull { it.durationSeconds } ?: 0) / 60
+                    val longestSecs = sessions.maxOfOrNull { it.durationSeconds } ?: 0
+                    val longestMins = longestSecs / 60
 
                     val topReciterResult = dao.getTopReciterSince(sinceTimestamp)
                     val topReciterDomain = topReciterResult?.let {
@@ -145,7 +147,8 @@ class ListeningStatsRepositoryImpl(
                         totalListeningSeconds = totalSeconds,
                         currentStreakDays = currentStreak,
                         bestStreakDays = bestStreak,
-                        longestSessionMinutes = longestSession,
+                        longestSessionMinutes = longestMins,
+                        longestSessionSeconds = longestSecs,
                         topReciter = topReciterDomain,
                         dailyGoalMinutes = goalMins,
                         todayListenedSeconds = todaySeconds,
