@@ -186,26 +186,20 @@ fun InsightsContent(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // 3 Sub Stats Row
+                        // 3 Sub Stats Row (Clean without emojis)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            // Current Streak
                             StatMiniBadge(
-                                iconText = "🔥",
                                 label = stringResource(Res.string.current_streak),
                                 value = "${state.currentStreakDays} أيام"
                             )
-                            // Best Streak
                             StatMiniBadge(
-                                iconText = "🏆",
                                 label = stringResource(Res.string.best_streak),
                                 value = "${state.bestStreakDays} أيام"
                             )
-                            // Longest Session
                             StatMiniBadge(
-                                iconText = "🎧",
                                 label = stringResource(Res.string.longest_session),
                                 value = "${state.longestSessionMinutes} دقيقة"
                             )
@@ -214,29 +208,24 @@ fun InsightsContent(
                 }
 
                 // Top Reciter Card
-                state.topReciter?.let { reciter ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .padding(16.dp)
-                    ) {
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "👑 " + stringResource(Res.string.top_reciter),
-                                    style = Theme.textStyle.title.mediumMedium16,
-                                    color = Theme.color.surfaces.onSurface
-                                )
-                            }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Theme.color.surfaces.surfaceContainer)
+                        .padding(16.dp)
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(Res.string.top_reciter),
+                            style = Theme.textStyle.title.mediumMedium16,
+                            color = Theme.color.surfaces.onSurface
+                        )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
+                        val reciter = state.topReciter
+                        if (reciter != null) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -275,13 +264,20 @@ fun InsightsContent(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "استمع الآن ▶",
+                                            text = "استمع الآن",
                                             style = Theme.textStyle.label.smallRegular12.copy(fontWeight = FontWeight.Bold),
                                             color = Color.White
                                         )
                                     }
                                 }
                             }
+                        } else {
+                            Text(
+                                text = "ستظهر تلاواتك المفضلة والقارئ الأكثر استماعاً بعد الاستماع للتلاوات.",
+                                style = Theme.textStyle.body.mediumMedium12,
+                                color = Theme.color.surfaces.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
                         }
                     }
                 }
@@ -301,7 +297,7 @@ fun InsightsContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "⏰ " + stringResource(Res.string.daily_goal),
+                                text = stringResource(Res.string.daily_goal),
                                 style = Theme.textStyle.title.mediumMedium16,
                                 color = Theme.color.surfaces.onSurface
                             )
@@ -315,7 +311,11 @@ fun InsightsContent(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Gauge Progress Representation
+                        // Progress Representation
+                        val todayMins = state.todayListenedSeconds / 60
+                        val todaySecs = state.todayListenedSeconds % 60
+                        val formattedToday = "${todayMins}:${todaySecs.toString().padStart(2, '0')}"
+
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -327,7 +327,7 @@ fun InsightsContent(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "0:00",
+                                text = formattedToday,
                                 style = Theme.textStyle.display.largeBold24.copy(fontSize = 32.sp),
                                 color = Theme.color.surfaces.onSurface
                             )
@@ -386,47 +386,56 @@ fun InsightsContent(
                 ) {
                     Column {
                         Text(
-                            text = "📖 " + stringResource(Res.string.surahs_listened),
+                            text = stringResource(Res.string.surahs_listened),
                             style = Theme.textStyle.title.mediumMedium16,
                             color = Theme.color.surfaces.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        state.topSurahs.forEach { surah ->
-                            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = surah.name,
-                                        style = Theme.textStyle.title.largeBold14,
-                                        color = Theme.color.surfaces.onSurface
-                                    )
-                                    Text(
-                                        text = "${surah.durationMinutes} دقيقة • ${surah.percentage}%",
-                                        style = Theme.textStyle.body.mediumMedium12,
-                                        color = Theme.color.surfaces.onSurfaceVariant
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(50.dp))
-                                        .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
-                                ) {
+                        if (state.topSurahs.isNotEmpty()) {
+                            state.topSurahs.forEach { surah ->
+                                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = surah.name,
+                                            style = Theme.textStyle.title.largeBold14,
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = "${surah.durationMinutes} دقيقة • ${surah.percentage}%",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
                                     Box(
                                         modifier = Modifier
-                                            .fillMaxWidth(surah.percentage / 100f)
+                                            .fillMaxWidth()
                                             .height(6.dp)
                                             .clip(RoundedCornerShape(50.dp))
-                                            .background(Theme.color.brand.primary)
-                                    )
+                                            .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(surah.percentage / 100f)
+                                                .height(6.dp)
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .background(Theme.color.brand.primary)
+                                        )
+                                    }
                                 }
                             }
+                        } else {
+                            Text(
+                                text = "لا توجد سور مسجلة بعد. ابدأ بالاستماع للقرآن الكريم لتحديث الإحصائيات.",
+                                style = Theme.textStyle.body.mediumMedium12,
+                                color = Theme.color.surfaces.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
                         }
                     }
                 }
@@ -446,7 +455,7 @@ fun InsightsContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "📅 " + stringResource(Res.string.year_overview),
+                                text = stringResource(Res.string.year_overview),
                                 style = Theme.textStyle.title.mediumMedium16,
                                 color = Theme.color.surfaces.onSurface
                             )
@@ -473,7 +482,7 @@ fun InsightsContent(
                                                 .size(14.dp)
                                                 .clip(RoundedCornerShape(3.dp))
                                                 .background(
-                                                    if (isActive) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.3f)
+                                                    if (isActive && state.totalListeningMinutes > 0) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant.copy(alpha = 0.3f)
                                                 )
                                         )
                                     }
@@ -484,7 +493,7 @@ fun InsightsContent(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "تحقيق الهدف: 2/343 يوم • 1%",
+                            text = "تحقيق الهدف: ${if (state.totalListeningMinutes > 0) 1 else 0}/365 يوم",
                             style = Theme.textStyle.body.smallRegular10,
                             color = Theme.color.surfaces.onSurfaceVariant
                         )
@@ -501,7 +510,7 @@ fun InsightsContent(
                 ) {
                     Column {
                         Text(
-                            text = "🕒 " + stringResource(Res.string.best_listening_time),
+                            text = stringResource(Res.string.best_listening_time),
                             style = Theme.textStyle.title.mediumMedium16,
                             color = Theme.color.surfaces.onSurface
                         )
@@ -588,7 +597,6 @@ fun InsightsContent(
 
 @Composable
 private fun StatMiniBadge(
-    iconText: String,
     label: String,
     value: String,
     modifier: Modifier = Modifier
@@ -600,15 +608,11 @@ private fun StatMiniBadge(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = iconText, style = Theme.textStyle.label.smallRegular12)
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = label,
-                style = Theme.textStyle.body.smallRegular10,
-                color = Theme.color.surfaces.onSurfaceVariant
-            )
-        }
+        Text(
+            text = label,
+            style = Theme.textStyle.body.smallRegular10,
+            color = Theme.color.surfaces.onSurfaceVariant
+        )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,

@@ -11,35 +11,27 @@ data class SurahStatUiState(
 
 data class InsightsUiState(
     val selectedTimeRange: String = "آخر 7 أيام",
-    val totalListeningMinutes: Int = 40,
+    val totalListeningMinutes: Int = 0,
     val currentStreakDays: Int = 0,
-    val bestStreakDays: Int = 2,
-    val longestSessionMinutes: Int = 16,
+    val bestStreakDays: Int = 0,
+    val longestSessionMinutes: Int = 0,
 
     // Top Reciter
-    val topReciter: HomeReciterUiState? = HomeReciterUiState(
-        id = "1",
-        name = "ياسر الدوسري",
-        imageUrl = "https://server11.mp3quran.net/dosari/1.jpg"
-    ),
-    val topReciterListenMinutes: Int = 38,
-    val topReciterSurahsCount: Int = 3,
+    val topReciter: HomeReciterUiState? = null,
+    val topReciterListenMinutes: Int = 0,
+    val topReciterSurahsCount: Int = 0,
 
     // Daily Goal
     val dailyGoalMinutes: Int = 10,
     val todayListenedSeconds: Int = 0,
     val isEditingGoalBottomSheetOpen: Boolean = false,
-    val weekDaysCompleted: List<Boolean> = listOf(true, false, false, false, false, false, false),
+    val weekDaysCompleted: List<Boolean> = listOf(false, false, false, false, false, false, false),
 
     // Surahs
-    val topSurahs: List<SurahStatUiState> = listOf(
-        SurahStatUiState("سورة البقرة", 33, 83, 6),
-        SurahStatUiState("سورة الفاتحة", 5, 12, 12),
-        SurahStatUiState("سورة الحجر", 1, 4, 2)
-    ),
+    val topSurahs: List<SurahStatUiState> = emptyList(),
 
     // Hourly Activity
-    val peakListeningHourText: String = "9:00 PM",
+    val peakListeningHourText: String = "-",
 
     val isLoading: Boolean = false
 )
