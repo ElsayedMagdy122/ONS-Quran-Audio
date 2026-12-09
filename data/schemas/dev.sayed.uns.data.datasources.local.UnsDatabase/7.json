@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "65f85a9f9e5027b6c4389f3127c1f516",
+    "identityHash": "854c195bd03b370bd0360e2e8c982b69",
     "entities": [
       {
         "tableName": "search_history",
@@ -320,7 +320,7 @@
       },
       {
         "tableName": "reciter_cache",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `photoUrl` TEXT NOT NULL, `bio` TEXT, `country` TEXT, `viewCount` INTEGER NOT NULL, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `photoUrl` TEXT NOT NULL, `bio` TEXT, `country` TEXT, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -349,12 +349,6 @@
             "fieldPath": "country",
             "columnName": "country",
             "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "viewCount",
-            "columnName": "viewCount",
-            "affinity": "INTEGER",
-            "notNull": true
           },
           {
             "fieldPath": "cachedAt",
@@ -746,7 +740,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '65f85a9f9e5027b6c4389f3127c1f516')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '854c195bd03b370bd0360e2e8c982b69')"
     ]
   }
 }

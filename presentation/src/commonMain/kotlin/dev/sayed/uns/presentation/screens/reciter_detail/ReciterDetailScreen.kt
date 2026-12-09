@@ -1,6 +1,5 @@
 package dev.sayed.uns.presentation.screens.reciter_detail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,12 +15,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
-import dev.sayed.uns.presentation.components.LoadingContainer
+import dev.sayed.uns.entity.Reciter
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterAlbumsSection
+import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterDetailShimmer
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterHeader
 import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterInfoSection
+import dev.sayed.uns.presentation.screens.reciter_detail.components.ReciterSuggestedSection
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailAlbumUiState
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiEffect
 import dev.sayed.uns.presentation.screens.reciter_detail.model.ReciterDetailUiState
@@ -42,7 +45,13 @@ fun ReciterDetailScreen(
                 navController.popBackStack()
             }
             is ReciterDetailUiEffect.NavigateToAlbum -> {
-                navController.navigate(dev.sayed.uns.presentation.navigation.Route.AlbumDetail(effect.albumId))
+                navController.navigate(Route.AlbumDetail(effect.albumId))
+            }
+            is ReciterDetailUiEffect.NavigateToReciter -> {
+                navController.navigate(Route.ReciterDetail(effect.reciterId))
+            }
+            is ReciterDetailUiEffect.NavigateToAllReciters -> {
+                navController.navigate(Route.SectionDetail(Route.SectionType.TRENDING_RECITERS.name, "جميع القرّاء"))
             }
         }
     }
@@ -51,12 +60,19 @@ fun ReciterDetailScreen(
         state = state,
         onBackClick = { viewModel.onBackClick() },
         onToggleBioExpansion = { viewModel.toggleBioExpansion() },
+        onRefresh = { viewModel.refresh() },
         onAlbumClick = { album ->
             if (onAlbumClick != null) {
                 onAlbumClick(album)
             } else {
                 viewModel.onAlbumClick(album.id)
             }
+        },
+        onSuggestedReciterClick = { reciter ->
+            viewModel.onSuggestedReciterClick(reciter.id)
+        },
+        onViewAllClick = {
+            viewModel.onViewAllRecitersClick()
         }
     )
 }
@@ -66,66 +82,82 @@ fun ReciterDetailContent(
     state: ReciterDetailUiState,
     onBackClick: () -> Unit,
     onToggleBioExpansion: () -> Unit,
+    onRefresh: () -> Unit,
     onAlbumClick: (ReciterDetailAlbumUiState) -> Unit,
+    onSuggestedReciterClick: (Reciter) -> Unit,
+    onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-    ) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
+    Scaffold {
+        RefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = onRefresh,
+            modifier = modifier.fillMaxSize()
         ) {
-            if (state.isLoading) {
-                LoadingContainer(modifier = Modifier.align(Alignment.Center))
-                return@Box
-            }
-
-            if (state.errorMessage != null) {
-                dev.sayed.uns.designsystem.components.Text(
-                    text = state.errorMessage,
-                    style = Theme.textStyle.headline.mediumMedium16,
-                    color = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-                return@Box
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 110.dp)
+            Box(
+                modifier = Modifier.fillMaxSize()
             ) {
-            // Header
-            ReciterHeader(
-                reciterImageUrl = state.photoUrl,
-                onBackClick = onBackClick
-            )
+                if (state.isLoading || state.isRefreshing) {
+                    ReciterDetailShimmer()
+                    return@Box
+                }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                if (state.errorMessage != null) {
+                    dev.sayed.uns.designsystem.components.Text(
+                        text = state.errorMessage,
+                        style = Theme.textStyle.headline.mediumMedium16,
+                        color = Theme.color.surfaces.onSurface,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                    return@Box
+                }
 
-            // Info Section
-            ReciterInfoSection(
-                reciterName = state.reciterName,
-                reciterRole = state.reciterRole,
-                birthDate = state.birthDate,
-                country = state.country,
-                bio = state.bio,
-                isBioExpanded = state.isBioExpanded,
-                onToggleBioExpansion = onToggleBioExpansion
-            )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 110.dp)
+                ) {
+                    // Header
+                    ReciterHeader(
+                        reciterImageUrl = state.photoUrl,
+                        onBackClick = onBackClick
+                    )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-            // Albums Section ("Known For")
-            ReciterAlbumsSection(
-                albums = state.albums,
-                onAlbumClick = onAlbumClick
-            )
+                    // Info Section
+                    ReciterInfoSection(
+                        reciterName = state.reciterName,
+                        reciterRole = state.reciterRole,
+                        birthDate = state.birthDate,
+                        country = state.country,
+                        bio = state.bio,
+                        isBioExpanded = state.isBioExpanded,
+                        onToggleBioExpansion = onToggleBioExpansion
+                    )
 
-            Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Albums Section ("Known For")
+                    ReciterAlbumsSection(
+                        albums = state.albums,
+                        onAlbumClick = onAlbumClick
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Suggested Reciters Section ("قراء مقترحة")
+                    ReciterSuggestedSection(
+                        reciters = state.suggestedReciters,
+                        onReciterClick = onSuggestedReciterClick,
+                        onViewAllClick = onViewAllClick
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
         }
-      }
     }
 }
 
@@ -147,11 +179,18 @@ private fun ReciterDetailContentPreview() {
                     ReciterDetailAlbumUiState("1", "Spider-Man: Into the Spider-Verse", "", "Keanu Reeves", "Hafs", "Murattal"),
                     ReciterDetailAlbumUiState("2", "The Dark Knight", "", "Keanu Reeves", "Hafs", "Murattal"),
                     ReciterDetailAlbumUiState("3", "Grave of the Fireflies", "", "Keanu Reeves", "Hafs", "Murattal")
+                ),
+                suggestedReciters = listOf(
+                    Reciter("1", "الشيخ عبدالباسط عبدالصمد", "", null, null),
+                    Reciter("2", "الشيخ محمد صديق المنشاوي", "", null, null)
                 )
             ),
             onBackClick = {},
             onToggleBioExpansion = {},
-            onAlbumClick = {}
+            onRefresh = {},
+            onAlbumClick = {},
+            onSuggestedReciterClick = {},
+            onViewAllClick = {}
         )
     }
 }

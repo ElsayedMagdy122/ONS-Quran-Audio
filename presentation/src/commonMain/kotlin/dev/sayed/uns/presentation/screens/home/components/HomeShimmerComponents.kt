@@ -98,16 +98,16 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .shimmer(shape = RoundedCornerShape(8.dp))
+                .height(150.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .shimmer(shape = RoundedCornerShape(12.dp))
         )
         Spacer(modifier = Modifier.height(6.dp))
         Box(
             modifier = Modifier
                 .width(100.dp)
-                .height(16.dp)
-                .padding(horizontal = 4.dp)
+                .height(14.dp)
+                .padding(horizontal = 2.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .shimmer(shape = RoundedCornerShape(4.dp))
         )
@@ -115,8 +115,8 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .width(72.dp)
-                .height(14.dp)
-                .padding(horizontal = 4.dp)
+                .height(12.dp)
+                .padding(horizontal = 2.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .shimmer(shape = RoundedCornerShape(4.dp))
         )

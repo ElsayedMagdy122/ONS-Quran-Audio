@@ -10,6 +10,5 @@ data class ReciterDto(
     @SerialName("name_english") val nameEnglish: String? = null,
     @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("bio") val bio: String? = null,
-    @SerialName("country") val country: String? = null,
-    @SerialName("view_count") val viewCount: Long = 0
+    @SerialName("country") val country: String? = null
 )

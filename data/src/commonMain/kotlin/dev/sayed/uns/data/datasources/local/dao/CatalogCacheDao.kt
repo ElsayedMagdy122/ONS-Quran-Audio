@@ -9,10 +9,10 @@ import dev.sayed.uns.data.datasources.local.entity.ReciterCacheEntity
 
 @Dao
 interface CatalogCacheDao {
-    @Query("SELECT * FROM reciter_cache ORDER BY viewCount DESC")
+    @Query("SELECT * FROM reciter_cache ORDER BY name ASC")
     suspend fun getCachedReciters(): List<ReciterCacheEntity>
 
-    @Query("SELECT * FROM reciter_cache WHERE name LIKE '%' || :query || '%' ORDER BY viewCount DESC")
+    @Query("SELECT * FROM reciter_cache WHERE name LIKE '%' || :query || '%' ORDER BY name ASC")
     suspend fun searchCachedReciters(query: String): List<ReciterCacheEntity>
 
     @Upsert

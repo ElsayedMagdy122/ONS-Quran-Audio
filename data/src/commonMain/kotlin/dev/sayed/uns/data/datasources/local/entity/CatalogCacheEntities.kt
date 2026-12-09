@@ -11,7 +11,6 @@ data class ReciterCacheEntity(
     val photoUrl: String,
     val bio: String?,
     val country: String?,
-    val viewCount: Long,
     val cachedAt: Long
 )
 
