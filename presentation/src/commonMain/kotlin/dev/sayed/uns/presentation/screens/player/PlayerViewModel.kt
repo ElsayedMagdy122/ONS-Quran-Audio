@@ -62,33 +62,37 @@ class PlayerViewModel(
         observePlaybackForInsights()
     }
 
+    private var trackingJob: kotlinx.coroutines.Job? = null
+
     private fun observePlaybackForInsights() {
         audioPlayer.playerState
-            .onEach { playerState ->
-                val source = playerState.currentSource
-                val metadata = source?.metadata
-                val isPlaying = playerState.status == AudioPlayerStatus.PLAYING
-                val currentPos = playerState.currentPositionMs
+            .map { state ->
+                val isPlaying = state.status == AudioPlayerStatus.PLAYING
+                val metadata = state.currentSource?.metadata
+                Pair(isPlaying, metadata)
+            }
+            .distinctUntilChanged()
+            .onEach { (isPlaying, metadata) ->
+                trackingJob?.cancel()
+                trackingJob = null
 
                 if (isPlaying && metadata != null) {
-                    val trackTitle = metadata.title
-                    val reciterName = metadata.artist ?: "قارئ"
-                    val reciterId = metadata.albumId ?: "1"
-                    val imageUrl = metadata.imageUrl ?: ""
+                    activeTrackTitle = metadata.title.ifEmpty { "تلاوة قرآنية" }
+                    activeReciterName = metadata.artist.ifEmpty { "قارئ" }
+                    activeReciterId = metadata.albumId ?: "1"
+                    activeReciterImageUrl = metadata.imageUrl ?: ""
 
-                    if (activeTrackTitle != trackTitle) {
-                        flushListeningSession()
-                        activeTrackTitle = trackTitle
-                        activeReciterId = reciterId
-                        activeReciterName = reciterName
-                        activeReciterImageUrl = imageUrl
-                        lastRecordedPositionMs = currentPos
-                    } else {
-                        val deltaMs = currentPos - lastRecordedPositionMs
-                        if (deltaMs in 1000..15000) {
-                            sessionAccumulatedSeconds += (deltaMs / 1000).toInt()
+                    trackingJob = viewModelScope.launch {
+                        while (true) {
+                            delay(1000L) // 1 second tick while playing
+                            sessionAccumulatedSeconds++
+
+                            // Flush every 10 seconds so stats update live
+                            if (sessionAccumulatedSeconds >= 10) {
+                                recordSessionChunk(activeTrackTitle!!, activeReciterId!!, activeReciterName!!, activeReciterImageUrl!!, sessionAccumulatedSeconds)
+                                sessionAccumulatedSeconds = 0
+                            }
                         }
-                        lastRecordedPositionMs = currentPos
                     }
                 } else {
                     flushListeningSession()
@@ -97,28 +101,35 @@ class PlayerViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun flushListeningSession() {
-        if (sessionAccumulatedSeconds >= 5 && activeTrackTitle != null) {
-            val title = activeTrackTitle ?: "تلاوة"
-            val rId = activeReciterId ?: "1"
-            val rName = activeReciterName ?: "قارئ"
-            val rImg = activeReciterImageUrl ?: ""
-            val secs = sessionAccumulatedSeconds
-
-            viewModelScope.launch {
-                try {
-                    listeningStatsRepository.recordListeningSession(
-                        surahName = title,
-                        reciterId = rId,
-                        reciterName = rName,
-                        reciterImageUrl = rImg,
-                        durationSeconds = secs
-                    )
-                } catch (_: Throwable) {}
+    private fun recordSessionChunk(title: String, rId: String, rName: String, rImg: String, secs: Int) {
+        viewModelScope.launch {
+            try {
+                listeningStatsRepository.recordListeningSession(
+                    surahName = title,
+                    reciterId = rId,
+                    reciterName = rName,
+                    reciterImageUrl = rImg,
+                    durationSeconds = secs
+                )
+            } catch (e: Throwable) {
+                e.printStackTrace()
             }
         }
+    }
+
+    private fun flushListeningSession() {
+        trackingJob?.cancel()
+        trackingJob = null
+        if (sessionAccumulatedSeconds > 0 && activeTrackTitle != null) {
+            recordSessionChunk(
+                activeTrackTitle ?: "تلاوة",
+                activeReciterId ?: "1",
+                activeReciterName ?: "قارئ",
+                activeReciterImageUrl ?: "",
+                sessionAccumulatedSeconds
+            )
+        }
         sessionAccumulatedSeconds = 0
-        lastRecordedPositionMs = 0L
     }
 
     private fun fetchWallpapers() {
