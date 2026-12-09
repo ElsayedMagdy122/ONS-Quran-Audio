@@ -60,14 +60,35 @@ import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.best_listening_time
 import uns.presentation.generated.resources.best_streak
+import uns.presentation.generated.resources.best_time_desc
 import uns.presentation.generated.resources.current_streak
 import uns.presentation.generated.resources.daily_goal
+import uns.presentation.generated.resources.day_friday
+import uns.presentation.generated.resources.day_monday
+import uns.presentation.generated.resources.day_saturday
+import uns.presentation.generated.resources.day_sunday
+import uns.presentation.generated.resources.day_thursday
+import uns.presentation.generated.resources.day_tuesday
+import uns.presentation.generated.resources.day_wednesday
+import uns.presentation.generated.resources.edit_daily_goal_subtitle
+import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
+import uns.presentation.generated.resources.from_goal
+import uns.presentation.generated.resources.goal_achievement
+import uns.presentation.generated.resources.insights_empty_reciter
+import uns.presentation.generated.resources.insights_empty_surahs
 import uns.presentation.generated.resources.insights_title
 import uns.presentation.generated.resources.longest_session
+import uns.presentation.generated.resources.range_7_days
+import uns.presentation.generated.resources.range_month
+import uns.presentation.generated.resources.range_year
+import uns.presentation.generated.resources.save_goal
 import uns.presentation.generated.resources.surahs_listened
+import uns.presentation.generated.resources.today_listening
 import uns.presentation.generated.resources.top_reciter
 import uns.presentation.generated.resources.total_listening_time
+import uns.presentation.generated.resources.unit_minutes
+import uns.presentation.generated.resources.unit_seconds
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.year_overview
 
@@ -154,7 +175,11 @@ fun InsightsContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val ranges = listOf("آخر 7 أيام", "هذا الشهر", "هذا العام")
+                        val ranges = listOf(
+                            stringResource(Res.string.range_7_days),
+                            stringResource(Res.string.range_month),
+                            stringResource(Res.string.range_year)
+                        )
                         ranges.forEach { range ->
                             val isSelected = state.selectedTimeRange == range
                             Box(
@@ -208,7 +233,7 @@ fun InsightsContent(
                                         } else {
                                             state.totalListeningSeconds.toLocalizedNumber()
                                         }
-                                        val unitText = if (state.totalListeningMinutes > 0) "دقيقة" else "ثانية"
+                                        val unitText = if (state.totalListeningMinutes > 0) stringResource(Res.string.unit_minutes) else stringResource(Res.string.unit_seconds)
                                         Text(
                                             text = displayVal,
                                             style = Theme.textStyle.display.largeBold24.copy(fontSize = 36.sp),
@@ -312,7 +337,7 @@ fun InsightsContent(
                                         }
                                     } else {
                                         Text(
-                                            text = "ستظهر تلاواتك المفضلة والقارئ الأكثر استماعاً بعد الاستماع للتلاوات.",
+                                            text = stringResource(Res.string.insights_empty_reciter),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant,
                                             modifier = Modifier.padding(vertical = 8.dp)
@@ -360,7 +385,7 @@ fun InsightsContent(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = "استماع اليوم",
+                                            text = stringResource(Res.string.today_listening),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -371,7 +396,7 @@ fun InsightsContent(
                                             color = Theme.color.surfaces.onSurface
                                         )
                                         Text(
-                                            text = "من هدف ${state.dailyGoalMinutes.toLocalizedNumber()} دقائق اليومي",
+                                            text = stringResource(Res.string.from_goal, state.dailyGoalMinutes.toLocalizedNumber()),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant
                                         )
@@ -384,7 +409,15 @@ fun InsightsContent(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        val days = listOf("إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد")
+                                        val days = listOf(
+                                            stringResource(Res.string.day_monday),
+                                            stringResource(Res.string.day_tuesday),
+                                            stringResource(Res.string.day_wednesday),
+                                            stringResource(Res.string.day_thursday),
+                                            stringResource(Res.string.day_friday),
+                                            stringResource(Res.string.day_saturday),
+                                            stringResource(Res.string.day_sunday)
+                                        )
                                         days.forEachIndexed { idx, dayName ->
                                             val isDone = state.weekDaysCompleted.getOrElse(idx) { false }
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -470,7 +503,7 @@ fun InsightsContent(
                                         }
                                     } else {
                                         Text(
-                                            text = "لا توجد سور مسجلة بعد. ابدأ بالاستماع للقرآن الكريم لتحديث الإحصائيات.",
+                                            text = stringResource(Res.string.insights_empty_surahs),
                                             style = Theme.textStyle.body.mediumMedium12,
                                             color = Theme.color.surfaces.onSurfaceVariant,
                                             modifier = Modifier.padding(vertical = 8.dp)
@@ -527,8 +560,8 @@ fun InsightsContent(
                                                     Box(
                                                         modifier = Modifier
                                                             .size(14.dp)
-                                                        .clip(RoundedCornerShape(3.dp))
-                                                        .background(color)
+                                                            .clip(RoundedCornerShape(3.dp))
+                                                            .background(color)
                                                     )
                                                 }
                                             }
@@ -539,7 +572,7 @@ fun InsightsContent(
 
                                     val activeDaysCount = state.dailyActivityLevels.count { it > 0 }
                                     Text(
-                                        text = "تحقيق الهدف: ${activeDaysCount.toLocalizedNumber()}/٣٦٥ يوم".toLocalizedNumber(),
+                                        text = stringResource(Res.string.goal_achievement, activeDaysCount.toLocalizedNumber()).toLocalizedNumber(),
                                         style = Theme.textStyle.body.smallRegular10,
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
@@ -567,7 +600,7 @@ fun InsightsContent(
                                         color = Theme.color.brand.primary
                                     )
                                     Text(
-                                        text = "أعلى نشاط للاستماع خلال اليوم في هذا الوقت",
+                                        text = stringResource(Res.string.best_time_desc),
                                         style = Theme.textStyle.body.mediumMedium12,
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
@@ -593,13 +626,13 @@ fun InsightsContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "تعديل الهدف اليومي للاستماع",
+                        text = stringResource(Res.string.edit_daily_goal_title),
                         style = Theme.textStyle.headline.largeBold18,
                         color = Theme.color.surfaces.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     Text(
-                        text = "اختر عدد الدقائق اليومية التي تود الاستماع فيها للقرآن الكريم",
+                        text = stringResource(Res.string.edit_daily_goal_subtitle),
                         style = Theme.textStyle.body.mediumMedium14,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -634,7 +667,7 @@ fun InsightsContent(
                     }
 
                     Button(
-                        text = "حفظ الهدف (${tempGoalMinutes.toLocalizedNumber()} دقيقة/يوم)",
+                        text = "${stringResource(Res.string.save_goal)} (${tempGoalMinutes.toLocalizedNumber()} دقيقة/يوم)",
                         onClick = { onSaveDailyGoal(tempGoalMinutes) },
                         modifier = Modifier.fillMaxWidth()
                     )
