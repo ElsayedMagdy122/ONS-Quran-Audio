@@ -90,9 +90,10 @@
         </section>
 
         <!-- Tab Navigation -->
-        <div class="flex justify-center gap-3 pb-6">
-            <button id="tab-albums-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
-            <button id="tab-playlist-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bento-card transition hover:scale-105" onclick="switchTab('playlists-tab', event)">قوائم التشغيل الذكية</button>
+        <div class="flex justify-center gap-3 pb-6 flex-wrap">
+            <button id="tab-albums-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105 tab-btn" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
+            <button id="tab-playlist-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('playlists-tab', event)">قوائم التشغيل الذكية</button>
+            <button id="tab-audio-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('audio-tab', event)">معاينة الصوت والآيات</button>
         </div>
 
         <!-- TAB 1: ALBUMS & TIMINGS -->
@@ -178,6 +179,40 @@
 
                 <div class="pt-4 text-left">
                     <button onclick="generatePlaylistSQL()" id="btn-gen-sql" class="gradient-hero text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">تصدير استعلامات SQL</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: AUDIO & VERSE PREVIEW (ZAD EL MOMEN STYLE) -->
+        <section id="audio-tab" class="tab-content tool-section space-y-8">
+            <div class="bento-card p-8 rounded-3xl space-y-6">
+                <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50" id="audio-section-title">مشغل التلاوة وعرض الآيات التفاعلي (على طريقة زاد المؤمن)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold opacity-75">اختر القارئ</label>
+                        <select id="audio_select_reader" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold opacity-75">اختر السورة</label>
+                        <select id="audio_select_surah" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                    </div>
+                    <div>
+                        <button type="button" onclick="loadSurahAudioAndVerses()" class="gradient-hero text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition w-full">تشغيل وعرض الآيات</button>
+                    </div>
+                </div>
+
+                <!-- Audio Player Bar -->
+                <div class="p-4 rounded-2xl bento-card space-y-3 bg-[#060919]/60">
+                    <div class="flex items-center justify-between text-xs font-semibold opacity-80">
+                        <span id="nowPlayingLabel">اختر قارئاً وسورة للبدء...</span>
+                        <span id="currentTimeLabel">00:00 / 00:00</span>
+                    </div>
+                    <audio id="previewAudioPlayer" controls class="w-full accent-[#724CF8]" ontimeupdate="handleAudioTimeUpdate()"></audio>
+                </div>
+
+                <!-- Verses Container with Live Highlight -->
+                <div id="versesContainer" class="p-6 rounded-2xl bento-card min-h-[300px] max-h-[500px] overflow-y-auto space-y-4 text-center leading-loose font-serif text-lg bg-[#050817]/60 border border-slate-700/50">
+                    <div class="opacity-60 text-sm py-20">قم بتشغيل السورة لعرض الآيات مع المتابعة اللحظية للتلاوة...</div>
                 </div>
             </div>
         </section>
@@ -325,6 +360,20 @@
                     readerSelect.innerHTML = `<option value="">يرجى جلب القراء من التبويب الأول أولاً</option>`;
                 } else {
                     readerSelect.innerHTML = completeReaders.map(r => `<option value="${r.id}">${r.name || r.title} - ${r.rewaya || ''}</option>`).join('');
+                }
+            }
+
+            // Audio Tab Dropdowns
+            const audioSurahSelect = document.getElementById('audio_select_surah');
+            if (audioSurahSelect) {
+                audioSurahSelect.innerHTML = surahNamesAr.map((name, idx) => `<option value="${idx + 1}">${idx + 1}. ${name}</option>`).join('');
+            }
+            const audioReaderSelect = document.getElementById('audio_select_reader');
+            if (audioReaderSelect) {
+                if (completeReaders.length === 0) {
+                    audioReaderSelect.innerHTML = `<option value="">يرجى جلب القراء من التبويب الأول أولاً</option>`;
+                } else {
+                    audioReaderSelect.innerHTML = completeReaders.map(r => `<option value="${r.id}">${r.name || r.title} - ${r.rewaya || ''}</option>`).join('');
                 }
             }
         }
@@ -498,16 +547,23 @@
 
                         if (timingList && timingList.length > 0) {
                             const lastVerse = timingList[timingList.length - 1];
-                            if (lastVerse && lastVerse.end_time) {
-                                calculatedDurationMs = lastVerse.end_time;
+                            if (lastVerse && lastVerse.end_time && Number(lastVerse.end_time) > 0) {
+                                calculatedDurationMs = Number(lastVerse.end_time);
                             }
 
                             timingList.forEach(v => {
                                 const timingId = generateUuid();
-                                timingInserts.push(`('${timingId}', '${trackId}', ${v.ayah || 0}, ${v.start_time}, ${v.end_time})`);
+                                const startTime = Number(v.start_time) || 0;
+                                const endTime = Number(v.end_time) || (startTime + 1000);
+                                timingInserts.push(`('${timingId}', '${trackId}', ${v.ayah || 0}, ${startTime}, ${endTime})`);
                             });
                         }
                     } catch(e) {}
+
+                    // Ensure duration_ms satisfies database CHECK (duration_ms > 0) with intelligent fallback
+                    if (!calculatedDurationMs || calculatedDurationMs <= 0) {
+                        calculatedDurationMs = 180000; // Default safe fallback: 3 minutes (180,000 ms)
+                    }
 
                     tracksSql += `INSERT INTO tracks ("id", "album_id", "surah_number", "audio_url", "duration_ms") VALUES\n`;
                     tracksSql += `('${trackId}', '${albumId}', ${s}, '${escapeSql(audioUrl)}', ${calculatedDurationMs})\n`;
@@ -654,6 +710,100 @@
                 }
             } catch (err) {
                 alert("فشل النسخ، يرجى النسخ يدويًا.");
+            }
+        }
+
+        let currentVerseTimings = [];
+        let currentVersesText = [];
+
+        async function loadSurahAudioAndVerses() {
+            const readerId = document.getElementById('audio_select_reader').value;
+            const surahNum = parseInt(document.getElementById('audio_select_surah').value);
+            if (!readerId) return alert("يرجى اختيار قارئ أولاً!");
+
+            const reader = completeReaders.find(r => String(r.id) === String(readerId));
+            if (!reader || !reader.audio_url) return alert("رابط الصوت غير متوفر لهذا القارئ!");
+
+            const surahPad = String(surahNum).padStart(3, '0');
+            const audioUrl = `${reader.audio_url}/${surahPad}.mp3`;
+            const audioPlayer = document.getElementById('previewAudioPlayer');
+            const nowPlaying = document.getElementById('nowPlayingLabel');
+            const versesContainer = document.getElementById('versesContainer');
+
+            nowPlaying.innerText = `جارٍ تحميل سورة ${surahNamesAr[surahNum - 1]} بصوت ${reader.name || reader.title}...`;
+            versesContainer.innerHTML = `<div class="opacity-60 text-sm py-20 animate-pulse">جاري تحميل الآيات والتوقيتات...</div>`;
+
+            audioPlayer.src = audioUrl;
+            audioPlayer.play().catch(e => console.log("Auto-play prevented:", e));
+
+            try {
+                const [timingRes, quranRes] = await Promise.all([
+                    fetch(`https://www.mp3quran.net/api/v3/ayat_timing?read=${reader.id}&sura=${surahNum}`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/ar.alafasy`)
+                ]);
+
+                const timingData = await timingRes.json();
+                const quranData = await quranRes.json();
+
+                currentVerseTimings = Array.isArray(timingData) ? timingData : (timingData.timing || []);
+                currentVersesText = quranData?.data?.ayahs || [];
+
+                renderVersesWithTimings();
+                nowPlaying.innerText = `يتم الآن الاستماع إلى: ${surahNamesAr[surahNum - 1]} - ${reader.name || reader.title}`;
+            } catch (err) {
+                versesContainer.innerHTML = `<div class="text-red-400 py-10">حدث خطأ أثناء جلب الآيات أو التوقيتات. يعمل الصوت بشكل طبيعي.</div>`;
+                currentVerseTimings = [];
+                currentVersesText = [];
+            }
+        }
+
+        function renderVersesWithTimings() {
+            const container = document.getElementById('versesContainer');
+            if (!currentVersesText || currentVersesText.length === 0) {
+                container.innerHTML = `<div class="opacity-70 py-10">تعذر جلب نص الآيات لهذه السورة.</div>`;
+                return;
+            }
+
+            container.innerHTML = currentVersesText.map((ayah, idx) => {
+                const ayahNum = ayah.numberInSurah;
+                return `<span id="ayah_${ayahNum}" class="inline-block p-2 m-1 rounded-xl transition duration-300 cursor-pointer hover:bg-[#724CF8]/10" onclick="seekToAyah(${ayahNum})">
+                    ${ayah.text} <span class="text-xs text-[#724CF8] font-bold px-1.5 py-0.5 rounded-full bg-[#724CF8]/10">(${ayahNum})</span>
+                </span>`;
+            }).join(' ');
+        }
+
+        function seekToAyah(ayahNum) {
+            const timing = currentVerseTimings.find(t => t.ayah === ayahNum);
+            if (timing && timing.start_time) {
+                const audioPlayer = document.getElementById('previewAudioPlayer');
+                audioPlayer.currentTime = timing.start_time / 1000;
+                audioPlayer.play();
+            }
+        }
+
+        function handleAudioTimeUpdate() {
+            const audioPlayer = document.getElementById('previewAudioPlayer');
+            const currentTimeMs = audioPlayer.currentTime * 1000;
+            const duration = audioPlayer.duration || 0;
+
+            const curMin = String(Math.floor(audioPlayer.currentTime / 60)).padStart(2, '0');
+            const curSec = String(Math.floor(audioPlayer.currentTime % 60)).padStart(2, '0');
+            const durMin = String(Math.floor(duration / 60)).padStart(2, '0');
+            const durSec = String(Math.floor(duration % 60)).padStart(2, '0');
+            document.getElementById('currentTimeLabel').innerText = `${curMin}:${curSec} / ${durMin}:${durSec}`;
+
+            if (!currentVerseTimings || currentVerseTimings.length === 0) return;
+
+            const activeTiming = currentVerseTimings.find(t => currentTimeMs >= t.start_time && currentTimeMs <= t.end_time);
+            if (activeTiming) {
+                document.querySelectorAll('[id^="ayah_"]').forEach(el => {
+                    el.classList.remove('bg-[#724CF8]/30', 'text-white', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                });
+                const activeEl = document.getElementById(`ayah_${activeTiming.ayah}`);
+                if (activeEl) {
+                    activeEl.classList.add('bg-[#724CF8]/30', 'text-white', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             }
         }
 
