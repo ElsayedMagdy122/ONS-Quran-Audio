@@ -32,9 +32,15 @@ fun QuranAlbumCard(
     riwayaName: String,
     modifier: Modifier = Modifier,
     cardWidth: Dp? = 124.dp,
-    imageHeight: Dp = 160.dp,
+    imageHeight: Dp = 150.dp,
     onClick: () -> Unit = {}
 ) {
+    val primaryText = albumTitle.ifBlank { reciterName }
+    val secondaryText = if (albumTitle.isNotBlank() && albumTitle != reciterName && reciterName.isNotBlank()) {
+        if (riwayaName.isNotBlank()) "$reciterName • $riwayaName" else reciterName
+    } else {
+        riwayaName.ifEmpty { reciterName }
+    }
 
     Column(
         modifier = modifier
@@ -48,37 +54,40 @@ fun QuranAlbumCard(
             ),
         horizontalAlignment = Alignment.Start
     ) {
-            Image(
-                model = imageUrl.takeIf { it.isNotBlank() },
-                contentDescription = albumTitle,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(imageHeight)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop,
-                placeholder = painterResource(Res.drawable.uns_app_icon),
-                error = painterResource(Res.drawable.uns_app_icon),
-                fallback = painterResource(Res.drawable.uns_app_icon)
-            )
-        Spacer(modifier = Modifier.height(4.dp))
+        Image(
+            model = imageUrl.takeIf { it.isNotBlank() },
+            contentDescription = primaryText,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(imageHeight)
+                .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(Res.drawable.uns_app_icon),
+            error = painterResource(Res.drawable.uns_app_icon),
+            fallback = painterResource(Res.drawable.uns_app_icon)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = reciterName,
-            style = Theme.textStyle.title.largeBold16,
+            text = primaryText,
+            style = Theme.textStyle.title.largeBold14,
             color = Theme.color.surfaces.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier.padding(horizontal = 2.dp)
         )
 
-        Text(
-            text = riwayaName,
-            style = Theme.textStyle.body.mediumMedium14,
-            color = Theme.color.surfaces.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
+        if (secondaryText.isNotBlank()) {
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = secondaryText,
+                style = Theme.textStyle.body.mediumMedium12,
+                color = Theme.color.surfaces.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 2.dp)
+            )
+        }
     }
 }
 
@@ -97,3 +106,4 @@ private fun QuranAlbumCardPreview() {
         }
     }
 }
+

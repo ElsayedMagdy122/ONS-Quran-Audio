@@ -27,6 +27,7 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.entity.SurahTrack
+import dev.sayed.uns.presentation.screens.album_detail.components.AlbumDetailShimmer
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
@@ -103,8 +104,10 @@ fun AlbumDetailContent(
         backgroundColor = Theme.color.surfaces.surface
     ) {
         Box(modifier = modifier.fillMaxSize()) {
-            if (state.isLoading && lazyTracks.itemCount == 0) {
-                LoadingContainer(modifier = Modifier.align(Alignment.Center))
+            val isInitialLoading = (state.isLoading || lazyTracks.loadState.refresh is LoadState.Loading) && lazyTracks.itemCount == 0
+
+            if (isInitialLoading) {
+                AlbumDetailShimmer()
                 return@Box
             }
 
