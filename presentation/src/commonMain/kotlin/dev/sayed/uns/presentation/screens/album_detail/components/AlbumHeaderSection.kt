@@ -1,6 +1,7 @@
 package dev.sayed.uns.presentation.screens.album_detail.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,10 +95,10 @@ fun AlbumHeaderSection(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Title (Below Image)
+        // Title (Headline Medium)
         Text(
             text = title,
-            style = Theme.textStyle.display.largeBold20,
+            style = Theme.textStyle.headline.mediumMedium18,
             color = Theme.color.surfaces.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -104,7 +106,7 @@ fun AlbumHeaderSection(
             modifier = Modifier.padding(horizontal = 24.dp)
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         // Description / Subtitle (max 3 lines)
         if (description.isNotBlank()) {
@@ -117,10 +119,10 @@ fun AlbumHeaderSection(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
-        // Badges Row (Recitation Type + Surah Count)
+        // Badges Row (Recitation Type + Surah Count in Figma pill chip style with stroke)
         val surahsLabel = stringResource(Res.string.surahs_label)
         val translatedRecitationType = when (recitationType.lowercase()) {
             "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
@@ -135,21 +137,31 @@ fun AlbumHeaderSection(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50.dp))
-                    .background(Theme.color.brand.primary.copy(alpha = 0.12f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .border(
+                        width = 1.dp,
+                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(50.dp)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = translatedRecitationType,
-                    style = Theme.textStyle.label.mediumMedium12,
-                    color = Theme.color.brand.primary
+                    style = Theme.textStyle.label.smallRegular12,
+                    color = Theme.color.surfaces.onSurfaceVariant
                 )
             }
 
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50.dp))
-                    .background(Theme.color.surfaces.onSurface.copy(alpha = 0.08f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .border(
+                        width = 1.dp,
+                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(50.dp)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = "$surahsCount $surahsLabel",
@@ -159,39 +171,46 @@ fun AlbumHeaderSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Action Buttons Row (Shuffle + Center Play Button + Download)
+        // Icon (24x24) + Label underneath, Center large circular play button with gradient
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Shuffle Button
-            Box(
+            // Shuffle Button (Icon 24x24 + Label)
+            Column(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Theme.color.surfaces.surfaceContainer)
-                    .clickable(onClick = onShuffleClick),
-                contentAlignment = Alignment.Center
+                    .clickable(onClick = onShuffleClick)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_shuffle_24),
                     contentDescription = "خلط",
-                    tint = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.size(20.dp)
+                    tint = Theme.color.surfaces.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "خلط",
+                    style = Theme.textStyle.label.smallRegular12,
+                    color = Theme.color.surfaces.onSurfaceVariant
                 )
             }
 
-            // Prominent Center Play / Pause Button
+            // Prominent Center Play / Pause Button with Primary Gradient
             Box(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(Theme.color.brand.primary)
+                    .background(
+                        brush = Brush.linearGradient(Theme.color.gradients.primary)
+                    )
                     .clickable(onClick = onPlayAllClick),
                 contentAlignment = Alignment.Center
             ) {
@@ -203,27 +222,31 @@ fun AlbumHeaderSection(
                 )
             }
 
-            // Download Button
-            Box(
+            // Download Button (Icon 24x24 + Label)
+            Column(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Theme.color.surfaces.surfaceContainer)
-                    .clickable(onClick = onDownloadAlbumClick),
-                contentAlignment = Alignment.Center
+                    .clickable(onClick = onDownloadAlbumClick)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_download_24),
                     contentDescription = stringResource(Res.string.download_album),
-                    tint = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.size(20.dp)
+                    tint = Theme.color.surfaces.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "تحميل",
+                    style = Theme.textStyle.label.smallRegular12,
+                    color = Theme.color.surfaces.onSurfaceVariant
                 )
             }
         }
 
         // Reciters Section ("قراء القائمة" / Playlist Reciters) if available
         if (reciters.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             Column(
                 modifier = Modifier.fillMaxWidth()
