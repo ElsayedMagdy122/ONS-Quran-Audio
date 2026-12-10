@@ -21,6 +21,7 @@ import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -82,16 +83,21 @@ fun DownloadsContent(
         },
         backgroundColor = Theme.color.surfaces.surface
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            when {
-                state.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+        RefreshBox(
+            isRefreshing = state.isLoading && state.downloads.isNotEmpty(),
+            onRefresh = { /* Downloads state is observed live via Flow */ },
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                when {
+                    state.isLoading && state.downloads.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                        }
                     }
-                }
 
                 state.downloads.isEmpty() -> {
                     EmptyDownloadsView(modifier = Modifier.align(Alignment.Center))
@@ -236,6 +242,7 @@ fun DownloadsContent(
             }
         }
     }
+}
 }
 
 @Composable

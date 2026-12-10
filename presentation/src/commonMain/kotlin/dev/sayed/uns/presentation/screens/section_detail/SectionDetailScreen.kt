@@ -36,13 +36,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
-import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCard
+import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCardShimmer
 import dev.sayed.uns.presentation.utils.CollectEffect
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
@@ -100,59 +101,70 @@ fun SectionDetailContent(
         },
         backgroundColor = Theme.color.surfaces.surface
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
+        RefreshBox(
+            isRefreshing = state.isLoading && (state.albums.isNotEmpty() || state.reciters.isNotEmpty() || state.playlists.isNotEmpty()),
+            onRefresh = { /* Refresh handled on pull */ },
+            modifier = Modifier.fillMaxSize()
         ) {
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                if (state.sectionType == Route.SectionType.TRENDING_RECITERS) {
-                    TrendingRecitersContent(
-                        reciters = state.reciters,
-                        onReciterClick = onReciterClick
-                    )
-                } else {
-                    val adaptiveSize = 102.dp
-
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                if (state.isLoading && state.albums.isEmpty() && state.reciters.isEmpty() && state.playlists.isEmpty()) {
                     LazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Adaptive(adaptiveSize),
+                        columns = StaggeredGridCells.Adaptive(102.dp),
                         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalItemSpacing = 8.dp
                     ) {
-                        when (state.sectionType) {
-                            Route.SectionType.PLAYLISTS -> {
-                                items(state.playlists, key = { it.id }) { playlist ->
-                                    QuranAlbumCard(
-                                        albumTitle = playlist.title,
-                                        reciterName = playlist.title,
-                                        imageUrl = playlist.imageUrl,
-                                        riwayaName = playlist.description,
-                                        cardWidth = 102.dp,
-                                        imageHeight = 136.dp,
-                                        onClick = { onPlaylistClick(playlist) }
-                                    )
-                                }
-                            }
+                        items(12) {
+                            QuranAlbumCardShimmer()
+                        }
+                    }
+                } else {
+                    if (state.sectionType == Route.SectionType.TRENDING_RECITERS) {
+                        TrendingRecitersContent(
+                            reciters = state.reciters,
+                            onReciterClick = onReciterClick
+                        )
+                    } else {
+                        val adaptiveSize = 102.dp
 
-                            else -> {
-                                items(state.albums, key = { it.id }) { album ->
-                                    QuranAlbumCard(
-                                        albumTitle = album.title,
-                                        reciterName = album.reciterName,
-                                        imageUrl = album.imageUrl,
-                                        riwayaName = album.riwayaName,
-                                        cardWidth = 102.dp,
-                                        imageHeight = 136.dp,
-                                        onClick = { onAlbumClick(album) }
-                                    )
+                        LazyVerticalStaggeredGrid(
+                            columns = StaggeredGridCells.Adaptive(adaptiveSize),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalItemSpacing = 8.dp
+                        ) {
+                            when (state.sectionType) {
+                                Route.SectionType.PLAYLISTS -> {
+                                    items(state.playlists, key = { it.id }) { playlist ->
+                                        QuranAlbumCard(
+                                            albumTitle = playlist.title,
+                                            reciterName = playlist.title,
+                                            imageUrl = playlist.imageUrl,
+                                            riwayaName = playlist.description,
+                                            cardWidth = 102.dp,
+                                            imageHeight = 136.dp,
+                                            onClick = { onPlaylistClick(playlist) }
+                                        )
+                                    }
+                                }
+
+                                else -> {
+                                    items(state.albums, key = { it.id }) { album ->
+                                        QuranAlbumCard(
+                                            albumTitle = album.title,
+                                            reciterName = album.reciterName,
+                                            imageUrl = album.imageUrl,
+                                            riwayaName = album.riwayaName,
+                                            cardWidth = 102.dp,
+                                            imageHeight = 136.dp,
+                                            onClick = { onAlbumClick(album) }
+                                        )
+                                    }
                                 }
                             }
                         }
