@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,8 +16,6 @@ import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import dev.sayed.uns.designsystem.components.AppBar
-import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
@@ -32,11 +29,7 @@ import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiEffect
 import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
-import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
-import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
-import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_download_24
 
 @Composable
 fun PlaylistDetailScreen(
@@ -75,12 +68,6 @@ fun PlaylistDetailContent(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
-        topBar = {
-            AppBar(
-                onBackClick = onBackClick,
-                title = state.playlist?.title
-            )
-        },
         backgroundColor = Theme.color.surfaces.surface
     ) {
         Box(modifier = modifier.fillMaxSize()) {
@@ -122,6 +109,7 @@ fun PlaylistDetailContent(
                                 surahsCount = effectiveSurahsCount,
                                 recitationType = playlist.recitationType,
                                 isPlaying = state.isAudioPlaying,
+                                onBackClick = onBackClick,
                                 onPlayAllClick = onPlayAllClick,
                                 onShuffleClick = onShuffleClick
                             )
