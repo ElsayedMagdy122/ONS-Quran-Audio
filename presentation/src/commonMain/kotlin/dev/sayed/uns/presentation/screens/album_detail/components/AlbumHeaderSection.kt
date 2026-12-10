@@ -48,6 +48,7 @@ import uns.presentation.generated.resources.ic_shuffle_24
 import uns.presentation.generated.resources.recitation_mujawwad
 import uns.presentation.generated.resources.recitation_murattal
 import uns.presentation.generated.resources.surahs_label
+import uns.presentation.generated.resources.uns_app_icon
 
 data class HeaderReciter(
     val id: String,
@@ -62,6 +63,7 @@ fun AlbumHeaderSection(
     description: String,
     surahsCount: Int,
     recitationType: String,
+    riwayaName: String = "",
     reciters: List<HeaderReciter> = emptyList(),
     isPlaying: Boolean = false,
     onBackClick: () -> Unit,
@@ -77,7 +79,7 @@ fun AlbumHeaderSection(
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        // 1. Immersive Header Background with Blurred Image & Back Button (ReciterDetail Style)
+        // 1. Immersive Header Background with Blurred Image & Back Button
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -111,7 +113,7 @@ fun AlbumHeaderSection(
             )
         }
 
-        // 2. Content below header (Title, Description, Badges, Action Buttons, Reciters)
+        // 2. Content below header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,7 +121,31 @@ fun AlbumHeaderSection(
                 .offset(y = (-24).dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // Title
+            // Big Cover Image (Centered)
+            Box(
+                modifier = Modifier
+                    .size(160.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .align(Alignment.CenterHorizontally),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    model = imageUrl.takeIf { it.isNotBlank() },
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(20.dp)),
+                    placeholder = painterResource(Res.drawable.uns_app_icon),
+                    error = painterResource(Res.drawable.uns_app_icon),
+                    fallback = painterResource(Res.drawable.uns_app_icon)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Title (Name)
             Text(
                 text = title,
                 style = Theme.textStyle.display.largeBold20,
@@ -128,21 +154,21 @@ fun AlbumHeaderSection(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            // Description / Subtitle (max 3 lines)
-            if (description.isNotBlank()) {
-                Text(
-                    text = description,
-                    style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-            }
+            // Subtitle / Categories
+            val subText = if (riwayaName.isNotBlank()) "$recitationType • $riwayaName" else recitationType
+            Text(
+                text = subText,
+                style = Theme.textStyle.body.mediumMedium12,
+                color = Theme.color.surfaces.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
 
-            // Badges Row (Recitation Type + Surah Count)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Badges / Chips Row (Surah Count, Recitation Type, Riwaya tags as Figma chips)
             val surahsLabel = stringResource(Res.string.surahs_label)
             val translatedRecitationType = when (recitationType.lowercase()) {
                 "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
@@ -154,6 +180,26 @@ fun AlbumHeaderSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // Surah Count Chip
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(Theme.color.surfaces.surfaceContainer)
+                        .border(
+                            width = 1.dp,
+                            color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(50.dp)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "$surahsCount $surahsLabel",
+                        style = Theme.textStyle.label.smallRegular12,
+                        color = Theme.color.surfaces.onSurfaceVariant
+                    )
+                }
+
+                // Recitation Type Chip
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50.dp))
@@ -172,28 +218,30 @@ fun AlbumHeaderSection(
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50.dp))
-                        .background(Theme.color.surfaces.surfaceContainer)
-                        .border(
-                            width = 1.dp,
-                            color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(50.dp)
+                if (riwayaName.isNotBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(Theme.color.surfaces.surfaceContainer)
+                            .border(
+                                width = 1.dp,
+                                color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(50.dp)
+                            )
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = riwayaName,
+                            style = Theme.textStyle.label.smallRegular12,
+                            color = Theme.color.surfaces.onSurfaceVariant
                         )
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = "$surahsCount $surahsLabel",
-                        style = Theme.textStyle.label.smallRegular12,
-                        color = Theme.color.surfaces.onSurfaceVariant
-                    )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Action Buttons Row (Shuffle + Center Play Button + Download)
+            // 3 Action Buttons Row (Shuffle + Center Play Button + Download)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -263,9 +311,21 @@ fun AlbumHeaderSection(
                 }
             }
 
+            // Description (الوصف) positioned BELOW the 3 action buttons ("وخلي الوصف تحت ال 3 ازرار زي الفيجما")
+            if (description.isNotBlank()) {
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = description,
+                    style = Theme.textStyle.body.mediumMedium12,
+                    color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.9f),
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
             // Reciters Section ("قراء القائمة" / Playlist Reciters) if available
             if (reciters.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
                 Column(
                     modifier = Modifier.fillMaxWidth()
