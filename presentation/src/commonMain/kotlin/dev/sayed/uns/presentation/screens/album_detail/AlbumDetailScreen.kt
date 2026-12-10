@@ -162,6 +162,7 @@ fun AlbumDetailContent(
                             }
                             AlbumHeaderSection(
                                 imageUrl = album.imageUrl,
+                                title = album.title,
                                 description = desc,
                                 surahsCount = effectiveSurahsCount,
                                 recitationType = album.recitationType,

@@ -117,6 +117,7 @@ fun PlaylistDetailContent(
                         state.playlist?.let { playlist ->
                             AlbumHeaderSection(
                                 imageUrl = playlist.imageUrl,
+                                title = playlist.title,
                                 description = playlist.reciterName,
                                 surahsCount = effectiveSurahsCount,
                                 recitationType = playlist.recitationType,
