@@ -19,11 +19,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.LoadingContainer
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
+import dev.sayed.uns.presentation.screens.album_detail.components.AlbumDetailShimmer
 import dev.sayed.uns.presentation.screens.album_detail.components.AlbumHeaderSection
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
@@ -72,14 +74,14 @@ fun PlaylistDetailContent(
         topBar = {
             AppBar(
                 onBackClick = onBackClick,
-                title = state.playlist?.title
+                title = null
             )
         },
         backgroundColor = Theme.color.surfaces.surface
     ) {
         Box(modifier = modifier.fillMaxSize()) {
             if (state.isLoading && lazyTracks.itemCount == 0) {
-                LoadingContainer(modifier = Modifier.align(Alignment.Center))
+                AlbumDetailShimmer()
                 return@Box
             }
 
@@ -95,70 +97,78 @@ fun PlaylistDetailContent(
 
             val effectiveSurahsCount = minOf(if (state.surahsCount > 0) state.surahsCount else lazyTracks.itemCount, 114).coerceAtLeast(1)
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 110.dp)
+            val isRefreshing = lazyTracks.loadState.refresh is LoadState.Loading && lazyTracks.itemCount > 0
+
+            RefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { lazyTracks.refresh() },
+                modifier = Modifier.fillMaxSize()
             ) {
-                // Header Section
-                item {
-                    state.playlist?.let { playlist ->
-                        AlbumHeaderSection(
-                            imageUrl = playlist.imageUrl,
-                            title = playlist.title,
-                            reciterName = playlist.reciterName,
-                            riwayaName = playlist.riwayaName,
-                            surahsCount = effectiveSurahsCount,
-                            recitationType = playlist.recitationType,
-                            isPlaying = state.isAudioPlaying,
-                            onPlayAllClick = onPlayAllClick,
-                            onShuffleClick = onShuffleClick
-                        )
-                    }
-                }
-
-                // Paginated Tracks
-                items(lazyTracks.itemCount) { index ->
-                    lazyTracks[index]?.let { track ->
-                        val isPlaying =
-                            state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
-                        val trackOptionsViewModel = LocalTrackOptionsViewModel.current
-                        TrackItem(
-                            title = track.title,
-                            subtitle = track.artist,
-                            duration = track.durationText,
-                            trackNumber = track.surahNumber.toString().padStart(2, '0'),
-                            albumName = track.albumName,
-                            isPlaying = isPlaying,
-                            onClick = { onTrackClick(track) },
-                            onMoreClick = {
-                                trackOptionsViewModel?.openOptions(
-                                    SurahTrack(
-                                        id = track.id,
-                                        albumId = track.albumId,
-                                        surahNumber = track.surahNumber,
-                                        title = track.title,
-                                        audioUrl = track.audioUrl,
-                                        durationMs = track.durationMs,
-                                        hasVerseTiming = track.verseTimings.isNotEmpty(),
-                                        verseTimings = null,
-                                        album = null
-                                    )
-                                )
-                            }
-                        )
-                    }
-                }
-
-                // Page Loading Indicator at Bottom
-                if (lazyTracks.loadState.append is LoadState.Loading) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 110.dp)
+                ) {
+                    // Header Section
                     item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LoadingContainer()
+                        state.playlist?.let { playlist ->
+                            AlbumHeaderSection(
+                                imageUrl = playlist.imageUrl,
+                                title = playlist.title,
+                                reciterName = playlist.reciterName,
+                                riwayaName = playlist.riwayaName,
+                                surahsCount = effectiveSurahsCount,
+                                recitationType = playlist.recitationType,
+                                isPlaying = state.isAudioPlaying,
+                                onPlayAllClick = onPlayAllClick,
+                                onShuffleClick = onShuffleClick
+                            )
+                        }
+                    }
+
+                    // Paginated Tracks
+                    items(lazyTracks.itemCount) { index ->
+                        lazyTracks[index]?.let { track ->
+                            val isPlaying =
+                                state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
+                            val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+                            TrackItem(
+                                title = track.title,
+                                subtitle = track.artist,
+                                duration = track.durationText,
+                                trackNumber = track.surahNumber.toString().padStart(2, '0'),
+                                albumName = track.albumName,
+                                isPlaying = isPlaying,
+                                onClick = { onTrackClick(track) },
+                                onMoreClick = {
+                                    trackOptionsViewModel?.openOptions(
+                                        SurahTrack(
+                                            id = track.id,
+                                            albumId = track.albumId,
+                                            surahNumber = track.surahNumber,
+                                            title = track.title,
+                                            audioUrl = track.audioUrl,
+                                            durationMs = track.durationMs,
+                                            hasVerseTiming = track.verseTimings.isNotEmpty(),
+                                            verseTimings = null,
+                                            album = null
+                                        )
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    // Page Loading Indicator at Bottom
+                    if (lazyTracks.loadState.append is LoadState.Loading) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LoadingContainer()
+                            }
                         }
                     }
                 }

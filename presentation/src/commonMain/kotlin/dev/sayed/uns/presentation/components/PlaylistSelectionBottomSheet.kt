@@ -1,10 +1,13 @@
 package dev.sayed.uns.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
@@ -14,6 +17,7 @@ import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_check_circle
+import uns.presentation.generated.resources.ic_plus_add
 
 @Composable
 fun PlaylistSelectionBottomSheet(
@@ -51,13 +55,17 @@ fun PlaylistSelectionBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "+",
-                        style = Theme.textStyle.headline.mediumMedium18,
-                        color = Theme.color.brand.primary
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_plus_add),
+                        contentDescription = "Create new list",
+                        tint = Theme.color.brand.primary,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(16.dp))
@@ -68,7 +76,7 @@ fun PlaylistSelectionBottomSheet(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             // Playlists list
             playlists.forEach { playlist ->
@@ -91,12 +99,13 @@ fun PlaylistSelectionBottomSheet(
                     )
 
                     Box(
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(32.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(18.dp),
+                                color = Theme.color.brand.primary
                             )
                         } else if (playlist.isAdded) {
                             Icon(
@@ -106,11 +115,20 @@ fun PlaylistSelectionBottomSheet(
                                 modifier = Modifier.size(20.dp)
                             )
                         } else {
-                            Text(
-                                text = "+",
-                                style = Theme.textStyle.title.largeBold16,
-                                color = Theme.color.surfaces.onSurfaceVariant
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(Theme.color.surfaces.surfaceContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_plus_add),
+                                    contentDescription = "Add",
+                                    tint = Theme.color.surfaces.onSurface,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }

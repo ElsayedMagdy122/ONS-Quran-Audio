@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.entity.SurahTrack
@@ -83,29 +84,35 @@ fun LibraryScreenContent(
             .fillMaxSize()
             .background(Theme.color.surfaces.surface)
     ) {
-        Column(
+        RefreshBox(
+            isRefreshing = screenState.isLoading && (screenState.lists.isNotEmpty() || screenState.favorites.isNotEmpty() || screenState.history.isNotEmpty()),
+            onRefresh = { /* Live flow observed */ },
             modifier = Modifier.fillMaxSize()
         ) {
-            AppBar(title = "Library")
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                AppBar(title = "Library")
 
-            if (screenState.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    dev.sayed.uns.designsystem.components.CircularProgressIndicator()
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Theme.color.surfaces.surface),
-                    contentPadding = PaddingValues(vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
-                    item { ListsSection(listener, screenState) }
-                    item { FavoriteSection(screenState, listener) }
-                    item { HistorySection(screenState, listener) }
+                if (screenState.isLoading && screenState.lists.isEmpty() && screenState.favorites.isEmpty() && screenState.history.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Theme.color.surfaces.surface),
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        item { ListsSection(listener, screenState) }
+                        item { FavoriteSection(screenState, listener) }
+                        item { HistorySection(screenState, listener) }
+                    }
                 }
             }
         }

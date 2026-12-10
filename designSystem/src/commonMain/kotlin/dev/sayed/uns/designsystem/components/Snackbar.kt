@@ -3,6 +3,7 @@ package dev.sayed.uns.designsystem.components
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -30,11 +31,13 @@ import uns.designsystem.generated.resources.ic_saved_successfully
 fun Snackbar(
     message: String?,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = Theme.color.surfaces.surface,
+    backgroundColor: Color = Theme.color.surfaces.surfaceContainer,
     contentColor: Color = Theme.color.surfaces.onSurface,
     shape: Shape = RoundedCornerShape(16.dp),
     iconPainter: Painter = painterResource(Res.drawable.ic_saved_successfully),
     iconTint: List<Color> = Theme.color.gradients.primary,
+    actionText: String? = null,
+    onActionClick: (() -> Unit)? = null
 ) {
     val visible = !message.isNullOrEmpty()
     AnimatedVisibility(
@@ -51,7 +54,7 @@ fun Snackbar(
             targetOffsetY = { it }
         ) + fadeOut(animationSpec = tween(200)),
         modifier = modifier
-                .fillMaxWidth()
+            .fillMaxWidth()
             .dropShadow(
                 shape = shape,
                 color = Theme.color.system.dropShadow,
@@ -63,10 +66,11 @@ fun Snackbar(
             )
             .clip(shape)
             .background(backgroundColor)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         if (message != null) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -85,44 +89,58 @@ fun Snackbar(
                         },
                     tint = Color.Unspecified
                 )
+
+                Text(
+                    text = message,
+                    style = Theme.textStyle.label.mediumMedium14,
+                    color = contentColor,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (!actionText.isNullOrEmpty() && onActionClick != null) {
+                    Text(
+                        text = actionText,
+                        style = Theme.textStyle.title.mediumMedium14,
+                        color = Theme.color.brand.primary,
+                        modifier = Modifier
+                            .clickable(onClick = onActionClick)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
-            Text(
-                text = message,
-                style = Theme.textStyle.label.mediumMedium14,
-                color = contentColor,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
 
 @Preview
 @Composable
-fun SnackbarPreview() {
-    UNSTheme(isDarkTheme = false) {
-        Box(
-            modifier = Modifier
-                .background(Theme.color.surfaces.surfaceContainer)
-                .padding(16.dp)
-        ) {
-            Snackbar(
-                message = "Successfully added to your collection."
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-fun SnackbarDarkPreview() {
+fun SnackbarSuccessPreview() {
     UNSTheme(isDarkTheme = true) {
         Box(
             modifier = Modifier
-                .background(Theme.color.surfaces.surfaceContainer)
+                .background(Theme.color.surfaces.surface)
                 .padding(16.dp)
         ) {
             Snackbar(
                 message = "Successfully added to your collection."
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun SnackbarActionPreview() {
+    UNSTheme(isDarkTheme = true) {
+        Box(
+            modifier = Modifier
+                .background(Theme.color.surfaces.surface)
+                .padding(16.dp)
+        ) {
+            Snackbar(
+                message = "Item has been deleted",
+                actionText = "Undo",
+                onActionClick = {}
             )
         }
     }

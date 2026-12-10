@@ -1,7 +1,6 @@
 package dev.sayed.uns.presentation.screens.album_detail.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,13 +27,12 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.shape.CircleShape
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.download_album
 import uns.presentation.generated.resources.ic_download_24
-import uns.presentation.generated.resources.ic_more_horizantal
 import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
-import uns.presentation.generated.resources.ic_share_24
 import uns.presentation.generated.resources.ic_shuffle_24
 import uns.presentation.generated.resources.recitation_mujawwad
 import uns.presentation.generated.resources.recitation_murattal
@@ -159,48 +157,23 @@ fun AlbumHeaderSection(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Quick Actions (Share, More)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_share_24),
-                        contentDescription = "Share",
-                        tint = Theme.color.surfaces.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable { }
-                    )
-
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_more_horizantal),
-                        contentDescription = "More",
-                        tint = Theme.color.surfaces.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable { }
-                    )
-                }
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Play & Shuffle Action Buttons Row
+        // Play & Secondary Action Icons Row
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Play / Pause Button
+            // Main Play / Pause Button
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
                     .background(Theme.color.brand.primary)
                     .clickable(onClick = onPlayAllClick),
                 contentAlignment = Alignment.Center
@@ -211,7 +184,7 @@ fun AlbumHeaderSection(
                 ) {
                     Icon(
                         painter = painterResource(if (isPlaying) Res.drawable.ic_pause_24 else Res.drawable.ic_play_24),
-                        contentDescription = "Play",
+                        contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل الكل",
                         tint = Theme.color.brand.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -219,60 +192,34 @@ fun AlbumHeaderSection(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
+                        text = if (isPlaying) "إيقاف مؤقت" else "تشغيل الكل",
                         style = Theme.textStyle.title.largeBold14,
                         color = Theme.color.brand.onPrimary
                     )
                 }
             }
 
-            // Shuffle Button
+            // Shuffle Icon Button (No background, icon only, compact size)
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Theme.color.surfaces.onSurface.copy(alpha = 0.08f))
-                    .border(
-                        width = 1.dp,
-                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .clickable(onClick = onShuffleClick),
                 contentAlignment = Alignment.Center
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_shuffle_24),
-                        contentDescription = "Shuffle",
-                        tint = Theme.color.surfaces.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        text = "خلط",
-                        style = Theme.textStyle.title.largeBold14,
-                        color = Theme.color.surfaces.onSurface
-                    )
-                }
+                Icon(
+                    painter = painterResource(Res.drawable.ic_shuffle_24),
+                    contentDescription = "خلط",
+                    tint = Theme.color.surfaces.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
             }
 
-            // Download Album Button
+            // Download Album Icon Button (No background, icon only, compact size)
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Theme.color.surfaces.onSurface.copy(alpha = 0.08f))
-                    .border(
-                        width = 1.dp,
-                        color = Theme.color.surfaces.onSurface.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(24.dp)
-                    )
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .clickable(onClick = onDownloadAlbumClick),
                 contentAlignment = Alignment.Center
             ) {
@@ -303,4 +250,3 @@ private fun AlbumHeaderSectionPreview() {
         )
     }
 }
-
