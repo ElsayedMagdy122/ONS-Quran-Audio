@@ -29,8 +29,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.shape.CircleShape
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.download_album
-import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
 import uns.presentation.generated.resources.ic_shuffle_24
@@ -42,15 +40,12 @@ import uns.presentation.generated.resources.uns_app_icon
 @Composable
 fun AlbumHeaderSection(
     imageUrl: String,
-    title: String,
-    reciterName: String,
-    riwayaName: String,
+    description: String,
     surahsCount: Int,
     recitationType: String,
     isPlaying: Boolean = false,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
-    onDownloadAlbumClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -63,7 +58,7 @@ fun AlbumHeaderSection(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Album Cover Image
+            // Cover Image
             Box(
                 modifier = Modifier
                     .size(136.dp)
@@ -72,7 +67,7 @@ fun AlbumHeaderSection(
             ) {
                 Image(
                     model = imageUrl.takeIf { it.isNotBlank() },
-                    contentDescription = title,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
@@ -89,7 +84,20 @@ fun AlbumHeaderSection(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                // Category & Meta Badges Row
+                // Description (max 3 lines)
+                if (description.isNotBlank()) {
+                    Text(
+                        text = description,
+                        style = Theme.textStyle.body.mediumMedium12,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+                // Recitation Type & Surah Count Badges Row (side by side)
                 val surahsLabel = stringResource(Res.string.surahs_label)
                 val translatedRecitationType = when (recitationType.lowercase()) {
                     "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
@@ -129,43 +137,15 @@ fun AlbumHeaderSection(
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Album Title
-                Text(
-                    text = title,
-                    style = Theme.textStyle.display.largeBold20,
-                    color = Theme.color.surfaces.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Reciter & Riwaya Name
-                val displaySub = if (reciterName.isNotBlank() && riwayaName.isNotBlank() && reciterName != riwayaName) {
-                    "$reciterName • $riwayaName"
-                } else {
-                    riwayaName.ifEmpty { reciterName }
-                }
-
-                Text(
-                    text = displaySub,
-                    style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Play & Secondary Action Icons Row
+        // Play & Shuffle Action Buttons Row
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Main Play / Pause Button
@@ -199,36 +179,35 @@ fun AlbumHeaderSection(
                 }
             }
 
-            // Shuffle Icon Button (No background, icon only, compact size)
+            // Shuffle Button
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
+                    .weight(1f)
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Theme.color.surfaces.onSurface.copy(alpha = 0.08f))
                     .clickable(onClick = onShuffleClick),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_shuffle_24),
-                    contentDescription = "خلط",
-                    tint = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_shuffle_24),
+                        contentDescription = "خلط",
+                        tint = Theme.color.surfaces.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
 
-            // Download Album Icon Button (No background, icon only, compact size)
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onDownloadAlbumClick),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_download_24),
-                    contentDescription = stringResource(Res.string.download_album),
-                    tint = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.size(20.dp)
-                )
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text(
+                        text = "خلط",
+                        style = Theme.textStyle.title.largeBold14,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                }
             }
         }
     }
@@ -240,10 +219,8 @@ private fun AlbumHeaderSectionPreview() {
     dev.sayed.uns.designsystem.theme.UNSTheme {
         AlbumHeaderSection(
             imageUrl = "",
-            title = "المصحف المرتل",
-            reciterName = "الشيخ محمود خليل الحصري",
-            riwayaName = "حفص عن عاصم",
-            surahsCount = 114,
+            description = "مجموعة مختارة من التلاوات للشيخ ابو بكر الشاطري برواية حفص عن عاصم من المصحف المرتل",
+            surahsCount = 3,
             recitationType = "مرتل",
             onPlayAllClick = {},
             onShuffleClick = {}

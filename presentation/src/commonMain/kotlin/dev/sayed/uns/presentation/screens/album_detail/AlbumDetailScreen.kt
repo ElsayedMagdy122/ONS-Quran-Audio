@@ -1,12 +1,11 @@
 package dev.sayed.uns.presentation.screens.album_detail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,6 +21,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
@@ -35,7 +35,11 @@ import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.utils.CollectEffect
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.ic_download_24
 
 @Composable
 fun AlbumDetailScreen(
@@ -99,7 +103,17 @@ fun AlbumDetailContent(
         topBar = {
             AppBar(
                 onBackClick = onBackClick,
-                title = null
+                title = state.album?.title,
+                actions = {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_download_24),
+                        contentDescription = "تحميل الكل",
+                        tint = Theme.color.surfaces.onSurface,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .noRippleClickable(onDownloadAlbumClick)
+                    )
+                }
             )
         },
         backgroundColor = Theme.color.surfaces.surface
@@ -141,17 +155,19 @@ fun AlbumDetailContent(
                     // Album Header Section
                     item {
                         state.album?.let { album ->
+                            val desc = if (album.reciterName.isNotBlank() && album.riwayaName.isNotBlank()) {
+                                "${album.reciterName} • ${album.riwayaName}"
+                            } else {
+                                album.reciterName
+                            }
                             AlbumHeaderSection(
                                 imageUrl = album.imageUrl,
-                                title = album.title,
-                                reciterName = album.reciterName,
-                                riwayaName = album.riwayaName,
+                                description = desc,
                                 surahsCount = effectiveSurahsCount,
                                 recitationType = album.recitationType,
                                 isPlaying = state.isAudioPlaying,
                                 onPlayAllClick = onPlayAllClick,
-                                onShuffleClick = onShuffleClick,
-                                onDownloadAlbumClick = onDownloadAlbumClick
+                                onShuffleClick = onShuffleClick
                             )
                         }
                     }
@@ -167,6 +183,7 @@ fun AlbumDetailContent(
                                 title = track.title,
                                 subtitle = track.artist,
                                 duration = track.durationText,
+                                surahNumber = track.surahNumber,
                                 trackNumber = track.surahNumber.toString().padStart(2, '0'),
                                 albumName = track.albumName,
                                 isPlaying = isPlaying,

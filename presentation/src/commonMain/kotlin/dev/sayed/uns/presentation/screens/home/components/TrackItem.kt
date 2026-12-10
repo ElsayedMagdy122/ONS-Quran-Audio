@@ -73,6 +73,12 @@ fun TrackItem(
         ?: trackNumber.toIntOrNull()
         ?: 1
 
+    val displayTitle = if (title.isBlank() || title.toIntOrNull() != null) {
+        dev.sayed.uns.presentation.utils.getSurahArabicName(validSurahNumber)
+    } else {
+        title
+    }
+
     Row(
         modifier = modifier
             .graphicsLayer {
@@ -116,16 +122,15 @@ fun TrackItem(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = title,
+                text = displayTitle,
                 style = Theme.textStyle.title.mediumMedium14,
                 color = if (isPlaying) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = duration,
                 style = Theme.textStyle.body.mediumMedium12,
