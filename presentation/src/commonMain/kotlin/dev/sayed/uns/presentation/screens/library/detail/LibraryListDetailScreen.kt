@@ -35,6 +35,8 @@ import dev.sayed.uns.presentation.components.BlurredCircle
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
+import dev.sayed.uns.presentation.screens.album_detail.components.AlbumDetailShimmer
+import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCardShimmer
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.library.components.CreateListBottomSheet
 import dev.sayed.uns.presentation.screens.library.components.ListContainer
@@ -302,11 +304,19 @@ private fun LibraryListDetailContent(
                 .padding(paddingValues)
         ) {
             if (uiState.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                if (isTrackType) {
+                    AlbumDetailShimmer()
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(6) {
+                            QuranAlbumCardShimmer()
+                        }
+                    }
                 }
             } else {
                 RefreshBox(

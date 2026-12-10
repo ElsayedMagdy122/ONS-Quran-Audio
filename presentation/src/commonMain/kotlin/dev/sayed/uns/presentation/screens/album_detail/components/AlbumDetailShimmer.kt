@@ -85,52 +85,29 @@ fun AlbumDetailShimmer(
         // Action Buttons Row Shimmer (Play + Shuffle + Download)
         Row(
             modifier = Modifier.fillMaxWidth(),
-<<<<<<< HEAD
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
-=======
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
->>>>>>> origin/develop
         ) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-<<<<<<< HEAD
                     .height(44.dp)
                     .clip(RoundedCornerShape(22.dp))
                     .shimmer(shape = RoundedCornerShape(22.dp))
-=======
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .shimmer(shape = RoundedCornerShape(24.dp))
->>>>>>> origin/develop
             )
 
             Box(
                 modifier = Modifier
-<<<<<<< HEAD
                     .size(40.dp)
                     .clip(CircleShape)
                     .shimmer(shape = CircleShape)
-=======
-                    .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .shimmer(shape = RoundedCornerShape(24.dp))
->>>>>>> origin/develop
             )
 
             Box(
                 modifier = Modifier
-<<<<<<< HEAD
                     .size(40.dp)
                     .clip(CircleShape)
                     .shimmer(shape = CircleShape)
-=======
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .shimmer(shape = RoundedCornerShape(24.dp))
->>>>>>> origin/develop
             )
         }
 
