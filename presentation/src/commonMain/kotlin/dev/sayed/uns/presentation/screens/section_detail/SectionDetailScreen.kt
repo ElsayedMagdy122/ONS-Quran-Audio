@@ -123,7 +123,7 @@ fun SectionDetailContent(
                         }
                     }
                 } else {
-                    if (state.sectionType == Route.SectionType.TRENDING_RECITERS) {
+                    if (state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS) {
                         TrendingRecitersContent(
                             reciters = state.reciters,
                             onReciterClick = onReciterClick

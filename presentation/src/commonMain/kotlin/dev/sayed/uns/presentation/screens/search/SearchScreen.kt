@@ -71,17 +71,23 @@ import dev.sayed.uns.presentation.screens.search.model.SearchUiEffect
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.ScreenStatus
 import dev.sayed.uns.presentation.screens.search.model.SearchUiState.SearchCategory
+import dev.sayed.uns.presentation.screens.search.components.SearchCategoryShimmer
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import uns.designsystem.generated.resources.Res as DesignRes
+import uns.presentation.generated.resources.Res as PresentationRes
 import uns.designsystem.generated.resources.ic_search_not_selected
 import uns.presentation.generated.resources.search_placeholder
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.img_start_search_dark
 import uns.presentation.generated.resources.img_start_search_light
-import uns.designsystem.generated.resources.Res as DesignRes
-import uns.presentation.generated.resources.Res as PresentationRes
+import uns.presentation.generated.resources.search_result_count
+import uns.presentation.generated.resources.recent_search
+import uns.presentation.generated.resources.clear_all
+import uns.presentation.generated.resources.search_what_looking_for
+import uns.presentation.generated.resources.search_start_typing
 
 @Composable
 fun SearchScreen(
@@ -167,21 +173,30 @@ private fun SearchScreenContent(
                             onCategorySelect = listener::onCategoryChanged
                         )
 
+                        val isLoading = when (state.selectedCategory) {
+                            SearchCategory.SURAHS -> lazyTracks.loadState.refresh is LoadState.Loading
+                            SearchCategory.ALBUMS -> lazyAlbums.loadState.refresh is LoadState.Loading
+                            SearchCategory.RECITERS -> lazyReciters.loadState.refresh is LoadState.Loading
+                        }
+
                         val currentCount = when (state.selectedCategory) {
-                            SearchCategory.TRACKS -> lazyTracks.itemCount
+                            SearchCategory.SURAHS -> lazyTracks.itemCount
                             SearchCategory.ALBUMS -> lazyAlbums.itemCount
                             SearchCategory.RECITERS -> lazyReciters.itemCount
                         }
 
-                        if (currentCount == 0 && (lazyTracks.loadState.refresh is LoadState.NotLoading)) {
+                        SearchResultsSummaryHeader(itemCount = if (isLoading) 0 else currentCount)
+
+                        if (isLoading) {
+                            SearchCategoryShimmer(category = state.selectedCategory)
+                        } else if (currentCount == 0 && (lazyTracks.loadState.refresh is LoadState.NotLoading)) {
                             Box(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxWidth().weight(1f),
                                 contentAlignment = Alignment.Center
                             ) {
                                 SearchEmptyState()
                             }
                         } else {
-                            SearchResultsSummaryHeader(itemCount = currentCount)
                             SearchResultsPagingList(
                                 category = state.selectedCategory,
                                 lazyTracks = lazyTracks,
@@ -227,7 +242,7 @@ private fun SearchBarSection(
         if (query.isNotEmpty() || query.isNotBlank()) {
             Icon(
                 painter = rememberVectorPainter(Icons.Default.Clear),
-                contentDescription = "Clear text",
+                contentDescription = null,
                 tint = Theme.color.surfaces.onSurfaceContainer,
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -292,7 +307,7 @@ private fun SearchCategoriesTabs(
                 interactionSource = remember { MutableInteractionSource() },
                 text = {
                     Text(
-                        text = category.title,
+                        text = stringResource(category.titleRes),
                         color = if (isSelected) Theme.color.surfaces.onSurface else Theme.color.surfaces.onSurfaceVariant.copy(
                             alpha = 0.6f
                         ),
@@ -309,7 +324,7 @@ private fun SearchResultsSummaryHeader(
     itemCount: Int, modifier: Modifier = Modifier
 ) {
     Text(
-        text = "Search result ($itemCount items)",
+        text = stringResource(PresentationRes.string.search_result_count, itemCount),
         style = Theme.textStyle.label.mediumMedium14,
         color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.7f),
         modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -328,12 +343,12 @@ private fun SearchHistorySection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Recent Search",
+                    text = stringResource(PresentationRes.string.recent_search),
                     style = Theme.textStyle.title.mediumMedium16,
                     color = Theme.color.surfaces.onSurface
                 )
                 Text(
-                    text = "Clear All",
+                    text = stringResource(PresentationRes.string.clear_all),
                     style = Theme.textStyle.label.smallRegular12,
                     color = Theme.color.brand.primary,
                     modifier = Modifier.clickable(onClick = onClearAll)
@@ -392,7 +407,7 @@ private fun SearchResultsPagingList(
     onReciterClick: (String) -> Unit
 ) {
     when (category) {
-        SearchCategory.TRACKS -> {
+        SearchCategory.SURAHS -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)
             ) {
@@ -513,8 +528,8 @@ private fun SearchInitialState() {
 
     StateMessage(
         imageDrawable = illustration,
-        title = "What are you looking for today?",
-        description = "Start typing in the search bar to find what you need.",
+        title = stringResource(PresentationRes.string.search_what_looking_for),
+        description = stringResource(PresentationRes.string.search_start_typing),
         width = 220.dp,
         height = 180.dp
     )
