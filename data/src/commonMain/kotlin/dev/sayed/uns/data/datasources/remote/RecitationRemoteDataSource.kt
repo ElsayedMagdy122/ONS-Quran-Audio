@@ -12,6 +12,7 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class RecitationRemoteDataSource(
     private val supabaseClient: SupabaseClient
@@ -50,12 +51,10 @@ class RecitationRemoteDataSource(
 
     suspend fun fetchRecommendedAlbums(limit: Int): List<RecitationAlbumDto> {
         return safeCall {
-            val result = supabaseClient.postgrest.from("albums")
-                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
-                    order("created_at", Order.DESCENDING)
-                    limit(limit.toLong())
-                }
-                .decodeList<RecitationAlbumDto>()
+            val result = supabaseClient.postgrest.rpc("get_trending_albums", buildJsonObject {
+                put("p_limit", limit)
+                put("p_offset", 0)
+            }).decodeList<RecitationAlbumDto>()
             println("UNS_DEBUG: fetchRecommendedAlbums count: ${result.size}")
             result
         }
@@ -68,17 +67,27 @@ class RecitationRemoteDataSource(
             else -> "murattal"
         }
         return safeCall {
-            val result = supabaseClient.postgrest.from("albums")
-                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
-                    filter {
-                        eq("type", enumType)
+            try {
+                val result = supabaseClient.postgrest.rpc("get_random_albums_by_type", buildJsonObject {
+                    put("p_type", enumType)
+                    put("p_limit", limit)
+                }).decodeList<RecitationAlbumDto>()
+                println("UNS_DEBUG: fetchAlbumsByType via RPC ($enumType) count: ${result.size}")
+                result
+            } catch (e: Exception) {
+                println("UNS_DEBUG: fetchAlbumsByType RPC failed, trying direct select: ${e.message}")
+                val result = supabaseClient.postgrest.from("albums")
+                    .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                        filter {
+                            eq("type", enumType)
+                        }
+                        order("created_at", Order.DESCENDING)
+                        limit(limit.toLong())
                     }
-                    order("created_at", Order.DESCENDING)
-                    limit(limit.toLong())
-                }
-                .decodeList<RecitationAlbumDto>()
-            println("UNS_DEBUG: fetchAlbumsByType ($enumType) count: ${result.size}")
-            result
+                    .decodeList<RecitationAlbumDto>()
+                println("UNS_DEBUG: fetchAlbumsByType via direct query ($enumType) count: ${result.size}")
+                result
+            }
         }
     }
 

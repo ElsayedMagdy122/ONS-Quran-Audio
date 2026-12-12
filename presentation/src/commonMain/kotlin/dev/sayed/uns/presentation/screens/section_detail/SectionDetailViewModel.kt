@@ -60,6 +60,10 @@ class SectionDetailViewModel(
                 fetchSection({ reciterRepository.getTrendingReciters(page = 1, pageSize = 20).first() }) { state, list ->
                     state.copy(reciters = list.map { it.toUiState() })
                 }
+            Route.SectionType.MUJAWWAD_RECITERS ->
+                fetchSection({ reciterRepository.getMujawwadReciters(page = 1, pageSize = 20).first() }) { state, list ->
+                    state.copy(reciters = list.map { it.toUiState() })
+                }
             Route.SectionType.RECOMMENDED_ALBUMS ->
                 fetchSection({ albumRepository.getRecommendedAlbums(page = 1, pageSize = 20).first() }) { state, list ->
                     state.copy(albums = list.map { it.toUiState() })

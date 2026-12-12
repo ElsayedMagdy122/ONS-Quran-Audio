@@ -92,6 +92,21 @@ class AlbumDetailViewModel(
         fetchAlbumDetails(albumId)
     }
 
+    fun refresh() {
+        val albumId = screenState.value.albumId
+        if (albumId.isNotEmpty()) {
+            viewModelScope.launch {
+                updateState { it.copy(isRefreshing = true, errorMessage = null) }
+                try {
+                    fetchAlbumDetails(albumId)
+                    updateState { it.copy(tracksPagingFlow = createTracksPagingFlow(albumId)) }
+                } finally {
+                    updateState { it.copy(isRefreshing = false) }
+                }
+            }
+        }
+    }
+
     private fun fetchAlbumDetails(albumId: String) {
         tryToCall(
             block = { albumRepository.getAlbumDetails(albumId).first() },

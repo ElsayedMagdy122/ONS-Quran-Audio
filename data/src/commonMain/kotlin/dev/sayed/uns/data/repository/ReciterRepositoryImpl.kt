@@ -42,6 +42,17 @@ class ReciterRepositoryImpl(
         emit(reciters)
     }
 
+    override fun getMujawwadReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
+        val isArabic = preferencesManager.isArabic()
+        val reciters = offlineFirstCall(
+            fetchRemote = { remoteDataSource.fetchMujawwadReciters(page, pageSize) },
+            saveCache = { dtos -> catalogCacheDao.upsertReciters(dtos.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
+            fetchCache = { catalogCacheDao.getCachedReciters().map { it.toReciter() } },
+            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
+        )
+        emit(reciters)
+    }
+
     override fun searchReciters(query: String, page: Int, pageSize: Int): Flow<List<Reciter>> =
         flow {
             val isArabic = preferencesManager.isArabic()

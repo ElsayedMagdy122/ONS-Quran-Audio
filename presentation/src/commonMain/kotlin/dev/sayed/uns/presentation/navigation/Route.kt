@@ -45,6 +45,7 @@ sealed interface Route {
     enum class SectionType(val queryValue: String? = null) {
         PLAYLISTS,
         TRENDING_RECITERS,
+        MUJAWWAD_RECITERS,
         RECOMMENDED_ALBUMS,
         MURATTAL_ALBUMS("مرتل"),
         MUJAWWAD_ALBUMS("مجود")

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.emptyFlow
 
 data class AlbumDetailUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val albumId: String = "",
     val album: AlbumDetailAlbumUiState? = null,
     val surahsCount: Int = 0,

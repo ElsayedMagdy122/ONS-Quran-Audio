@@ -24,6 +24,7 @@ import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.components.homeHeaderSection
 import dev.sayed.uns.presentation.screens.home.components.mujawwadAlbumsSection
+import dev.sayed.uns.presentation.screens.home.components.mujawwadRecitersSection
 import dev.sayed.uns.presentation.screens.home.components.murattalAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.playlistsSection
 import dev.sayed.uns.presentation.screens.home.components.recitersSection
@@ -168,7 +169,15 @@ fun HomeScreenContent(
                         onViewAllClick = onViewAllClick
                     )
 
-                    // 5. Mujawwad Albums
+                    // 5. Mujawwad Reciters
+                    mujawwadRecitersSection(
+                        reciters = state.mujawwadReciters,
+                        isLoading = state.isMujawwadRecitersLoading,
+                        onReciterClick = onReciterClick,
+                        onViewAllClick = onViewAllClick
+                    )
+
+                    // 6. Mujawwad Albums
                     mujawwadAlbumsSection(
                         albums = state.mujawwadAlbums,
                         isLoading = state.isMujawwadLoading,

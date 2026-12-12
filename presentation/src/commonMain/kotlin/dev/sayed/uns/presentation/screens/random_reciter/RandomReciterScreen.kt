@@ -1,24 +1,14 @@
 package dev.sayed.uns.presentation.screens.random_reciter
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,12 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,10 +25,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -50,28 +36,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.OutlinedButton
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.go_to_reciter_profile
-import uns.presentation.generated.resources.ic_shuffle_24
-import uns.presentation.generated.resources.picking_random_reciter
 import uns.presentation.generated.resources.random_reciter_dialog_title
 import uns.presentation.generated.resources.retry
-import uns.presentation.generated.resources.spin_again
 import uns.presentation.generated.resources.uns_app_icon
 import kotlin.random.Random
 
@@ -120,20 +107,17 @@ fun RandomReciterContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Theme.color.surfaces.surface)
+                .background(Theme.color.surfaces.surface),
+            contentAlignment = Alignment.Center
         ) {
             if (state.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                CircularProgressIndicator()
                 return@Scaffold
             }
 
             if (state.error != null || state.reciters.isEmpty()) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
+                    modifier = Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -144,284 +128,242 @@ fun RandomReciterContent(
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Theme.color.brand.primary)
-                            .clickable(onClick = onRetryClick)
-                            .padding(horizontal = 24.dp, vertical = 12.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.retry),
-                            style = Theme.textStyle.title.mediumMedium14,
-                            color = Color.White
-                        )
-                    }
+                    Button(
+                        text = stringResource(Res.string.retry),
+                        onClick = onRetryClick,
+                        modifier = Modifier.width(160.dp)
+                    )
                 }
                 return@Scaffold
             }
 
-            // Main Random Selection Reel View
-            val coroutineScope = rememberCoroutineScope()
-            val listState = rememberLazyListState()
+            val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
             var isSpinning by remember { mutableStateOf(false) }
-            var currentSpinCount by remember { mutableIntStateOf(0) }
-            val cardScale = remember { Animatable(1f) }
 
-            // Infinite repeated reciter list for fast vertical scrolling reel
-            val repeatCount = 60
-            val fullReelList = remember(state.reciters) {
-                List(repeatCount) { state.reciters }.flatten()
-            }
+            // Slot indices for the 5 vertical slots: [-2, -1, 0 (Center), +1, +2]
+            var slotMinus2Index by remember { mutableIntStateOf(0) }
+            var slotMinus1Index by remember { mutableIntStateOf(1) }
+            var centerIndex by remember { mutableIntStateOf(2) }
+            var slotPlus1Index by remember { mutableIntStateOf(3) }
+            var slotPlus2Index by remember { mutableIntStateOf(4) }
 
-            fun triggerFastReelScroll() {
+            val centerScale = remember { Animatable(1f) }
+
+            fun startSpinning() {
                 if (isSpinning || state.reciters.isEmpty()) return
                 coroutineScope.launch {
                     isSpinning = true
-                    cardScale.snapTo(1f)
+                    centerScale.snapTo(0.8f)
 
-                    // Pick random target index in base reciters list
-                    val targetIndexInBase = Random.nextInt(state.reciters.size)
-                    val targetReciter = state.reciters[targetIndexInBase]
+                    val totalReciters = state.reciters.size
+                    val targetIndex = Random.nextInt(totalReciters)
 
-                    // Compute target item index deep in the repeated list
-                    val targetLoop = Random.nextInt(25, 45)
-                    val targetItemIndex = (targetLoop * state.reciters.size) + targetIndexInBase
-
-                    // Animate fast vertical scroll to target item with realistic deceleration easing
-                    listState.animateScrollToItem(
-                        index = targetItemIndex,
-                        scrollOffset = -110 // center offset inside 320dp height container
+                    // Slot machine easing: start fast, gradually slow down with blur/speed effect
+                    val delays = listOf(
+                        25L, 25L, 30L, 35L, 45L, 60L, 80L, 110L, 150L, 200L, 280L, 380L
                     )
 
-                    // Lock on target reciter and celebrate
-                    onReciterSelected(targetReciter, targetIndexInBase)
+                    for (d in delays) {
+                        slotMinus2Index = Random.nextInt(totalReciters)
+                        slotMinus1Index = Random.nextInt(totalReciters)
+                        centerIndex = Random.nextInt(totalReciters)
+                        slotPlus1Index = Random.nextInt(totalReciters)
+                        slotPlus2Index = Random.nextInt(totalReciters)
+                        delay(d)
+                    }
+
+                    // Land smoothly on target
+                    centerIndex = targetIndex
+                    slotMinus2Index = (targetIndex - 2 + totalReciters) % totalReciters
+                    slotMinus1Index = (targetIndex - 1 + totalReciters) % totalReciters
+                    slotPlus1Index = (targetIndex + 1) % totalReciters
+                    slotPlus2Index = (targetIndex + 2) % totalReciters
+
+                    val winningReciter = state.reciters[targetIndex]
+                    onReciterSelected(winningReciter, targetIndex)
                     isSpinning = false
 
-                    cardScale.animateTo(
+                    // Spring pop-up effect on center avatar
+                    centerScale.animateTo(
                         targetValue = 1.15f,
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessLow
                         )
                     )
-                    cardScale.animateTo(
+                    centerScale.animateTo(
                         targetValue = 1f,
-                        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                        animationSpec = tween(200)
                     )
                 }
             }
 
-            // Auto-trigger reel scroll when screen is first displayed
             LaunchedEffect(state.reciters) {
                 if (state.reciters.isNotEmpty()) {
-                    triggerFastReelScroll()
+                    startSpinning()
                 }
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Header prompt text
+                // Title
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = if (isSpinning) {
-                            stringResource(Res.string.picking_random_reciter)
-                        } else {
-                            "✨ القارئ المقترح لك ✨"
-                        },
+                        text = if (isSpinning) "جاري اختيار قارئ عشوائي..." else "القارئ المقترح لك",
                         style = Theme.textStyle.headline.mediumMedium18,
                         color = if (isSpinning) Theme.color.surfaces.onSurfaceVariant else Theme.color.brand.primary,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "اسحب أو اضغط للتدوير لاكتشاف قارئ عشوائي",
+                        text = "اضغط للتدوير لاكتشاف قارئ جديد",
                         style = Theme.textStyle.body.mediumMedium12,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                 }
 
-                // Vertical Slot Machine Reel Box Container (Height: 310.dp)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(310.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.3f))
-                        .border(
-                            width = 1.dp,
-                            color = Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(24.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Central Highlight Frame (Selection Window)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .height(90.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Theme.color.brand.primary.copy(alpha = 0.12f))
-                            .border(
-                                width = 2.dp,
-                                brush = Brush.linearGradient(Theme.color.gradients.primary),
-                                shape = RoundedCornerShape(20.dp)
-                            )
-                    )
-
-                    // Vertical Scrolling Reel List
-                    LazyColumn(
-                        state = listState,
-                        userScrollEnabled = !isSpinning,
-                        contentPadding = PaddingValues(vertical = 110.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        itemsIndexed(fullReelList) { index, reciter ->
-                            val isCurrentSelected = !isSpinning && state.selectedReciter?.id == reciter.id
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(78.dp)
-                                    .padding(horizontal = 24.dp)
-                                    .let {
-                                        if (isCurrentSelected) it.scale(cardScale.value) else it
-                                    },
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Image(
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .clip(CircleShape)
-                                        .border(
-                                            width = if (isCurrentSelected) 2.dp else 0.dp,
-                                            color = if (isCurrentSelected) Theme.color.brand.primary else Color.Transparent,
-                                            shape = CircleShape
-                                        ),
-                                    model = reciter.imageUrl.takeIf { it.isNotBlank() },
-                                    contentDescription = reciter.name,
-                                    contentScale = ContentScale.Crop,
-                                    placeholder = painterResource(Res.drawable.uns_app_icon),
-                                    error = painterResource(Res.drawable.uns_app_icon),
-                                    fallback = painterResource(Res.drawable.uns_app_icon)
-                                )
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = reciter.name,
-                                        style = Theme.textStyle.title.largeBold16,
-                                        color = if (isCurrentSelected) Theme.color.brand.primary else Theme.color.surfaces.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "القرآن الكريم",
-                                        style = Theme.textStyle.body.mediumMedium12,
-                                        color = Theme.color.surfaces.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Top & Bottom Gradient Reel Vignette Mask Overlays
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(60.dp)
-                            .align(Alignment.TopCenter)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Theme.color.surfaces.surface,
-                                        Color.Transparent
-                                    )
-                                )
-                            )
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(60.dp)
-                            .align(Alignment.BottomCenter)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Theme.color.surfaces.surface
-                                    )
-                                )
-                            )
-                    )
-                }
-
-                // Selected Reciter Summary & Primary Action Buttons
-                val gradientColors = Theme.color.gradients.primary
+                // Vertical Circular Slot Wheel Container with Motion Blur/Fade Effect
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Primary: "الانتقال لصفحة القارئ"
+                    // Slot -2 (Small, highly blurred/faded)
+                    SlotAvatar(
+                        reciter = state.reciters.getOrNull(slotMinus2Index),
+                        size = 52.dp,
+                        alpha = if (isSpinning) 0.15f else 0.3f,
+                        scale = 0.65f
+                    )
+
+                    // Slot -1 (Medium)
+                    SlotAvatar(
+                        reciter = state.reciters.getOrNull(slotMinus1Index),
+                        size = 70.dp,
+                        alpha = if (isSpinning) 0.35f else 0.6f,
+                        scale = 0.8f
+                    )
+
+                    // Slot 0 (Center - Large, crisp, active with primary gradient border)
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Brush.linearGradient(gradientColors))
-                            .clickable(enabled = !isSpinning && state.selectedReciter != null) {
-                                state.selectedReciter?.let { onGoToReciterClick(it) }
-                            }
-                            .padding(vertical = 16.dp),
+                            .size(136.dp)
+                            .scale(centerScale.value)
+                            .clip(CircleShape)
+                            .border(
+                                width = if (isSpinning) 1.5.dp else 3.dp,
+                                brush = Brush.linearGradient(Theme.color.gradients.primary),
+                                shape = CircleShape
+                            )
+                            .background(Theme.color.surfaces.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = stringResource(Res.string.go_to_reciter_profile),
-                            style = Theme.textStyle.title.mediumMedium16,
-                            color = Color.White
+                        val currentReciter = state.reciters.getOrNull(centerIndex) ?: state.selectedReciter
+                        Image(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                                .let { if (isSpinning) it.alpha(0.7f) else it },
+                            model = currentReciter?.imageUrl?.takeIf { it.isNotBlank() },
+                            contentDescription = currentReciter?.name,
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(Res.drawable.uns_app_icon),
+                            error = painterResource(Res.drawable.uns_app_icon),
+                            fallback = painterResource(Res.drawable.uns_app_icon)
                         )
                     }
 
-                    // Secondary: "اختيار قارئ آخر 🔀"
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
-                            .clickable(enabled = !isSpinning) {
-                                triggerFastReelScroll()
-                            }
-                            .padding(vertical = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_shuffle_24),
-                                contentDescription = null,
-                                tint = Theme.color.surfaces.onSurface,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(Res.string.spin_again),
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                        }
+                    // Slot +1 (Medium)
+                    SlotAvatar(
+                        reciter = state.reciters.getOrNull(slotPlus1Index),
+                        size = 70.dp,
+                        alpha = if (isSpinning) 0.35f else 0.6f,
+                        scale = 0.8f
+                    )
+
+                    // Slot +2 (Small)
+                    SlotAvatar(
+                        reciter = state.reciters.getOrNull(slotPlus2Index),
+                        size = 52.dp,
+                        alpha = if (isSpinning) 0.15f else 0.3f,
+                        scale = 0.65f
+                    )
+                }
+
+                // Selected Reciter Name & Design System Buttons
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    val activeReciter = state.selectedReciter
+                    if (activeReciter != null && !isSpinning) {
+                        Text(
+                            text = activeReciter.name,
+                            style = Theme.textStyle.headline.mediumMedium18,
+                            color = Theme.color.surfaces.onSurface,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.height(24.dp))
                     }
+
+                    // Primary Button: Go to reciter profile
+                    Button(
+                        text = stringResource(Res.string.go_to_reciter_profile),
+                        onClick = {
+                            state.selectedReciter?.let { onGoToReciterClick(it) }
+                        },
+                        isEnabled = !isSpinning && state.selectedReciter != null
+                    )
+
+                    // Secondary Button: Spin again (OutlinedButton)
+                    OutlinedButton(
+                        text = "تدوير عشوائي آخر",
+                        onClick = {
+                            startSpinning()
+                        }
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+fun SlotAvatar(
+    reciter: HomeReciterUiState?,
+    size: Dp,
+    alpha: Float,
+    scale: Float
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .scale(scale)
+            .alpha(alpha)
+            .clip(CircleShape)
+            .background(Theme.color.surfaces.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape),
+            model = reciter?.imageUrl?.takeIf { it.isNotBlank() },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            placeholder = painterResource(Res.drawable.uns_app_icon),
+            error = painterResource(Res.drawable.uns_app_icon),
+            fallback = painterResource(Res.drawable.uns_app_icon)
+        )
     }
 }

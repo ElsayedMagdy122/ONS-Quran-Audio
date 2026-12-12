@@ -74,6 +74,21 @@ class PlaylistDetailViewModel(
         fetchPlaylistDetails(playlistId)
     }
 
+    fun refresh() {
+        val playlistId = screenState.value.playlistId
+        if (playlistId.isNotEmpty()) {
+            viewModelScope.launch {
+                updateState { it.copy(isRefreshing = true, errorMessage = null) }
+                try {
+                    fetchPlaylistDetails(playlistId)
+                    updateState { it.copy(tracksPagingFlow = createTracksPagingFlow(playlistId)) }
+                } finally {
+                    updateState { it.copy(isRefreshing = false) }
+                }
+            }
+        }
+    }
+
     private fun fetchPlaylistDetails(playlistId: String) {
         tryToCall(
             block = { playlistRepository.getPlaylistDetails(playlistId).first() },
