@@ -25,6 +25,9 @@ import dev.sayed.uns.data.datasources.local.entity.DownloadedTrackEntity
 import dev.sayed.uns.data.datasources.local.entity.NotificationDbEntity
 import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
 
+import dev.sayed.uns.data.datasources.local.dao.ReminderDao
+import dev.sayed.uns.data.datasources.local.entity.ReminderDbEntity
+
 @Database(
     entities = [
         SearchHistoryEntity::class,
@@ -37,9 +40,10 @@ import dev.sayed.uns.data.datasources.local.entity.SearchHistoryEntity
         PlaylistCacheEntity::class,
         DownloadedTrackEntity::class,
         NotificationDbEntity::class,
-        ListeningSessionDbEntity::class
+        ListeningSessionDbEntity::class,
+        ReminderDbEntity::class
     ],
-    version = 7
+    version = 8
 )
 @ConstructedBy(UnsDatabaseConstructor::class)
 abstract class UnsDatabase : RoomDatabase() {
@@ -52,6 +56,7 @@ abstract class UnsDatabase : RoomDatabase() {
     abstract fun downloadedTrackDao(): DownloadedTrackDao
     abstract fun notificationDao(): NotificationDao
     abstract fun listeningStatsDao(): ListeningStatsDao
+    abstract fun reminderDao(): ReminderDao
 }
 
 @Suppress("KotlinNoActualForExpect")

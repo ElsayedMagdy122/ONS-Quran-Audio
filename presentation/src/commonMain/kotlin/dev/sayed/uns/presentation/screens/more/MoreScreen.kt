@@ -58,7 +58,7 @@ fun MoreScreen(
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
         onDownloadsClick = { rootNavController.navigate(Route.Downloads) },
-        onNotificationsClick = { rootNavController.navigate(Route.Notifications) }
+        onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) }
     )
 }
 

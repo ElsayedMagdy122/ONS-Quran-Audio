@@ -64,6 +64,9 @@ sealed interface Route {
     data object Notifications : Route
 
     @Serializable
+    data object ReminderSettings : Route
+
+    @Serializable
     data object RandomReciter : Route
 
     @Serializable

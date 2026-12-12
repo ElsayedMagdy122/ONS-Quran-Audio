@@ -16,4 +16,5 @@ val databaseDaosModule = module {
     single { get<UnsDatabase>().downloadedTrackDao() }
     single { get<UnsDatabase>().notificationDao() }
     single { get<UnsDatabase>().listeningStatsDao() }
+    single { get<UnsDatabase>().reminderDao() }
 }

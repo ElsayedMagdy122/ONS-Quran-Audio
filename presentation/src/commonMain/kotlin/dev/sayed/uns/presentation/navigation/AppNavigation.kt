@@ -195,6 +195,10 @@ fun AppNavigation() {
                     composable<Route.Notifications> {
                         NotificationsScreen(navController)
                     }
+
+                    composable<Route.ReminderSettings> {
+                        dev.sayed.uns.presentation.screens.reminders.ReminderSettingsScreen(navController)
+                    }
                 }
             }
         }

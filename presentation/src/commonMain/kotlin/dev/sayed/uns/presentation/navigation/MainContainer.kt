@@ -239,6 +239,11 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.ReminderSettings> {
+                                dev.sayed.uns.presentation.screens.reminders.ReminderSettingsScreen(
+                                    navController = bottomNavController
+                                )
+                            }
                             composable<Route.Insights> {
                                 dev.sayed.uns.presentation.screens.insights.InsightsScreen(
                                     navController = bottomNavController
