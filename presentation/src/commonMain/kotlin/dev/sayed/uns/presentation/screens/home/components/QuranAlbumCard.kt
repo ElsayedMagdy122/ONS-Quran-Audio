@@ -1,5 +1,6 @@
 package dev.sayed.uns.presentation.screens.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -9,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -21,7 +24,10 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.recitation_mujawwad
+import uns.presentation.generated.resources.recitation_murattal
 import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
@@ -30,6 +36,7 @@ fun QuranAlbumCard(
     reciterName: String,
     imageUrl: String,
     riwayaName: String,
+    recitationType: String = "",
     modifier: Modifier = Modifier,
     cardWidth: Dp? = 124.dp,
     imageHeight: Dp = 150.dp,
@@ -54,18 +61,54 @@ fun QuranAlbumCard(
             ),
         horizontalAlignment = Alignment.Start
     ) {
-        Image(
-            model = imageUrl.takeIf { it.isNotBlank() },
-            contentDescription = primaryText,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(imageHeight)
-                .clip(RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Crop,
-            placeholder = painterResource(Res.drawable.uns_app_icon),
-            error = painterResource(Res.drawable.uns_app_icon),
-            fallback = painterResource(Res.drawable.uns_app_icon)
-        )
+                .clip(RoundedCornerShape(12.dp))
+        ) {
+            Image(
+                model = imageUrl.takeIf { it.isNotBlank() },
+                contentDescription = primaryText,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(Res.drawable.uns_app_icon),
+                error = painterResource(Res.drawable.uns_app_icon),
+                fallback = painterResource(Res.drawable.uns_app_icon)
+            )
+
+            // Linear gradient overlay matching the Figma design (from 74% black to transparent)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.74f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+
+            // Recitation Type text (e.g. "مجود" or "مرتل" translated according to current language)
+            if (recitationType.isNotBlank()) {
+                val translatedRecitationType = when (recitationType.lowercase()) {
+                    "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
+                    "mujawwad", "مجود" -> stringResource(Res.string.recitation_mujawwad)
+                    else -> recitationType
+                }
+
+                Text(
+                    text = translatedRecitationType,
+                    style = Theme.textStyle.body.smallRegular10,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 8.dp)
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(

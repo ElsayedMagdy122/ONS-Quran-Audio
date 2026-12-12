@@ -43,9 +43,10 @@
     <string name="day_friday">Fri</string>
     <string name="day_saturday">Sat</string>
     <string name="day_sunday">Sun</string>
-    <string name="recommended_albums">Complete Recitations</string>
+    <string name="recommended_albums">Most Viewed Albums</string>
     <string name="murattal_albums">Murattal Recitations</string>
     <string name="mujawwad_albums">Mujawwad Recitations</string>
+    <string name="mujawwad_reciters">Mujawwad Reciters</string>
     <string name="see_all">See all</string>
     <string name="retry">Retry</string>
     <string name="welcome_greeting">Assalamu Alaikum</string>

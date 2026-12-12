@@ -160,6 +160,7 @@ fun SectionDetailContent(
                                             reciterName = album.reciterName,
                                             imageUrl = album.imageUrl,
                                             riwayaName = album.riwayaName,
+                                            recitationType = album.recitationType,
                                             cardWidth = 102.dp,
                                             imageHeight = 136.dp,
                                             onClick = { onAlbumClick(album) }

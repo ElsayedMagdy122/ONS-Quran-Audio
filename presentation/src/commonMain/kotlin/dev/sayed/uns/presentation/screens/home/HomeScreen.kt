@@ -161,15 +161,7 @@ fun HomeScreenContent(
                         onViewAllClick = onViewAllClick
                     )
 
-                    // 4. Murattal Albums
-                    murattalAlbumsSection(
-                        albums = state.murattalAlbums,
-                        isLoading = state.isMurattalLoading,
-                        onAlbumClick = onAlbumClick,
-                        onViewAllClick = onViewAllClick
-                    )
-
-                    // 5. Mujawwad Reciters
+                    // 4. Mujawwad Reciters
                     mujawwadRecitersSection(
                         reciters = state.mujawwadReciters,
                         isLoading = state.isMujawwadRecitersLoading,
@@ -177,10 +169,18 @@ fun HomeScreenContent(
                         onViewAllClick = onViewAllClick
                     )
 
-                    // 6. Mujawwad Albums
+                    // 5. Mujawwad Albums
                     mujawwadAlbumsSection(
                         albums = state.mujawwadAlbums,
                         isLoading = state.isMujawwadLoading,
+                        onAlbumClick = onAlbumClick,
+                        onViewAllClick = onViewAllClick
+                    )
+
+                    // 6. Murattal Albums
+                    murattalAlbumsSection(
+                        albums = state.murattalAlbums,
+                        isLoading = state.isMurattalLoading,
                         onAlbumClick = onAlbumClick,
                         onViewAllClick = onViewAllClick
                     )

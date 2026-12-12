@@ -22,6 +22,7 @@ import uns.presentation.generated.resources.best_for_tajwid
 import uns.presentation.generated.resources.collections
 import uns.presentation.generated.resources.ic_arrow
 import uns.presentation.generated.resources.mujawwad_albums
+import uns.presentation.generated.resources.mujawwad_reciters
 import uns.presentation.generated.resources.murattal_albums
 import uns.presentation.generated.resources.new_reciters
 import uns.presentation.generated.resources.recommended_albums
@@ -101,7 +102,7 @@ fun LazyStaggeredGridScope.mujawwadRecitersSection(
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
-            val titleText = "قراء المصحف المجود"
+            val titleText = stringResource(Res.string.mujawwad_reciters)
 
             AnimatedContent(
                 targetState = isLoading,
@@ -164,7 +165,7 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
 
     item(span = StaggeredGridItemSpan.FullLine) {
         Column {
-            val titleText = "الألبومات الأكثر مشاهدة"
+            val titleText = stringResource(Res.string.recommended_albums)
 
             AnimatedContent(
                 targetState = isLoading,
@@ -207,6 +208,7 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
                                     reciterName = album.reciterName,
                                     imageUrl = album.imageUrl,
                                     riwayaName = album.riwayaName,
+                                    recitationType = album.recitationType,
                                     onClick = { onAlbumClick(album) }
                                 )
                             }
@@ -271,6 +273,7 @@ fun LazyStaggeredGridScope.murattalAlbumsSection(
                                     reciterName = album.reciterName,
                                     imageUrl = album.imageUrl,
                                     riwayaName = album.riwayaName,
+                                    recitationType = album.recitationType,
                                     onClick = { onAlbumClick(album) }
                                 )
                             }
@@ -335,6 +338,7 @@ fun LazyStaggeredGridScope.mujawwadAlbumsSection(
                                     reciterName = album.reciterName,
                                     imageUrl = album.imageUrl,
                                     riwayaName = album.riwayaName,
+                                    recitationType = album.recitationType,
                                     onClick = { onAlbumClick(album) }
                                 )
                             }
