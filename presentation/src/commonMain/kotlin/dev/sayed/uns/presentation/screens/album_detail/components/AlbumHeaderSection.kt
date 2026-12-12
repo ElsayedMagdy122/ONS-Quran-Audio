@@ -168,7 +168,7 @@ fun AlbumHeaderSection(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Badges / Chips Row (Surah Count, Recitation Type, Riwaya tags as Figma chips)
+            // Badges / Chips Row (Surah Count, Recitation Type, Riwaya tags - fully deduped via distinct())
             val surahsLabel = stringResource(Res.string.surahs_label)
             val translatedRecitationType = when (recitationType.lowercase()) {
                 "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
@@ -180,45 +180,13 @@ fun AlbumHeaderSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Surah Count Chip
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50.dp))
-                        .background(Theme.color.surfaces.surfaceContainer)
-                        .border(
-                            width = 1.dp,
-                            color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(50.dp)
-                        )
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = "$surahsCount $surahsLabel",
-                        style = Theme.textStyle.label.smallRegular12,
-                        color = Theme.color.surfaces.onSurfaceVariant
-                    )
-                }
+                val chips = listOfNotNull(
+                    "$surahsCount $surahsLabel",
+                    translatedRecitationType.takeIf { it.isNotBlank() },
+                    riwayaName.takeIf { it.isNotBlank() && it != translatedRecitationType }
+                ).distinct()
 
-                // Recitation Type Chip
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50.dp))
-                        .background(Theme.color.surfaces.surfaceContainer)
-                        .border(
-                            width = 1.dp,
-                            color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(50.dp)
-                        )
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = translatedRecitationType,
-                        style = Theme.textStyle.label.smallRegular12,
-                        color = Theme.color.surfaces.onSurfaceVariant
-                    )
-                }
-
-                if (riwayaName.isNotBlank()) {
+                chips.forEach { chipText ->
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50.dp))
@@ -231,7 +199,7 @@ fun AlbumHeaderSection(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = riwayaName,
+                            text = chipText,
                             style = Theme.textStyle.label.smallRegular12,
                             color = Theme.color.surfaces.onSurfaceVariant
                         )
@@ -311,7 +279,7 @@ fun AlbumHeaderSection(
                 }
             }
 
-            // Description (الوصف) positioned BELOW the 3 action buttons ("وخلي الوصف تحت ال 3 ازرار زي الفيجما")
+            // Description (الوصف) positioned BELOW the 3 action buttons
             if (description.isNotBlank()) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(

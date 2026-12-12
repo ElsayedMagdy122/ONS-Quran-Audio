@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.emptyFlow
 
 data class PlaylistDetailUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val playlistId: String = "",
     val playlist: AlbumDetailAlbumUiState? = null,
     val tracksPagingFlow: Flow<PagingData<AlbumDetailTrackUiState>> = emptyFlow(),

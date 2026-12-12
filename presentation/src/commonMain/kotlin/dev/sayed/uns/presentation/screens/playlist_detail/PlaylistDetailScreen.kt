@@ -51,6 +51,7 @@ fun PlaylistDetailScreen(
         state = state,
         lazyTracks = lazyTracks,
         onBackClick = { viewModel.onBackClick() },
+        onRefresh = { viewModel.refresh() },
         onPlayAllClick = { viewModel.onPlayAllClick() },
         onShuffleClick = { viewModel.onShuffleClick() },
         onTrackClick = { track -> viewModel.onTrackClick(track) }
@@ -62,6 +63,7 @@ fun PlaylistDetailContent(
     state: PlaylistDetailUiState,
     lazyTracks: LazyPagingItems<AlbumDetailTrackUiState>,
     onBackClick: () -> Unit,
+    onRefresh: () -> Unit,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onTrackClick: (AlbumDetailTrackUiState) -> Unit,
@@ -71,7 +73,7 @@ fun PlaylistDetailContent(
         backgroundColor = Theme.color.surfaces.surface
     ) {
         Box(modifier = modifier.fillMaxSize()) {
-            if (state.isLoading && lazyTracks.itemCount == 0) {
+            if ((state.isLoading || state.isRefreshing) && lazyTracks.itemCount == 0) {
                 AlbumDetailShimmer()
                 return@Box
             }
@@ -88,11 +90,14 @@ fun PlaylistDetailContent(
 
             val effectiveSurahsCount = minOf(if (state.surahsCount > 0) state.surahsCount else lazyTracks.itemCount, 114).coerceAtLeast(1)
 
-            val isRefreshing = lazyTracks.loadState.refresh is LoadState.Loading && lazyTracks.itemCount > 0
+            val isRefreshing = state.isRefreshing || (lazyTracks.loadState.refresh is LoadState.Loading && lazyTracks.itemCount > 0)
 
             RefreshBox(
                 isRefreshing = isRefreshing,
-                onRefresh = { lazyTracks.refresh() },
+                onRefresh = {
+                    onRefresh()
+                    lazyTracks.refresh()
+                },
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(

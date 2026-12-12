@@ -67,6 +67,7 @@ fun AlbumDetailScreen(
         state = state,
         lazyTracks = lazyTracks,
         onBackClick = { viewModel.onBackClick() },
+        onRefresh = { viewModel.refresh() },
         onPlayAllClick = { viewModel.onPlayAllClick() },
         onShuffleClick = { viewModel.onShuffleClick() },
         onTrackClick = { track -> viewModel.onTrackClick(track) },
@@ -85,6 +86,7 @@ fun AlbumDetailContent(
     state: AlbumDetailUiState,
     lazyTracks: LazyPagingItems<AlbumDetailTrackUiState>,
     onBackClick: () -> Unit,
+    onRefresh: () -> Unit,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onTrackClick: (AlbumDetailTrackUiState) -> Unit,
@@ -118,11 +120,14 @@ fun AlbumDetailContent(
                 114
             ).coerceAtLeast(1)
 
-            val isRefreshing = lazyTracks.loadState.refresh is LoadState.Loading && lazyTracks.itemCount > 0
+            val isRefreshing = state.isRefreshing || (lazyTracks.loadState.refresh is LoadState.Loading && lazyTracks.itemCount > 0)
 
             RefreshBox(
                 isRefreshing = isRefreshing,
-                onRefresh = { lazyTracks.refresh() },
+                onRefresh = {
+                    onRefresh()
+                    lazyTracks.refresh()
+                },
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(

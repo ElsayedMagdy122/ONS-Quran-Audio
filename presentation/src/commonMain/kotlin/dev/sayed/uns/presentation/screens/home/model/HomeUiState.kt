@@ -3,6 +3,7 @@ package dev.sayed.uns.presentation.screens.home.model
 data class HomeUiState(
     // Sections
     val trendingReciters: List<HomeReciterUiState> = emptyList(),
+    val mujawwadReciters: List<HomeReciterUiState> = emptyList(),
     val recommendedAlbums: List<HomeAlbumUiState> = emptyList(),
     val murattalAlbums: List<HomeAlbumUiState> = emptyList(),
     val mujawwadAlbums: List<HomeAlbumUiState> = emptyList(),
@@ -10,6 +11,7 @@ data class HomeUiState(
 
     // Loading states per section
     val isTrendingRecitersLoading: Boolean = true,
+    val isMujawwadRecitersLoading: Boolean = true,
     val isRecommendedAlbumsLoading: Boolean = true,
     val isMurattalLoading: Boolean = true,
     val isMujawwadLoading: Boolean = true,

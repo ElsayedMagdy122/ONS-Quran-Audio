@@ -78,16 +78,44 @@ class HomeViewModel(
 
     private fun loadHomeData() {
         fetchTrendingReciters()
+        fetchMujawwadReciters()
         fetchRecommendedAlbums()
         fetchMurattalAlbums()
         fetchMujawwadAlbums()
         fetchSystemPlaylists()
     }
 
+    private fun fetchMujawwadReciters() {
+        println("UNS_DEBUG: HomeViewModel - fetching mujawwad reciters...")
+        tryToCall(
+            block = { reciterRepository.getMujawwadReciters(page = 1, pageSize = 20).first() },
+            onSuccess = { list ->
+                println("UNS_DEBUG: HomeViewModel - mujawwad reciters success, count: ${list.size}")
+                updateState {
+                    it.copy(
+                        mujawwadReciters = list.map { it.toUiState() },
+                        isMujawwadRecitersLoading = false
+                    )
+                }
+            },
+            onError = { error ->
+                println("UNS_DEBUG: HomeViewModel - mujawwad reciters error: ${error.message}")
+                error.printStackTrace()
+                updateState {
+                    it.copy(
+                        isMujawwadRecitersLoading = false,
+                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
+                    )
+                }
+            },
+            onStart = { updateState { it.copy(isMujawwadRecitersLoading = true) } }
+        )
+    }
+
     private fun fetchMurattalAlbums() {
         println("UNS_DEBUG: HomeViewModel - fetching murattal albums...")
         tryToCall(
-            block = { albumRepository.getMurattalAlbums(limit = 10).first() },
+            block = { albumRepository.getMurattalAlbums(limit = 20).first() },
             onSuccess = { list ->
                 println("UNS_DEBUG: HomeViewModel - murattal albums success, count: ${list.size}")
                 updateState {
@@ -114,7 +142,7 @@ class HomeViewModel(
     private fun fetchMujawwadAlbums() {
         println("UNS_DEBUG: HomeViewModel - fetching mujawwad albums...")
         tryToCall(
-            block = { albumRepository.getMujawwadAlbums(limit = 10).first() },
+            block = { albumRepository.getMujawwadAlbums(limit = 20).first() },
             onSuccess = { list ->
                 println("UNS_DEBUG: HomeViewModel - mujawwad albums success, count: ${list.size}")
                 updateState {
@@ -141,7 +169,7 @@ class HomeViewModel(
     private fun fetchTrendingReciters() {
         println("UNS_DEBUG: HomeViewModel - fetching trending reciters...")
         tryToCall(
-            block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 10).first() },
+            block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 20).first() },
             onSuccess = { list ->
                 println("UNS_DEBUG: HomeViewModel - trending reciters success, count: ${list.size}")
                 updateState {
@@ -168,7 +196,7 @@ class HomeViewModel(
     private fun fetchRecommendedAlbums() {
         println("UNS_DEBUG: HomeViewModel - fetching recommended albums...")
         tryToCall(
-            block = { albumRepository.getRecommendedAlbums(page = 1, pageSize = 10).first() },
+            block = { albumRepository.getRecommendedAlbums(page = 1, pageSize = 20).first() },
             onSuccess = { list ->
                 println("UNS_DEBUG: HomeViewModel - recommended albums success, count: ${list.size}")
                 updateState {
@@ -195,7 +223,7 @@ class HomeViewModel(
     private fun fetchSystemPlaylists() {
         println("UNS_DEBUG: HomeViewModel - fetching system playlists...")
         tryToCall(
-            block = { playlistRepository.getRandomSystemPlaylists(limit = 10).first() },
+            block = { playlistRepository.getRandomSystemPlaylists(limit = 20).first() },
             onSuccess = { list ->
                 println("UNS_DEBUG: HomeViewModel - system playlists success, count: ${list.size}")
                 updateState {

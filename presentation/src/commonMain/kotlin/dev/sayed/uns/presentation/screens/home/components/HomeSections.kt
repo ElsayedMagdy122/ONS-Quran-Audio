@@ -90,6 +90,69 @@ fun LazyStaggeredGridScope.recitersSection(
     }
 }
 
+fun LazyStaggeredGridScope.mujawwadRecitersSection(
+    reciters: List<HomeReciterUiState>,
+    isLoading: Boolean,
+    onReciterClick: (HomeReciterUiState) -> Unit = {},
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+) {
+    if (!isLoading && reciters.isEmpty()) return
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            val titleText = "قراء المصحف المجود"
+
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "MujawwadRecitersSectionTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            items(4) {
+                                ReciterCardShimmer()
+                            }
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_RECITERS, titleText) }
+                        )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            items(reciters) { reciter ->
+                                ReciterCard(
+                                    reciterName = reciter.name,
+                                    reciterImageUrl = reciter.imageUrl,
+                                    isNew = false,
+                                    onClick = { onReciterClick(reciter) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 fun LazyStaggeredGridScope.recommendedAlbumsSection(
     albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
