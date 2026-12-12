@@ -1,18 +1,22 @@
 package dev.sayed.uns.presentation.screens.downloads
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +53,7 @@ fun DownloadsScreen(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is DownloadsUiEffect.NavigateBack -> navController.popBackStack()
-            is DownloadsUiEffect.ShowSnackbar -> { /* handled by caller via Snackbar */ }
+            is DownloadsUiEffect.ShowSnackbar -> {}
         }
     }
 
@@ -85,121 +89,192 @@ fun DownloadsContent(
     ) {
         RefreshBox(
             isRefreshing = state.isLoading && state.downloads.isNotEmpty(),
-            onRefresh = { /* Downloads state is observed live via Flow */ },
+            onRefresh = {},
             modifier = Modifier.fillMaxSize()
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Theme.color.surfaces.surface)
+            ) {
                 when {
                     state.isLoading && state.downloads.isEmpty() -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                            CircularProgressIndicator(
+                                color = Theme.color.brand.primary
+                            )
                         }
                     }
 
-                state.downloads.isEmpty() -> {
-                    EmptyDownloadsView(modifier = Modifier.align(Alignment.Center))
-                }
-
-                else -> {
-                    val downloadingList = state.downloads.filter { 
-                        it.status == DownloadStatus.DOWNLOADING || 
-                        it.status == DownloadStatus.QUEUED || 
-                        it.status == DownloadStatus.PAUSED || 
-                        it.status == DownloadStatus.FAILED 
-                    }
-                    val completedList = state.downloads.filter { 
-                        it.status == DownloadStatus.COMPLETED 
+                    state.downloads.isEmpty() -> {
+                        EmptyDownloadsView(modifier = Modifier.align(Alignment.Center))
                     }
 
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        // 1. Storage Header Card
-                        item {
-                            StorageHeaderCard(downloads = state.downloads)
+                    else -> {
+                        val downloadingList = state.downloads.filter {
+                            it.status == DownloadStatus.DOWNLOADING ||
+                                    it.status == DownloadStatus.QUEUED ||
+                                    it.status == DownloadStatus.PAUSED ||
+                                    it.status == DownloadStatus.FAILED
+                        }
+                        val completedList = state.downloads.filter {
+                            it.status == DownloadStatus.COMPLETED
                         }
 
-                        // 2. Downloading Section
-                        if (downloadingList.isNotEmpty()) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            // 1. Storage Header Card
                             item {
+                                StorageHeaderCard(downloads = state.downloads)
+                            }
+
+                            // 2. Downloading Section
+                            if (downloadingList.isNotEmpty()) {
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "جاري التحميل",
+                                            style = Theme.textStyle.headline.largeBold16,
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = "${downloadingList.size} عناصر",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                items(items = downloadingList, key = { it.trackId }) { track ->
+                                    val dismissState = rememberSwipeToDismissBoxState(
+                                        confirmValueChange = { dismissValue ->
+                                            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                                                onDeleteClick(track.trackId)
+                                                false
+                                            } else false
+                                        }
+                                    )
+
+                                    SwipeToDismissBox(
+                                        modifier = Modifier.animateItem(),
+                                        state = dismissState,
+                                        enableDismissFromStartToEnd = false,
+                                        enableDismissFromEndToStart = true,
+                                        backgroundContent = {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(Theme.color.system.error)
+                                                    .padding(horizontal = 24.dp),
+                                                contentAlignment = Alignment.CenterEnd
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(Res.drawable.ic_delete_24),
+                                                    contentDescription = "حذف",
+                                                    tint = Color.White
+                                                )
+                                            }
+                                        }
+                                    ) {
+                                        DownloadItem(
+                                            track = track,
+                                            onPauseClick = { onPauseClick(track.trackId) },
+                                            onResumeClick = { onResumeClick(track.trackId) },
+                                            onDeleteClick = { onDeleteClick(track.trackId) }
+                                        )
+                                    }
+                                }
+                            }
+
+                            // 3. Completed Section
+                            if (completedList.isNotEmpty()) {
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(top = if (downloadingList.isNotEmpty()) 12.dp else 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "المكتملة (جاهزة بدون إنترنت)",
+                                            style = Theme.textStyle.headline.largeBold16,
+                                            color = Theme.color.surfaces.onSurface
+                                        )
+                                        Text(
+                                            text = "${completedList.size} عناصر",
+                                            style = Theme.textStyle.body.mediumMedium12,
+                                            color = Theme.color.surfaces.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                items(items = completedList, key = { it.trackId }) { track ->
+                                    val dismissState = rememberSwipeToDismissBoxState(
+                                        confirmValueChange = { dismissValue ->
+                                            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                                                onDeleteClick(track.trackId)
+                                                false
+                                            } else false
+                                        }
+                                    )
+
+                                    SwipeToDismissBox(
+                                        modifier = Modifier.animateItem(),
+                                        state = dismissState,
+                                        enableDismissFromStartToEnd = false,
+                                        enableDismissFromEndToStart = true,
+                                        backgroundContent = {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(Theme.color.system.error)
+                                                    .padding(horizontal = 24.dp),
+                                                contentAlignment = Alignment.CenterEnd
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(Res.drawable.ic_delete_24),
+                                                    contentDescription = "حذف",
+                                                    tint = Color.White
+                                                )
+                                            }
+                                        }
+                                    ) {
+                                        DownloadItem(
+                                            track = track,
+                                            onPauseClick = { onPauseClick(track.trackId) },
+                                            onResumeClick = { onResumeClick(track.trackId) },
+                                            onDeleteClick = { onDeleteClick(track.trackId) }
+                                        )
+                                    }
+                                }
+                            }
+
+                            // 4. Footer info note
+                            item {
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "جاري التحميل",
-                                        style = Theme.textStyle.headline.largeBold18,
-                                        color = Theme.color.surfaces.onSurface
-                                    )
-                                    Text(
-                                        text = "${downloadingList.size} عناصر",
+                                        text = "🔒 تلاواتك المحملة متاحة للاستماع بدون إنترنت",
                                         style = Theme.textStyle.body.mediumMedium12,
-                                        color = Theme.color.surfaces.onSurfaceVariant
+                                        color = Theme.color.surfaces.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
                                     )
                                 }
+                                Spacer(modifier = Modifier.height(24.dp))
                             }
-                            items(items = downloadingList, key = { it.trackId }) { track ->
-                                DownloadItem(
-                                    track = track,
-                                    onPauseClick = { onPauseClick(track.trackId) },
-                                    onResumeClick = { onResumeClick(track.trackId) },
-                                    onDeleteClick = { onDeleteClick(track.trackId) }
-                                )
-                            }
-                        }
-
-                        // 3. Completed / Ready Offline Section
-                        if (completedList.isNotEmpty()) {
-                            item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(top = if (downloadingList.isNotEmpty()) 8.dp else 0.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "المكتملة (جاهزة بدون إنترنت)",
-                                        style = Theme.textStyle.headline.largeBold18,
-                                        color = Theme.color.surfaces.onSurface
-                                    )
-                                    Text(
-                                        text = "${completedList.size} عناصر",
-                                        style = Theme.textStyle.body.mediumMedium12,
-                                        color = Theme.color.surfaces.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            items(items = completedList, key = { it.trackId }) { track ->
-                                DownloadItem(
-                                    track = track,
-                                    onPauseClick = { onPauseClick(track.trackId) },
-                                    onResumeClick = { onResumeClick(track.trackId) },
-                                    onDeleteClick = { onDeleteClick(track.trackId) }
-                                )
-                            }
-                        }
-
-                        // 4. Footer info note
-                        item {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "🔒 تلاواتك المحملة متاحة للاستماع بدون إنترنت",
-                                    style = Theme.textStyle.body.mediumMedium12,
-                                    color = Theme.color.surfaces.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(24.dp))
                         }
                     }
                 }
@@ -230,19 +305,46 @@ fun DownloadsContent(
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(bottom = 24.dp)
                         )
-                        Button(
-                            text = stringResource(Res.string.delete_download),
-                            onClick = onDeleteConfirm,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Theme.color.surfaces.surfaceContainer)
+                                    .noRippleClickable(onDeleteDismiss),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "إلغاء",
+                                    style = Theme.textStyle.title.mediumMedium14,
+                                    color = Theme.color.surfaces.onSurface
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Theme.color.system.error)
+                                    .noRippleClickable(onDeleteConfirm),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "حذف",
+                                    style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+                                    color = Color.White
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
     }
-}
 }
 
 @Composable
@@ -311,17 +413,17 @@ private fun DownloadItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Theme.color.surfaces.surfaceContainer)
-            .padding(12.dp)
+            .padding(14.dp)
             .animateContentSize()
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Surah icon
+            // Surah icon container
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(
                         when (track.status) {
                             DownloadStatus.COMPLETED ->
@@ -342,7 +444,7 @@ private fun DownloadItem(
                         DownloadStatus.FAILED -> Theme.color.system.error
                         else -> Theme.color.surfaces.onSurfaceVariant
                     },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
@@ -353,6 +455,7 @@ private fun DownloadItem(
                 Text(
                     text = track.title,
                     style = Theme.textStyle.title.mediumMedium14,
+                    fontWeight = FontWeight.Bold,
                     color = Theme.color.surfaces.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -378,58 +481,78 @@ private fun DownloadItem(
             // Action buttons
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 when (track.status) {
                     DownloadStatus.DOWNLOADING -> {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_pause_24),
-                            contentDescription = "إيقاف مؤقت",
-                            tint = Theme.color.brand.primary,
+                        Box(
                             modifier = Modifier
-                                .size(22.dp)
-                                .noRippleClickable(onPauseClick)
-                        )
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Theme.color.brand.primary.copy(alpha = 0.12f))
+                                .noRippleClickable(onPauseClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_pause_24),
+                                contentDescription = "إيقاف مؤقت",
+                                tint = Theme.color.brand.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     DownloadStatus.PAUSED, DownloadStatus.FAILED -> {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_play_24),
-                            contentDescription = "استكمال",
-                            tint = Theme.color.brand.primary,
-                            modifier = Modifier
-                                .size(22.dp)
-                                .noRippleClickable(onResumeClick)
-                        )
+                        Box(
+                            modifier = Modifier.size(36.dp)
+                                .clip(CircleShape)
+                                .background(Theme.color.brand.primary.copy(alpha = 0.12f))
+                                .noRippleClickable(onResumeClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_play_24),
+                                contentDescription = "استكمال",
+                                tint = Theme.color.brand.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     else -> {}
                 }
 
-                Icon(
-                    painter = painterResource(Res.drawable.ic_delete_24),
-                    contentDescription = "حذف",
-                    tint = Theme.color.system.error,
+                Box(
                     modifier = Modifier
-                        .size(20.dp)
-                        .noRippleClickable(onDeleteClick)
-                )
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Theme.color.system.error.copy(alpha = 0.12f))
+                        .noRippleClickable(onDeleteClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_delete_24),
+                        contentDescription = "حذف",
+                        tint = Theme.color.system.error,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
 
         // Progress bar — only visible while DOWNLOADING or QUEUED
         if (track.status == DownloadStatus.DOWNLOADING || track.status == DownloadStatus.QUEUED) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
                     .background(Theme.color.surfaces.surfaceVariant)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(track.progressPercent / 100f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(RoundedCornerShape(3.dp))
                         .background(Theme.color.brand.primary)
                 )
             }
@@ -443,7 +566,7 @@ private fun DownloadStatusBadge(status: DownloadStatus, progress: Int) {
         DownloadStatus.QUEUED -> stringResource(Res.string.downloading) to Theme.color.surfaces.onSurfaceVariant
         DownloadStatus.DOWNLOADING -> "${stringResource(Res.string.downloading)} $progress%" to Theme.color.brand.primary
         DownloadStatus.PAUSED -> stringResource(Res.string.download_paused) to Theme.color.system.warning
-        DownloadStatus.COMPLETED -> "جاهز للاستماع بدون إنترنت (Ready offline)" to Theme.color.system.success
+        DownloadStatus.COMPLETED -> "جاهز للاستماع بدون إنترنت" to Theme.color.system.success
         DownloadStatus.FAILED -> stringResource(Res.string.download_failed) to Theme.color.system.error
         DownloadStatus.CANCELLED -> stringResource(Res.string.download_failed) to Theme.color.surfaces.onSurfaceVariant
     }
