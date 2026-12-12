@@ -5,5 +5,6 @@ data class Reciter(
     val name: String,
     val photoUrl: String,
     val bio: String?,
-    val country: String?
+    val country: String?,
+    val createdAt: Long = 0L
 )

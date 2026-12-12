@@ -78,7 +78,8 @@ fun LazyStaggeredGridScope.recitersSection(
                                 ReciterCard(
                                     reciterName = reciter.name,
                                     reciterImageUrl = reciter.imageUrl,
-                                    isNew = index < 3,
+                                    isNew = reciter.isNew,
+                                    newBadgeText = reciter.newBadgeText,
                                     onClick = { onReciterClick(reciter) }
                                 )
                             }

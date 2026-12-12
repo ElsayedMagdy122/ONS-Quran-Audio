@@ -11,12 +11,22 @@ import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeTrackUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeVerseTimingUiState
 import dev.sayed.uns.presentation.utils.formatTime
+import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
 
-fun Reciter.toUiState(): HomeReciterUiState = HomeReciterUiState(
-    id = id,
-    name = name,
-    imageUrl = photoUrl
-)
+fun Reciter.toUiState(isArabic: Boolean = true): HomeReciterUiState {
+    val twoMonthsInMillis = 60L * 24L * 60L * 60L * 1000L
+    // If createdAt is 0 (from old cache before createdAt was added), default to now so it shows as new
+    val effectiveCreatedAt = if (createdAt <= 0L) getCurrentTimeMillis() else createdAt
+    val isNew = (getCurrentTimeMillis() - effectiveCreatedAt) <= twoMonthsInMillis
+    val badgeText = if (isArabic) "جديد" else "New"
+    return HomeReciterUiState(
+        id = id,
+        name = name,
+        imageUrl = photoUrl,
+        isNew = isNew,
+        newBadgeText = badgeText
+    )
+}
 
 fun Playlist.toUiState(): HomePlaylistUiState = HomePlaylistUiState(
     id = id,
@@ -59,5 +69,5 @@ fun SurahTrack.toUiState(reciterName: String, reciterImage: String): HomeTrackUi
     durationText = formatTime(durationMs),
     durationMs = durationMs,
     albumName = album?.title,
-    verseTimings = verseTimings?.map { it.toUiState() } ?: emptyList()
+    verseTimings = verseTimings?.map { t -> t.toUiState() } ?: emptyList()
 )

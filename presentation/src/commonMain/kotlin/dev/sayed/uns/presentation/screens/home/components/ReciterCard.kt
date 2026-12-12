@@ -34,6 +34,7 @@ fun ReciterCard(
     reciterName: String,
     modifier: Modifier = Modifier,
     isNew: Boolean = false,
+    newBadgeText: String = "New",
     onClick: () -> Unit = {}
 ) {
     Column(
@@ -64,7 +65,7 @@ fun ReciterCard(
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = "New",
+                        text = newBadgeText,
                         style = Theme.textStyle.body.smallRegular10.copy(fontSize = 9.sp),
                         color = Color.Black
                     )
@@ -91,7 +92,8 @@ private fun ReciterCardPreview() {
         ReciterCard(
             reciterName = "Mishary Al-Afasy",
             reciterImageUrl = "",
-            isNew = true
+            isNew = true,
+            newBadgeText = "جديد"
         )
     }
 }
