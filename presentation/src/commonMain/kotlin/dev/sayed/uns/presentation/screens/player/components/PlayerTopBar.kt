@@ -1,8 +1,13 @@
 package dev.sayed.uns.presentation.screens.player.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -31,6 +36,7 @@ fun PlayerTopBar(
     title: String,
     swipeFraction: Float,
     isFavorite: Boolean,
+    isDataLoaded: Boolean,
     onFavoriteClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -70,22 +76,34 @@ fun PlayerTopBar(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Favorite Heart Icon - 24dp
-                Icon(
-                    painter = painterResource(
-                        if (isFavorite) Res.drawable.ic_heart_selected
-                        else Res.drawable.ic_heart_not_selected
+                AnimatedVisibility(
+                    visible = isDataLoaded,
+                    enter = fadeIn(animationSpec = tween(durationMillis = 300)) + scaleIn(
+                        initialScale = 0.8f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
                     ),
-                    contentDescription = "Favorite",
-                    tint = if (isFavorite) Theme.color.system.onErrorContainer else contentColor,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .graphicsLayer {
-                            scaleX = scale.value
-                            scaleY = scale.value
-                        }
-                        .clickable { onFavoriteClick() }
-                )
+                    exit = fadeOut(animationSpec = tween(durationMillis = 200))
+                ) {
+                    // Favorite Heart Icon - 24dp
+                    Icon(
+                        painter = painterResource(
+                            if (isFavorite) Res.drawable.ic_heart_selected
+                            else Res.drawable.ic_heart_not_selected
+                        ),
+                        contentDescription = "Favorite",
+                        tint = if (isFavorite) Theme.color.system.onErrorContainer else contentColor,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleX = scale.value
+                                scaleY = scale.value
+                            }
+                            .clickable { onFavoriteClick() }
+                    )
+                }
             }
         }
     )
@@ -99,6 +117,7 @@ private fun PlayerTopBarPreview() {
             title = "سورة الفاتحة",
             swipeFraction = 1f,
             isFavorite = true,
+            isDataLoaded = true,
             onFavoriteClick = {},
             onBackClick = {}
         )

@@ -1,5 +1,12 @@
 package dev.sayed.uns.presentation.screens.player.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -110,14 +117,26 @@ fun MiniPlayer(
                 )
             }
 
-            Icon(
-                modifier = Modifier
-                    .size(20.dp)
-                    .clickable(onClick = onFavoriteClick),
-                painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
-                contentDescription = "Favorite",
-                tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurfaceVariant
-            )
+            AnimatedVisibility(
+                visible = state.durationMs > 0,
+                enter = fadeIn(animationSpec = tween(durationMillis = 300)) + scaleIn(
+                    initialScale = 0.8f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                ),
+                exit = fadeOut(animationSpec = tween(durationMillis = 200))
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable(onClick = onFavoriteClick),
+                    painter = painterResource(if (isFavorite) Res.drawable.ic_heart_selected else Res.drawable.ic_heart_not_selected),
+                    contentDescription = "Favorite",
+                    tint = if (isFavorite) Theme.color.system.onErrorContainer else Theme.color.surfaces.onSurfaceVariant
+                )
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
