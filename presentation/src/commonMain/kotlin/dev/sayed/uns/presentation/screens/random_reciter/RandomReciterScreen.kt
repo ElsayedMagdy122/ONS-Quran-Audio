@@ -1,38 +1,44 @@
 package dev.sayed.uns.presentation.screens.random_reciter
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +56,6 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -60,6 +65,7 @@ import uns.presentation.generated.resources.go_to_reciter_profile
 import uns.presentation.generated.resources.random_reciter_dialog_title
 import uns.presentation.generated.resources.retry
 import uns.presentation.generated.resources.uns_app_icon
+import kotlin.math.absoluteValue
 import kotlin.random.Random
 
 @Composable
@@ -83,7 +89,8 @@ fun RandomReciterScreen(
         onBackClick = viewModel::onBackClick,
         onGoToReciterClick = { reciter -> viewModel.onGoToReciterClick(reciter.id) },
         onRetryClick = viewModel::loadReciters,
-        onReciterSelected = viewModel::onReciterSelected
+        onReciterSelected = viewModel::onReciterSelected,
+        onSetHasStarted = viewModel::setHasStarted
     )
 }
 
@@ -93,7 +100,8 @@ fun RandomReciterContent(
     onBackClick: () -> Unit,
     onGoToReciterClick: (HomeReciterUiState) -> Unit,
     onRetryClick: () -> Unit,
-    onReciterSelected: (HomeReciterUiState, Int) -> Unit
+    onReciterSelected: (HomeReciterUiState, Int) -> Unit,
+    onSetHasStarted: (Boolean) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -112,7 +120,7 @@ fun RandomReciterContent(
         ) {
             if (state.isLoading) {
                 CircularProgressIndicator()
-                return@Scaffold
+                return@Box
             }
 
             if (state.error != null || state.reciters.isEmpty()) {
@@ -134,50 +142,37 @@ fun RandomReciterContent(
                         modifier = Modifier.width(160.dp)
                     )
                 }
-                return@Scaffold
+                return@Box
             }
 
-            val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+            val coroutineScope = rememberCoroutineScope()
             var isSpinning by remember { mutableStateOf(false) }
 
-            // Slot indices for the 5 vertical slots: [-2, -1, 0 (Center), +1, +2]
-            var slotMinus2Index by remember { mutableIntStateOf(0) }
-            var slotMinus1Index by remember { mutableIntStateOf(1) }
-            var centerIndex by remember { mutableIntStateOf(2) }
-            var slotPlus1Index by remember { mutableIntStateOf(3) }
-            var slotPlus2Index by remember { mutableIntStateOf(4) }
-
+            // Smooth continuous animation progress for the spinning wheel (0f to 1f)
+            val spinAnimatable = remember { Animatable(0f) }
+            var targetIndex by remember { mutableIntStateOf(0) }
             val centerScale = remember { Animatable(1f) }
 
             fun startSpinning() {
                 if (isSpinning || state.reciters.isEmpty()) return
                 coroutineScope.launch {
+                    onSetHasStarted(true)
                     isSpinning = true
-                    centerScale.snapTo(0.8f)
+                    centerScale.snapTo(0.85f)
 
                     val totalReciters = state.reciters.size
-                    val targetIndex = Random.nextInt(totalReciters)
+                    targetIndex = Random.nextInt(totalReciters)
+                    // Add extra full turns (e.g. 3 full cycles of totalReciters) plus targetIndex offset
+                    val totalSteps = (totalReciters * 3) + targetIndex
 
-                    // Slot machine easing: start fast, gradually slow down with blur/speed effect
-                    val delays = listOf(
-                        25L, 25L, 30L, 35L, 45L, 60L, 80L, 110L, 150L, 200L, 280L, 380L
+                    spinAnimatable.snapTo(0f)
+                    spinAnimatable.animateTo(
+                        targetValue = totalSteps.toFloat(),
+                        animationSpec = tween(
+                            durationMillis = 900, // Faster spinning movement
+                            easing = FastOutSlowInEasing
+                        )
                     )
-
-                    for (d in delays) {
-                        slotMinus2Index = Random.nextInt(totalReciters)
-                        slotMinus1Index = Random.nextInt(totalReciters)
-                        centerIndex = Random.nextInt(totalReciters)
-                        slotPlus1Index = Random.nextInt(totalReciters)
-                        slotPlus2Index = Random.nextInt(totalReciters)
-                        delay(d)
-                    }
-
-                    // Land smoothly on target
-                    centerIndex = targetIndex
-                    slotMinus2Index = (targetIndex - 2 + totalReciters) % totalReciters
-                    slotMinus1Index = (targetIndex - 1 + totalReciters) % totalReciters
-                    slotPlus1Index = (targetIndex + 1) % totalReciters
-                    slotPlus2Index = (targetIndex + 2) % totalReciters
 
                     val winningReciter = state.reciters[targetIndex]
                     onReciterSelected(winningReciter, targetIndex)
@@ -198,101 +193,105 @@ fun RandomReciterContent(
                 }
             }
 
-            LaunchedEffect(state.reciters) {
-                if (state.reciters.isNotEmpty()) {
-                    startSpinning()
-                }
-            }
+            // Compute current indices based on continuous animation progress
+            val totalReciters = state.reciters.size
+            val currentProgress = spinAnimatable.value
+            val centerIndex = if (totalReciters > 0) (currentProgress.toInt() % totalReciters).absoluteValue else 0
+            val slotMinus2Index = if (totalReciters > 0) (centerIndex - 2 + totalReciters) % totalReciters else 0
+            val slotMinus1Index = if (totalReciters > 0) (centerIndex - 1 + totalReciters) % totalReciters else 0
+            val slotPlus1Index = if (totalReciters > 0) (centerIndex + 1) % totalReciters else 0
+            val slotPlus2Index = if (totalReciters > 0) (centerIndex + 2) % totalReciters else 0
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Title
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = if (isSpinning) "جاري اختيار قارئ عشوائي..." else "القارئ المقترح لك",
-                        style = Theme.textStyle.headline.mediumMedium18,
-                        color = if (isSpinning) Theme.color.surfaces.onSurfaceVariant else Theme.color.brand.primary,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "اضغط للتدوير لاكتشاف قارئ جديد",
-                        style = Theme.textStyle.body.mediumMedium12,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
                 // Vertical Circular Slot Wheel Container with Motion Blur/Fade Effect
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Slot -2 (Small, highly blurred/faded)
                     SlotAvatar(
-                        reciter = state.reciters.getOrNull(slotMinus2Index),
-                        size = 52.dp,
-                        alpha = if (isSpinning) 0.15f else 0.3f,
-                        scale = 0.65f
+                        reciter = if (state.hasStarted) state.reciters.getOrNull(slotMinus2Index) else null,
+                        size = 48.dp,
+                        alpha = if (!state.hasStarted) 0.05f else if (isSpinning) 0.2f else 0.3f,
+                        scale = 0.65f,
+                        hasStarted = state.hasStarted,
+                        isSpinning = isSpinning
                     )
 
                     // Slot -1 (Medium)
                     SlotAvatar(
-                        reciter = state.reciters.getOrNull(slotMinus1Index),
-                        size = 70.dp,
-                        alpha = if (isSpinning) 0.35f else 0.6f,
-                        scale = 0.8f
+                        reciter = if (state.hasStarted) state.reciters.getOrNull(slotMinus1Index) else null,
+                        size = 64.dp,
+                        alpha = if (!state.hasStarted) 0.1f else if (isSpinning) 0.4f else 0.6f,
+                        scale = 0.8f,
+                        hasStarted = state.hasStarted,
+                        isSpinning = isSpinning
                     )
 
-                    // Slot 0 (Center - Large, crisp, active with primary gradient border)
+                    // Slot 0 (Center - Large, crisp when settled, blurred when spinning)
                     Box(
                         modifier = Modifier
-                            .size(136.dp)
+                            .size(130.dp)
                             .scale(centerScale.value)
                             .clip(CircleShape)
                             .border(
-                                width = if (isSpinning) 1.5.dp else 3.dp,
+                                width = if (isSpinning) 2.dp else 3.dp,
                                 brush = Brush.linearGradient(Theme.color.gradients.primary),
                                 shape = CircleShape
                             )
                             .background(Theme.color.surfaces.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
-                        val currentReciter = state.reciters.getOrNull(centerIndex) ?: state.selectedReciter
-                        Image(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                                .let { if (isSpinning) it.alpha(0.7f) else it },
-                            model = currentReciter?.imageUrl?.takeIf { it.isNotBlank() },
-                            contentDescription = currentReciter?.name,
-                            contentScale = ContentScale.Crop,
-                            placeholder = painterResource(Res.drawable.uns_app_icon),
-                            error = painterResource(Res.drawable.uns_app_icon),
-                            fallback = painterResource(Res.drawable.uns_app_icon)
-                        )
+                        if (!state.hasStarted) {
+                            // Question Mark state
+                            Text(
+                                text = "؟",
+                                style = Theme.textStyle.display.largeBold20,
+                                color = Theme.color.brand.primary
+                            )
+                        } else {
+                            val currentReciter = state.reciters.getOrNull(centerIndex) ?: state.selectedReciter
+                            Image(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                                    .blur(if (isSpinning) 10.dp else 0.dp), // Blurred while spinning, clear when settled
+                                model = currentReciter?.imageUrl?.takeIf { it.isNotBlank() },
+                                contentDescription = currentReciter?.name,
+                                contentScale = ContentScale.Crop,
+                                placeholder = painterResource(Res.drawable.uns_app_icon),
+                                error = painterResource(Res.drawable.uns_app_icon),
+                                fallback = painterResource(Res.drawable.uns_app_icon)
+                            )
+                        }
                     }
 
                     // Slot +1 (Medium)
                     SlotAvatar(
-                        reciter = state.reciters.getOrNull(slotPlus1Index),
-                        size = 70.dp,
-                        alpha = if (isSpinning) 0.35f else 0.6f,
-                        scale = 0.8f
+                        reciter = if (state.hasStarted) state.reciters.getOrNull(slotPlus1Index) else null,
+                        size = 64.dp,
+                        alpha = if (!state.hasStarted) 0.1f else if (isSpinning) 0.4f else 0.6f,
+                        scale = 0.8f,
+                        hasStarted = state.hasStarted,
+                        isSpinning = isSpinning
                     )
 
                     // Slot +2 (Small)
                     SlotAvatar(
-                        reciter = state.reciters.getOrNull(slotPlus2Index),
-                        size = 52.dp,
-                        alpha = if (isSpinning) 0.15f else 0.3f,
-                        scale = 0.65f
+                        reciter = if (state.hasStarted) state.reciters.getOrNull(slotPlus2Index) else null,
+                        size = 48.dp,
+                        alpha = if (!state.hasStarted) 0.05f else if (isSpinning) 0.2f else 0.3f,
+                        scale = 0.65f,
+                        hasStarted = state.hasStarted,
+                        isSpinning = isSpinning
                     )
                 }
 
@@ -300,10 +299,10 @@ fun RandomReciterContent(
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     val activeReciter = state.selectedReciter
-                    if (activeReciter != null && !isSpinning) {
+                    if (state.hasStarted && activeReciter != null && !isSpinning) {
                         Text(
                             text = activeReciter.name,
                             style = Theme.textStyle.headline.mediumMedium18,
@@ -313,25 +312,35 @@ fun RandomReciterContent(
                             overflow = TextOverflow.Ellipsis
                         )
                     } else {
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
 
-                    // Primary Button: Go to reciter profile
+                    // Primary Button: Start / Go to reciter profile
                     Button(
-                        text = stringResource(Res.string.go_to_reciter_profile),
+                        text = if (!state.hasStarted) "ابدأ التدوير العشوائي" else stringResource(Res.string.go_to_reciter_profile),
                         onClick = {
-                            state.selectedReciter?.let { onGoToReciterClick(it) }
+                            if (!state.hasStarted) {
+                                startSpinning()
+                            } else {
+                                state.selectedReciter?.let { onGoToReciterClick(it) }
+                            }
                         },
-                        isEnabled = !isSpinning && state.selectedReciter != null
+                        isEnabled = !isSpinning && (state.hasStarted && state.selectedReciter != null || !state.hasStarted)
                     )
 
-                    // Secondary Button: Spin again (OutlinedButton)
-                    OutlinedButton(
-                        text = "تدوير عشوائي آخر",
-                        onClick = {
-                            startSpinning()
-                        }
-                    )
+                    // Secondary Button: Spin again (OutlinedButton) - Only visible after started
+                    AnimatedVisibility(
+                        visible = state.hasStarted,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        OutlinedButton(
+                            text = "تدوير عشوائي آخر",
+                            onClick = {
+                                startSpinning()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -343,7 +352,9 @@ fun SlotAvatar(
     reciter: HomeReciterUiState?,
     size: Dp,
     alpha: Float,
-    scale: Float
+    scale: Float,
+    hasStarted: Boolean,
+    isSpinning: Boolean
 ) {
     Box(
         modifier = Modifier
@@ -354,16 +365,25 @@ fun SlotAvatar(
             .background(Theme.color.surfaces.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(CircleShape),
-            model = reciter?.imageUrl?.takeIf { it.isNotBlank() },
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            placeholder = painterResource(Res.drawable.uns_app_icon),
-            error = painterResource(Res.drawable.uns_app_icon),
-            fallback = painterResource(Res.drawable.uns_app_icon)
-        )
+        if (!hasStarted || reciter == null) {
+            Text(
+                text = "؟",
+                style = Theme.textStyle.headline.mediumMedium18,
+                color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.5f)
+            )
+        } else {
+            Image(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .blur(if (isSpinning) 8.dp else 0.dp), // Blurred while spinning, clear when settled
+                model = reciter.imageUrl.takeIf { it.isNotBlank() },
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(Res.drawable.uns_app_icon),
+                error = painterResource(Res.drawable.uns_app_icon),
+                fallback = painterResource(Res.drawable.uns_app_icon)
+            )
+        }
     }
 }

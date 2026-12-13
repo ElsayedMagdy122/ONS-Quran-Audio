@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -48,7 +47,6 @@ import uns.presentation.generated.resources.ic_shuffle_24
 import uns.presentation.generated.resources.recitation_mujawwad
 import uns.presentation.generated.resources.recitation_murattal
 import uns.presentation.generated.resources.surahs_label
-import uns.presentation.generated.resources.uns_app_icon
 
 data class HeaderReciter(
     val id: String,
@@ -118,33 +116,9 @@ fun AlbumHeaderSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .offset(y = (-24).dp),
+                .padding(top = 16.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // Big Cover Image (Centered)
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Theme.color.surfaces.surfaceContainer)
-                    .align(Alignment.CenterHorizontally),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    model = imageUrl.takeIf { it.isNotBlank() },
-                    contentDescription = title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(20.dp)),
-                    placeholder = painterResource(Res.drawable.uns_app_icon),
-                    error = painterResource(Res.drawable.uns_app_icon),
-                    fallback = painterResource(Res.drawable.uns_app_icon)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             // Title (Name)
             Text(
                 text = title,
@@ -156,24 +130,26 @@ fun AlbumHeaderSection(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Subtitle / Categories
-            val subText = if (riwayaName.isNotBlank()) "$recitationType • $riwayaName" else recitationType
-            Text(
-                text = subText,
-                style = Theme.textStyle.body.mediumMedium12,
-                color = Theme.color.surfaces.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Badges / Chips Row (Surah Count, Recitation Type, Riwaya tags - fully deduped via distinct())
+            // Badges / Chips Row & Subtitle Translations
             val surahsLabel = stringResource(Res.string.surahs_label)
             val translatedRecitationType = when (recitationType.lowercase()) {
                 "murattal", "مرتل" -> stringResource(Res.string.recitation_murattal)
                 "mujawwad", "مجود" -> stringResource(Res.string.recitation_mujawwad)
-                else -> recitationType.ifEmpty { stringResource(Res.string.recitation_murattal) }
+                else -> recitationType
+            }
+
+            // Subtitle / Categories (Show Riwaya if available, otherwise translated recitation type)
+            val subText = if (riwayaName.isNotBlank()) riwayaName else translatedRecitationType
+            if (subText.isNotBlank()) {
+                Text(
+                    text = subText,
+                    style = Theme.textStyle.body.mediumMedium12,
+                    color = Theme.color.surfaces.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Row(
@@ -182,8 +158,8 @@ fun AlbumHeaderSection(
             ) {
                 val chips = listOfNotNull(
                     "$surahsCount $surahsLabel",
-                    translatedRecitationType.takeIf { it.isNotBlank() },
-                    riwayaName.takeIf { it.isNotBlank() && it != translatedRecitationType }
+                    translatedRecitationType.takeIf { it.isNotBlank() && it != subText },
+                    riwayaName.takeIf { it.isNotBlank() && it != subText }
                 ).distinct()
 
                 chips.forEach { chipText ->

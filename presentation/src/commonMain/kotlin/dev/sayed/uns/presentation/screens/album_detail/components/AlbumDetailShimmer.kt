@@ -25,98 +25,106 @@ fun AlbumDetailShimmer(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+        modifier = modifier.fillMaxSize()
     ) {
-        // Top Cover & Info Row Shimmer
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        // Header Shimmer matching height (260.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(260.dp)
+                .shimmer()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Info & Action Buttons Shimmer
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
         ) {
-            // Album Cover Box Shimmer
+            // Album Title Line Shimmer
             Box(
                 modifier = Modifier
-                    .size(136.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .shimmer(shape = RoundedCornerShape(16.dp))
+                    .width(180.dp)
+                    .height(24.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmer(shape = RoundedCornerShape(4.dp))
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
+            // Subtitle / Riwaya Line Shimmer
+            Box(
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmer(shape = RoundedCornerShape(4.dp))
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Badges / Chips Shimmer
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Category / Tag Line Shimmer
                 Box(
                     modifier = Modifier
-                        .width(110.dp)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .shimmer(shape = RoundedCornerShape(4.dp))
+                        .width(90.dp)
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(50.dp))
+                        .shimmer(shape = RoundedCornerShape(50.dp))
                 )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Album Title Line Shimmer
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .height(22.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .shimmer(shape = RoundedCornerShape(4.dp))
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Reciter / Riwaya Line Shimmer
-                Box(
-                    modifier = Modifier
-                        .width(130.dp)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .shimmer(shape = RoundedCornerShape(4.dp))
+                        .width(70.dp)
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(50.dp))
+                        .shimmer(shape = RoundedCornerShape(50.dp))
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        // Action Buttons Row Shimmer (Play + Shuffle + Download)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
+            // Action Buttons Row Shimmer (Shuffle + Play + Download)
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .shimmer(shape = RoundedCornerShape(22.dp))
-            )
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .shimmer(shape = CircleShape)
+                )
 
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .shimmer(shape = CircleShape)
-            )
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .shimmer(shape = CircleShape)
+                )
 
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .shimmer(shape = CircleShape)
-            )
-        }
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .shimmer(shape = CircleShape)
+                )
+            }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        // Tracks Shimmer List
-        repeat(7) {
-            TrackItemShimmer()
-            Spacer(modifier = Modifier.height(12.dp))
+            // Tracks Shimmer List
+            repeat(5) {
+                TrackItemShimmer()
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
     }
 }

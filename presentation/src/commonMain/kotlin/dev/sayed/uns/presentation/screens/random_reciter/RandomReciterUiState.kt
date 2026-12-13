@@ -8,5 +8,6 @@ data class RandomReciterUiState(
     val selectedIndex: Int = 0,
     val isLoading: Boolean = true,
     val isSpinning: Boolean = false,
+    val hasStarted: Boolean = false,
     val error: String? = null
 )

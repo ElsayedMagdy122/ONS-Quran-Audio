@@ -137,17 +137,13 @@ fun AlbumDetailContent(
                     // Album Header Section
                     item {
                         state.album?.let { album ->
-                            val desc = if (album.reciterName.isNotBlank() && album.riwayaName.isNotBlank()) {
-                                "${album.reciterName} • ${album.riwayaName}"
-                            } else {
-                                album.reciterName
-                            }
                             AlbumHeaderSection(
                                 imageUrl = album.imageUrl,
                                 title = album.title,
-                                description = desc,
+                                description = "",
                                 surahsCount = effectiveSurahsCount,
                                 recitationType = album.recitationType,
+                                riwayaName = album.riwayaName,
                                 isPlaying = state.isAudioPlaying,
                                 onBackClick = onBackClick,
                                 onPlayAllClick = onPlayAllClick,

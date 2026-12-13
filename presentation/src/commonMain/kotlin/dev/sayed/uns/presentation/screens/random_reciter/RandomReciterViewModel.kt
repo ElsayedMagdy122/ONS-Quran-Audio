@@ -62,4 +62,8 @@ class RandomReciterViewModel(
     fun onGoToReciterClick(reciterId: String) {
         sendEffect(RandomReciterUiEffect.NavigateToReciterDetail(reciterId))
     }
+
+    fun setHasStarted(started: Boolean) {
+        updateState { it.copy(hasStarted = started) }
+    }
 }
