@@ -191,10 +191,11 @@ fun DownloadsContent(
                                     ) {
                                         TrackItem(
                                             title = track.title,
-                                            duration = track.reciterName,
+                                            duration = track.durationText,
                                             surahNumber = track.surahNumber,
                                             subtitle = track.reciterName,
                                             albumName = track.albumName,
+                                            showReciterName = true,
                                             onMoreClick = { onDeleteClick(track.trackId) },
                                             onDownloadClick = {
                                                 if (track.status == DownloadStatus.DOWNLOADING) {

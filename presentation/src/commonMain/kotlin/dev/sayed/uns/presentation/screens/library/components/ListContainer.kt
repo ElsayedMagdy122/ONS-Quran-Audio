@@ -33,9 +33,11 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Library
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_playlist_24
+import uns.presentation.generated.resources.tracks_count
 
 @Composable
 fun ListContainer(
@@ -96,7 +98,7 @@ fun ListContainer(
 			) {
 				Text(
 					modifier = Modifier.weight(1f),
-					text = "$numberOfItems Videos",
+					text = "$numberOfItems ${stringResource(Res.string.tracks_count)}",
 					style = Theme.textStyle.label.smallRegular12,
 					color = Theme.color.surfaces.onSurfaceVariant
 				)

@@ -212,6 +212,7 @@ fun PlayerScreenContent(
                                     title = "القرآن الكريم",
                                     swipeFraction = 0f,
                                     isFavorite = isFavorite,
+                                    isDataLoaded = state.durationMs > 0,
                                     onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
                                     onBackClick = onBackClick,
                                     hasCustomBackground = hasCustomBackground
@@ -295,6 +296,7 @@ fun PlayerScreenContent(
                             title = "القرآن الكريم",
                             swipeFraction = 0f,
                             isFavorite = isFavorite,
+                            isDataLoaded = state.durationMs > 0,
                             onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
                             onBackClick = onBackClick,
                             hasCustomBackground = hasCustomBackground

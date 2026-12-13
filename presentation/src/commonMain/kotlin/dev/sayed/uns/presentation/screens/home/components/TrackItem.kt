@@ -30,11 +30,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.utils.getSurahImageResource
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
+import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import dev.sayed.uns.entity.DownloadStatus
@@ -50,6 +52,7 @@ fun TrackItem(
     trackNumber: String = "",
     subtitle: String = "",
     albumName: String? = null,
+    showReciterName: Boolean = false,
     onClick: () -> Unit = {},
     onMoreClick: () -> Unit = {},
     onDownloadClick: () -> Unit = {},
@@ -131,8 +134,9 @@ fun TrackItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val displaySubtitle = if (showReciterName && subtitle.isNotBlank()) subtitle else duration
             Text(
-                text = duration,
+                text = displaySubtitle,
                 style = Theme.textStyle.body.mediumMedium12,
                 color = Theme.color.surfaces.onSurfaceVariant,
                 maxLines = 1,

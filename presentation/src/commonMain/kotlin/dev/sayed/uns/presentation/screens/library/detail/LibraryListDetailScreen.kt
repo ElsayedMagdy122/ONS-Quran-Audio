@@ -65,7 +65,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.img_happy_listen_dark
+import uns.presentation.generated.resources.*
 
 data class LibraryDetailItemUiState(
     val id: String,
@@ -337,11 +337,19 @@ fun LibraryListDetailContent(
 ) {
     val trackOptionsViewModel = LocalTrackOptionsViewModel.current
 
+    val displayTitle = when (state.title) {
+        "Favorites" -> stringResource(Res.string.favorites_title)
+        "History" -> stringResource(Res.string.history_title)
+        "Downloads" -> stringResource(Res.string.downloads_title)
+        "Watchlist" -> stringResource(Res.string.watchlist_title)
+        else -> state.title
+    }
+
     Scaffold(
         topBar = {
             AppBar(
                 onBackClick = listener::onBackClick,
-                title = state.title
+                title = displayTitle
             )
         },
         backgroundColor = Theme.color.surfaces.surface
@@ -447,6 +455,7 @@ fun LibraryListDetailContent(
                                         subtitle = item.subtitle,
                                         duration = item.durationOrInfo,
                                         surahNumber = item.surahNumber,
+                                        showReciterName = true,
                                         isPlaying = isPlaying,
                                         downloadStatus = downloadedTrack?.status,
                                         downloadProgress = downloadedTrack?.progressPercent,
