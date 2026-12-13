@@ -47,6 +47,7 @@ class PlayerViewModel(
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
     private var playEventJob: kotlinx.coroutines.Job? = null
     private var lastRecordedTrackId: String? = null
+    private var lastHistoryTrackId: String? = null
 
     private var activeTrackTitle: String? = null
     private var activeReciterId: String? = null
@@ -259,8 +260,11 @@ class PlayerViewModel(
                             )
                         )
                     )
-                    viewModelScope.launch {
-                        historyRepository.addHistoryTrack(track)
+                    if (lastHistoryTrackId != trackId && playerState.durationMs > 0) {
+                        lastHistoryTrackId = trackId
+                        viewModelScope.launch {
+                            historyRepository.addHistoryTrack(track)
+                        }
                     }
 
                     playEventJob?.cancel()
