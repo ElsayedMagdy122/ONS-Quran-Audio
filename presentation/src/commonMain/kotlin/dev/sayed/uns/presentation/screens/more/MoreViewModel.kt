@@ -94,18 +94,10 @@ class MoreViewModel(
     }
 
     override fun onLoginClick() {
-        updateState { it.copy(isUserLoggedIn = true) }
+        sendEffect(MoreEffect.NavigateToLogin)
     }
 
     override fun onMoreAppsClick() {
         // Handled via UriHandler in Screen
-    }
-
-    override fun onSupportAppClick() {
-        updateState { it.copy(isDonationBottomSheetOpen = true) }
-    }
-
-    override fun onDonationBottomSheetDismiss() {
-        updateState { it.copy(isDonationBottomSheetOpen = false) }
     }
 }

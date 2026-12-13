@@ -15,6 +15,4 @@ interface MoreInteractionListener {
     fun onLogoutConfirm()
     fun onLoginClick()
     fun onMoreAppsClick()
-    fun onSupportAppClick()
-    fun onDonationBottomSheetDismiss()
 }

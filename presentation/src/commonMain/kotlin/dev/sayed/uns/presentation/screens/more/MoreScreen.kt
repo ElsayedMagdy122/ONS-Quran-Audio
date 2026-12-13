@@ -30,8 +30,6 @@ import dev.sayed.uns.presentation.utils.CollectEffect
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import dev.sayed.uns.presentation.donation.DonationBottomSheet
-import dev.sayed.uns.presentation.donation.DonationViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.*
 
@@ -134,33 +132,23 @@ fun MoreScreenContent(
                 onClick = onMoreAppsClick
             )
             SettingsItem(
-                icon = painterResource(Res.drawable.ic_donation),
-                title = "دعم التطبيق وتطويره",
-                trailingIcon = painterResource(Res.drawable.ic_arrow),
-                modifier = Modifier.padding(bottom = 12.dp),
-                onClick = { listener.onSupportAppClick() }
-            )
-            SettingsItem(
-                icon = painterResource(Res.drawable.ic_app_version_24),
-                title = stringResource(Res.string.app_version),
-                trailingText = "v" + state.appVersion,
-                modifier = Modifier.padding(bottom = 12.dp),
-                onClick = {}
-            )
-            SettingsItem(
                 icon = painterResource(Res.drawable.ic_logout_24),
-                title = stringResource(Res.string.logout),
+                title = if (state.isUserLoggedIn) {
+                    stringResource(Res.string.logout)
+                } else {
+                    stringResource(Res.string.login)
+                },
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),
-                onClick = { listener.onLogoutClick() }
+                onClick = {
+                    if (state.isUserLoggedIn) {
+                        listener.onLogoutClick()
+                    } else {
+                        listener.onLoginClick()
+                    }
+                }
             )
         }
-
-        DonationBottomSheet(
-            isOpen = state.isDonationBottomSheetOpen,
-            onDismiss = { listener.onDonationBottomSheetDismiss() },
-            viewModel = koinViewModel()
-        )
 
         if (state.isLogoutButtonVisible) {
             BottomSheet(

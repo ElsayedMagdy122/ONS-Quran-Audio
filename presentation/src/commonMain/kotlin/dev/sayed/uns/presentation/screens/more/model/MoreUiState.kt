@@ -8,11 +8,9 @@ data class MoreUiState(
     val name: String = "No Name",
     val username: String = "Mahmoud Esayed",
     val userProfileImage: String? = null,
-    val appVersion: String = "1.0.0",
     val currentTheme: AppTheme = AppTheme.DARK,
     val currentLanguage: AppLanguage = AppLanguage.ARABIC,
     val isThemeBottomSheetOpen: Boolean = false,
     val isLanguageBottomSheetOpen: Boolean = false,
-    val isDonationBottomSheetOpen: Boolean = false,
     val isLogoutButtonVisible: Boolean = false
 )
