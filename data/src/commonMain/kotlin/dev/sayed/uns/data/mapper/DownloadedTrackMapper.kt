@@ -11,6 +11,9 @@ fun DownloadedTrackEntity.toDomain(): DownloadedTrack {
         DownloadStatus.FAILED
     }
 
+    val finalReciterName = this.reciterName.ifBlank { "قارئ" }
+    val finalAlbumName = this.albumName?.ifBlank { "مرتل" } ?: "مرتل"
+
     return DownloadedTrack(
         trackId = trackId,
         albumId = albumId,
@@ -22,8 +25,8 @@ fun DownloadedTrackEntity.toDomain(): DownloadedTrack {
         downloadedAt = downloadedAt,
         status = statusEnum,
         progressPercent = progressPercent,
-        reciterName = reciterName,
-        albumName = albumName,
+        reciterName = finalReciterName,
+        albumName = finalAlbumName,
         imageUrl = imageUrl,
         albumImageLocalPath = albumImageLocalPath,
         errorMessage = errorMessage

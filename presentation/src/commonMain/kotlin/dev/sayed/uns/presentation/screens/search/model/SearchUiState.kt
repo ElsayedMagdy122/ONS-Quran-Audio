@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
+import dev.sayed.uns.entity.DownloadedTrack
 import org.jetbrains.compose.resources.StringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.tab_albums
@@ -20,7 +21,8 @@ data class SearchUiState(
     val tracksPagingFlow: Flow<PagingData<SearchTrackUiState>> = emptyFlow(),
     val albumsPagingFlow: Flow<PagingData<SearchAlbumUiState>> = emptyFlow(),
     val recitersPagingFlow: Flow<PagingData<SearchReciterUiState>> = emptyFlow(),
-    val searchHistory: List<String> = emptyList()
+    val searchHistory: List<String> = emptyList(),
+    val downloadedTracksMap: Map<String, DownloadedTrack> = emptyMap()
 ) {
     enum class ScreenStatus {
         INITIAL,

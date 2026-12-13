@@ -27,6 +27,9 @@ data class LibraryUiState(
     val lists: List<LibraryListUiState> = emptyList(),
     val favorites: List<LibraryItemUiState> = emptyList(),
     val history: List<LibraryItemUiState> = emptyList(),
+    val downloads: List<LibraryItemUiState> = emptyList(),
     val currentPlayingTrackId: String? = null,
-    val isPlaying: Boolean = false
+    val isPlaying: Boolean = false,
+    val showDeleteConfirmDialog: Boolean = false,
+    val trackIdPendingDelete: String? = null
 )

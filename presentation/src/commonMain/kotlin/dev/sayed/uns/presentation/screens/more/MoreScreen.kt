@@ -57,7 +57,6 @@ fun MoreScreen(
         state = state,
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
-        onDownloadsClick = { rootNavController.navigate(Route.Downloads) },
         onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) }
     )
 }
@@ -67,7 +66,6 @@ fun MoreScreenContent(
     state: MoreUiState,
     listener: MoreInteractionListener,
     onMoreAppsClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
@@ -120,13 +118,6 @@ fun MoreScreenContent(
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),
                 onClick = { listener.onLanguageClick() }
-            )
-            SettingsItem(
-                icon = painterResource(Res.drawable.ic_downloaded_tracks),
-                title = stringResource(Res.string.downloads),
-                trailingIcon = painterResource(Res.drawable.ic_arrow),
-                modifier = Modifier.padding(bottom = 12.dp),
-                onClick = onDownloadsClick
             )
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_notifications),

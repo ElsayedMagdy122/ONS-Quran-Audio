@@ -202,6 +202,7 @@ private fun SearchScreenContent(
                                 lazyTracks = lazyTracks,
                                 lazyAlbums = lazyAlbums,
                                 lazyReciters = lazyReciters,
+                                downloadedTracksMap = state.downloadedTracksMap,
                                 onTrackClick = listener::onTrackClick,
                                 onAlbumClick = listener::onAlbumClick,
                                 onReciterClick = listener::onReciterClick
@@ -402,6 +403,7 @@ private fun SearchResultsPagingList(
     lazyTracks: LazyPagingItems<SearchTrackUiState>,
     lazyAlbums: LazyPagingItems<SearchAlbumUiState>,
     lazyReciters: LazyPagingItems<SearchReciterUiState>,
+    downloadedTracksMap: Map<String, dev.sayed.uns.entity.DownloadedTrack> = emptyMap(),
     onTrackClick: (String) -> Unit,
     onAlbumClick: (String) -> Unit,
     onReciterClick: (String) -> Unit
@@ -414,12 +416,15 @@ private fun SearchResultsPagingList(
                 items(lazyTracks.itemCount) { index ->
                     lazyTracks[index]?.let { track ->
                         val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+                        val downloadedTrack = downloadedTracksMap[track.id]
                         TrackItem(
                             title = track.title,
                             subtitle = track.artist,
                             duration = track.durationText,
                             trackNumber = track.surahNumber.toString(),
                             albumName = track.albumName,
+                            downloadStatus = downloadedTrack?.status,
+                            downloadProgress = downloadedTrack?.progressPercent,
                             onClick = { onTrackClick(track.id) },
                             onMoreClick = {
                                 trackOptionsViewModel?.openOptions(

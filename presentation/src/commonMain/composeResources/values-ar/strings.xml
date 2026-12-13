@@ -221,4 +221,15 @@
     <string name="new_reciters">قراء جدد</string>
     <string name="collections">قوائم التشغيل</string>
     <string name="best_for_tajwid">الأفضل للتجويد</string>
+    <string name="library_title">المكتبة</string>
+    <string name="watchlist_title">قوائم التشغيل</string>
+    <string name="favorites_title">المفضلة</string>
+    <string name="history_title">السجل</string>
+    <string name="downloads_title">التحميلات</string>
+    <string name="empty_list_message">هذه القائمة فارغة</string>
+    <string name="create_new_list">إنشاء قائمة جديدة</string>
+    <string name="create_list_desc">أنشئ قائمة جديدة لتتبع قراءاتك وتلاواتك المفضلة بسهولة.</string>
+    <string name="list_name_placeholder">اسم القائمة</string>
+    <string name="create">إنشاء</string>
+    <string name="tracks_count">عناصر</string>
 </resources>

@@ -18,7 +18,6 @@ import dev.sayed.uns.presentation.screens.section_detail.SectionDetailViewModel
 import dev.sayed.uns.presentation.components.TrackOptionsViewModel
 import dev.sayed.uns.presentation.screens.login.LoginViewModel
 import dev.sayed.uns.presentation.screens.signup.SignUpViewModel
-import dev.sayed.uns.presentation.screens.downloads.DownloadsViewModel
 import dev.sayed.uns.presentation.screens.notifications.NotificationsViewModel
 import dev.sayed.uns.presentation.donation.DonationViewModel
 import dev.sayed.uns.presentation.screens.random_reciter.RandomReciterViewModel
@@ -47,7 +46,6 @@ val presentationModule = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::SignUpViewModel)
     viewModelOf(::DonationViewModel)
-    viewModelOf(::DownloadsViewModel)
     viewModelOf(::NotificationsViewModel)
     viewModelOf(::RandomReciterViewModel)
     viewModelOf(::InsightsViewModel)

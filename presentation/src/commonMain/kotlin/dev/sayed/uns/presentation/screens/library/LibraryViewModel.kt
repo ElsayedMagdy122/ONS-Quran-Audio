@@ -10,6 +10,7 @@ import dev.sayed.uns.presentation.screens.library.model.LibraryItemUiState
 import dev.sayed.uns.presentation.screens.library.model.LibraryListUiState
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiEffect
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiState
+import dev.sayed.uns.repository.DownloadRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.PlaylistRepository
@@ -21,23 +22,29 @@ interface LibraryInteractionListener {
     fun onListsViewAllClick()
     fun onFavoritesViewAllClick()
     fun onHistoryViewAllClick()
+    fun onDownloadsViewAllClick()
     fun onAddListClick()
     fun onDismissCreateListBottomSheet()
     fun onListValueChange(name: String)
     fun onSubmitCreateListClick()
     fun onTrackClick(trackId: String)
+    fun onDeleteDownload(trackId: String)
+    fun onDeleteConfirm()
+    fun onDeleteDismiss()
 }
 
 class LibraryViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
     private val playlistRepository: PlaylistRepository,
+    private val downloadRepository: DownloadRepository,
     private val audioPlayer: AudioPlayer
 ) : BaseViewModel<LibraryUiState, LibraryUiEffect>(LibraryUiState()), LibraryInteractionListener {
 
     init {
         observeFavorites()
         observeHistory()
+        observeDownloads()
         observeCustomPlaylists()
         observePlayerState()
     }
@@ -97,6 +104,26 @@ class LibraryViewModel(
             .launchIn(viewModelScope)
     }
 
+    private fun observeDownloads() {
+        downloadRepository.getDownloadedTracks()
+            .onEach { tracks ->
+                val uiItems = tracks.map { track ->
+                    LibraryItemUiState(
+                        id = track.trackId,
+                        title = track.title,
+                        subtitle = track.reciterName,
+                        durationOrInfo = track.albumName ?: "مرتل",
+                        surahNumber = track.surahNumber,
+                        audioUrl = track.audioUrl,
+                        albumId = track.albumId,
+                        imageUrl = track.imageUrl
+                    )
+                }
+                updateState { it.copy(downloads = uiItems) }
+            }
+            .launchIn(viewModelScope)
+    }
+
     private fun observeCustomPlaylists() {
         playlistRepository.getCustomPlaylists()
             .onEach { playlists ->
@@ -132,6 +159,29 @@ class LibraryViewModel(
         sendEffect(LibraryUiEffect.NavigateToDetail("History"))
     }
 
+    override fun onDownloadsViewAllClick() {
+        sendEffect(LibraryUiEffect.NavigateToDetail("Downloads"))
+    }
+
+    override fun onDeleteDownload(trackId: String) {
+        updateState { it.copy(showDeleteConfirmDialog = true, trackIdPendingDelete = trackId) }
+    }
+
+    override fun onDeleteConfirm() {
+        val trackId = screenState.value.trackIdPendingDelete ?: return
+        updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
+        viewModelScope.launch {
+            try {
+                downloadRepository.deleteDownload(trackId)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onDeleteDismiss() {
+        updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
+    }
+
     override fun onAddListClick() {
         updateState { it.copy(showCreateListBottomSheet = true, listName = "") }
     }
@@ -163,7 +213,7 @@ class LibraryViewModel(
 
     override fun onTrackClick(trackId: String) {
         val item =
-            (screenState.value.favorites + screenState.value.history).find { it.id == trackId }
+            (screenState.value.favorites + screenState.value.history + screenState.value.downloads).find { it.id == trackId }
         if (item != null && item.audioUrl.isNotEmpty()) {
             audioPlayer.play(
                 AudioSource.RemoteUrl(

@@ -21,13 +21,11 @@ import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
-import dev.sayed.uns.presentation.screens.library.LibraryViewModel
-import dev.sayed.uns.presentation.screens.library.model.LibraryUiState
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_arrow
-import uns.presentation.generated.resources.ic_heart_not_selected
-import uns.presentation.generated.resources.ic_history_24
+import uns.presentation.generated.resources.see_all
 
 @Composable
 fun SectionHeader(
@@ -35,7 +33,7 @@ fun SectionHeader(
     onSectionClick: () -> Unit,
     modifier: Modifier = Modifier,
     sectionDescription: String? = null,
-    actionText: String = "View all",
+    actionText: String = stringResource(Res.string.see_all),
     leadingIcon: Painter? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -50,12 +48,11 @@ fun SectionHeader(
         if (leadingIcon != null) {
             Icon(
                 painter = leadingIcon,
-                tint=Theme.color.surfaces.onSurface,
+                tint = Theme.color.surfaces.onSurface,
                 contentDescription = null
             )
             Spacer(modifier = Modifier.width(8.dp))
         }
-
 
         Column(
             modifier = Modifier.weight(1f)
@@ -102,37 +99,5 @@ fun SectionHeader(
                     }
             )
         }
-    }
-}
-
-@Composable
-fun FavoriteSection(
-    screenState: LibraryUiState,
-    listener: LibraryViewModel
-) {
-    Column {
-        SectionHeader(
-            sectionTitle = "Favorites",
-            sectionDescription = "This list has empty",
-            leadingIcon = painterResource(Res.drawable.ic_heart_not_selected),
-            onSectionClick = listener::onFavoritesViewAllClick
-        )
-    }
-}
-
-@Composable
-fun HistorySection(
-    screenState: LibraryUiState,
-    listener: LibraryViewModel
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        SectionHeader(
-            sectionTitle = "History",
-            sectionDescription = "This list has empty",
-            leadingIcon = painterResource(Res.drawable.ic_history_24),
-            onSectionClick = listener::onHistoryViewAllClick
-        )
     }
 }

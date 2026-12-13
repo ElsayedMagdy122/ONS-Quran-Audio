@@ -17,6 +17,7 @@ import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUi
 import dev.sayed.uns.presentation.screens.playlist_detail.model.PlaylistDetailUiState
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.PlaylistRepository
+import dev.sayed.uns.repository.DownloadRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 class PlaylistDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val playlistRepository: PlaylistRepository,
+    private val downloadRepository: DownloadRepository,
     private val audioPlayer: AudioPlayer
 ) : BaseViewModel<PlaylistDetailUiState, PlaylistDetailUiEffect>(PlaylistDetailUiState()) {
 
@@ -40,6 +42,16 @@ class PlaylistDetailViewModel(
             loadPlaylistData(playlistId)
         }
         observeAudioPlayerState()
+        observeDownloadedTracks()
+    }
+
+    private fun observeDownloadedTracks() {
+        downloadRepository.getDownloadedTracks()
+            .onEach { list ->
+                val map = list.associateBy { it.trackId }
+                updateState { it.copy(downloadedTracksMap = map) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeAudioPlayerState() {

@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,22 +22,41 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import androidx.navigation.toRoute
 import dev.sayed.uns.designsystem.components.AppBar
-import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.SurahTrack
+import dev.sayed.uns.player.AudioMetadata
+import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
-import dev.sayed.uns.presentation.components.BlurredCircle
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
-import dev.sayed.uns.presentation.screens.album_detail.components.AlbumDetailShimmer
-import dev.sayed.uns.presentation.screens.home.components.QuranAlbumCardShimmer
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.library.components.CreateListBottomSheet
+import dev.sayed.uns.presentation.screens.library.components.DownloadedTrackItem
 import dev.sayed.uns.presentation.screens.library.components.ListContainer
 import dev.sayed.uns.presentation.utils.CollectEffect
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.*
+import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.Text
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.delete_download
+import uns.presentation.generated.resources.confirm_delete_download
+import dev.sayed.uns.entity.DownloadedTrack
+import dev.sayed.uns.repository.DownloadRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.PlaylistRepository
@@ -49,9 +65,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_plus_add
 import uns.presentation.generated.resources.img_happy_listen_dark
-import uns.presentation.generated.resources.img_happy_listen_light
 
 data class LibraryDetailItemUiState(
     val id: String,
@@ -72,7 +86,10 @@ data class LibraryListDetailUiState(
     val newItemName: String = "",
     val items: List<LibraryDetailItemUiState> = emptyList(),
     val currentPlayingTrackId: String? = null,
-    val isPlaying: Boolean = false
+    val isPlaying: Boolean = false,
+    val showDeleteConfirmDialog: Boolean = false,
+    val trackIdPendingDelete: String? = null,
+    val downloadedTracksMap: Map<String, DownloadedTrack> = emptyMap()
 )
 
 sealed interface LibraryListDetailEffect {
@@ -88,6 +105,9 @@ interface LibraryListDetailInteractionListener {
     fun onDismissAddBottomSheet()
     fun onItemNameChange(name: String)
     fun onSubmitAddItemClick()
+    fun onDeleteClick(itemId: String)
+    fun onDeleteConfirm()
+    fun onDeleteDismiss()
 }
 
 class LibraryListDetailViewModel(
@@ -95,6 +115,7 @@ class LibraryListDetailViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
     private val playlistRepository: PlaylistRepository,
+    private val downloadRepository: DownloadRepository,
     private val audioPlayer: dev.sayed.uns.player.AudioPlayer
 ) : BaseViewModel<LibraryListDetailUiState, LibraryListDetailEffect>(
     LibraryListDetailUiState()
@@ -113,6 +134,16 @@ class LibraryListDetailViewModel(
 
         loadData()
         observePlayerState()
+        observeDownloadedTracks()
+    }
+
+    private fun observeDownloadedTracks() {
+        downloadRepository.getDownloadedTracks()
+            .onEach { list ->
+                val map = list.associateBy { it.trackId }
+                updateState { it.copy(downloadedTracksMap = map) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observePlayerState() {
@@ -170,6 +201,25 @@ class LibraryListDetailViewModel(
                     .launchIn(viewModelScope)
             }
 
+            "Downloads" -> {
+                downloadRepository.getDownloadedTracks()
+                    .onEach { tracks ->
+                        val uiItems = tracks.map { track ->
+                            LibraryDetailItemUiState(
+                                id = track.trackId,
+                                title = track.title,
+                                subtitle = track.reciterName,
+                                durationOrInfo = track.albumName ?: "مرتل",
+                                surahNumber = track.surahNumber,
+                                audioUrl = track.audioUrl,
+                                albumId = track.albumId
+                            )
+                        }
+                        updateState { it.copy(items = uiItems, isLoading = false) }
+                    }
+                    .launchIn(viewModelScope)
+            }
+
             else -> { // Watchlist / Custom Lists
                 playlistRepository.getCustomPlaylists()
                     .onEach { playlists ->
@@ -200,37 +250,31 @@ class LibraryListDetailViewModel(
     }
 
     override fun onRefresh() {
-        updateState { it.copy(isRefreshing = true) }
-        updateState { it.copy(isRefreshing = false) }
+        loadData()
     }
 
     override fun onItemClick(itemId: String) {
-        if (routeTitle == "Favorites" || routeTitle == "History") {
-            val item = screenState.value.items.find { it.id == itemId }
-            if (item != null && item.audioUrl.isNotEmpty()) {
-                audioPlayer.play(
-                    dev.sayed.uns.player.AudioSource.RemoteUrl(
-                        url = item.audioUrl,
-                        metadata = dev.sayed.uns.player.AudioMetadata(
-                            id = item.id,
-                            title = item.title,
-                            artist = item.subtitle,
-                            albumId = item.albumId,
-                            albumName = item.subtitle,
-                            surahId = item.surahNumber
-                        )
+        val item = screenState.value.items.find { it.id == itemId }
+        if (item != null && item.audioUrl.isNotEmpty()) {
+            audioPlayer.play(
+                AudioSource.RemoteUrl(
+                    url = item.audioUrl,
+                    metadata = AudioMetadata(
+                        id = item.id,
+                        title = item.title,
+                        artist = item.subtitle,
+                        albumId = item.albumId,
+                        albumName = item.subtitle,
+                        imageUrl = "",
+                        surahId = item.surahNumber
                     )
                 )
-            }
-        } else {
-            sendEffect(LibraryListDetailEffect.OnItemClicked(itemId))
+            )
         }
     }
 
     override fun onAddFabClick() {
-        if (routeTitle != "Favorites" && routeTitle != "History") {
-            updateState { it.copy(showAddBottomSheet = true, newItemName = "") }
-        }
+        updateState { it.copy(showAddBottomSheet = true) }
     }
 
     override fun onDismissAddBottomSheet() {
@@ -242,13 +286,27 @@ class LibraryListDetailViewModel(
     }
 
     override fun onSubmitAddItemClick() {
-        val name = screenState.value.newItemName.trim()
-        if (name.isNotEmpty()) {
+        // Not needed for system lists
+    }
+
+    override fun onDeleteClick(itemId: String) {
+        updateState { it.copy(showDeleteConfirmDialog = true, trackIdPendingDelete = itemId) }
+    }
+
+    override fun onDeleteConfirm() {
+        val itemId = screenState.value.trackIdPendingDelete ?: return
+        updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
+        if (routeTitle == "Downloads") {
             viewModelScope.launch {
-                playlistRepository.createCustomPlaylist(name)
-                updateState { it.copy(showAddBottomSheet = false, newItemName = "") }
+                try {
+                    downloadRepository.deleteDownload(itemId)
+                } catch (_: Exception) {}
             }
         }
+    }
+
+    override fun onDeleteDismiss() {
+        updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
     }
 }
 
@@ -257,192 +315,225 @@ fun LibraryListDetailScreen(
     navController: NavController,
     viewModel: LibraryListDetailViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.screenState.collectAsState()
+    val state by viewModel.screenState.collectAsState()
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
-            LibraryListDetailEffect.OnNavigateBack -> {
-                navController.popBackStack()
-            }
-
-            is LibraryListDetailEffect.OnItemClicked -> {
-                // Handle item click
-            }
+            is LibraryListDetailEffect.OnNavigateBack -> navController.popBackStack()
+            is LibraryListDetailEffect.OnItemClicked -> {}
         }
     }
 
     LibraryListDetailContent(
-        uiState = uiState,
+        state = state,
         listener = viewModel
     )
 }
 
 @Composable
-private fun LibraryListDetailContent(
-    uiState: LibraryListDetailUiState,
+fun LibraryListDetailContent(
+    state: LibraryListDetailUiState,
     listener: LibraryListDetailInteractionListener
 ) {
-    val isTrackType = uiState.title == "Favorites" || uiState.title == "History"
-    val emptyMessage = when (uiState.title) {
-        "Favorites" -> "Your favorites list is empty!"
-        "History" -> "No watch history yet"
-        else -> "Your Watch Later list is empty"
-    }
+    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
 
     Scaffold(
         topBar = {
             AppBar(
-                title = uiState.title,
-                onBackClick = listener::onBackClick
+                onBackClick = listener::onBackClick,
+                title = state.title
             )
         },
         backgroundColor = Theme.color.surfaces.surface
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
+        RefreshBox(
+            isRefreshing = state.isLoading && state.items.isNotEmpty(),
+            onRefresh = listener::onRefresh,
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
-            if (uiState.isLoading) {
-                if (isTrackType) {
-                    AlbumDetailShimmer()
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(6) {
-                            QuranAlbumCardShimmer()
-                        }
-                    }
-                }
-            } else {
-                RefreshBox(
-                    modifier = Modifier.fillMaxSize(),
-                    isRefreshing = uiState.isRefreshing,
-                    onRefresh = listener::onRefresh,
-                ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Theme.color.surfaces.surface)
+            ) {
+                if (state.isLoading && state.items.isEmpty()) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Theme.color.surfaces.surface)
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        BlurredCircle()
-
-                        if (uiState.items.isNotEmpty()) {
-                            if (isTrackType) {
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(top = 12.dp),
-                                    contentPadding = PaddingValues(
-                                        vertical = 16.dp,
-                                        horizontal = 16.dp
-                                    ),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    items(uiState.items, key = { it.id }) { item ->
-                                        val isPlaying =
-                                            uiState.isPlaying && uiState.currentPlayingTrackId == item.id
-                                        val trackOptionsViewModel =
-                                            LocalTrackOptionsViewModel.current
-                                        TrackItem(
-                                            title = item.title,
-                                            subtitle = item.subtitle,
-                                            duration = item.durationOrInfo,
-                                            trackNumber = item.surahNumber.toString()
-                                                .padStart(2, '0'),
-                                            albumName = item.subtitle,
-                                            isPlaying = isPlaying,
-                                            onClick = { listener.onItemClick(item.id) },
-                                            onMoreClick = {
-                                                trackOptionsViewModel?.openOptions(
-                                                    SurahTrack(
-                                                        id = item.id,
-                                                        albumId = item.albumId,
-                                                        surahNumber = item.surahNumber,
-                                                        title = item.title,
-                                                        audioUrl = item.audioUrl,
-                                                        durationMs = 0L,
-                                                        hasVerseTiming = false,
-                                                        verseTimings = null,
-                                                        album = null
-                                                    )
+                        dev.sayed.uns.designsystem.components.CircularProgressIndicator()
+                    }
+                } else if (state.items.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        StateMessage(
+                            imageDrawable = Res.drawable.img_happy_listen_dark,
+                            title = "لا توجد عناصر",
+                            description = "القائمة فارغة حالياً"
+                        )
+                    }
+                } else {
+                    if (state.title == "Watchlist") {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(state.items, key = { it.id }) { item ->
+                                ListContainer(
+                                    listName = item.title,
+                                    numberOfItems = item.itemCount,
+                                    onListClicked = { listener.onItemClick(item.id) }
+                                )
+                            }
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(state.items, key = { it.id }) { item ->
+                                val isPlaying = state.isPlaying && state.currentPlayingTrackId == item.id
+                                if (state.title == "Downloads") {
+                                    val dismissState = rememberSwipeToDismissBoxState(
+                                        confirmValueChange = { dismissValue ->
+                                            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                                                listener.onDeleteClick(item.id)
+                                                false
+                                            } else false
+                                        }
+                                    )
+                                    SwipeToDismissBox(
+                                        state = dismissState,
+                                        enableDismissFromStartToEnd = false,
+                                        enableDismissFromEndToStart = true,
+                                        backgroundContent = {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(Theme.color.brand.primary)
+                                                    .padding(horizontal = 20.dp),
+                                                contentAlignment = Alignment.CenterEnd
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(Res.drawable.ic_delete_24),
+                                                    contentDescription = "حذف",
+                                                    tint = Theme.color.brand.onPrimary,
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
+                                        }
+                                    ) {
+                                        DownloadedTrackItem(
+                                            title = item.title,
+                                            reciterName = item.subtitle,
+                                            riwayaOrType = item.durationOrInfo,
+                                            surahNumber = item.surahNumber,
+                                            isPlaying = isPlaying,
+                                            onClick = { listener.onItemClick(item.id) }
                                         )
                                     }
-                                }
-                            } else {
-                                LazyVerticalGrid(
-                                    columns = GridCells.Fixed(2),
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(top = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(
-                                        horizontal = 16.dp,
-                                        vertical = 16.dp
+                                } else {
+                                    val downloadedTrack = state.downloadedTracksMap[item.id]
+                                    TrackItem(
+                                        title = item.title,
+                                        subtitle = item.subtitle,
+                                        duration = item.durationOrInfo,
+                                        surahNumber = item.surahNumber,
+                                        isPlaying = isPlaying,
+                                        downloadStatus = downloadedTrack?.status,
+                                        downloadProgress = downloadedTrack?.progressPercent,
+                                        onClick = { listener.onItemClick(item.id) },
+                                        onMoreClick = {
+                                            trackOptionsViewModel?.openOptions(
+                                                SurahTrack(
+                                                    id = item.id,
+                                                    albumId = item.albumId,
+                                                    surahNumber = item.surahNumber,
+                                                    title = item.title,
+                                                    audioUrl = item.audioUrl,
+                                                    durationMs = 0L,
+                                                    hasVerseTiming = false,
+                                                    verseTimings = null,
+                                                    album = null
+                                                )
+                                            )
+                                        }
                                     )
-                                ) {
-                                    items(uiState.items, key = { it.id }) { item ->
-                                        ListContainer(
-                                            numberOfItems = item.itemCount,
-                                            listName = item.title,
-                                            onListClicked = { listener.onItemClick(item.id) }
-                                        )
-                                    }
                                 }
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                StateMessage(
-                                    imageDrawable = if (Theme.isDark) Res.drawable.img_happy_listen_dark else Res.drawable.img_happy_listen_light,
-                                    title = emptyMessage,
-                                    description = "Start adding and enjoying your favorite content here."
-                                )
-                            }
-                        }
-
-                        if (!isTrackType) {
-                            FloatingActionButton(
-                                onClick = listener::onAddFabClick,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(24.dp)
-                                    .size(56.dp),
-                                shape = CircleShape,
-                                containerColor = Theme.color.brand.primary,
-                                contentColor = Theme.color.brand.onPrimary
-                            ) {
-                                Icon(
-                                    painter = org.jetbrains.compose.resources.painterResource(Res.drawable.ic_plus_add),
-                                    contentDescription = "Add",
-                                    modifier = Modifier.size(32.dp),
-                                    tint = Theme.color.brand.onPrimary
-                                )
                             }
                         }
                     }
                 }
             }
+        }
 
-            if (!isTrackType) {
-                CreateListBottomSheet(
-                    isVisible = uiState.showAddBottomSheet,
-                    onDismiss = listener::onDismissAddBottomSheet,
-                    listName = uiState.newItemName,
-                    onValueChange = listener::onItemNameChange,
-                    onSubmitClick = listener::onSubmitAddItemClick,
-                    title = "Add item to ${uiState.title}",
-                    description = "Enter the title of the list you want to add."
-                )
+        if (state.showDeleteConfirmDialog) {
+            BottomSheet(
+                isVisible = true,
+                onDismiss = listener::onDeleteDismiss
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.delete_download),
+                        style = Theme.textStyle.headline.largeBold18,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                    Text(
+                        text = stringResource(Res.string.confirm_delete_download),
+                        style = Theme.textStyle.body.mediumMedium14,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.surfaces.surfaceContainer)
+                                .noRippleClickable(listener::onDeleteDismiss),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "إلغاء",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.system.error)
+                                .noRippleClickable(listener::onDeleteConfirm),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "حذف",
+                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
             }
         }
     }
