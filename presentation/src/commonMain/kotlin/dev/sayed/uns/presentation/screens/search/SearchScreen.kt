@@ -423,6 +423,7 @@ private fun SearchResultsPagingList(
                             duration = track.durationText,
                             trackNumber = track.surahNumber.toString(),
                             albumName = track.albumName,
+                            showReciterName = true,
                             downloadStatus = downloadedTrack?.status,
                             downloadProgress = downloadedTrack?.progressPercent,
                             onClick = { onTrackClick(track.id) },
