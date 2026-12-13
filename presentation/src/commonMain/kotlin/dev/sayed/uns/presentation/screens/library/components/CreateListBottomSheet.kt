@@ -13,9 +13,9 @@ import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_heart_not_selected
-import uns.presentation.generated.resources.ic_playlist_24
+import uns.presentation.generated.resources.*
 
 @Composable
 fun CreateListBottomSheet(
@@ -25,8 +25,8 @@ fun CreateListBottomSheet(
     onValueChange: (String) -> Unit,
     onSubmitClick: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Create a new list",
-    description: String = "Create a new list and keep track of your favorites easily."
+    title: String = stringResource(Res.string.create_new_list),
+    description: String = stringResource(Res.string.create_list_desc)
 ) {
     BottomSheet(
         isVisible = isVisible,
@@ -56,13 +56,13 @@ fun CreateListBottomSheet(
             InputField(
                 value = listName,
                 onValueChange = onValueChange,
-                placeholder = "List name",
+                placeholder = stringResource(Res.string.list_name_placeholder),
                 leadingIcon = Res.drawable.ic_playlist_24,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                text = "Create",
+                text = stringResource(Res.string.create),
                 onClick = onSubmitClick
             )
         }

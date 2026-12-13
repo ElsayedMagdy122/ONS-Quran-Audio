@@ -85,6 +85,13 @@ class DownloadRepositoryImpl(
                 5 * 1024 * 1024L
             }
 
+            val reciterNameResolved = track.album?.reciter?.name?.takeIf { it.isNotBlank() }
+                ?: track.album?.title?.takeIf { it.isNotBlank() }
+                ?: "قارئ"
+            val albumNameResolved = track.album?.title?.takeIf { it.isNotBlank() }
+                ?: track.album?.type?.takeIf { it.isNotBlank() }
+                ?: "مرتل"
+
             val entity = DownloadedTrack(
                 trackId = track.id,
                 albumId = track.albumId,
@@ -95,8 +102,8 @@ class DownloadRepositoryImpl(
                 fileSizeBytes = estimatedBytes,
                 status = DownloadStatus.DOWNLOADING,
                 progressPercent = 0,
-                reciterName = track.album?.reciter?.name ?: "",
-                albumName = track.album?.title,
+                reciterName = reciterNameResolved,
+                albumName = albumNameResolved,
                 imageUrl = track.album?.coverImageUrl ?: ""
             ).toEntity()
 

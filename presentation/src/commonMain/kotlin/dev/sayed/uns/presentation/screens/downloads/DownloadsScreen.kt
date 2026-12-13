@@ -5,9 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -18,14 +16,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
-import dev.sayed.uns.designsystem.components.Button
+import dev.sayed.uns.designsystem.components.Box
+import dev.sayed.uns.designsystem.components.CircularProgressIndicator
+import dev.sayed.uns.designsystem.components.Column
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.RefreshBox
+import dev.sayed.uns.designsystem.components.Row
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -34,8 +34,9 @@ import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadTrackUiState
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiEffect
 import dev.sayed.uns.presentation.screens.downloads.model.DownloadsUiState
+import dev.sayed.uns.presentation.screens.home.components.TrackItem
+import dev.sayed.uns.presentation.screens.library.components.DownloadedTrackItem
 import dev.sayed.uns.presentation.utils.CollectEffect
-import dev.sayed.uns.presentation.utils.getSurahImageResource
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -86,11 +87,11 @@ fun DownloadsContent(
             )
         },
         backgroundColor = Theme.color.surfaces.surface
-    ) {
+    ) { paddingValues ->
         RefreshBox(
             isRefreshing = state.isLoading && state.downloads.isNotEmpty(),
             onRefresh = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
             Box(
                 modifier = Modifier
@@ -173,24 +174,37 @@ fun DownloadsContent(
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxSize()
+                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
                                                     .clip(RoundedCornerShape(12.dp))
-                                                    .background(Theme.color.system.error)
-                                                    .padding(horizontal = 24.dp),
+                                                    .background(Theme.color.brand.primary)
+                                                    .padding(horizontal = 20.dp),
                                                 contentAlignment = Alignment.CenterEnd
                                             ) {
                                                 Icon(
                                                     painter = painterResource(Res.drawable.ic_delete_24),
                                                     contentDescription = "حذف",
-                                                    tint = Color.White
+                                                    tint = Theme.color.brand.onPrimary,
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
                                         }
                                     ) {
-                                        DownloadItem(
-                                            track = track,
-                                            onPauseClick = { onPauseClick(track.trackId) },
-                                            onResumeClick = { onResumeClick(track.trackId) },
-                                            onDeleteClick = { onDeleteClick(track.trackId) }
+                                        TrackItem(
+                                            title = track.title,
+                                            duration = track.reciterName,
+                                            surahNumber = track.surahNumber,
+                                            subtitle = track.reciterName,
+                                            albumName = track.albumName,
+                                            onMoreClick = { onDeleteClick(track.trackId) },
+                                            onDownloadClick = {
+                                                if (track.status == DownloadStatus.DOWNLOADING) {
+                                                    onPauseClick(track.trackId)
+                                                } else {
+                                                    onResumeClick(track.trackId)
+                                                }
+                                            },
+                                            downloadStatus = track.status,
+                                            downloadProgress = track.progressPercent
                                         )
                                     }
                                 }
@@ -235,24 +249,28 @@ fun DownloadsContent(
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxSize()
+                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
                                                     .clip(RoundedCornerShape(12.dp))
-                                                    .background(Theme.color.system.error)
-                                                    .padding(horizontal = 24.dp),
+                                                    .background(Theme.color.brand.primary)
+                                                    .padding(horizontal = 20.dp),
                                                 contentAlignment = Alignment.CenterEnd
                                             ) {
                                                 Icon(
                                                     painter = painterResource(Res.drawable.ic_delete_24),
                                                     contentDescription = "حذف",
-                                                    tint = Color.White
+                                                    tint = Theme.color.brand.onPrimary,
+                                                    modifier = Modifier.size(22.dp)
                                                 )
                                             }
                                         }
                                     ) {
-                                        DownloadItem(
-                                            track = track,
-                                            onPauseClick = { onPauseClick(track.trackId) },
-                                            onResumeClick = { onResumeClick(track.trackId) },
-                                            onDeleteClick = { onDeleteClick(track.trackId) }
+                                        DownloadedTrackItem(
+                                            title = track.title,
+                                            reciterName = track.reciterName,
+                                            riwayaOrType = track.albumName ?: "مرتل",
+                                            surahNumber = track.surahNumber,
+                                            isPlaying = false,
+                                            onClick = {}
                                         )
                                     }
                                 }
@@ -290,20 +308,19 @@ fun DownloadsContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp, vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
                             text = stringResource(Res.string.delete_download),
                             style = Theme.textStyle.headline.largeBold18,
-                            color = Theme.color.surfaces.onSurface,
-                            modifier = Modifier.padding(bottom = 8.dp)
+                            color = Theme.color.surfaces.onSurface
                         )
                         Text(
                             text = stringResource(Res.string.confirm_delete_download),
-                            style = Theme.textStyle.body.mediumMedium12,
+                            style = Theme.textStyle.body.mediumMedium14,
                             color = Theme.color.surfaces.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(bottom = 24.dp)
+                            textAlign = TextAlign.Center
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -352,12 +369,13 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Theme.color.surfaces.surfaceContainer)
             .padding(16.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -366,7 +384,7 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
             ) {
                 Text(
                     text = "التخزين المستخدم للتحميلات",
-                    style = Theme.textStyle.title.largeBold16,
+                    style = Theme.textStyle.title.mediumMedium16,
                     color = Theme.color.surfaces.onSurface
                 )
                 Text(
@@ -375,7 +393,6 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
                     color = Theme.color.brand.primary
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -391,7 +408,6 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
                         .background(Theme.color.brand.primary)
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "جميع التلاوات المحملة محفوظة بأمان على جهازك للاستماع في أي وقت.",
                 style = Theme.textStyle.body.mediumMedium12,
@@ -399,182 +415,6 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
             )
         }
     }
-}
-
-@Composable
-private fun DownloadItem(
-    track: DownloadTrackUiState,
-    onPauseClick: () -> Unit,
-    onResumeClick: () -> Unit,
-    onDeleteClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Theme.color.surfaces.surfaceContainer)
-            .padding(14.dp)
-            .animateContentSize()
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Surah icon container
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        when (track.status) {
-                            DownloadStatus.COMPLETED ->
-                                Theme.color.brand.primary.copy(alpha = 0.15f)
-                            DownloadStatus.FAILED ->
-                                Theme.color.system.error.copy(alpha = 0.12f)
-                            else ->
-                                Theme.color.surfaces.surfaceVariant.copy(alpha = 0.4f)
-                        }
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(getSurahImageResource(track.surahNumber.coerceIn(1, 114))),
-                    contentDescription = null,
-                    tint = when (track.status) {
-                        DownloadStatus.COMPLETED -> Theme.color.brand.primary
-                        DownloadStatus.FAILED -> Theme.color.system.error
-                        else -> Theme.color.surfaces.onSurfaceVariant
-                    },
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            // Title + metadata
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = track.title,
-                    style = Theme.textStyle.title.mediumMedium14,
-                    fontWeight = FontWeight.Bold,
-                    color = Theme.color.surfaces.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = buildString {
-                        append(track.reciterName)
-                        if (!track.albumName.isNullOrBlank()) append(" · ${track.albumName}")
-                        if (track.fileSizeMb.isNotBlank()) append(" · ${track.fileSizeMb}")
-                    },
-                    style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(4.dp))
-                DownloadStatusBadge(status = track.status, progress = track.progressPercent)
-            }
-
-            Spacer(Modifier.width(8.dp))
-
-            // Action buttons
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                when (track.status) {
-                    DownloadStatus.DOWNLOADING -> {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(Theme.color.brand.primary.copy(alpha = 0.12f))
-                                .noRippleClickable(onPauseClick),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_pause_24),
-                                contentDescription = "إيقاف مؤقت",
-                                tint = Theme.color.brand.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                    DownloadStatus.PAUSED, DownloadStatus.FAILED -> {
-                        Box(
-                            modifier = Modifier.size(36.dp)
-                                .clip(CircleShape)
-                                .background(Theme.color.brand.primary.copy(alpha = 0.12f))
-                                .noRippleClickable(onResumeClick),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_play_24),
-                                contentDescription = "استكمال",
-                                tint = Theme.color.brand.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                    else -> {}
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(Theme.color.system.error.copy(alpha = 0.12f))
-                        .noRippleClickable(onDeleteClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_delete_24),
-                        contentDescription = "حذف",
-                        tint = Theme.color.system.error,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-
-        // Progress bar — only visible while DOWNLOADING or QUEUED
-        if (track.status == DownloadStatus.DOWNLOADING || track.status == DownloadStatus.QUEUED) {
-            Spacer(Modifier.height(10.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(Theme.color.surfaces.surfaceVariant)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(track.progressPercent / 100f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Theme.color.brand.primary)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DownloadStatusBadge(status: DownloadStatus, progress: Int) {
-    val (text, color) = when (status) {
-        DownloadStatus.QUEUED -> stringResource(Res.string.downloading) to Theme.color.surfaces.onSurfaceVariant
-        DownloadStatus.DOWNLOADING -> "${stringResource(Res.string.downloading)} $progress%" to Theme.color.brand.primary
-        DownloadStatus.PAUSED -> stringResource(Res.string.download_paused) to Theme.color.system.warning
-        DownloadStatus.COMPLETED -> "جاهز للاستماع بدون إنترنت" to Theme.color.system.success
-        DownloadStatus.FAILED -> stringResource(Res.string.download_failed) to Theme.color.system.error
-        DownloadStatus.CANCELLED -> stringResource(Res.string.download_failed) to Theme.color.surfaces.onSurfaceVariant
-    }
-    Text(
-        text = text,
-        style = Theme.textStyle.label.smallRegular12,
-        color = color
-    )
 }
 
 @Composable

@@ -127,6 +127,7 @@ fun PlaylistDetailContent(
                             val isPlaying =
                                 state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                             val trackOptionsViewModel = LocalTrackOptionsViewModel.current
+                            val downloadedTrack = state.downloadedTracksMap[track.id]
                             TrackItem(
                                 title = track.title,
                                 subtitle = track.artist,
@@ -135,6 +136,8 @@ fun PlaylistDetailContent(
                                 trackNumber = track.surahNumber.toString().padStart(2, '0'),
                                 albumName = track.albumName,
                                 isPlaying = isPlaying,
+                                downloadStatus = downloadedTrack?.status,
+                                downloadProgress = downloadedTrack?.progressPercent,
                                 onClick = { onTrackClick(track) },
                                 onMoreClick = {
                                     trackOptionsViewModel?.openOptions(

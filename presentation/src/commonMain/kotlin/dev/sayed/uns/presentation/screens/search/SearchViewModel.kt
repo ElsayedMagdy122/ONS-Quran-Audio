@@ -17,19 +17,23 @@ import dev.sayed.uns.repository.SearchHistoryRepository
 import dev.sayed.uns.repository.TrackRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import dev.sayed.uns.repository.DownloadRepository
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class SearchViewModel(
     private val trackRepository: TrackRepository,
     private val albumRepository: AlbumRepository,
     private val reciterRepository: ReciterRepository,
-    private val searchHistoryRepository: SearchHistoryRepository
+    private val searchHistoryRepository: SearchHistoryRepository,
+    private val downloadRepository: DownloadRepository
 ) : BaseViewModel<SearchUiState, SearchUiEffect>(SearchUiState()), SearchInteractionListener {
 
     private val queryFlow = MutableStateFlow("")
@@ -40,6 +44,7 @@ class SearchViewModel(
                 updateState { it.copy(searchHistory = history) }
             }
         }
+        observeDownloadedTracks()
 
         val trimmedQueryFlow = queryFlow
             .map { it.trim() }
@@ -171,5 +176,14 @@ class SearchViewModel(
                     }
                 )
             }.cachedIn(viewModelScope)
+    }
+
+    private fun observeDownloadedTracks() {
+        downloadRepository.getDownloadedTracks()
+            .onEach { list ->
+                val map = list.associateBy { it.trackId }
+                updateState { it.copy(downloadedTracksMap = map) }
+            }
+            .launchIn(viewModelScope)
     }
 }

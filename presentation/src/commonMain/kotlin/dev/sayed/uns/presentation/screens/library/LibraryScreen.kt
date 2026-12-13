@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,6 +36,7 @@ import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.components.LocalTrackOptionsViewModel
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
 import dev.sayed.uns.presentation.screens.library.components.CreateListBottomSheet
+import dev.sayed.uns.presentation.screens.library.components.DownloadedTrackItem
 import dev.sayed.uns.presentation.screens.library.components.EmptyListContainer
 import dev.sayed.uns.presentation.screens.library.components.ListContainer
 import dev.sayed.uns.presentation.screens.library.components.SectionHeader
@@ -41,11 +44,23 @@ import dev.sayed.uns.presentation.screens.library.model.LibraryItemUiState
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiEffect
 import dev.sayed.uns.presentation.screens.library.model.LibraryUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_heart_not_selected
-import uns.presentation.generated.resources.ic_history_24
+import uns.presentation.generated.resources.*
 
 @Composable
 fun LibraryScreen(
@@ -85,16 +100,16 @@ fun LibraryScreenContent(
             .background(Theme.color.surfaces.surface)
     ) {
         RefreshBox(
-            isRefreshing = screenState.isLoading && (screenState.lists.isNotEmpty() || screenState.favorites.isNotEmpty() || screenState.history.isNotEmpty()),
+            isRefreshing = screenState.isLoading && (screenState.lists.isNotEmpty() || screenState.favorites.isNotEmpty() || screenState.history.isNotEmpty() || screenState.downloads.isNotEmpty()),
             onRefresh = { /* Live flow observed */ },
             modifier = Modifier.fillMaxSize()
         ) {
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
-                AppBar(title = "Library")
+                AppBar(title = stringResource(Res.string.library_title))
 
-                if (screenState.isLoading && screenState.lists.isEmpty() && screenState.favorites.isEmpty() && screenState.history.isEmpty()) {
+                if (screenState.isLoading && screenState.lists.isEmpty() && screenState.favorites.isEmpty() && screenState.history.isEmpty() && screenState.downloads.isEmpty()) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -112,6 +127,7 @@ fun LibraryScreenContent(
                         item { ListsSection(listener, screenState) }
                         item { FavoriteSection(screenState, listener) }
                         item { HistorySection(screenState, listener) }
+                        item { DownloadsSection(screenState, listener) }
                     }
                 }
             }
@@ -124,6 +140,68 @@ fun LibraryScreenContent(
             onValueChange = listener::onListValueChange,
             onSubmitClick = listener::onSubmitCreateListClick
         )
+
+        if (screenState.showDeleteConfirmDialog) {
+            BottomSheet(
+                isVisible = true,
+                onDismiss = listener::onDeleteDismiss
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.delete_download),
+                        style = Theme.textStyle.headline.largeBold18,
+                        color = Theme.color.surfaces.onSurface
+                    )
+                    Text(
+                        text = stringResource(Res.string.confirm_delete_download),
+                        style = Theme.textStyle.body.mediumMedium14,
+                        color = Theme.color.surfaces.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.surfaces.surfaceContainer)
+                                .noRippleClickable(listener::onDeleteDismiss),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "إلغاء",
+                                style = Theme.textStyle.title.mediumMedium14,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Theme.color.system.error)
+                                .noRippleClickable(listener::onDeleteConfirm),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "حذف",
+                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -134,7 +212,7 @@ fun ListsSection(
 ) {
     Column {
         SectionHeader(
-            sectionTitle = "Watchlist",
+            sectionTitle = stringResource(Res.string.watchlist_title),
             onSectionClick = listener::onListsViewAllClick
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -168,83 +246,11 @@ fun FavoriteSection(
     screenState: LibraryUiState,
     listener: LibraryInteractionListener
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        SectionHeader(
-            sectionTitle = "Favorites",
-            sectionDescription = if (screenState.favorites.isEmpty()) "This list has empty" else "${screenState.favorites.size} tracks",
-            leadingIcon = painterResource(Res.drawable.ic_heart_not_selected),
-            onSectionClick = listener::onFavoritesViewAllClick
-        )
-
-        if (screenState.favorites.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                val isTablet = maxWidth >= 600.dp
-                val maxItems = if (isTablet) 10 else 6
-                val favoritesList = screenState.favorites.take(maxItems)
-
-                LazyHorizontalGrid(
-                    rows = GridCells.Fixed(2),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp)
-                ) {
-                    items(favoritesList, key = { it.id }) { item ->
-                        val isPlaying = screenState.isPlaying && screenState.currentPlayingTrackId == item.id
-                        Box(
-                            modifier = Modifier.width(320.dp)
-                        ) {
-                            FavoriteTrackCell(
-                                item = item,
-                                isPlaying = isPlaying,
-                                onClick = { listener.onTrackClick(item.id) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun FavoriteTrackCell(
-    item: LibraryItemUiState,
-    isPlaying: Boolean,
-    onClick: () -> Unit
-) {
-    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
-    TrackItem(
-        title = item.title,
-        subtitle = item.subtitle,
-        duration = item.subtitle,
-        trackNumber = item.surahNumber.toString().padStart(2, '0'),
-        albumName = item.subtitle,
-        isPlaying = isPlaying,
-        onClick = onClick,
-        onMoreClick = {
-            trackOptionsViewModel?.openOptions(
-                SurahTrack(
-                    id = item.id,
-                    albumId = item.albumId,
-                    surahNumber = item.surahNumber,
-                    title = item.title,
-                    audioUrl = item.audioUrl,
-                    durationMs = 0L,
-                    hasVerseTiming = false,
-                    verseTimings = null,
-                    album = null
-                )
-            )
-        }
+    SectionHeader(
+        sectionTitle = stringResource(Res.string.favorites_title),
+        sectionDescription = if (screenState.favorites.isEmpty()) stringResource(Res.string.empty_list_message) else "${screenState.favorites.size} ${stringResource(Res.string.tracks_count)}",
+        leadingIcon = painterResource(Res.drawable.ic_heart_not_selected),
+        onSectionClick = listener::onFavoritesViewAllClick
     )
 }
 
@@ -253,56 +259,25 @@ fun HistorySection(
     screenState: LibraryUiState,
     listener: LibraryInteractionListener
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        SectionHeader(
-            sectionTitle = "History",
-            sectionDescription = if (screenState.history.isEmpty()) "This list has empty" else "${screenState.history.size} tracks",
-            leadingIcon = painterResource(Res.drawable.ic_history_24),
-            onSectionClick = listener::onHistoryViewAllClick
-        )
+    SectionHeader(
+        sectionTitle = stringResource(Res.string.history_title),
+        sectionDescription = if (screenState.history.isEmpty()) stringResource(Res.string.empty_list_message) else "${screenState.history.size} ${stringResource(Res.string.tracks_count)}",
+        leadingIcon = painterResource(Res.drawable.ic_history_24),
+        onSectionClick = listener::onHistoryViewAllClick
+    )
+}
 
-        if (screenState.history.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                screenState.history.take(10).forEach { item ->
-                    val isPlaying =
-                        screenState.isPlaying && screenState.currentPlayingTrackId == item.id
-                    val trackOptionsViewModel = LocalTrackOptionsViewModel.current
-                    TrackItem(
-                        title = item.title,
-                        subtitle = item.subtitle,
-                        duration = item.subtitle,
-                        trackNumber = item.surahNumber.toString().padStart(2, '0'),
-                        albumName = item.subtitle,
-                        isPlaying = isPlaying,
-                        onClick = { listener.onTrackClick(item.id) },
-                        onMoreClick = {
-                            trackOptionsViewModel?.openOptions(
-                                SurahTrack(
-                                    id = item.id,
-                                    albumId = item.albumId,
-                                    surahNumber = item.surahNumber,
-                                    title = item.title,
-                                    audioUrl = item.audioUrl,
-                                    durationMs = 0L,
-                                    hasVerseTiming = false,
-                                    verseTimings = null,
-                                    album = null
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-        }
-    }
+@Composable
+fun DownloadsSection(
+    screenState: LibraryUiState,
+    listener: LibraryInteractionListener
+) {
+    SectionHeader(
+        sectionTitle = stringResource(Res.string.downloads_title),
+        sectionDescription = if (screenState.downloads.isEmpty()) stringResource(Res.string.empty_list_message) else "${screenState.downloads.size} ${stringResource(Res.string.tracks_count)}",
+        leadingIcon = painterResource(Res.drawable.ic_downloaded_tracks),
+        onSectionClick = listener::onDownloadsViewAllClick
+    )
 }
 
 @Preview
@@ -315,6 +290,10 @@ private fun LibraryScreenPreview() {
                 override fun onListsViewAllClick() {}
                 override fun onFavoritesViewAllClick() {}
                 override fun onHistoryViewAllClick() {}
+                override fun onDownloadsViewAllClick() {}
+                override fun onDeleteDownload(trackId: String) {}
+                override fun onDeleteConfirm() {}
+                override fun onDeleteDismiss() {}
                 override fun onAddListClick() {}
                 override fun onDismissCreateListBottomSheet() {}
                 override fun onListValueChange(name: String) {}
