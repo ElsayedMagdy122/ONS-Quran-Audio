@@ -13,6 +13,10 @@ import dev.sayed.uns.data.datasources.remote.PlaylistRemoteDataSource
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.data.utils.offlineFirstCall
 import dev.sayed.uns.entity.Playlist
+import dev.sayed.uns.entity.PlaylistItem
+import dev.sayed.uns.entity.RecitationAlbum
+import dev.sayed.uns.entity.Reciter
+import dev.sayed.uns.entity.Riwaya
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.repository.PlaylistRepository
 import kotlinx.coroutines.flow.Flow
@@ -76,19 +80,54 @@ class PlaylistRepositoryImpl(
     override fun getCustomPlaylists(): Flow<List<Playlist>> {
         return combine(
             customPlaylistDao.getCustomPlaylists(),
+            customPlaylistTrackDao.getAllTracks(),
             preferencesManager.isArabicFlow
-        ) { list, _ ->
-            list.map { entity ->
+        ) { playlists, allTracks, _ ->
+            playlists.map { entity ->
+                val playlistTracks = allTracks.filter { it.playlistId == entity.id }
                 Playlist(
                     id = entity.id,
                     title = entity.title,
                     description = null,
-                    coverImageUrl = null,
+                    coverImageUrl = playlistTracks.firstOrNull()?.coverImageUrl,
                     ownerId = null,
                     isSystemCurated = false,
                     createdAt = entity.timestamp,
                     updatedAt = entity.timestamp,
-                    items = emptyList()
+                    items = playlistTracks.map { trackEntity ->
+                        PlaylistItem(
+                            id = trackEntity.id,
+                            playlistId = trackEntity.playlistId,
+                            track = SurahTrack(
+                                id = trackEntity.trackId,
+                                albumId = trackEntity.albumId,
+                                surahNumber = trackEntity.surahNumber,
+                                title = trackEntity.title,
+                                audioUrl = trackEntity.audioUrl,
+                                durationMs = trackEntity.durationMs,
+                                hasVerseTiming = false,
+                                verseTimings = null,
+                                album = RecitationAlbum(
+                                    id = trackEntity.albumId,
+                                    reciterId = "",
+                                    riwaya = Riwaya("", "", "", null),
+                                    title = trackEntity.subtitle,
+                                    coverImageUrl = trackEntity.coverImageUrl ?: "",
+                                    surahsCount = 114,
+                                    type = "",
+                                    externalId = null,
+                                    reciter = Reciter(
+                                        id = "",
+                                        name = trackEntity.subtitle,
+                                        photoUrl = trackEntity.coverImageUrl ?: "",
+                                        bio = null,
+                                        country = null
+                                    )
+                                )
+                            ),
+                            addedAt = trackEntity.addedAt
+                        )
+                    }
                 )
             }
         }

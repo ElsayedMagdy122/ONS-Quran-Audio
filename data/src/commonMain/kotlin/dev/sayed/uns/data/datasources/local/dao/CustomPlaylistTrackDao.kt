@@ -12,6 +12,9 @@ interface CustomPlaylistTrackDao {
     @Query("SELECT * FROM custom_playlist_tracks WHERE playlistId = :playlistId ORDER BY addedAt DESC")
     fun getTracksByPlaylist(playlistId: String): Flow<List<CustomPlaylistTrackEntity>>
 
+    @Query("SELECT * FROM custom_playlist_tracks ORDER BY addedAt DESC")
+    fun getAllTracks(): Flow<List<CustomPlaylistTrackEntity>>
+
     @Query("SELECT playlistId FROM custom_playlist_tracks WHERE trackId = :trackId")
     fun getPlaylistsContainingTrack(trackId: String): Flow<List<String>>
 

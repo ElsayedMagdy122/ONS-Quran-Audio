@@ -234,7 +234,7 @@ fun ListsSection(
                     modifier = Modifier.width(158.dp),
                     numberOfItems = list.itemCount.toLong(),
                     listName = list.title,
-                    onListClicked = listener::onListsViewAllClick
+                    onListClicked = { listener.onPlaylistClick(list.id, list.title) }
                 )
             }
         }
@@ -288,6 +288,7 @@ private fun LibraryScreenPreview() {
             screenState = LibraryUiState(),
             listener = object : LibraryInteractionListener {
                 override fun onListsViewAllClick() {}
+                override fun onPlaylistClick(playlistId: String, playlistTitle: String) {}
                 override fun onFavoritesViewAllClick() {}
                 override fun onHistoryViewAllClick() {}
                 override fun onDownloadsViewAllClick() {}
