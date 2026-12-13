@@ -60,6 +60,7 @@ import dev.sayed.uns.repository.DownloadRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.PlaylistRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -75,7 +76,8 @@ data class LibraryDetailItemUiState(
     val surahNumber: Int = 1,
     val audioUrl: String = "",
     val albumId: String = "",
-    val itemCount: Long = 0L
+    val itemCount: Long = 0L,
+    val imageUrl: String = ""
 )
 
 data class LibraryListDetailUiState(
@@ -130,7 +132,8 @@ class LibraryListDetailViewModel(
             null
         }
         routeTitle = route?.title ?: "Watchlist"
-        updateState { it.copy(title = routeTitle, isLoading = true) }
+        val displayInitTitle = if (routeTitle.startsWith("Custom:")) routeTitle.substringAfterLast(":") else routeTitle
+        updateState { it.copy(title = displayInitTitle, isLoading = true) }
 
         loadData()
         observePlayerState()
@@ -162,8 +165,12 @@ class LibraryListDetailViewModel(
     }
 
     private fun loadData() {
-        when (routeTitle) {
-            "Favorites" -> {
+        val isCustom = routeTitle.startsWith("Custom:")
+        val customPlaylistId = if (isCustom) routeTitle.substringAfter("Custom:").substringBefore(":") else ""
+        val customPlaylistTitle = if (isCustom) routeTitle.substringAfterLast(":") else routeTitle
+
+        when {
+            routeTitle == "Favorites" -> {
                 favoriteRepository.getFavoriteTracks()
                     .onEach { tracks ->
                         val uiItems = tracks.map { track ->
@@ -174,7 +181,8 @@ class LibraryListDetailViewModel(
                                 durationOrInfo = formatDuration(track.durationMs),
                                 surahNumber = track.surahNumber,
                                 audioUrl = track.audioUrl,
-                                albumId = track.albumId
+                                albumId = track.albumId,
+                                imageUrl = track.album?.coverImageUrl ?: track.album?.reciter?.photoUrl ?: ""
                             )
                         }
                         updateState { it.copy(items = uiItems, isLoading = false) }
@@ -182,7 +190,7 @@ class LibraryListDetailViewModel(
                     .launchIn(viewModelScope)
             }
 
-            "History" -> {
+            routeTitle == "History" -> {
                 historyRepository.getHistoryTracks()
                     .onEach { tracks ->
                         val uiItems = tracks.map { track ->
@@ -193,7 +201,8 @@ class LibraryListDetailViewModel(
                                 durationOrInfo = formatDuration(track.durationMs),
                                 surahNumber = track.surahNumber,
                                 audioUrl = track.audioUrl,
-                                albumId = track.albumId
+                                albumId = track.albumId,
+                                imageUrl = track.album?.coverImageUrl ?: track.album?.reciter?.photoUrl ?: ""
                             )
                         }
                         updateState { it.copy(items = uiItems, isLoading = false) }
@@ -201,7 +210,7 @@ class LibraryListDetailViewModel(
                     .launchIn(viewModelScope)
             }
 
-            "Downloads" -> {
+            routeTitle == "Downloads" -> {
                 downloadRepository.getDownloadedTracks()
                     .onEach { tracks ->
                         val uiItems = tracks.map { track ->
@@ -212,7 +221,8 @@ class LibraryListDetailViewModel(
                                 durationOrInfo = track.albumName ?: "مرتل",
                                 surahNumber = track.surahNumber,
                                 audioUrl = track.audioUrl,
-                                albumId = track.albumId
+                                albumId = track.albumId,
+                                imageUrl = track.imageUrl
                             )
                         }
                         updateState { it.copy(items = uiItems, isLoading = false) }
@@ -220,18 +230,41 @@ class LibraryListDetailViewModel(
                     .launchIn(viewModelScope)
             }
 
-            else -> { // Watchlist / Custom Lists
+            routeTitle == "Watchlist" -> {
                 playlistRepository.getCustomPlaylists()
                     .onEach { playlists ->
                         val uiItems = playlists.map { playlist ->
                             LibraryDetailItemUiState(
                                 id = playlist.id,
                                 title = playlist.title,
-                                subtitle = "${playlist.items.size} items",
-                                itemCount = playlist.items.size.toLong()
+                                subtitle = "${playlist.items.size} عناصر",
+                                itemCount = playlist.items.size.toLong(),
+                                imageUrl = playlist.coverImageUrl ?: ""
                             )
                         }
                         updateState { it.copy(items = uiItems, isLoading = false) }
+                    }
+                    .launchIn(viewModelScope)
+            }
+
+            else -> { // Specific Custom Playlist
+                playlistRepository.getCustomPlaylists()
+                    .onEach { playlists ->
+                        val playlist = playlists.find { it.id == customPlaylistId || it.title == customPlaylistTitle }
+                        val tracks = playlist?.items?.map { it.track } ?: emptyList()
+                        val uiItems = tracks.map { track ->
+                            LibraryDetailItemUiState(
+                                id = track.id,
+                                title = track.title,
+                                subtitle = track.album?.reciter?.name ?: "",
+                                durationOrInfo = formatDuration(track.durationMs),
+                                surahNumber = track.surahNumber,
+                                audioUrl = track.audioUrl,
+                                albumId = track.albumId,
+                                imageUrl = track.album?.coverImageUrl ?: track.album?.reciter?.photoUrl ?: ""
+                            )
+                        }
+                        updateState { it.copy(title = playlist?.title ?: customPlaylistTitle, items = uiItems, isLoading = false) }
                     }
                     .launchIn(viewModelScope)
             }
@@ -254,22 +287,37 @@ class LibraryListDetailViewModel(
     }
 
     override fun onItemClick(itemId: String) {
-        val item = screenState.value.items.find { it.id == itemId }
-        if (item != null && item.audioUrl.isNotEmpty()) {
-            audioPlayer.play(
-                AudioSource.RemoteUrl(
-                    url = item.audioUrl,
-                    metadata = AudioMetadata(
+        if (routeTitle == "Watchlist") {
+            val item = screenState.value.items.find { it.id == itemId }
+            if (item != null) {
+                sendEffect(LibraryListDetailEffect.OnItemClicked("Custom:${itemId}:${item.title}"))
+            }
+            return
+        }
+
+        val items = screenState.value.items.filter { it.audioUrl.isNotEmpty() }
+        val clickedIndex = items.indexOfFirst { it.id == itemId }
+        if (clickedIndex != -1) {
+            viewModelScope.launch {
+                val sources = items.map { item ->
+                    val localPath = downloadRepository.getValidLocalAudioPath(item.id)
+                    val metadata = AudioMetadata(
                         id = item.id,
                         title = item.title,
                         artist = item.subtitle,
                         albumId = item.albumId,
                         albumName = item.subtitle,
-                        imageUrl = "",
+                        imageUrl = item.imageUrl,
                         surahId = item.surahNumber
                     )
-                )
-            )
+                    if (localPath != null) {
+                        AudioSource.LocalFile(path = localPath, metadata = metadata)
+                    } else {
+                        AudioSource.RemoteUrl(url = item.audioUrl, metadata = metadata)
+                    }
+                }
+                audioPlayer.play(sources, clickedIndex)
+            }
         }
     }
 
@@ -296,11 +344,34 @@ class LibraryListDetailViewModel(
     override fun onDeleteConfirm() {
         val itemId = screenState.value.trackIdPendingDelete ?: return
         updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
-        if (routeTitle == "Downloads") {
-            viewModelScope.launch {
-                try {
-                    downloadRepository.deleteDownload(itemId)
-                } catch (_: Exception) {}
+        when {
+            routeTitle == "Downloads" -> {
+                viewModelScope.launch {
+                    try {
+                        downloadRepository.deleteDownload(itemId)
+                    } catch (_: Exception) {}
+                }
+            }
+            routeTitle == "Watchlist" -> {
+                viewModelScope.launch {
+                    try {
+                        playlistRepository.deleteCustomPlaylist(itemId)
+                    } catch (_: Exception) {}
+                }
+            }
+            else -> {
+                val isCustom = routeTitle.startsWith("Custom:")
+                val playlistId = if (isCustom) routeTitle.substringAfter("Custom:").substringBefore(":") else ""
+                val customTitle = if (isCustom) routeTitle.substringAfterLast(":") else routeTitle
+                viewModelScope.launch {
+                    try {
+                        val playlists = playlistRepository.getCustomPlaylists().first()
+                        val playlist = playlists.find { it.id == playlistId || it.title == customTitle }
+                        if (playlist != null) {
+                            playlistRepository.removeTrackFromPlaylist(playlist.id, itemId)
+                        }
+                    } catch (_: Exception) {}
+                }
             }
         }
     }
@@ -320,7 +391,9 @@ fun LibraryListDetailScreen(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is LibraryListDetailEffect.OnNavigateBack -> navController.popBackStack()
-            is LibraryListDetailEffect.OnItemClicked -> {}
+            is LibraryListDetailEffect.OnItemClicked -> {
+                navController.navigate(Route.LibraryListDetail(effect.itemId))
+            }
         }
     }
 

@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 
 interface LibraryInteractionListener {
     fun onListsViewAllClick()
+    fun onPlaylistClick(playlistId: String, playlistTitle: String)
     fun onFavoritesViewAllClick()
     fun onHistoryViewAllClick()
     fun onDownloadsViewAllClick()
@@ -151,6 +152,10 @@ class LibraryViewModel(
         sendEffect(LibraryUiEffect.NavigateToDetail("Watchlist"))
     }
 
+    override fun onPlaylistClick(playlistId: String, playlistTitle: String) {
+        sendEffect(LibraryUiEffect.NavigateToDetail("Custom:$playlistId:$playlistTitle"))
+    }
+
     override fun onFavoritesViewAllClick() {
         sendEffect(LibraryUiEffect.NavigateToDetail("Favorites"))
     }
@@ -212,13 +217,18 @@ class LibraryViewModel(
     }
 
     override fun onTrackClick(trackId: String) {
-        val item =
-            (screenState.value.favorites + screenState.value.history + screenState.value.downloads).find { it.id == trackId }
-        if (item != null && item.audioUrl.isNotEmpty()) {
-            audioPlayer.play(
-                AudioSource.RemoteUrl(
-                    url = item.audioUrl,
-                    metadata = AudioMetadata(
+        val list = when {
+            screenState.value.favorites.any { it.id == trackId } -> screenState.value.favorites
+            screenState.value.history.any { it.id == trackId } -> screenState.value.history
+            else -> screenState.value.downloads
+        }.filter { it.audioUrl.isNotEmpty() }
+
+        val clickedIndex = list.indexOfFirst { it.id == trackId }
+        if (clickedIndex != -1) {
+            viewModelScope.launch {
+                val sources = list.map { item ->
+                    val localPath = downloadRepository.getValidLocalAudioPath(item.id)
+                    val metadata = AudioMetadata(
                         id = item.id,
                         title = item.title,
                         artist = item.subtitle,
@@ -227,8 +237,14 @@ class LibraryViewModel(
                         imageUrl = item.imageUrl ?: "",
                         surahId = item.surahNumber
                     )
-                )
-            )
+                    if (localPath != null) {
+                        AudioSource.LocalFile(path = localPath, metadata = metadata)
+                    } else {
+                        AudioSource.RemoteUrl(url = item.audioUrl, metadata = metadata)
+                    }
+                }
+                audioPlayer.play(sources, clickedIndex)
+            }
         }
     }
 }
