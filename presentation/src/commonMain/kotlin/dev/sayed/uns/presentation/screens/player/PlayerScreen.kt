@@ -191,11 +191,6 @@ fun PlayerScreenContent(
                             if (versesAlpha > 0.01f) {
                                 VersesOverlayCard(
                                     lyricsState = lyricsState,
-                                    selectedStartVerse = screenState.selectedStartVerse,
-                                    selectedEndVerse = screenState.selectedEndVerse,
-                                    isVerseRangeActive = screenState.isVerseRangeActive,
-                                    onSetVerseRange = { start, end -> listener.onSetVerseRange(start, end) },
-                                    onClearVerseRange = { listener.onClearVerseRange() },
                                     modifier = Modifier.padding(vertical = 4.dp),
                                     hasCustomBackground = hasCustomBackground
                                 )
@@ -323,11 +318,6 @@ fun PlayerScreenContent(
                             if (versesAlpha > 0.01f) {
                                 VersesOverlayCard(
                                     lyricsState = lyricsState,
-                                    selectedStartVerse = screenState.selectedStartVerse,
-                                    selectedEndVerse = screenState.selectedEndVerse,
-                                    isVerseRangeActive = screenState.isVerseRangeActive,
-                                    onSetVerseRange = { start, end -> listener.onSetVerseRange(start, end) },
-                                    onClearVerseRange = { listener.onClearVerseRange() },
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                                     hasCustomBackground = hasCustomBackground
                                 )
@@ -499,8 +489,6 @@ private fun PreviewPlayerScreen() {
                 override fun onDismissWallpaperSheet() {}
                 override fun onQueueClick() {}
                 override fun onShareClick() {}
-                override fun onSetVerseRange(startVerse: Int, endVerse: Int) {}
-                override fun onClearVerseRange() {}
             },
             onBackClick = {}
         )

@@ -182,16 +182,6 @@ class PlayerViewModel(
             val surahId = pState.currentTrack?.surahNumber
 
             if (timings.isNotEmpty() && surahId != null && surah?.id == surahId) {
-                if (sState.isVerseRangeActive) {
-                    val startTiming = timings.find { it.verseNumber == sState.selectedStartVerse }
-                    val endTiming = timings.find { it.verseNumber == sState.selectedEndVerse }
-                    if (startTiming != null && endTiming != null && currentPos > endTiming.endTimeMs + 500L) {
-                        viewModelScope.launch {
-                            audioPlayer.seekTo(startTiming.startTimeMs)
-                        }
-                    }
-                }
-
                 val activeTiming = timings.find {
                     currentPos in it.startTimeMs..it.endTimeMs
                 } ?: timings.filter {
@@ -215,29 +205,6 @@ class PlayerViewModel(
                 }
             }
             .launchIn(viewModelScope)
-    }
-
-    override fun onSetVerseRange(startVerse: Int, endVerse: Int) {
-        updateState {
-            it.copy(
-                selectedStartVerse = startVerse,
-                selectedEndVerse = endVerse,
-                isVerseRangeActive = true
-            )
-        }
-        val timings = screenState.value.verseTimings
-        val startTiming = timings.find { it.verseNumber == startVerse }
-        if (startTiming != null) {
-            audioPlayer.seekTo(startTiming.startTimeMs)
-        }
-    }
-
-    override fun onClearVerseRange() {
-        updateState {
-            it.copy(
-                isVerseRangeActive = false
-            )
-        }
     }
 
     private fun observeCurrentSource() {
