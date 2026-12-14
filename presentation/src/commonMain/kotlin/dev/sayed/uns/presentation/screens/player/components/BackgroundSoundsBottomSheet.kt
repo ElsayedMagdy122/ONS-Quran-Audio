@@ -141,7 +141,7 @@ fun BackgroundSoundsBottomSheet(
             ) {
                 items(soundCategories) { category ->
                     Chip(
-                        text = category.title,
+                        title = category.title,
                         isSelected = selectedCategory == category.id,
                         onClick = { selectedCategory = category.id }
                     )
