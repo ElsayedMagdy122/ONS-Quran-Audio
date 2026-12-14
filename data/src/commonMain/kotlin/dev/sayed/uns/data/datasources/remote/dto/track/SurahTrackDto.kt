@@ -5,6 +5,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class SurahNameDto(
+    @SerialName("name_arabic") val nameArabic: String? = null,
+    @SerialName("name_english") val nameEnglish: String? = null
+)
+
+@Serializable
 data class SurahTrackDto(
     @SerialName("id") val id: String,
     @SerialName("album_id") val albumId: String,
@@ -16,5 +22,6 @@ data class SurahTrackDto(
     @SerialName("play_count") val playCount: Long = 0,
     @SerialName("has_verse_timing") val hasVerseTiming: Boolean = false,
     @SerialName("verse_timings") val verseTimings: List<VerseTimingDto>? = null,
-    @SerialName("albums") val album: RecitationAlbumDto? = null
+    @SerialName("albums") val album: RecitationAlbumDto? = null,
+    @SerialName("surahs") val surahObj: SurahNameDto? = null
 )

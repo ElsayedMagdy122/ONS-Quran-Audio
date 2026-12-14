@@ -5,6 +5,7 @@ import dev.sayed.uns.data.datasources.remote.dto.reciter.ReciterDto
 import dev.sayed.uns.data.datasources.remote.dto.track.RiwayaDto
 import dev.sayed.uns.data.datasources.remote.dto.track.SurahTrackDto
 import dev.sayed.uns.data.datasources.remote.dto.track.VerseTimingDto
+import dev.sayed.uns.data.utils.formatStorageUrl
 import dev.sayed.uns.entity.RecitationAlbum
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.entity.Riwaya
@@ -18,9 +19,7 @@ fun RiwayaDto?.toRiwaya(isArabic: Boolean = true): Riwaya? {
     val chosenName = if (isArabic) aName.ifEmpty { eName.ifEmpty { aName } } else eName.ifEmpty { aName }
     return Riwaya(
         id = id,
-        name = chosenName,
-        imageUrl = imageUrl ?: "",
-        description = description
+        name = chosenName
     )
 }
 
@@ -32,7 +31,7 @@ fun ReciterDto?.toReciter(isArabic: Boolean = true): Reciter? {
     return Reciter(
         id = id,
         name = chosenName,
-        photoUrl = photoUrl ?: "",
+        photoUrl = formatStorageUrl(photoUrl, "reciters"),
         bio = bio,
         country = country
     )
@@ -40,7 +39,7 @@ fun ReciterDto?.toReciter(isArabic: Boolean = true): Reciter? {
 
 fun RecitationAlbumDto?.toRecitationAlbum(isArabic: Boolean = true): RecitationAlbum? {
     if (this == null) return null
-    val mappedRiwaya = riwaya.toRiwaya(isArabic) ?: Riwaya(riwayaId ?: "", "", "", null)
+    val mappedRiwaya = riwaya.toRiwaya(isArabic) ?: Riwaya(riwayaId ?: "", "")
     val aTitle = titleArabic
     val eTitle = titleEnglish ?: ""
     val albumTitle = if (isArabic) aTitle.ifEmpty { eTitle.ifEmpty { aTitle } } else eTitle.ifEmpty { aTitle }
@@ -49,7 +48,7 @@ fun RecitationAlbumDto?.toRecitationAlbum(isArabic: Boolean = true): RecitationA
         reciterId = reciterId,
         riwaya = mappedRiwaya,
         title = albumTitle,
-        coverImageUrl = coverImageUrl ?: "",
+        coverImageUrl = formatStorageUrl(coverImageUrl, "album_cover"),
         surahsCount = surahsCount,
         type = type,
         externalId = externalId,
@@ -59,9 +58,10 @@ fun RecitationAlbumDto?.toRecitationAlbum(isArabic: Boolean = true): RecitationA
 
 fun SurahTrackDto?.toSurahTrack(isArabic: Boolean = true): SurahTrack? {
     if (this == null) return null
-    val aName = surahNameArabic ?: ""
-    val eName = surahNameEnglish ?: ""
+    val aName = surahNameArabic ?: surahObj?.nameArabic ?: ""
+    val eName = surahNameEnglish ?: surahObj?.nameEnglish ?: ""
     val trackTitle = if (isArabic) aName.ifEmpty { eName } else eName.ifEmpty { aName }
+    val resolvedHasVerseTiming = hasVerseTiming || (verseTimings?.isNotEmpty() == true)
     return SurahTrack(
         id = id,
         albumId = albumId,
@@ -69,7 +69,7 @@ fun SurahTrackDto?.toSurahTrack(isArabic: Boolean = true): SurahTrack? {
         title = trackTitle,
         audioUrl = audioUrl,
         durationMs = durationMs,
-        hasVerseTiming = hasVerseTiming,
+        hasVerseTiming = resolvedHasVerseTiming,
         verseTimings = verseTimings?.mapNotNull { it.toVerseTiming() } ?: emptyList(),
         album = album.toRecitationAlbum(isArabic)
     )

@@ -2,6 +2,7 @@ package dev.sayed.uns.data.mapper
 
 import dev.sayed.uns.data.datasources.remote.dto.reciter.ReciterDto
 import dev.sayed.uns.data.datasources.local.entity.ReciterCacheEntity
+import dev.sayed.uns.data.utils.formatStorageUrl
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.entity.Reciter
 
@@ -11,7 +12,7 @@ fun ReciterDto.toReciterCacheEntity(isArabic: Boolean): ReciterCacheEntity {
     return ReciterCacheEntity(
         id = id,
         name = reciterName,
-        photoUrl = photoUrl ?: "",
+        photoUrl = formatStorageUrl(photoUrl, "reciters"),
         bio = bio,
         country = country,
         createdAt = createdMillis,

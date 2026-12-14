@@ -19,8 +19,8 @@ class RecitationRemoteDataSource(
 ) {
     suspend fun getVerseTimings(surahId: Int, albumId: String): List<VerseTiming> {
         return safeCall {
-            val tracks = supabaseClient.postgrest.from("tracks_view")
-                .select(columns = Columns.ALL) {
+            val tracks = supabaseClient.postgrest.from("tracks")
+                .select(columns = Columns.raw("*, verse_timings(*)")) {
                     filter {
                         eq("surah_number", surahId)
                         eq("album_id", albumId)
@@ -28,16 +28,8 @@ class RecitationRemoteDataSource(
                 }
                 .decodeList<SurahTrackDto>()
             
-            val trackId = tracks.firstOrNull()?.id ?: return@safeCall emptyList()
-
-            val timingDtos = supabaseClient.postgrest.from("verse_timings")
-                .select(columns = Columns.ALL) {
-                    filter {
-                        eq("track_id", trackId)
-                    }
-                    order("verse_number", Order.ASCENDING)
-                }
-                .decodeList<VerseTimingDto>()
+            val trackDto = tracks.firstOrNull()
+            val timingDtos = trackDto?.verseTimings ?: emptyList()
 
             timingDtos.map {
                 VerseTiming(
@@ -51,10 +43,12 @@ class RecitationRemoteDataSource(
 
     suspend fun fetchRecommendedAlbums(limit: Int): List<RecitationAlbumDto> {
         return safeCall {
-            val result = supabaseClient.postgrest.rpc("get_trending_albums", buildJsonObject {
-                put("p_limit", limit)
-                put("p_offset", 0)
-            }).decodeList<RecitationAlbumDto>()
+            val result = supabaseClient.postgrest.from("albums")
+                .select(columns = Columns.raw("*, riwayas(*), reciters(*)")) {
+                    order("created_at", Order.DESCENDING)
+                    limit(limit.toLong())
+                }
+                .decodeList<RecitationAlbumDto>()
             println("UNS_DEBUG: fetchRecommendedAlbums count: ${result.size}")
             result
         }
@@ -91,27 +85,12 @@ class RecitationRemoteDataSource(
         }
     }
 
-    suspend fun fetchTrendingTracks(page: Int, pageSize: Int): List<SurahTrackDto> {
-        val from = (page - 1) * pageSize
-        val to = from + pageSize - 1
-        return safeCall {
-            val result = supabaseClient.postgrest.from("tracks_view")
-                .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
-                    order("created_at", Order.DESCENDING)
-                    range(from.toLong(), to.toLong())
-                }
-                .decodeList<SurahTrackDto>()
-            println("UNS_DEBUG: fetchTrendingTracks count: ${result.size}")
-            result
-        }
-    }
-
     suspend fun fetchTracksByAlbum(albumId: String, page: Int, pageSize: Int): List<SurahTrackDto> {
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            val result = supabaseClient.postgrest.from("tracks_view")
-                .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
+            val result = supabaseClient.postgrest.from("tracks")
+                .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*)), surahs(name_arabic, name_english), verse_timings(*)")) {
                     filter {
                         eq("album_id", albumId)
                     }
@@ -148,12 +127,12 @@ class RecitationRemoteDataSource(
         val from = (page - 1) * pageSize
         val to = from + pageSize - 1
         return safeCall {
-            val result = supabaseClient.postgrest.from("tracks_view")
-                .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*))")) {
+            val result = supabaseClient.postgrest.from("tracks")
+                .select(columns = Columns.raw("*, albums(*, reciters(*), riwayas(*)), surahs!inner(name_arabic, name_english), verse_timings(*)")) {
                     filter {
                         or {
-                            ilike("surah_name_arabic", "%$query%")
-                            ilike("surah_name_english", "%$query%")
+                            ilike("surahs.name_arabic", "%$query%")
+                            ilike("surahs.name_english", "%$query%")
                         }
                     }
                     order("surah_number", Order.ASCENDING)
@@ -194,20 +173,4 @@ class RecitationRemoteDataSource(
         }
     }
 
-    suspend fun recordPlayEvent(trackId: String) {
-        safeCall {
-            val userId = try {
-                supabaseClient.auth.currentUserOrNull()?.id
-            } catch (_: Exception) {
-                null
-            }
-            val jsonObject = buildJsonObject {
-                put("track_id", JsonPrimitive(trackId))
-                if (userId != null) {
-                    put("user_id", JsonPrimitive(userId))
-                }
-            }
-            supabaseClient.postgrest.from("play_events").insert(jsonObject)
-        }
-    }
 }
