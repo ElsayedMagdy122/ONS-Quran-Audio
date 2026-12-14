@@ -12,19 +12,25 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Chip
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -36,26 +42,39 @@ import uns.presentation.generated.resources.ic_check_circle
 import uns.presentation.generated.resources.ic_sleep_timer_24
 import uns.presentation.generated.resources.premium
 
+data class BackgroundSoundCategory(
+    val id: String,
+    val title: String
+)
+
+val soundCategories = listOf(
+    BackgroundSoundCategory("all", "الكل"),
+    BackgroundSoundCategory("rain", "أمطار وطقس 🌧️"),
+    BackgroundSoundCategory("nature", "طبيعة وحيوانات 🌿"),
+    BackgroundSoundCategory("ambience", "أجواء وهدوء 🕯️")
+)
+
 data class BackgroundThemeItem(
     val id: String,
     val title: String,
+    val categoryId: String,
     val isPremium: Boolean = false
 )
 
 val backgroundThemesList = listOf(
-    BackgroundThemeItem("none", "No sounds"),
-    BackgroundThemeItem("rain", "Rain"),
-    BackgroundThemeItem("cat", "Cat", isPremium = true),
-    BackgroundThemeItem("fire", "Fire", isPremium = true),
-    BackgroundThemeItem("owl", "Owl", isPremium = true),
-    BackgroundThemeItem("river", "River", isPremium = true),
-    BackgroundThemeItem("wave", "Wave", isPremium = true),
-    BackgroundThemeItem("whale", "Whale", isPremium = true),
-    BackgroundThemeItem("wind", "Wind", isPremium = true),
-    BackgroundThemeItem("bird", "Bird", isPremium = true),
-    BackgroundThemeItem("crickets", "Crickets", isPremium = true),
-    BackgroundThemeItem("thunder", "Thunder", isPremium = true),
-    BackgroundThemeItem("train", "Train", isPremium = true)
+    BackgroundThemeItem("none", "بدون صوت", "all"),
+    BackgroundThemeItem("rain", "أمطار غزيرة", "rain"),
+    BackgroundThemeItem("thunder", "رعد وعواصف", "rain", isPremium = true),
+    BackgroundThemeItem("wind", "رياح هادئة", "rain", isPremium = true),
+    BackgroundThemeItem("river", "خرير المياه", "nature", isPremium = true),
+    BackgroundThemeItem("wave", "أمواج البحر", "nature", isPremium = true),
+    BackgroundThemeItem("bird", "تغريد الطيور", "nature", isPremium = true),
+    BackgroundThemeItem("whale", "صوت الحوت", "nature", isPremium = true),
+    BackgroundThemeItem("crickets", "صرار الليل", "nature", isPremium = true),
+    BackgroundThemeItem("owl", "صوت البومة", "nature", isPremium = true),
+    BackgroundThemeItem("fire", "دفيء النار", "ambience", isPremium = true),
+    BackgroundThemeItem("cat", "خرخرة القط", "ambience", isPremium = true),
+    BackgroundThemeItem("train", "صوت القطار", "ambience", isPremium = true)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +85,16 @@ fun BackgroundSoundsBottomSheet(
     onThemeSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    var selectedCategory by remember { mutableStateOf("all") }
+
+    val filteredList = remember(selectedCategory) {
+        if (selectedCategory == "all") {
+            backgroundThemesList
+        } else {
+            backgroundThemesList.filter { it.categoryId == selectedCategory || it.id == "none" }
+        }
+    }
+
     BottomSheet(
         isVisible = isBottomSheetOpen,
         onDismiss = onDismiss
@@ -103,17 +132,34 @@ fun BackgroundSoundsBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Category Chips Row
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(soundCategories) { category ->
+                    Chip(
+                        text = category.title,
+                        isSelected = selectedCategory == category.id,
+                        onClick = { selectedCategory = category.id }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Grid of Sound Items
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(380.dp)
+                    .height(340.dp)
             ) {
-                items(backgroundThemesList) { item ->
+                items(filteredList) { item ->
                     val isSelected = item.id == selectedThemeId
 
                     Box(
@@ -121,7 +167,10 @@ fun BackgroundSoundsBottomSheet(
                             .fillMaxWidth()
                             .height(100.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (isSelected) Theme.color.brand.primary.copy(alpha = 0.2f) else Theme.color.surfaces.surfaceContainer)
+                            .background(
+                                if (isSelected) Theme.color.brand.primary.copy(alpha = 0.2f)
+                                else Theme.color.surfaces.surfaceContainer
+                            )
                             .clickable { onThemeSelected(item.id) }
                             .padding(8.dp),
                         contentAlignment = Alignment.Center
