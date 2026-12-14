@@ -133,7 +133,7 @@ fun AlbumDetailContent(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 110.dp),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 110.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Album Header Section
@@ -162,34 +162,40 @@ fun AlbumDetailContent(
                                 state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                             val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                             val downloadedTrack = state.downloadedTracksMap[track.id]
-                            TrackItem(
-                                title = track.title,
-                                subtitle = track.artist,
-                                duration = track.durationText,
-                                surahNumber = track.surahNumber,
-                                trackNumber = track.surahNumber.toString().padStart(2, '0'),
-                                albumName = track.albumName,
-                                isPlaying = isPlaying,
-                                downloadStatus = downloadedTrack?.status,
-                                downloadProgress = downloadedTrack?.progressPercent,
-                                onClick = { onTrackClick(track) },
-                                onDownloadClick = { onDownloadTrackClick(track) },
-                                onMoreClick = {
-                                    trackOptionsViewModel?.openOptions(
-                                        SurahTrack(
-                                            id = track.id,
-                                            albumId = track.albumId,
-                                            surahNumber = track.surahNumber,
-                                            title = track.title,
-                                            audioUrl = track.audioUrl,
-                                            durationMs = track.durationMs,
-                                            hasVerseTiming = track.verseTimings.isNotEmpty(),
-                                            verseTimings = null,
-                                            album = null
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            ) {
+                                TrackItem(
+                                    title = track.title,
+                                    subtitle = track.artist,
+                                    duration = track.durationText,
+                                    surahNumber = track.surahNumber,
+                                    trackNumber = track.surahNumber.toString().padStart(2, '0'),
+                                    albumName = track.albumName,
+                                    isPlaying = isPlaying,
+                                    downloadStatus = downloadedTrack?.status,
+                                    downloadProgress = downloadedTrack?.progressPercent,
+                                    onClick = { onTrackClick(track) },
+                                    onDownloadClick = { onDownloadTrackClick(track) },
+                                    onMoreClick = {
+                                        trackOptionsViewModel?.openOptions(
+                                            SurahTrack(
+                                                id = track.id,
+                                                albumId = track.albumId,
+                                                surahNumber = track.surahNumber,
+                                                title = track.title,
+                                                audioUrl = track.audioUrl,
+                                                durationMs = track.durationMs,
+                                                hasVerseTiming = track.verseTimings.isNotEmpty(),
+                                                verseTimings = null,
+                                                album = null
+                                            )
                                         )
-                                    )
-                                }
-                            )
+                                    }
+                                )
+                            }
                         }
                     }
 
@@ -199,7 +205,7 @@ fun AlbumDetailContent(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 16.dp),
+                                    .padding(horizontal = 16.dp, vertical = 16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 LoadingContainer()

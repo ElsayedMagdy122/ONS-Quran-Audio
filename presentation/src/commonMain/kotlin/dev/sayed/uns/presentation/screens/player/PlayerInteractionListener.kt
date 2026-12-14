@@ -24,4 +24,9 @@ interface PlayerInteractionListener {
     fun onDismissWallpaperSheet()
     fun onQueueClick()
     fun onShareClick()
+    fun onOpenVerseSelection()
+    fun onDismissVerseSelection()
+    fun onSelectStartVerse(verseNumber: Int)
+    fun onSelectEndVerse(verseNumber: Int)
+    fun onPlayVerseRange(startVerse: Int, endVerse: Int?)
 }

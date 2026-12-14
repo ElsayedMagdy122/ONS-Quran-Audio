@@ -24,7 +24,7 @@ val darkThemeColors = UNSColors(
         onSurfaceAt3 = Color(0x1FFFFFFF),
         onSurfaceAt4 = Color(0x991A162F),
         onSurfaceAt5 = Color(0x33734EF8),
-        overlay = Color(0x7A000000),
+        overlay = Color(0xCC000000),
         horizontalImageOverlay = Color(0xD6000000)
     ),
     system = UNSSystem(

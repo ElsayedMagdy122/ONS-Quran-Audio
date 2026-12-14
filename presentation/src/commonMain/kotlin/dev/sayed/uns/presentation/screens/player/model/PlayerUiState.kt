@@ -11,5 +11,9 @@ data class PlayerUiState(
     val isWallpaperSheetOpen: Boolean = false,
     val wallpapers: List<WallpaperItem> = emptyList(),
     val isWallpapersLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val isVerseSelectionSheetOpen: Boolean = false,
+    val currentSurah: dev.sayed.uns.entity.Surah? = null,
+    val selectedStartVerse: Int? = null,
+    val selectedEndVerse: Int? = null
 )

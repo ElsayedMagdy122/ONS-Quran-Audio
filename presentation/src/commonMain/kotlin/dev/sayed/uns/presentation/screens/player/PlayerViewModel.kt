@@ -220,6 +220,7 @@ class PlayerViewModel(
                 if (metadata != null && surahId != null && source != null) {
                     val surah = quranRepository.getSurahById(surahId)
                     currentSurah.value = surah
+                    updateState { it.copy(currentSurah = surah, selectedStartVerse = null, selectedEndVerse = null) }
 
                     val trackId = metadata.id ?: surahId.toString()
                     val albumIdVal = metadata.albumId ?: ""
@@ -281,7 +282,10 @@ class PlayerViewModel(
                             verseTimings = emptyList(),
                             activeVerseNumber = -1,
                             activeVerseText = null,
-                            isFavorite = false
+                            isFavorite = false,
+                            currentSurah = null,
+                            selectedStartVerse = null,
+                            selectedEndVerse = null
                         )
                     }
                 }
@@ -432,7 +436,51 @@ class PlayerViewModel(
         updateState { it.copy(isWallpaperSheetOpen = false) }
     }
 
-    override fun onQueueClick() {}
+    override fun onQueueClick() {
+        onOpenVerseSelection()
+    }
 
     override fun onShareClick() {}
+
+    override fun onOpenVerseSelection() {
+        updateState { it.copy(isVerseSelectionSheetOpen = true) }
+    }
+
+    override fun onDismissVerseSelection() {
+        updateState { it.copy(isVerseSelectionSheetOpen = false) }
+    }
+
+    override fun onSelectStartVerse(verseNumber: Int) {
+        updateState {
+            val currentEnd = it.selectedEndVerse
+            it.copy(
+                selectedStartVerse = verseNumber,
+                selectedEndVerse = if (currentEnd != null && currentEnd < verseNumber) null else currentEnd
+            )
+        }
+    }
+
+    override fun onSelectEndVerse(verseNumber: Int) {
+        val startVerse = screenState.value.selectedStartVerse
+        if (startVerse != null && verseNumber < startVerse) {
+            sendEffect(PlayerUiEffect.ShowSnackbar("لا يمكن أن تكون آية النهاية أقل من آية البداية"))
+            return
+        }
+        updateState { it.copy(selectedEndVerse = verseNumber) }
+    }
+
+    override fun onPlayVerseRange(startVerse: Int, endVerse: Int?) {
+        if (endVerse != null && endVerse < startVerse) {
+            sendEffect(PlayerUiEffect.ShowSnackbar("لا يمكن أن تكون آية النهاية أقل من آية البداية"))
+            return
+        }
+        updateState {
+            it.copy(
+                selectedStartVerse = startVerse,
+                selectedEndVerse = endVerse,
+                isVerseSelectionSheetOpen = false
+            )
+        }
+        onVerseClick(startVerse)
+    }
 }

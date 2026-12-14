@@ -53,10 +53,10 @@ fun PlayerSecondaryControlsRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 1. السور (Queue)
+        // 1. الآيات (Verses Selection)
         ToolBarItem(
             icon = Res.drawable.ic_playlist_24,
-            label = "السور",
+            label = "الآيات",
             onClick = onQueueClick,
             color = contentColor
         )

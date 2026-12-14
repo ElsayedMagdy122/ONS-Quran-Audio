@@ -49,7 +49,7 @@ import dev.sayed.uns.presentation.screens.player.components.PlayerControlsRow
 import dev.sayed.uns.presentation.screens.player.components.PlayerSecondaryControlsRow
 import dev.sayed.uns.presentation.screens.player.components.PlayerTopBar
 import dev.sayed.uns.presentation.screens.player.components.PlayerTrackInfo
-import dev.sayed.uns.presentation.screens.player.components.QueueBottomSheet
+import dev.sayed.uns.presentation.screens.player.components.VerseSelectionBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.SleepTimerBottomSheet
 import dev.sayed.uns.presentation.screens.player.components.VersesOverlayCard
 import dev.sayed.uns.presentation.screens.player.components.WallpaperSelectionBottomSheet
@@ -113,7 +113,6 @@ fun PlayerScreenContent(
     var isTextsVisible by remember { mutableStateOf(true) }
     var isBackgroundThemeSheetOpen by remember { mutableStateOf(false) }
     var isWallpaperSheetOpen by remember { mutableStateOf(false) }
-    var isQueueSheetOpen by remember { mutableStateOf(false) }
     var selectedBackgroundTheme by remember { mutableStateOf("none") }
     var selectedWallpaperUrl by remember { mutableStateOf<String?>(null) }
 
@@ -269,7 +268,7 @@ fun PlayerScreenContent(
                                         .padding(12.dp)
                                 ) {
                                     PlayerSecondaryControlsRow(
-                                        onQueueClick = { isQueueSheetOpen = true },
+                                        onQueueClick = { listener.onOpenVerseSelection() },
                                         onToggleTextsClick = { isTextsVisible = !isTextsVisible },
                                         onSleepTimerClick = { isSleepTimerSheetOpen = true },
                                         onBackgroundThemeClick = { isBackgroundThemeSheetOpen = true },
@@ -378,7 +377,7 @@ fun PlayerScreenContent(
                                     .padding(10.dp)
                             ) {
                                 PlayerSecondaryControlsRow(
-                                    onQueueClick = { isQueueSheetOpen = true },
+                                    onQueueClick = { listener.onOpenVerseSelection() },
                                     onToggleTextsClick = { isTextsVisible = !isTextsVisible },
                                     onSleepTimerClick = { isSleepTimerSheetOpen = true },
                                     onBackgroundThemeClick = { isBackgroundThemeSheetOpen = true },
@@ -415,14 +414,15 @@ fun PlayerScreenContent(
                 isLoading = screenState.isWallpapersLoading
             )
 
-            QueueBottomSheet(
-                isBottomSheetOpen = isQueueSheetOpen,
-                queueTracks = listOf(currentTrack),
-                currentTrackId = currentTrack.id,
-                onTrackSelect = { _ ->
-                    isQueueSheetOpen = false
-                },
-                onDismiss = { isQueueSheetOpen = false }
+            VerseSelectionBottomSheet(
+                isBottomSheetOpen = screenState.isVerseSelectionSheetOpen,
+                currentSurah = screenState.currentSurah,
+                selectedStartVerse = screenState.selectedStartVerse,
+                selectedEndVerse = screenState.selectedEndVerse,
+                onSelectStartVerse = { listener.onSelectStartVerse(it) },
+                onSelectEndVerse = { listener.onSelectEndVerse(it) },
+                onPlayVerseRange = { start, end -> listener.onPlayVerseRange(start, end) },
+                onDismiss = { listener.onDismissVerseSelection() }
             )
 
             PlaybackSpeedBottomSheet(
@@ -489,6 +489,11 @@ private fun PreviewPlayerScreen() {
                 override fun onDismissWallpaperSheet() {}
                 override fun onQueueClick() {}
                 override fun onShareClick() {}
+                override fun onOpenVerseSelection() {}
+                override fun onDismissVerseSelection() {}
+                override fun onSelectStartVerse(verseNumber: Int) {}
+                override fun onSelectEndVerse(verseNumber: Int) {}
+                override fun onPlayVerseRange(startVerse: Int, endVerse: Int?) {}
             },
             onBackClick = {}
         )
