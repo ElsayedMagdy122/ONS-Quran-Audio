@@ -45,14 +45,15 @@ class PlayerViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlayerUiState())
 
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
-    private var playEventJob: kotlinx.coroutines.Job? = null
-    private var lastRecordedTrackId: String? = null
     private var lastHistoryTrackId: String? = null
 
     private var activeTrackTitle: String? = null
     private var activeReciterId: String? = null
     private var activeReciterName: String? = null
     private var activeReciterImageUrl: String? = null
+    private var trackingJob: kotlinx.coroutines.Job? = null
+    private var sessionElapsedSeconds = 0
+    private var currentSessionDbId: Long = 0L
 
     init {
         observeCurrentSource()
@@ -65,10 +66,6 @@ class PlayerViewModel(
         super.onCleared()
         stopTrackingAndFlush()
     }
-
-    private var trackingJob: kotlinx.coroutines.Job? = null
-    private var sessionElapsedSeconds = 0
-    private var currentSessionDbId: Long = 0L
 
     private fun observePlaybackForInsights() {
         audioPlayer.playerState
@@ -97,10 +94,9 @@ class PlayerViewModel(
                     if (trackingJob == null || trackingJob?.isActive != true) {
                         trackingJob = viewModelScope.launch {
                             while (true) {
-                                delay(1000L) // 1 second tick
+                                delay(1000L)
                                 sessionElapsedSeconds++
 
-                                // Live sync to Room DB every 5 seconds!
                                 if (sessionElapsedSeconds % 5 == 0) {
                                     saveSessionLive()
                                 }
@@ -245,7 +241,7 @@ class PlayerViewModel(
                         album = dev.sayed.uns.entity.RecitationAlbum(
                             id = albumIdVal,
                             reciterId = "",
-                            riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                            riwaya = dev.sayed.uns.entity.Riwaya("", ""),
                             title = metadata.albumName ?: metadata.title,
                             coverImageUrl = metadata.imageUrl ?: "",
                             surahsCount = 114,
@@ -264,25 +260,6 @@ class PlayerViewModel(
                         lastHistoryTrackId = trackId
                         viewModelScope.launch {
                             historyRepository.addHistoryTrack(track)
-                        }
-                    }
-
-                    playEventJob?.cancel()
-                    if (lastRecordedTrackId != trackId) {
-                        playEventJob = viewModelScope.launch {
-                            val duration = playerState.durationMs
-                            val thresholdMs = if (duration > 0) {
-                                minOf(duration / 2, 30_000L).coerceAtLeast(5_000L)
-                            } else {
-                                15_000L
-                            }
-                            delay(thresholdMs)
-                            if (lastRecordedTrackId != trackId) {
-                                lastRecordedTrackId = trackId
-                                try {
-                                    trackRepository.recordPlayEvent(trackId)
-                                } catch (_: Exception) {}
-                            }
                         }
                     }
 
@@ -405,7 +382,7 @@ class PlayerViewModel(
                 album = dev.sayed.uns.entity.RecitationAlbum(
                     id = albumIdVal,
                     reciterId = "",
-                    riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                    riwaya = dev.sayed.uns.entity.Riwaya("", ""),
                     title = metadata?.albumName ?: (metadata?.title ?: ""),
                     coverImageUrl = metadata?.imageUrl ?: "",
                     surahsCount = 114,

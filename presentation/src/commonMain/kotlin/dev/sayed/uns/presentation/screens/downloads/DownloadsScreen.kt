@@ -181,7 +181,7 @@ fun DownloadsContent(
                                                 contentAlignment = Alignment.CenterEnd
                                             ) {
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.ic_delete_24),
+                                                    painter = painterResource(Res.drawable.ic_trash),
                                                     contentDescription = "حذف",
                                                     tint = Theme.color.brand.onPrimary,
                                                     modifier = Modifier.size(22.dp)
@@ -257,7 +257,7 @@ fun DownloadsContent(
                                                 contentAlignment = Alignment.CenterEnd
                                             ) {
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.ic_delete_24),
+                                                    painter = painterResource(Res.drawable.ic_trash),
                                                     contentDescription = "حذف",
                                                     tint = Theme.color.brand.onPrimary,
                                                     modifier = Modifier.size(22.dp)

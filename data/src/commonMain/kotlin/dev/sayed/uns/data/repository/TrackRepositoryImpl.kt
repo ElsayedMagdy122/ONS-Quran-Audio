@@ -23,11 +23,6 @@ class TrackRepositoryImpl(
         emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
     }
 
-    override fun getTrendingTracks(page: Int, pageSize: Int): Flow<List<SurahTrack>> = flow {
-        val dtos = remoteDataSource.fetchTrendingTracks(page, pageSize)
-        emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
-    }
-
     override fun getVerseTimings(surahId: Int, albumId: String): Flow<List<VerseTiming>> = flow {
         emit(remoteDataSource.getVerseTimings(surahId, albumId))
     }
@@ -37,8 +32,4 @@ class TrackRepositoryImpl(
             val dtos = remoteDataSource.searchTracks(query, page, pageSize)
             emit(dtos.mapNotNull { it.toDomainEntity(preferencesManager.isArabic()) })
         }
-
-    override suspend fun recordPlayEvent(trackId: String) {
-        remoteDataSource.recordPlayEvent(trackId)
-    }
 }

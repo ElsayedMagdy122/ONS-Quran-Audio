@@ -13,18 +13,6 @@ import kotlinx.serialization.json.put
 class ReciterRemoteDataSource(
     private val supabaseClient: SupabaseClient
 ) {
-    suspend fun fetchTrendingReciters(page: Int, pageSize: Int): List<ReciterDto> {
-        val offset = (page - 1) * pageSize
-        return safeCall {
-            val result = supabaseClient.postgrest.rpc("get_trending_reciters", buildJsonObject {
-                put("p_limit", pageSize)
-                put("p_offset", offset)
-            }).decodeList<ReciterDto>()
-            println("UNS_DEBUG: fetchTrendingReciters count: ${result.size}")
-            result
-        }
-    }
-
     suspend fun fetchMujawwadReciters(page: Int, pageSize: Int): List<ReciterDto> {
         val offset = (page - 1) * pageSize
         return safeCall {
@@ -77,23 +65,6 @@ class ReciterRemoteDataSource(
                     }
                 }
                 .decodeSingleOrNull<ReciterDto>()
-        }
-    }
-
-    suspend fun recordReciterView(reciterId: String) {
-        safeCall {
-            val userId = try {
-                supabaseClient.auth.currentUserOrNull()?.id
-            } catch (_: Exception) {
-                null
-            }
-            val jsonObject = buildJsonObject {
-                put("reciter_id", JsonPrimitive(reciterId))
-                if (userId != null) {
-                    put("user_id", JsonPrimitive(userId))
-                }
-            }
-            supabaseClient.postgrest.from("reciter_views").insert(jsonObject)
         }
     }
 }

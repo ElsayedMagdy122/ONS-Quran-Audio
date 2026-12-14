@@ -68,7 +68,7 @@ fun HomeScreen(
         onNotificationsClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.Notifications)
         },
-        onStatsClick = {
+        onInsightsClick = {
             navController.navigate(dev.sayed.uns.presentation.navigation.Route.Insights)
         },
         onProfileClick = {
@@ -88,13 +88,13 @@ fun HomeScreenContent(
     onViewAllClick: (dev.sayed.uns.presentation.navigation.Route.SectionType, String) -> Unit = { _, _ -> },
     onRandomReciterClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onStatsClick: () -> Unit = {},
+    onInsightsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
     Scaffold(
         fullScreen = false
     ) { paddingValues ->
-        if (state.error != null && state.playlists.isEmpty() && state.trendingReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
+        if (state.error != null && state.playlists.isEmpty() && state.recommendedReciters.isEmpty() && state.recommendedAlbums.isEmpty() && state.murattalAlbums.isEmpty() && state.mujawwadAlbums.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -132,7 +132,7 @@ fun HomeScreenContent(
                         unreadNotificationsCount = state.unreadNotificationsCount,
                         onProfileClick = onProfileClick,
                         onNotificationsClick = onNotificationsClick,
-                        onStatsClick = onStatsClick
+                        onInsightsClick = onInsightsClick
                     )
 
                     // 2. Playlists Carousel (Featured / System Curated)
@@ -144,10 +144,10 @@ fun HomeScreenContent(
                         onViewAllClick = onViewAllClick
                     )
 
-                    // 2. Trending Reciters
+                    // 2. Recommended Reciters
                     recitersSection(
-                        reciters = state.trendingReciters,
-                        isLoading = state.isTrendingRecitersLoading,
+                        reciters = state.recommendedReciters,
+                        isLoading = state.isRecommendedRecitersLoading,
                         onReciterClick = onReciterClick,
                         onViewAllClick = onViewAllClick,
                         onRandomReciterClick = onRandomReciterClick

@@ -90,7 +90,7 @@ class ReciterDetailViewModel(
 
     private fun fetchSuggestedReciters(reciterId: String) {
         tryToCall(
-            block = { reciterRepository.getTrendingReciters().first() },
+            block = { reciterRepository.getRecommendedReciters().first() },
             onSuccess = { reciters ->
                 val shuffled = reciters.filter { it.id != reciterId }.shuffled().take(20)
                 updateState { it.copy(suggestedReciters = shuffled) }

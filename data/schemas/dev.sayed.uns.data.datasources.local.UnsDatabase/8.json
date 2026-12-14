@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 8,
-    "identityHash": "fdfffc08a0c864e3636df391f9d8d1d3",
+    "identityHash": "119174df4f7bd128a6240301a9eade45",
     "entities": [
       {
         "tableName": "search_history",
@@ -678,72 +678,6 @@
         }
       },
       {
-        "tableName": "listening_sessions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `surahName` TEXT NOT NULL, `reciterId` TEXT NOT NULL, `reciterName` TEXT NOT NULL, `reciterImageUrl` TEXT NOT NULL, `durationSeconds` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, `hourOfDay` INTEGER NOT NULL, `dayOfWeek` INTEGER NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "surahName",
-            "columnName": "surahName",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "reciterId",
-            "columnName": "reciterId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "reciterName",
-            "columnName": "reciterName",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "reciterImageUrl",
-            "columnName": "reciterImageUrl",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "durationSeconds",
-            "columnName": "durationSeconds",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "timestamp",
-            "columnName": "timestamp",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "hourOfDay",
-            "columnName": "hourOfDay",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "dayOfWeek",
-            "columnName": "dayOfWeek",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        }
-      },
-      {
         "tableName": "reminders",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `hour` INTEGER NOT NULL, `minute` INTEGER NOT NULL, `recurrence` TEXT NOT NULL, `isEnabled` INTEGER NOT NULL, `reminderType` TEXT)",
         "fields": [
@@ -805,7 +739,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fdfffc08a0c864e3636df391f9d8d1d3')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '119174df4f7bd128a6240301a9eade45')"
     ]
   }
 }

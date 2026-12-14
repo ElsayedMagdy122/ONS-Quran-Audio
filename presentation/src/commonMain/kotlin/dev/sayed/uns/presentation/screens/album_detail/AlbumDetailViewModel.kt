@@ -268,7 +268,7 @@ class AlbumDetailViewModel(
                     album = dev.sayed.uns.entity.RecitationAlbum(
                         id = track.albumId,
                         reciterId = "",
-                        riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                        riwaya = dev.sayed.uns.entity.Riwaya("", ""),
                         title = albumUi?.title ?: track.albumName ?: "مرتل",
                         coverImageUrl = albumUi?.imageUrl ?: "",
                         surahsCount = 114,
@@ -302,7 +302,7 @@ class AlbumDetailViewModel(
                             album = dev.sayed.uns.entity.RecitationAlbum(
                                 id = track.albumId,
                                 reciterId = "",
-                                riwaya = dev.sayed.uns.entity.Riwaya("", "", "", null),
+                                riwaya = dev.sayed.uns.entity.Riwaya("", ""),
                                 title = albumUi.title,
                                 coverImageUrl = albumUi.imageUrl,
                                 surahsCount = 114,

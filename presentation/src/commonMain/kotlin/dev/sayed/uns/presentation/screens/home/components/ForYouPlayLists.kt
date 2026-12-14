@@ -28,7 +28,7 @@ fun LazyStaggeredGridScope.homeHeaderSection(
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onStatsClick: () -> Unit = {}
+    onInsightsClick: () -> Unit = {}
 ) {
     item(span = StaggeredGridItemSpan.FullLine) {
         Column(
@@ -43,7 +43,7 @@ fun LazyStaggeredGridScope.homeHeaderSection(
                 unreadNotificationsCount = unreadNotificationsCount,
                 onProfileClick = onProfileClick,
                 onNotificationsClick = onNotificationsClick,
-                onStatsClick = onStatsClick
+                onInsightsClick = onInsightsClick
             )
         }
     }

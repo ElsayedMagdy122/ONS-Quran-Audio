@@ -37,4 +37,8 @@ class HistoryRepositoryImpl(
     override suspend fun clearHistory() {
         historyDao.clearHistory()
     }
+
+    override suspend fun deleteHistoryTrack(trackId: String) {
+        historyDao.deleteHistoryTrack(trackId)
+    }
 }

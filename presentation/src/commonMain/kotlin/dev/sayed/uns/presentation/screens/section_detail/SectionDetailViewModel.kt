@@ -57,7 +57,7 @@ class SectionDetailViewModel(
                     state.copy(playlists = list.map { it.toUiState() })
                 }
             Route.SectionType.TRENDING_RECITERS ->
-                fetchSection({ reciterRepository.getTrendingReciters(page = 1, pageSize = 20).first() }) { state, list ->
+                fetchSection({ reciterRepository.getRecommendedReciters(page = 1, pageSize = 20).first() }) { state, list ->
                     state.copy(reciters = list.map { it.toUiState() })
                 }
             Route.SectionType.MUJAWWAD_RECITERS ->

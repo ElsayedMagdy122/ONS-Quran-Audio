@@ -46,7 +46,7 @@ class TrackOptionsManager {
             album = RecitationAlbum(
                 id = albumId,
                 reciterId = "",
-                riwaya = Riwaya("", "", "", null),
+                riwaya = Riwaya("", ""),
                 title = albumName ?: title,
                 coverImageUrl = imageUrl,
                 surahsCount = 114,

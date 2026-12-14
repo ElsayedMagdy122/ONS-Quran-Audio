@@ -110,7 +110,7 @@ class PlaylistRepositoryImpl(
                                 album = RecitationAlbum(
                                     id = trackEntity.albumId,
                                     reciterId = "",
-                                    riwaya = Riwaya("", "", "", null),
+                                    riwaya = Riwaya("", ""),
                                     title = trackEntity.subtitle,
                                     coverImageUrl = trackEntity.coverImageUrl ?: "",
                                     surahsCount = 114,

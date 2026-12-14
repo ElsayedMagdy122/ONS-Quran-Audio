@@ -90,6 +90,7 @@ fun TrackItem(
             }
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
+            .background(Theme.color.surfaces.surfaceContainer)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

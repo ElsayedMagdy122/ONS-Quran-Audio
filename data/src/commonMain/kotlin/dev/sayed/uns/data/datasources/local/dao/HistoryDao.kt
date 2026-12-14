@@ -18,6 +18,9 @@ interface HistoryDao {
     @Query("DELETE FROM history_tracks WHERE trackId = :trackId AND albumId = :albumId")
     suspend fun deleteHistoryTrack(trackId: String, albumId: String)
 
+    @Query("DELETE FROM history_tracks WHERE trackId = :trackId")
+    suspend fun deleteHistoryTrack(trackId: String)
+
     @Query("DELETE FROM history_tracks")
     suspend fun clearHistory()
 

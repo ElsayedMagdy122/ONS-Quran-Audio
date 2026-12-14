@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -52,7 +53,7 @@ import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.ic_trash
 import uns.presentation.generated.resources.delete_download
 import uns.presentation.generated.resources.confirm_delete_download
 import dev.sayed.uns.entity.DownloadedTrack
@@ -359,6 +360,20 @@ class LibraryListDetailViewModel(
                     } catch (_: Exception) {}
                 }
             }
+            routeTitle == "History" -> {
+                viewModelScope.launch {
+                    try {
+                        historyRepository.deleteHistoryTrack(itemId)
+                    } catch (_: Exception) {}
+                }
+            }
+            routeTitle == "Favorites" -> {
+                viewModelScope.launch {
+                    try {
+                        favoriteRepository.removeFromFavorites(itemId)
+                    } catch (_: Exception) {}
+                }
+            }
             else -> {
                 val isCustom = routeTitle.startsWith("Custom:")
                 val playlistId = if (isCustom) routeTitle.substringAfter("Custom:").substringBefore(":") else ""
@@ -476,42 +491,43 @@ fun LibraryListDetailContent(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.items, key = { it.id }) { item ->
                                 val isPlaying = state.isPlaying && state.currentPlayingTrackId == item.id
-                                if (state.title == "Downloads") {
-                                    val dismissState = rememberSwipeToDismissBoxState(
-                                        confirmValueChange = { dismissValue ->
-                                            if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
-                                                listener.onDeleteClick(item.id)
-                                                false
-                                            } else false
+                                val dismissState = rememberSwipeToDismissBoxState(
+                                    confirmValueChange = { dismissValue ->
+                                        if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                                            listener.onDeleteClick(item.id)
+                                            false
+                                        } else false
+                                    }
+                                )
+                                SwipeToDismissBox(
+                                    state = dismissState,
+                                    enableDismissFromStartToEnd = false,
+                                    enableDismissFromEndToStart = true,
+                                    backgroundContent = {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(vertical = 2.dp, horizontal = 4.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(Theme.color.brand.primary)
+                                                .alpha(dismissState.progress.coerceIn(0f, 1f))
+                                                .padding(horizontal = 20.dp),
+                                            contentAlignment = Alignment.CenterEnd
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(Res.drawable.ic_trash),
+                                                contentDescription = "حذف",
+                                                tint = Theme.color.brand.onPrimary,
+                                                modifier = Modifier.size(22.dp)
+                                            )
                                         }
-                                    )
-                                    SwipeToDismissBox(
-                                        state = dismissState,
-                                        enableDismissFromStartToEnd = false,
-                                        enableDismissFromEndToStart = true,
-                                        backgroundContent = {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(Theme.color.brand.primary)
-                                                    .padding(horizontal = 20.dp),
-                                                contentAlignment = Alignment.CenterEnd
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(Res.drawable.ic_delete_24),
-                                                    contentDescription = "حذف",
-                                                    tint = Theme.color.brand.onPrimary,
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            }
-                                        }
-                                    ) {
+                                    }
+                                ) {
+                                    if (state.title == "Downloads") {
                                         DownloadedTrackItem(
                                             title = item.title,
                                             reciterName = item.subtitle,
@@ -520,35 +536,35 @@ fun LibraryListDetailContent(
                                             isPlaying = isPlaying,
                                             onClick = { listener.onItemClick(item.id) }
                                         )
-                                    }
-                                } else {
-                                    val downloadedTrack = state.downloadedTracksMap[item.id]
-                                    TrackItem(
-                                        title = item.title,
-                                        subtitle = item.subtitle,
-                                        duration = item.durationOrInfo,
-                                        surahNumber = item.surahNumber,
-                                        showReciterName = true,
-                                        isPlaying = isPlaying,
-                                        downloadStatus = downloadedTrack?.status,
-                                        downloadProgress = downloadedTrack?.progressPercent,
-                                        onClick = { listener.onItemClick(item.id) },
-                                        onMoreClick = {
-                                            trackOptionsViewModel?.openOptions(
-                                                SurahTrack(
-                                                    id = item.id,
-                                                    albumId = item.albumId,
-                                                    surahNumber = item.surahNumber,
-                                                    title = item.title,
-                                                    audioUrl = item.audioUrl,
-                                                    durationMs = 0L,
-                                                    hasVerseTiming = false,
-                                                    verseTimings = null,
-                                                    album = null
+                                    } else {
+                                        val downloadedTrack = state.downloadedTracksMap[item.id]
+                                        TrackItem(
+                                            title = item.title,
+                                            subtitle = item.subtitle,
+                                            duration = item.durationOrInfo,
+                                            surahNumber = item.surahNumber,
+                                            showReciterName = true,
+                                            isPlaying = isPlaying,
+                                            downloadStatus = downloadedTrack?.status,
+                                            downloadProgress = downloadedTrack?.progressPercent,
+                                            onClick = { listener.onItemClick(item.id) },
+                                            onMoreClick = {
+                                                trackOptionsViewModel?.openOptions(
+                                                    SurahTrack(
+                                                        id = item.id,
+                                                        albumId = item.albumId,
+                                                        surahNumber = item.surahNumber,
+                                                        title = item.title,
+                                                        audioUrl = item.audioUrl,
+                                                        durationMs = 0L,
+                                                        hasVerseTiming = false,
+                                                        verseTimings = null,
+                                                        album = null
+                                                    )
                                                 )
-                                            )
-                                        }
-                                    )
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }

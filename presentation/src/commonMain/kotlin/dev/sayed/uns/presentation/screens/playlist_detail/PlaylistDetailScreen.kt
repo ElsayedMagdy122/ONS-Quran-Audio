@@ -1,5 +1,6 @@
 package dev.sayed.uns.presentation.screens.playlist_detail
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -128,33 +129,37 @@ fun PlaylistDetailContent(
                                 state.currentAudioUrl == track.audioUrl && state.isAudioPlaying
                             val trackOptionsViewModel = LocalTrackOptionsViewModel.current
                             val downloadedTrack = state.downloadedTracksMap[track.id]
-                            TrackItem(
-                                title = track.title,
-                                subtitle = track.artist,
-                                duration = track.durationText,
-                                surahNumber = track.surahNumber,
-                                trackNumber = track.surahNumber.toString().padStart(2, '0'),
-                                albumName = track.albumName,
-                                isPlaying = isPlaying,
-                                downloadStatus = downloadedTrack?.status,
-                                downloadProgress = downloadedTrack?.progressPercent,
-                                onClick = { onTrackClick(track) },
-                                onMoreClick = {
-                                    trackOptionsViewModel?.openOptions(
-                                        SurahTrack(
-                                            id = track.id,
-                                            albumId = track.albumId,
-                                            surahNumber = track.surahNumber,
-                                            title = track.title,
-                                            audioUrl = track.audioUrl,
-                                            durationMs = track.durationMs,
-                                            hasVerseTiming = track.verseTimings.isNotEmpty(),
-                                            verseTimings = null,
-                                            album = null
+                            Box(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                            ) {
+                                TrackItem(
+                                    title = track.title,
+                                    subtitle = track.artist,
+                                    duration = track.durationText,
+                                    surahNumber = track.surahNumber,
+                                    trackNumber = track.surahNumber.toString().padStart(2, '0'),
+                                    albumName = track.albumName,
+                                    isPlaying = isPlaying,
+                                    downloadStatus = downloadedTrack?.status,
+                                    downloadProgress = downloadedTrack?.progressPercent,
+                                    onClick = { onTrackClick(track) },
+                                    onMoreClick = {
+                                        trackOptionsViewModel?.openOptions(
+                                            SurahTrack(
+                                                id = track.id,
+                                                albumId = track.albumId,
+                                                surahNumber = track.surahNumber,
+                                                title = track.title,
+                                                audioUrl = track.audioUrl,
+                                                durationMs = track.durationMs,
+                                                hasVerseTiming = track.verseTimings.isNotEmpty(),
+                                                verseTimings = null,
+                                                album = null
+                                            )
                                         )
-                                    )
-                                }
-                            )
+                                    }
+                                )
+                            }
                         }
                     }
 

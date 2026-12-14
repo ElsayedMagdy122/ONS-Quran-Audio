@@ -18,7 +18,7 @@ class RandomReciterViewModel(
 
     fun loadReciters() {
         tryToCall(
-            block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 30).first() },
+            block = { reciterRepository.getRecommendedReciters(page = 1, pageSize = 30).first() },
             onSuccess = { list ->
                 val uiReciters = list.map { it.toUiState() }
                 val initialSelected = uiReciters.firstOrNull()

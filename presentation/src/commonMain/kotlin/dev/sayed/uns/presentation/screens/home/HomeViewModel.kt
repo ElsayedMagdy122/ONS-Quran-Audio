@@ -57,7 +57,7 @@ class HomeViewModel(
             it.copy(
                 error = null,
                 isPlaylistsLoading = true,
-                isTrendingRecitersLoading = true,
+                isRecommendedRecitersLoading = true,
                 isRecommendedAlbumsLoading = true,
                 isMurattalLoading = true,
                 isMujawwadLoading = true
@@ -77,7 +77,7 @@ class HomeViewModel(
     }
 
     private fun loadHomeData() {
-        fetchTrendingReciters()
+        fetchRecommendedReciters()
         fetchMujawwadReciters()
         fetchRecommendedAlbums()
         fetchMurattalAlbums()
@@ -166,30 +166,30 @@ class HomeViewModel(
         )
     }
 
-    private fun fetchTrendingReciters() {
-        println("UNS_DEBUG: HomeViewModel - fetching trending reciters...")
+    private fun fetchRecommendedReciters() {
+        println("UNS_DEBUG: HomeViewModel - fetching recommended reciters...")
         tryToCall(
-            block = { reciterRepository.getTrendingReciters(page = 1, pageSize = 20).first() },
+            block = { reciterRepository.getRecommendedReciters(page = 1, pageSize = 20).first() },
             onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - trending reciters success, count: ${list.size}")
+                println("UNS_DEBUG: HomeViewModel - recommended reciters success, count: ${list.size}")
                 updateState {
                     it.copy(
-                        trendingReciters = list.map { it.toUiState() },
-                        isTrendingRecitersLoading = false
+                        recommendedReciters = list.map { it.toUiState() },
+                        isRecommendedRecitersLoading = false
                     )
                 }
             },
             onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - trending reciters error: ${error.message}")
+                println("UNS_DEBUG: HomeViewModel - recommended reciters error: ${error.message}")
                 error.printStackTrace()
                 updateState {
                     it.copy(
-                        isTrendingRecitersLoading = false,
+                        isRecommendedRecitersLoading = false,
                         error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
                     )
                 }
             },
-            onStart = { updateState { it.copy(isTrendingRecitersLoading = true) } }
+            onStart = { updateState { it.copy(isRecommendedRecitersLoading = true) } }
         )
     }
 

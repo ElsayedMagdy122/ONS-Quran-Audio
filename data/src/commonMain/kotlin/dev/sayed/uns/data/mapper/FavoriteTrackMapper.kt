@@ -23,7 +23,7 @@ fun FavoriteTrackEntity.toSurahTrack(isArabic: Boolean): SurahTrack {
         album = RecitationAlbum(
             id = albumId,
             reciterId = "",
-            riwaya = Riwaya("", "", "", null),
+            riwaya = Riwaya("", ""),
             title = chosenAlbum,
             coverImageUrl = imageUrl,
             surahsCount = 114,
