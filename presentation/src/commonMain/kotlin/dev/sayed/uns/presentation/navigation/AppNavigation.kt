@@ -97,7 +97,14 @@ fun AppNavigation() {
                                 false
                             }
 
-                            if (currentUser != null || isGuest) {
+                            if (currentUser?.isBanned == true) {
+                                try {
+                                    userRepository.signOut()
+                                } catch (_: Throwable) {}
+                                navController.navigate(Route.LoginRoute) {
+                                    popUpTo(Route.SplashRoute) { inclusive = true }
+                                }
+                            } else if (currentUser != null || isGuest) {
                                 navController.navigate(Route.AppRoute) {
                                     popUpTo(Route.SplashRoute) { inclusive = true }
                                 }

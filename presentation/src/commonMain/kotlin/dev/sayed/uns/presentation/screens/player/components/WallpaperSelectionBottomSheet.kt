@@ -51,6 +51,7 @@ import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.choose_wallpaper
 import uns.presentation.generated.resources.confirm
 import uns.presentation.generated.resources.ic_check_circle
+import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.no_wallpapers
@@ -74,7 +75,9 @@ fun WallpaperSelectionBottomSheet(
     onWallpaperSelected: (String?) -> Unit,
     onDismiss: () -> Unit,
     wallpapers: List<WallpaperItem> = emptyList(),
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    isSubscribed: Boolean = true,
+    onOpenSubscription: () -> Unit = {}
 ) {
     BottomSheet(
         isVisible = isBottomSheetOpen,
@@ -173,6 +176,8 @@ fun WallpaperSelectionBottomSheet(
                 } else {
                     items(wallpapers) { item ->
                         val isSelected = item.imageUrl == selectedWallpaperUrl
+                        val itemIndex = wallpapers.indexOf(item)
+                        val isLocked = itemIndex >= 1 && !isSubscribed
                         var isImageLoading by remember { mutableStateOf(true) }
 
                         Box(
@@ -198,7 +203,13 @@ fun WallpaperSelectionBottomSheet(
                                         )
                                     } else Modifier
                                 )
-                                .clickable { onWallpaperSelected(item.imageUrl) }
+                                .clickable {
+                                    if (isLocked) {
+                                        onOpenSubscription()
+                                    } else {
+                                        onWallpaperSelected(item.imageUrl)
+                                    }
+                                }
                         ) {
                             Image(
                                 model = item.imageUrl,
@@ -210,7 +221,24 @@ fun WallpaperSelectionBottomSheet(
                                 onError = { isImageLoading = false }
                             )
 
-                            if (isSelected) {
+                            if (isLocked) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(8.dp)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(Theme.color.surfaces.surface.copy(alpha = 0.85f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_lock),
+                                        contentDescription = "Locked Wallpaper",
+                                        tint = Theme.color.brand.primary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            } else if (isSelected) {
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)

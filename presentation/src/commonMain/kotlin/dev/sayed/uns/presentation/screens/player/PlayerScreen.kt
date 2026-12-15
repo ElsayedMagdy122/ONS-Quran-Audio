@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
@@ -56,6 +57,8 @@ import dev.sayed.uns.presentation.screens.player.components.WallpaperSelectionBo
 import dev.sayed.uns.presentation.screens.player.components.WaveformProgress
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -63,11 +66,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PlayerScreen(
     navController: NavController,
     viewModel: PlayerViewModel = koinViewModel(),
-    lyricsViewModel: LyricsViewModel = koinViewModel()
+    lyricsViewModel: LyricsViewModel = koinViewModel(),
+    subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
     val state by viewModel.playerState.collectAsState()
     val screenState by viewModel.screenState.collectAsState()
     val lyricsState by lyricsViewModel.screenState.collectAsState()
+    val isSubscribed by subscriptionViewModel.isSubscribed.collectAsState()
+    var isSubscriptionSheetOpen by remember { mutableStateOf(false) }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -90,10 +96,20 @@ fun PlayerScreen(
             isFavorite = screenState.isFavorite,
             screenState = screenState,
             lyricsState = lyricsState,
+            isSubscribed = isSubscribed,
             listener = viewModel,
-            onBackClick = { navController.popBackStack() }
+            onBackClick = { navController.popBackStack() },
+            onOpenSubscription = { isSubscriptionSheetOpen = true }
         )
     }
+
+    SubscriptionBottomSheet(
+        isOpen = isSubscriptionSheetOpen,
+        onDismiss = { isSubscriptionSheetOpen = false },
+        viewModel = subscriptionViewModel,
+        onNavigateToLogin = { navController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { navController.navigate(Route.SignUpRoute) }
+    )
 }
 
 @Composable
@@ -103,6 +119,8 @@ fun PlayerScreenContent(
     lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
     listener: PlayerInteractionListener,
     onBackClick: () -> Unit,
+    isSubscribed: Boolean = true,
+    onOpenSubscription: () -> Unit = {},
     screenState: dev.sayed.uns.presentation.screens.player.model.PlayerUiState = dev.sayed.uns.presentation.screens.player.model.PlayerUiState()
 ) {
     val currentTrack = state.currentTrack ?: return
@@ -396,7 +414,9 @@ fun PlayerScreenContent(
                 isBottomSheetOpen = isBackgroundThemeSheetOpen,
                 selectedThemeId = selectedBackgroundTheme,
                 onThemeSelected = { selectedBackgroundTheme = it },
-                onDismiss = { isBackgroundThemeSheetOpen = false }
+                onDismiss = { isBackgroundThemeSheetOpen = false },
+                isSubscribed = isSubscribed,
+                onOpenSubscription = onOpenSubscription
             )
 
             WallpaperSelectionBottomSheet(
@@ -411,7 +431,9 @@ fun PlayerScreenContent(
                     listener.onDismissWallpaperSheet()
                 },
                 wallpapers = screenState.wallpapers,
-                isLoading = screenState.isWallpapersLoading
+                isLoading = screenState.isWallpapersLoading,
+                isSubscribed = isSubscribed,
+                onOpenSubscription = onOpenSubscription
             )
 
             VerseSelectionBottomSheet(

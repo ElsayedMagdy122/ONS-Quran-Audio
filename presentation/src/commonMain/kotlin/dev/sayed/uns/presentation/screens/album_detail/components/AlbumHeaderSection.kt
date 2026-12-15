@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -41,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.download_album
 import uns.presentation.generated.resources.ic_download_24
+import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
 import uns.presentation.generated.resources.ic_shuffle_24
@@ -69,6 +71,7 @@ fun AlbumHeaderSection(
     onShuffleClick: () -> Unit,
     onDownloadAlbumClick: () -> Unit = {},
     onReciterClick: (String) -> Unit = {},
+    isSubscribed: Boolean = true,
     modifier: Modifier = Modifier,
     headerHeight: Dp = 260.dp
 ) {
@@ -233,19 +236,39 @@ fun AlbumHeaderSection(
                     )
                 }
 
-                // Download Button (Icon 24x24 + Label)
+                // Download Button (Icon 24x24 + Label) with notification-style badge lock icon
                 Column(
                     modifier = Modifier
                         .clickable(onClick = onDownloadAlbumClick)
                         .padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_download_24),
-                        contentDescription = stringResource(Res.string.download_album),
-                        tint = Theme.color.surfaces.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_download_24),
+                            contentDescription = stringResource(Res.string.download_album),
+                            tint = Theme.color.surfaces.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+
+                        if (!isSubscribed) {
+                            Box(
+                                modifier = Modifier
+                                    .offset(x = 5.dp, y = (-3).dp)
+                                    .size(13.dp)
+                                    .clip(CircleShape)
+                                    .background(Theme.color.brand.primary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_lock),
+                                    contentDescription = "Locked",
+                                    tint = Theme.color.brand.onPrimary,
+                                    modifier = Modifier.size(8.dp)
+                                )
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "تحميل",

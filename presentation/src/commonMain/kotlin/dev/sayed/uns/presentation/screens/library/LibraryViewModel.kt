@@ -14,6 +14,8 @@ import dev.sayed.uns.repository.DownloadRepository
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.PlaylistRepository
+import dev.sayed.uns.repository.SubscriptionRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -39,6 +41,7 @@ class LibraryViewModel(
     private val historyRepository: HistoryRepository,
     private val playlistRepository: PlaylistRepository,
     private val downloadRepository: DownloadRepository,
+    private val subscriptionRepository: SubscriptionRepository,
     private val audioPlayer: AudioPlayer
 ) : BaseViewModel<LibraryUiState, LibraryUiEffect>(LibraryUiState()), LibraryInteractionListener {
 
@@ -188,7 +191,13 @@ class LibraryViewModel(
     }
 
     override fun onAddListClick() {
-        updateState { it.copy(showCreateListBottomSheet = true, listName = "") }
+        val isSubscribed = subscriptionRepository.isSubscribed.value
+        val currentListsCount = screenState.value.lists.size
+        if (!isSubscribed && currentListsCount >= 1) {
+            sendEffect(LibraryUiEffect.OpenSubscriptionPaywall)
+        } else {
+            updateState { it.copy(showCreateListBottomSheet = true, listName = "") }
+        }
     }
 
     override fun onDismissCreateListBottomSheet() {
@@ -217,33 +226,37 @@ class LibraryViewModel(
     }
 
     override fun onTrackClick(trackId: String) {
-        val list = when {
-            screenState.value.favorites.any { it.id == trackId } -> screenState.value.favorites
-            screenState.value.history.any { it.id == trackId } -> screenState.value.history
-            else -> screenState.value.downloads
-        }.filter { it.audioUrl.isNotEmpty() }
+        viewModelScope.launch {
+            val list = when {
+                screenState.value.favorites.any { it.id == trackId } -> screenState.value.favorites
+                screenState.value.history.any { it.id == trackId } -> screenState.value.history
+                screenState.value.downloads.any { it.id == trackId } -> screenState.value.downloads
+                else -> emptyList()
+            }
 
-        val clickedIndex = list.indexOfFirst { it.id == trackId }
-        if (clickedIndex != -1) {
-            viewModelScope.launch {
+            val selectedIndex = list.indexOfFirst { it.id == trackId }
+            if (selectedIndex != -1) {
                 val sources = list.map { item ->
-                    val localPath = downloadRepository.getValidLocalAudioPath(item.id)
                     val metadata = AudioMetadata(
                         id = item.id,
                         title = item.title,
                         artist = item.subtitle,
-                        albumId = item.albumId,
-                        albumName = item.subtitle,
-                        imageUrl = item.imageUrl ?: "",
+                        albumName = item.durationOrInfo,
+                        imageUrl = item.imageUrl,
                         surahId = item.surahNumber
                     )
+                    val localPath = try {
+                        downloadRepository.getValidLocalAudioPath(item.id)
+                    } catch (_: Exception) {
+                        null
+                    }
                     if (localPath != null) {
                         AudioSource.LocalFile(path = localPath, metadata = metadata)
                     } else {
                         AudioSource.RemoteUrl(url = item.audioUrl, metadata = metadata)
                     }
                 }
-                audioPlayer.play(sources, clickedIndex)
+                audioPlayer.play(sources, selectedIndex)
             }
         }
     }

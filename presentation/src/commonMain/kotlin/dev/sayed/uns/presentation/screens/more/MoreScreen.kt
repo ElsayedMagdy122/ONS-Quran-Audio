@@ -2,44 +2,94 @@ package dev.sayed.uns.presentation.screens.more
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
-import dev.sayed.uns.designsystem.components.Button
-import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.model.AppLanguage
 import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.presentation.navigation.Route
-import dev.sayed.uns.presentation.screens.more.components.*
-import androidx.compose.ui.platform.LocalUriHandler
-import dev.sayed.uns.presentation.utils.openUrl
+import dev.sayed.uns.presentation.screens.more.components.MoreHeaderSection
+import dev.sayed.uns.presentation.screens.more.components.SettingsItem
 import dev.sayed.uns.presentation.screens.more.model.MoreEffect
 import dev.sayed.uns.presentation.screens.more.model.MoreUiState
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
+import dev.sayed.uns.presentation.utils.openUrl
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.*
+import uns.presentation.generated.resources.arabic
+import uns.presentation.generated.resources.confirm_logout
+import uns.presentation.generated.resources.dark_mode
+import uns.presentation.generated.resources.english
+import uns.presentation.generated.resources.ic_arrow
+import uns.presentation.generated.resources.ic_language_24
+import uns.presentation.generated.resources.ic_logout_24
+import uns.presentation.generated.resources.ic_notifications
+import uns.presentation.generated.resources.ic_playstore
+import uns.presentation.generated.resources.ic_theme_24
+import uns.presentation.generated.resources.img_more_background_dark
+import uns.presentation.generated.resources.img_more_background_light
+import uns.presentation.generated.resources.language
+import uns.presentation.generated.resources.light_mode
+import uns.presentation.generated.resources.login
+import uns.presentation.generated.resources.logout
+import uns.presentation.generated.resources.logout_description
+import uns.presentation.generated.resources.more_apps
+import uns.presentation.generated.resources.notifications
+import uns.presentation.generated.resources.subscription_active
+import uns.presentation.generated.resources.subscription_free_user
+import uns.presentation.generated.resources.system_mode
+import uns.presentation.generated.resources.theme
+import uns.presentation.generated.resources.uns_app_icon
+import uns.presentation.generated.resources.upgrade_to_premium
 
 @Composable
 fun MoreScreen(
     rootNavController: NavController,
-    viewModel: MoreViewModel = koinViewModel()
+    viewModel: MoreViewModel = koinViewModel(),
+    subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
+    val isSubscribed by subscriptionViewModel.isSubscribed.collectAsState()
     val uriHandler = LocalUriHandler.current
+
+    var isSubscriptionSheetOpen by remember { mutableStateOf(false) }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -53,18 +103,30 @@ fun MoreScreen(
 
     MoreScreenContent(
         state = state,
+        isSubscribed = isSubscribed,
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
-        onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) }
+        onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) },
+        onSubscriptionClick = { isSubscriptionSheetOpen = true }
+    )
+
+    SubscriptionBottomSheet(
+        isOpen = isSubscriptionSheetOpen,
+        onDismiss = { isSubscriptionSheetOpen = false },
+        viewModel = subscriptionViewModel,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 
 @Composable
 fun MoreScreenContent(
     state: MoreUiState,
+    isSubscribed: Boolean,
     listener: MoreInteractionListener,
     onMoreAppsClick: () -> Unit = {},
-    onNotificationsClick: () -> Unit = {}
+    onNotificationsClick: () -> Unit = {},
+    onSubscriptionClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
         if (state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen || state.isLogoutButtonVisible) 4.dp else 0.dp
@@ -97,6 +159,60 @@ fun MoreScreenContent(
                 username = state.username,
                 isDark = Theme.isDark
             )
+
+            // Subscription Status Card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        if (isSubscribed) Theme.color.brand.primary.copy(alpha = 0.15f)
+                        else Theme.color.surfaces.surfaceVariant
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (isSubscribed) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .clickable { onSubscriptionClick() }
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = if (isSubscribed) "👑" else "🔒",
+                            style = Theme.textStyle.title.largeBold16
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = if (isSubscribed) stringResource(Res.string.subscription_active) else stringResource(Res.string.subscription_free_user),
+                                style = Theme.textStyle.title.largeBold16,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (isSubscribed) "جميع المزايا مفتوحة 🌟" else stringResource(Res.string.upgrade_to_premium),
+                                style = Theme.textStyle.body.smallRegular10,
+                                color = if (isSubscribed) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Image(
+                        painter = painterResource(Res.drawable.ic_arrow),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_theme_24),
                 title = stringResource(Res.string.theme),

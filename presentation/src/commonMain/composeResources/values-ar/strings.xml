@@ -232,4 +232,24 @@
     <string name="list_name_placeholder">اسم القائمة</string>
     <string name="create">إنشاء</string>
     <string name="tracks_count">عناصر</string>
+    <string name="subscription_title">انضم إلى UNS المميز 👑</string>
+    <string name="subscription_subtitle">استمتع بتجربة استماع استثنائية واستفد من جميع المزايا المتقدمة بلا حدود</string>
+    <string name="subscription_benefit_downloads">تنزيل غير محدود للسور والمقاطع للاستماع أوفلاين</string>
+    <string name="subscription_benefit_playlists">إنشاء قوائم تشغيل مخصصة غير محدودة</string>
+    <string name="subscription_benefit_insights">تحليلات وإحصائيات استماع سنوية تفصيلية وشاملة</string>
+    <string name="subscription_benefit_sounds">فتح جميع خلفيات الشاشة وأصوات الطبيعة الـ 13 للمشغل</string>
+    <string name="subscription_benefit_quality">جودة صوت عالية جداً وتجربة بدون أي إعلانات</string>
+    <string name="subscription_monthly_plan">الاشتراك الشهري</string>
+    <string name="subscription_monthly_price">%1$s / شهرياً</string>
+    <string name="subscribe_now">اشترك الآن</string>
+    <string name="restore_purchases">استعادة المشتريات</string>
+    <string name="subscription_active">عضوية ممتازة (UNS Premium)</string>
+    <string name="subscription_free_user">حساب مجاني</string>
+    <string name="upgrade_to_premium">الترقية للنسخة الممتازة 👑</string>
+    <string name="subscription_success_message">مبروك! تم تفعيل الاشتراك المميز بنجاح 🎉</string>
+    <string name="subscription_locked_feature_msg">هذه الميزة مخصصة للمشتركين المميزين</string>
+    <string name="toggle_test_subscription">تفعيل/إلغاء الاشتراك التجريبي</string>
+    <string name="account_banned_message">تم حظر هذا الحساب. يرجى التواصل مع الدعم الفني.</string>
+    <string name="login_required_title">تسجيل الدخول مطلوب 🔑</string>
+    <string name="login_required_for_subscription_desc">يجب تسجيل الدخول أولاً لتفعيل الاشتراك وحفظ مزاياك على حسابك الخاص.</string>
 </resources>

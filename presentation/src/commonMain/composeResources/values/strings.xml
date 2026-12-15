@@ -231,4 +231,24 @@
     <string name="list_name_placeholder">List name</string>
     <string name="create">Create</string>
     <string name="tracks_count">items</string>
+    <string name="subscription_title">Join UNS Premium 👑</string>
+    <string name="subscription_subtitle">Enjoy an exceptional listening experience and unlock all advanced features without limits</string>
+    <string name="subscription_benefit_downloads">Unlimited surah &amp; track downloads for offline listening</string>
+    <string name="subscription_benefit_playlists">Unlimited custom playlists creation</string>
+    <string name="subscription_benefit_insights">Detailed yearly listening analytics &amp; statistics</string>
+    <string name="subscription_benefit_sounds">Unlock all 13 wallpapers &amp; ambient nature sounds</string>
+    <string name="subscription_benefit_quality">HD Audio quality &amp; Ad-free experience</string>
+    <string name="subscription_monthly_plan">Monthly Subscription</string>
+    <string name="subscription_monthly_price">%1$s / Month</string>
+    <string name="subscribe_now">Subscribe Now</string>
+    <string name="restore_purchases">Restore Purchases</string>
+    <string name="subscription_active">UNS Premium Active</string>
+    <string name="subscription_free_user">Free Plan</string>
+    <string name="upgrade_to_premium">Upgrade to Premium 👑</string>
+    <string name="subscription_success_message">Congratulations! UNS Premium has been activated 🎉</string>
+    <string name="subscription_locked_feature_msg">This feature is exclusively for UNS Premium subscribers</string>
+    <string name="toggle_test_subscription">Toggle Test Subscription</string>
+    <string name="account_banned_message">This account has been banned. Please contact technical support.</string>
+    <string name="login_required_title">Login Required 🔑</string>
+    <string name="login_required_for_subscription_desc">Please sign in or create an account first to subscribe and save your benefits to your account.</string>
 </resources>

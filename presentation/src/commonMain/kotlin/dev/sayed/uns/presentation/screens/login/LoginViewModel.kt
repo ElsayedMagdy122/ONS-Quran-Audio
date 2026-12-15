@@ -8,6 +8,8 @@ import dev.sayed.uns.presentation.utils.toUiMessage
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.launch
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.account_banned_message
 
 class LoginViewModel(
     private val userRepository: UserRepository,
@@ -43,12 +45,21 @@ class LoginViewModel(
             block = { userRepository.signIn(email = username, password = password) },
             onSuccess = { result ->
                 result.fold(
-                    onSuccess = {
-                        viewModelScope.launch {
-                            settingsRepository.setGuestState(false)
+                    onSuccess = { user ->
+                        if (user.isBanned) {
+                            viewModelScope.launch {
+                                userRepository.signOut()
+                            }
+                            val banMsg = Res.string.account_banned_message
+                            updateState { it.copy(error = banMsg) }
+                            sendEffect(LoginEffect.ShowSnackbar(banMsg))
+                        } else {
+                            viewModelScope.launch {
+                                settingsRepository.setGuestState(false)
+                            }
+                            updateState { it.copy(error = null) }
+                            sendEffect(LoginEffect.NavigateAfterLoginSuccessfully)
                         }
-                        updateState { it.copy(error = null) }
-                        sendEffect(LoginEffect.NavigateAfterLoginSuccessfully)
                     },
                     onFailure = { error ->
                         handleError(error)

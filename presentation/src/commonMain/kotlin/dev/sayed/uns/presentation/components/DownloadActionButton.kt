@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.painterResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_check_circle
 import uns.presentation.generated.resources.ic_download_24
+import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
 
@@ -27,6 +28,7 @@ import uns.presentation.generated.resources.ic_play_24
 fun DownloadActionButton(
     status: DownloadStatus?,
     progressPercent: Int? = null,
+    isLocked: Boolean = false,
     onDownloadClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -35,61 +37,72 @@ fun DownloadActionButton(
         contentAlignment = Alignment.Center
     ) {
         AnimatedContent(
-            targetState = status,
+            targetState = Pair(status, isLocked),
             transitionSpec = {
                 fadeIn(animationSpec = tween(250)) togetherWith fadeOut(animationSpec = tween(250))
             },
             label = "DownloadActionButtonAnimation"
-        ) { currentStatus ->
-            when (currentStatus) {
-                DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED -> {
-                    val progressFloat = progressPercent?.let { it / 100f }
-                    if (progressFloat != null && progressFloat > 0f) {
-                        CircularProgressIndicator(
-                            progress = { progressFloat },
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = Theme.color.brand.primary,
-                            trackColor = Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f)
-                        )
-                    } else {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = Theme.color.brand.primary
+        ) { (currentStatus, locked) ->
+            if (locked && currentStatus != DownloadStatus.COMPLETED) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_lock),
+                    contentDescription = "ميزة تنزيل مدفوعة",
+                    tint = Theme.color.brand.primary,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .noRippleClickable(onDownloadClick)
+                )
+            } else {
+                when (currentStatus) {
+                    DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED -> {
+                        val progressFloat = progressPercent?.let { it / 100f }
+                        if (progressFloat != null && progressFloat > 0f) {
+                            CircularProgressIndicator(
+                                progress = { progressFloat },
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Theme.color.brand.primary,
+                                trackColor = Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f)
+                            )
+                        } else {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Theme.color.brand.primary
+                            )
+                        }
+                    }
+
+                    DownloadStatus.COMPLETED -> {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_check_circle),
+                            contentDescription = "تم التحميل",
+                            tint = Theme.color.brand.primary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-                }
 
-                DownloadStatus.COMPLETED -> {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_check_circle),
-                        contentDescription = "تم التحميل",
-                        tint = Theme.color.brand.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    DownloadStatus.PAUSED -> {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_play_24),
+                            contentDescription = "استئناف التحميل",
+                            tint = Theme.color.system.warning,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .noRippleClickable(onDownloadClick)
+                        )
+                    }
 
-                DownloadStatus.PAUSED -> {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_play_24),
-                        contentDescription = "استئناف التحميل",
-                        tint = Theme.color.system.warning,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .noRippleClickable(onDownloadClick)
-                    )
-                }
-
-                else -> {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_download_24),
-                        contentDescription = "تحميل",
-                        tint = Theme.color.surfaces.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .noRippleClickable(onDownloadClick)
-                    )
+                    else -> {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_download_24),
+                            contentDescription = "تحميل",
+                            tint = Theme.color.surfaces.onSurfaceVariant,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .noRippleClickable(onDownloadClick)
+                        )
+                    }
                 }
             }
         }

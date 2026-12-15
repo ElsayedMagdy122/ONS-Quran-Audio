@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.background_sounds
 import uns.presentation.generated.resources.ic_check_circle
+import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.ic_sleep_timer_24
 import uns.presentation.generated.resources.premium
 
@@ -83,7 +84,9 @@ fun BackgroundSoundsBottomSheet(
     isBottomSheetOpen: Boolean,
     selectedThemeId: String,
     onThemeSelected: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    isSubscribed: Boolean = true,
+    onOpenSubscription: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf("all") }
 
@@ -161,6 +164,7 @@ fun BackgroundSoundsBottomSheet(
             ) {
                 items(filteredList) { item ->
                     val isSelected = item.id == selectedThemeId
+                    val isLocked = item.isPremium && !isSubscribed
 
                     Box(
                         modifier = Modifier
@@ -171,11 +175,26 @@ fun BackgroundSoundsBottomSheet(
                                 if (isSelected) Theme.color.brand.primary.copy(alpha = 0.2f)
                                 else Theme.color.surfaces.surfaceContainer
                             )
-                            .clickable { onThemeSelected(item.id) }
+                            .clickable {
+                                if (isLocked) {
+                                    onOpenSubscription()
+                                } else {
+                                    onThemeSelected(item.id)
+                                }
+                            }
                             .padding(8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (isSelected) {
+                        if (isLocked) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_lock),
+                                contentDescription = "Locked",
+                                tint = Theme.color.brand.primary,
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .align(Alignment.TopEnd)
+                            )
+                        } else if (isSelected) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_check_circle),
                                 contentDescription = null,
