@@ -34,6 +34,8 @@ class PreferencesManager(
         val APP_LAUNCH_COUNT_KEY = intPreferencesKey("app_launch_count")
         val NEXT_DONATION_PROMPT_TIME_KEY = longPreferencesKey("next_donation_prompt_time")
         val HAS_DONATED_KEY = booleanPreferencesKey("has_donated")
+        val IS_SUBSCRIBED_KEY = booleanPreferencesKey("is_subscribed")
+        val USER_IS_BANNED_KEY = booleanPreferencesKey("cached_user_is_banned")
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
@@ -67,6 +69,16 @@ class PreferencesManager(
         .map { preferences ->
             preferences[PreferencesKeys.HAS_DONATED_KEY] ?: false
         }
+
+    val isSubscribedFlow: StateFlow<Boolean> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] ?: false
+        }
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
+        )
 
     val nextDonationPromptTimeFlow: Flow<Long> = dataStore.data
         .map { preferences ->
@@ -143,6 +155,12 @@ class PreferencesManager(
         }
     }
 
+    suspend fun setSubscribed(isSubscribed: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] = isSubscribed
+        }
+    }
+
     suspend fun setNextDonationPromptTime(timeMs: Long) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.NEXT_DONATION_PROMPT_TIME_KEY] = timeMs
@@ -163,6 +181,8 @@ class PreferencesManager(
             user.profilePictureUrl?.let { preferences[PreferencesKeys.USER_AVATAR_KEY] = it }
                 ?: preferences.remove(PreferencesKeys.USER_AVATAR_KEY)
             preferences[PreferencesKeys.USER_CREATED_AT_KEY] = user.createdAt
+            preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] = user.isSubscribed
+            preferences[PreferencesKeys.USER_IS_BANNED_KEY] = user.isBanned
         }
     }
 
@@ -173,13 +193,17 @@ class PreferencesManager(
         val email = preferences[PreferencesKeys.USER_EMAIL_KEY] ?: ""
         val avatar = preferences[PreferencesKeys.USER_AVATAR_KEY]
         val createdAt = preferences[PreferencesKeys.USER_CREATED_AT_KEY] ?: 0L
+        val isSubscribed = preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] ?: false
+        val isBanned = preferences[PreferencesKeys.USER_IS_BANNED_KEY] ?: false
 
         return User(
             id = id,
             name = name,
             email = email,
             profilePictureUrl = avatar,
-            createdAt = createdAt
+            createdAt = createdAt,
+            isSubscribed = isSubscribed,
+            isBanned = isBanned
         )
     }
 
@@ -190,6 +214,7 @@ class PreferencesManager(
             preferences.remove(PreferencesKeys.USER_EMAIL_KEY)
             preferences.remove(PreferencesKeys.USER_AVATAR_KEY)
             preferences.remove(PreferencesKeys.USER_CREATED_AT_KEY)
+            preferences.remove(PreferencesKeys.USER_IS_BANNED_KEY)
         }
     }
 }

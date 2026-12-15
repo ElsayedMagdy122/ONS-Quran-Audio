@@ -18,15 +18,23 @@ class UserRepositoryImpl(
     }
 
     override suspend fun getCurrentUser(): User? {
-        val cachedUser = preferencesManager.getCachedUser()
-        if (cachedUser != null) {
-            return cachedUser
+        val remoteUser = try {
+            remoteDataSource.getCurrentUser()
+        } catch (_: Exception) {
+            null
         }
-        val remoteUser = remoteDataSource.getCurrentUser()
+
         if (remoteUser != null) {
             preferencesManager.saveCachedUser(remoteUser)
+            preferencesManager.setSubscribed(remoteUser.isSubscribed)
+            return remoteUser
         }
-        return remoteUser
+
+        val cachedUser = preferencesManager.getCachedUser()
+        if (cachedUser != null) {
+            preferencesManager.setSubscribed(cachedUser.isSubscribed)
+        }
+        return cachedUser
     }
 
     override suspend fun signUp(
@@ -38,6 +46,7 @@ class UserRepositoryImpl(
         return try {
             val user = remoteDataSource.signUp(name, email, password, profilePictureUrl)
             preferencesManager.saveCachedUser(user)
+            preferencesManager.setSubscribed(user.isSubscribed)
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
@@ -48,6 +57,7 @@ class UserRepositoryImpl(
         return try {
             val user = remoteDataSource.signIn(email, password)
             preferencesManager.saveCachedUser(user)
+            preferencesManager.setSubscribed(user.isSubscribed)
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
@@ -59,6 +69,7 @@ class UserRepositoryImpl(
             remoteDataSource.signOut()
         } finally {
             preferencesManager.clearCachedUser()
+            preferencesManager.setSubscribed(false)
         }
     }
 
@@ -66,7 +77,31 @@ class UserRepositoryImpl(
         return try {
             val user = remoteDataSource.updateProfile(name, profilePictureUrl)
             preferencesManager.saveCachedUser(user)
+            preferencesManager.setSubscribed(user.isSubscribed)
             Result.success(user)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun updateUserSubscription(
+        userId: String,
+        isSubscribed: Boolean,
+        expiryMs: Long?
+    ): Result<Unit> {
+        return try {
+            remoteDataSource.updateSubscriptionStatus(userId, isSubscribed, expiryMs)
+            preferencesManager.setSubscribed(isSubscribed)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun setUserBanned(userId: String, isBanned: Boolean): Result<Unit> {
+        return try {
+            remoteDataSource.setUserBanned(userId, isBanned)
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
         }

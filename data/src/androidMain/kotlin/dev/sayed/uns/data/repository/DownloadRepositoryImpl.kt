@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import androidx.core.content.ContextCompat
+import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.DownloadedTrackDao
 import dev.sayed.uns.data.download.DownloadService
 import dev.sayed.uns.data.mapper.toDomain
@@ -16,13 +17,15 @@ import dev.sayed.uns.repository.DownloadRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 
 class DownloadRepositoryImpl(
     private val context: Context,
-    private val downloadedTrackDao: DownloadedTrackDao
+    private val downloadedTrackDao: DownloadedTrackDao,
+    private val preferencesManager: PreferencesManager
 ) : DownloadRepository {
 
     private fun getDownloadsDirectory(): File {
@@ -65,6 +68,12 @@ class DownloadRepositoryImpl(
 
     override suspend fun downloadTrack(track: SurahTrack): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            val isSubscribed = preferencesManager.isSubscribedFlow.first()
+            val completedCount = downloadedTrackDao.getCompletedDownloadsCount()
+            if (!isSubscribed && completedCount >= 10) {
+                throw DownloadException.FreeLimitReachedException()
+            }
+
             val existing = downloadedTrackDao.getDownloadByTrackIdOnce(track.id)
             if (existing != null && existing.status == DownloadStatus.COMPLETED.name) {
                 val file = File(existing.localFilePath)

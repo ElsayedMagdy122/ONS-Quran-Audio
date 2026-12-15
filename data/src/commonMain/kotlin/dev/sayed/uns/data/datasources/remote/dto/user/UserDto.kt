@@ -10,5 +10,8 @@ data class UserDto(
     @SerialName("name") val name: String,
     @SerialName("profile_picture_url") val profilePictureUrl: String? = null,
     @Serializable(with = TimestampSerializer::class)
-    @SerialName("created_at") val createdAt: Long = 0L
+    @SerialName("created_at") val createdAt: Long = 0L,
+    @SerialName("is_subscribed") val isSubscribed: Boolean = false,
+    @SerialName("subscription_expiry") val subscriptionExpiry: Long? = null,
+    @SerialName("is_banned") val isBanned: Boolean = false
 )

@@ -11,4 +11,6 @@ interface UserRepository {
     suspend fun signIn(email: String, password: String): Result<User>
     suspend fun signOut()
     suspend fun updateProfile(name: String, profilePictureUrl: String?): Result<User>
+    suspend fun updateUserSubscription(userId: String, isSubscribed: Boolean, expiryMs: Long? = null): Result<Unit>
+    suspend fun setUserBanned(userId: String, isBanned: Boolean): Result<Unit>
 }

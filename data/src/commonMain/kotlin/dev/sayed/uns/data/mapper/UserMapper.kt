@@ -9,7 +9,10 @@ fun UserDto.toUser(email: String = ""): User {
         name = name,
         email = email,
         profilePictureUrl = profilePictureUrl,
-        createdAt = createdAt
+        createdAt = createdAt,
+        isSubscribed = isSubscribed,
+        subscriptionExpiry = subscriptionExpiry,
+        isBanned = isBanned
     )
 }
 
@@ -18,6 +21,9 @@ fun User.toUserDto(): UserDto {
         id = id,
         name = name,
         profilePictureUrl = profilePictureUrl,
-        createdAt = createdAt
+        createdAt = createdAt,
+        isSubscribed = isSubscribed,
+        subscriptionExpiry = subscriptionExpiry,
+        isBanned = isBanned
     )
 }

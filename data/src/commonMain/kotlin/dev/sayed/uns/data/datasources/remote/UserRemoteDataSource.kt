@@ -83,8 +83,37 @@ class UserRemoteDataSource(
                 name = name,
                 email = authUser.email.orEmpty(),
                 profilePictureUrl = avatar,
-                createdAt = userDto?.createdAt ?: 0L
+                createdAt = userDto?.createdAt ?: 0L,
+                isSubscribed = userDto?.isSubscribed ?: false,
+                subscriptionExpiry = userDto?.subscriptionExpiry,
+                isBanned = userDto?.isBanned ?: false
             )
+        }
+    }
+
+    suspend fun updateSubscriptionStatus(
+        userId: String,
+        isSubscribed: Boolean,
+        expiryMs: Long? = null
+    ) {
+        safeCall {
+            val updated = mutableMapOf<String, Any>(
+                "is_subscribed" to isSubscribed
+            )
+            if (expiryMs != null) {
+                updated["subscription_expiry"] = expiryMs
+            }
+            supabaseClient.postgrest.from("users").update(updated) {
+                filter { eq("id", userId) }
+            }
+        }
+    }
+
+    suspend fun setUserBanned(userId: String, isBanned: Boolean) {
+        safeCall {
+            supabaseClient.postgrest.from("users").update(mapOf("is_banned" to isBanned)) {
+                filter { eq("id", userId) }
+            }
         }
     }
 

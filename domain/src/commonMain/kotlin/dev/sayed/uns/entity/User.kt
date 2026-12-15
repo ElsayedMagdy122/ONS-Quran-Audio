@@ -8,5 +8,8 @@ data class User(
     val name: String,
     val email: String,
     val profilePictureUrl: String?,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val isSubscribed: Boolean = false,
+    val subscriptionExpiry: Long? = null,
+    val isBanned: Boolean = false
 )

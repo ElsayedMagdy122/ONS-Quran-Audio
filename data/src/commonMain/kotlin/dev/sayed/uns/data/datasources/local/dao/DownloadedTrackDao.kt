@@ -98,4 +98,8 @@ interface DownloadedTrackDao {
                 "WHERE trackId = :trackId AND status = 'COMPLETED')"
     )
     suspend fun isDownloaded(trackId: String): Boolean
+
+    /** Count completed downloaded tracks. */
+    @Query("SELECT COUNT(*) FROM download_tracks WHERE status = 'COMPLETED'")
+    suspend fun getCompletedDownloadsCount(): Int
 }
