@@ -35,6 +35,7 @@ import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.screens.home.components.ReciterCard
 import org.jetbrains.compose.resources.painterResource
@@ -72,6 +73,7 @@ fun AlbumHeaderSection(
     onDownloadAlbumClick: () -> Unit = {},
     onReciterClick: (String) -> Unit = {},
     isSubscribed: Boolean = true,
+    isDownloading: Boolean = false,
     modifier: Modifier = Modifier,
     headerHeight: Dp = 260.dp
 ) {
@@ -247,11 +249,13 @@ fun AlbumHeaderSection(
                         Icon(
                             painter = painterResource(Res.drawable.ic_download_24),
                             contentDescription = stringResource(Res.string.download_album),
-                            tint = Theme.color.surfaces.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
+                            tint = if (isDownloading) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant,
+                            modifier = Modifier
+                                .size(24.dp)
+                                .then(if (isDownloading) Modifier.shimmer(visible = true, shape = CircleShape) else Modifier)
                         )
 
-                        if (!isSubscribed) {
+                        if (!isSubscribed && !isDownloading) {
                             Box(
                                 modifier = Modifier
                                     .offset(x = 5.dp, y = (-3).dp)
@@ -271,9 +275,9 @@ fun AlbumHeaderSection(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "تحميل",
+                        text = if (isDownloading) "جاري التحميل..." else "تحميل",
                         style = Theme.textStyle.label.smallRegular12,
-                        color = Theme.color.surfaces.onSurfaceVariant
+                        color = if (isDownloading) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
                     )
                 }
             }

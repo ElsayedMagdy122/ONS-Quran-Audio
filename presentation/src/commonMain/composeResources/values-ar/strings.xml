@@ -51,7 +51,7 @@
     <string name="see_all">عرض الكل</string>
     <string name="retry">حاول مجدداً</string>
     <string name="welcome_greeting">السلام عليكم ورحمة الله وبركاته</string>
-    <string name="welcome_user_greeting">أهلاً بك، %s</string>
+    <string name="welcome_user_greeting">أهلاً بك، %1$s</string>
     <string name="welcome_guest_greeting">أهلاً بك في أنس</string>
     <string name="app_welcome_title">أهلاً بك في أنس - رفيقك مع القرآن الكريم</string>
     <string name="nav_home">الرئيسية</string>

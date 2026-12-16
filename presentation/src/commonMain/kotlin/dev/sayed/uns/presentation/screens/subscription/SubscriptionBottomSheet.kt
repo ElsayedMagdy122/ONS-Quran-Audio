@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import dev.sayed.uns.billing.BillingEvent
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Icon
+import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.utils.openUrl
@@ -57,6 +59,7 @@ import uns.presentation.generated.resources.subscription_subtitle
 import uns.presentation.generated.resources.subscription_success_message
 import uns.presentation.generated.resources.subscription_title
 import uns.presentation.generated.resources.toggle_test_subscription
+import uns.presentation.generated.resources.uns_app_icon
 
 @Composable
 fun SubscriptionBottomSheet(
@@ -306,7 +309,7 @@ fun SubscriptionBottomSheet(
         }
     }
 
-    // Login Required BottomSheet Prompt
+    // Login Required BottomSheet Prompt matching logout confirmation style
     if (isLoginPromptOpen) {
         BottomSheet(
             isVisible = isLoginPromptOpen,
@@ -320,37 +323,37 @@ fun SubscriptionBottomSheet(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(Theme.color.surfaces.surfaceContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "🔑",
-                        style = Theme.textStyle.display.largeBold18
+                    Image(
+                        painter = painterResource(Res.drawable.uns_app_icon),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(80.dp)
+                            .clip(CircleShape)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
                     text = stringResource(Res.string.login_required_title),
-                    style = Theme.textStyle.display.largeBold18,
+                    style = Theme.textStyle.headline.largeBold18,
                     color = Theme.color.surfaces.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 8.dp)
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = stringResource(Res.string.login_required_for_subscription_desc),
-                    style = Theme.textStyle.body.smallRegular16,
+                    style = Theme.textStyle.label.smallRegular14,
                     color = Theme.color.surfaces.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = Modifier.padding(bottom = 32.dp)
                 )
-
-                Spacer(modifier = Modifier.height(28.dp))
 
                 Button(
                     text = stringResource(Res.string.login),
@@ -359,19 +362,9 @@ fun SubscriptionBottomSheet(
                         onDismiss()
                         onNavigateToLogin?.invoke()
                     },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = "إلغاء",
-                    style = Theme.textStyle.body.mediumMedium14,
-                    color = Theme.color.surfaces.onSurfaceVariant,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { isLoginPromptOpen = false }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
                 )
             }
         }

@@ -170,7 +170,8 @@ fun AlbumDetailContent(
                                 onPlayAllClick = onPlayAllClick,
                                 onShuffleClick = onShuffleClick,
                                 onDownloadAlbumClick = onDownloadAlbumClick,
-                                isSubscribed = isSubscribed
+                                isSubscribed = isSubscribed,
+                                isDownloading = state.isAlbumDownloading
                             )
                         }
                     }

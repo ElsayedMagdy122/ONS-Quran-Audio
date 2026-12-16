@@ -55,7 +55,8 @@ class AlbumDetailViewModel(
         downloadRepository.getDownloadedTracks()
             .onEach { downloadsList ->
                 val map = downloadsList.associateBy { it.trackId }
-                updateState { it.copy(downloadedTracksMap = map) }
+                val isDownloading = downloadsList.any { it.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING || it.status == dev.sayed.uns.entity.DownloadStatus.QUEUED }
+                updateState { it.copy(downloadedTracksMap = map, isAlbumDownloading = isDownloading) }
             }
             .launchIn(viewModelScope)
     }
@@ -293,32 +294,44 @@ class AlbumDetailViewModel(
     fun onDownloadAlbumClick() {
         viewModelScope.launch {
             try {
+                val isDownloading = screenState.value.isAlbumDownloading
                 val albumUi = screenState.value.album
                 val reciterName = albumUi?.reciterName ?: ""
                 val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
-                albumTracks.forEach { track ->
-                    val trackWithAlbum = if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
-                        track.copy(
-                            album = dev.sayed.uns.entity.RecitationAlbum(
-                                id = track.albumId,
-                                reciterId = "",
-                                riwaya = dev.sayed.uns.entity.Riwaya("", ""),
-                                title = albumUi.title,
-                                coverImageUrl = albumUi.imageUrl,
-                                surahsCount = 114,
-                                type = albumUi.recitationType,
-                                externalId = null,
-                                reciter = dev.sayed.uns.entity.Reciter(
-                                    id = "",
-                                    name = reciterName,
-                                    photoUrl = albumUi.imageUrl,
-                                    bio = null,
-                                    country = null
+                if (isDownloading) {
+                    albumTracks.forEach { track ->
+                        try {
+                            downloadRepository.deleteDownload(track.id)
+                        } catch (_: Exception) {}
+                    }
+                } else {
+                    for (track in albumTracks) {
+                        val trackWithAlbum = if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
+                            track.copy(
+                                album = dev.sayed.uns.entity.RecitationAlbum(
+                                    id = track.albumId,
+                                    reciterId = "",
+                                    riwaya = dev.sayed.uns.entity.Riwaya("", ""),
+                                    title = albumUi.title,
+                                    coverImageUrl = albumUi.imageUrl,
+                                    surahsCount = 114,
+                                    type = albumUi.recitationType,
+                                    externalId = null,
+                                    reciter = dev.sayed.uns.entity.Reciter(
+                                        id = "",
+                                        name = reciterName,
+                                        photoUrl = albumUi.imageUrl,
+                                        bio = null,
+                                        country = null
+                                    )
                                 )
                             )
-                        )
-                    } else track
-                    downloadRepository.downloadTrack(trackWithAlbum)
+                        } else track
+                        val res = downloadRepository.downloadTrack(trackWithAlbum)
+                        if (res.isFailure) {
+                            break
+                        }
+                    }
                 }
             } catch (_: Exception) {
                 // Ignore

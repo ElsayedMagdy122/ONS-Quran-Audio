@@ -4,6 +4,7 @@ import dev.sayed.uns.billing.BillingEvent
 import dev.sayed.uns.billing.BillingService
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.remote.UserRemoteDataSource
+import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.repository.SubscriptionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,8 +43,21 @@ class SubscriptionRepositoryImpl(
         try {
             val user = userRemoteDataSource.getCurrentUser()
             if (user != null) {
-                preferencesManager.setSubscribed(user.isSubscribed)
-                if (user.isSubscribed) return true
+                val currentTime = getCurrentTimeMillis()
+                val expiry = user.subscriptionExpiry
+
+                if (user.isSubscribed) {
+                    if (expiry != null && expiry > 0L && currentTime > expiry) {
+                        // Subscription expired! Auto-revoke
+                        setSubscribed(false)
+                        return false
+                    } else {
+                        preferencesManager.setSubscribed(true)
+                        return true
+                    }
+                } else {
+                    preferencesManager.setSubscribed(false)
+                }
             }
         } catch (_: Exception) {}
 

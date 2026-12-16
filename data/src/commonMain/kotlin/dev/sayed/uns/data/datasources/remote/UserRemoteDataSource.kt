@@ -97,13 +97,13 @@ class UserRemoteDataSource(
         expiryMs: Long? = null
     ) {
         safeCall {
-            val updated = mutableMapOf<String, Any>(
-                "is_subscribed" to isSubscribed
-            )
-            if (expiryMs != null) {
-                updated["subscription_expiry"] = expiryMs
+            val payload = buildJsonObject {
+                put("is_subscribed", JsonPrimitive(isSubscribed))
+                if (expiryMs != null) {
+                    put("subscription_expiry", JsonPrimitive(expiryMs))
+                }
             }
-            supabaseClient.postgrest.from("users").update(updated) {
+            supabaseClient.postgrest.from("users").update(payload) {
                 filter { eq("id", userId) }
             }
         }
@@ -111,7 +111,10 @@ class UserRemoteDataSource(
 
     suspend fun setUserBanned(userId: String, isBanned: Boolean) {
         safeCall {
-            supabaseClient.postgrest.from("users").update(mapOf("is_banned" to isBanned)) {
+            val payload = buildJsonObject {
+                put("is_banned", JsonPrimitive(isBanned))
+            }
+            supabaseClient.postgrest.from("users").update(payload) {
                 filter { eq("id", userId) }
             }
         }

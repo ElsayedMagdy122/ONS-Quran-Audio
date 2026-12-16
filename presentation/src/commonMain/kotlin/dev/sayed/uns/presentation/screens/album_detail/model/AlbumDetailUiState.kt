@@ -16,5 +16,6 @@ data class AlbumDetailUiState(
     val currentAudioUrl: String? = null,
     val isAudioPlaying: Boolean = false,
     val errorMessage: String? = null,
-    val downloadedTracksMap: Map<String, DownloadedTrack> = emptyMap()
+    val downloadedTracksMap: Map<String, DownloadedTrack> = emptyMap(),
+    val isAlbumDownloading: Boolean = false
 )
