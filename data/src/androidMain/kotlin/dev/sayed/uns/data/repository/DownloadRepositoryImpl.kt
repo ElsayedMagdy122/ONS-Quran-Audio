@@ -154,7 +154,43 @@ class DownloadRepositoryImpl(
             }
 
             tracksToDownload.forEach { track ->
-                downloadTrack(track)
+                val targetFile = getTrackFile(track.id)
+                val reciterNameResolved = track.album?.reciter?.name?.takeIf { it.isNotBlank() }
+                    ?: track.album?.title?.takeIf { it.isNotBlank() }
+                    ?: "قارئ"
+                val albumNameResolved = track.album?.title?.takeIf { it.isNotBlank() }
+                    ?: track.album?.type?.takeIf { it.isNotBlank() }
+                    ?: "مرتل"
+
+                val estimatedBytes = if (track.durationMs > 0) {
+                    (track.durationMs / 1000) * 16 * 1024
+                } else {
+                    5 * 1024 * 1024L
+                }
+
+                val entity = DownloadedTrack(
+                    trackId = track.id,
+                    albumId = track.albumId,
+                    surahNumber = track.surahNumber,
+                    title = track.title,
+                    audioUrl = track.audioUrl,
+                    localFilePath = targetFile.absolutePath,
+                    fileSizeBytes = estimatedBytes,
+                    status = DownloadStatus.QUEUED,
+                    progressPercent = 0,
+                    reciterName = reciterNameResolved,
+                    albumName = albumNameResolved,
+                    imageUrl = track.album?.coverImageUrl ?: ""
+                ).toEntity()
+
+                downloadedTrackDao.insertDownload(entity)
+            }
+
+            val intent = DownloadService.processQueueIntent(context)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ContextCompat.startForegroundService(context, intent)
+            } else {
+                context.startService(intent)
             }
             Unit
         }
@@ -179,6 +215,11 @@ class DownloadRepositoryImpl(
 
     override suspend fun cancelDownload(trackId: String): Unit = withContext(Dispatchers.IO) {
         val intent = DownloadService.cancelDownloadIntent(context, trackId)
+        context.startService(intent)
+    }
+
+    override suspend fun cancelAllDownloads(): Unit = withContext(Dispatchers.IO) {
+        val intent = DownloadService.cancelAllIntent(context)
         context.startService(intent)
     }
 

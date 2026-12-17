@@ -71,8 +71,13 @@ interface DownloadedTrackDao {
 
     // ─── Delete ───────────────────────────────────────────────────────────────
 
+    /** Delete single download. */
     @Query("DELETE FROM download_tracks WHERE trackId = :trackId")
     suspend fun deleteDownload(trackId: String)
+
+    /** Delete all pending/non-completed downloads (QUEUED, DOWNLOADING, PAUSED). */
+    @Query("DELETE FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun deleteAllPendingDownloads()
 
     // ─── Queries ──────────────────────────────────────────────────────────────
 
@@ -91,6 +96,14 @@ interface DownloadedTrackDao {
     /** Returns all downloads that are currently active (QUEUED or DOWNLOADING). */
     @Query("SELECT * FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING')")
     suspend fun getActiveDownloads(): List<DownloadedTrackEntity>
+
+    /** Returns all pending downloads (QUEUED, DOWNLOADING, PAUSED). */
+    @Query("SELECT * FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun getAllPendingDownloads(): List<DownloadedTrackEntity>
+
+    /** Gets the next track waiting in queue (QUEUED status). */
+    @Query("SELECT * FROM download_tracks WHERE status = 'QUEUED' ORDER BY downloadedAt ASC, surahNumber ASC LIMIT 1")
+    suspend fun getNextQueuedDownload(): DownloadedTrackEntity?
 
     /** Check if a track is already downloaded (COMPLETED). */
     @Query(

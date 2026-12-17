@@ -9,6 +9,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.storage.storage
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
@@ -19,7 +20,8 @@ class UserRemoteDataSource(
         name: String,
         email: String,
         password: String,
-        profilePictureUrl: String?
+        profilePictureUrl: String?,
+        profileImageBytes: ByteArray? = null
     ): User {
         return safeCall {
             supabaseClient.auth.signUpWith(Email) {
@@ -36,10 +38,24 @@ class UserRemoteDataSource(
             val authUser = supabaseClient.auth.currentUserOrNull()
                 ?: throw AppException.AuthException("Sign up failed or requires email confirmation")
 
+            var finalAvatarUrl = profilePictureUrl
+
+            if (profileImageBytes != null && profileImageBytes.isNotEmpty()) {
+                try {
+                    val fileName = "${authUser.id}.webp"
+                    supabaseClient.storage.from("avatars").upload(fileName, profileImageBytes) {
+                        upsert = true
+                    }
+                    finalAvatarUrl = supabaseClient.storage.from("avatars").publicUrl(fileName)
+                } catch (e: Exception) {
+                    println("UNS_DEBUG: Upload avatar failed: ${e.message}")
+                }
+            }
+
             val userDto = UserDto(
                 id = authUser.id,
                 name = name,
-                profilePictureUrl = profilePictureUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
+                profilePictureUrl = finalAvatarUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
                 createdAt = 0L
             )
 

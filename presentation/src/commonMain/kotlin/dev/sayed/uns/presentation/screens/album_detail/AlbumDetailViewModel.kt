@@ -55,8 +55,21 @@ class AlbumDetailViewModel(
         downloadRepository.getDownloadedTracks()
             .onEach { downloadsList ->
                 val map = downloadsList.associateBy { it.trackId }
-                val isDownloading = downloadsList.any { it.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING || it.status == dev.sayed.uns.entity.DownloadStatus.QUEUED }
-                updateState { it.copy(downloadedTracksMap = map, isAlbumDownloading = isDownloading) }
+                val currentAlbumId = screenState.value.albumId
+                val albumDownloads = downloadsList.filter { it.albumId == currentAlbumId }
+                val activeAlbumDownloadsCount = albumDownloads.count {
+                    it.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING ||
+                            it.status == dev.sayed.uns.entity.DownloadStatus.QUEUED
+                }
+
+                val currentIsAlbumDownloading = screenState.value.isAlbumDownloading
+                val updatedIsAlbumDownloading = when {
+                    activeAlbumDownloadsCount == 0 -> false
+                    activeAlbumDownloadsCount > 1 -> true
+                    else -> currentIsAlbumDownloading
+                }
+
+                updateState { it.copy(downloadedTracksMap = map, isAlbumDownloading = updatedIsAlbumDownloading) }
             }
             .launchIn(viewModelScope)
     }
@@ -255,36 +268,45 @@ class AlbumDetailViewModel(
     fun onDownloadTrackClick(track: AlbumDetailTrackUiState) {
         viewModelScope.launch {
             try {
-                val albumUi = screenState.value.album
-                val reciterName = albumUi?.reciterName?.takeIf { it.isNotBlank() } ?: track.artist
-                val surahTrack = dev.sayed.uns.entity.SurahTrack(
-                    id = track.id,
-                    albumId = track.albumId,
-                    surahNumber = track.surahNumber,
-                    title = track.title,
-                    audioUrl = track.audioUrl,
-                    durationMs = track.durationMs,
-                    hasVerseTiming = false,
-                    verseTimings = emptyList(),
-                    album = dev.sayed.uns.entity.RecitationAlbum(
-                        id = track.albumId,
-                        reciterId = "",
-                        riwaya = dev.sayed.uns.entity.Riwaya("", ""),
-                        title = albumUi?.title ?: track.albumName ?: "مرتل",
-                        coverImageUrl = albumUi?.imageUrl ?: "",
-                        surahsCount = 114,
-                        type = albumUi?.recitationType ?: "",
-                        externalId = null,
-                        reciter = dev.sayed.uns.entity.Reciter(
-                            id = "",
-                            name = reciterName,
-                            photoUrl = albumUi?.imageUrl ?: "",
-                            bio = null,
-                            country = null
+                val downloadedTrack = screenState.value.downloadedTracksMap[track.id]
+                if (downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING ||
+                    downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.QUEUED
+                ) {
+                    downloadRepository.cancelDownload(track.id)
+                } else if (downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.COMPLETED) {
+                    downloadRepository.deleteDownload(track.id)
+                } else {
+                    val albumUi = screenState.value.album
+                    val reciterName = albumUi?.reciterName?.takeIf { it.isNotBlank() } ?: track.artist
+                    val surahTrack = dev.sayed.uns.entity.SurahTrack(
+                        id = track.id,
+                        albumId = track.albumId,
+                        surahNumber = track.surahNumber,
+                        title = track.title,
+                        audioUrl = track.audioUrl,
+                        durationMs = track.durationMs,
+                        hasVerseTiming = false,
+                        verseTimings = emptyList(),
+                        album = dev.sayed.uns.entity.RecitationAlbum(
+                            id = track.albumId,
+                            reciterId = "",
+                            riwaya = dev.sayed.uns.entity.Riwaya("", ""),
+                            title = albumUi?.title ?: track.albumName ?: "مرتل",
+                            coverImageUrl = albumUi?.imageUrl ?: "",
+                            surahsCount = 114,
+                            type = albumUi?.recitationType ?: "",
+                            externalId = null,
+                            reciter = dev.sayed.uns.entity.Reciter(
+                                id = "",
+                                name = reciterName,
+                                photoUrl = albumUi?.imageUrl ?: "",
+                                bio = null,
+                                country = null
+                            )
                         )
                     )
-                )
-                downloadRepository.downloadTrack(surahTrack)
+                    downloadRepository.downloadTrack(surahTrack)
+                }
             } catch (_: Exception) {
                 // Ignore
             }
@@ -299,14 +321,12 @@ class AlbumDetailViewModel(
                 val reciterName = albumUi?.reciterName ?: ""
                 val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
                 if (isDownloading) {
-                    albumTracks.forEach { track ->
-                        try {
-                            downloadRepository.deleteDownload(track.id)
-                        } catch (_: Exception) {}
-                    }
+                    updateState { it.copy(isAlbumDownloading = false) }
+                    downloadRepository.cancelAllDownloads()
                 } else {
-                    for (track in albumTracks) {
-                        val trackWithAlbum = if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
+                    updateState { it.copy(isAlbumDownloading = true) }
+                    val tracksWithAlbum = albumTracks.map { track ->
+                        if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
                             track.copy(
                                 album = dev.sayed.uns.entity.RecitationAlbum(
                                     id = track.albumId,
@@ -327,14 +347,11 @@ class AlbumDetailViewModel(
                                 )
                             )
                         } else track
-                        val res = downloadRepository.downloadTrack(trackWithAlbum)
-                        if (res.isFailure) {
-                            break
-                        }
                     }
+                    downloadRepository.downloadPlaylist(tracksWithAlbum)
                 }
             } catch (_: Exception) {
-                // Ignore
+                updateState { it.copy(isAlbumDownloading = false) }
             }
         }
     }

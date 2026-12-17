@@ -64,7 +64,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.ic_trash
 import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_notifications
 import uns.presentation.generated.resources.ic_play_24
@@ -206,7 +206,7 @@ fun NotificationsScreen(
                                         contentAlignment = Alignment.CenterEnd
                                     ) {
                                         Icon(
-                                            painter = painterResource(Res.drawable.ic_delete_24),
+                                            painter = painterResource(Res.drawable.ic_trash),
                                             contentDescription = "حذف",
                                             tint = Color.White
                                         )
@@ -290,44 +290,17 @@ fun NotificationsScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = 24.dp)
                     )
-                    Row(
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        text = "حذف",
+                        onClick = {
+                            viewModel.onDeleteNotification(itemToDelete.id)
+                            pendingDeleteNotification = null
+                        },
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.surfaces.surfaceContainer)
-                                .clickable { pendingDeleteNotification = null },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "إلغاء",
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.system.error)
-                                .clickable {
-                                    viewModel.onDeleteNotification(itemToDelete.id)
-                                    pendingDeleteNotification = null
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "حذف",
-                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
-                            )
-                        }
-                    }
+                        containerColor = Theme.color.system.error,
+                        contentColor = Color.White
+                    )
                 }
             }
         }

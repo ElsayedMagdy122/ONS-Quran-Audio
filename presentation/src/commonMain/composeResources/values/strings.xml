@@ -117,6 +117,7 @@
     <string name="continue_as_a_guest">Continue as a Guest</string>
     <string name="or">OR</string>
     <string name="dont_have_an_account">Don\'t have an account?</string>
+    <string name="already_have_an_account">Already have an account?</string>
     <string name="read_more">Read More</string>
     <string name="read_less">Read Less</string>
     <string name="known_for">Known For</string>

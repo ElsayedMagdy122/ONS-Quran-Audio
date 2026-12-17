@@ -3,6 +3,7 @@ package dev.sayed.uns.data.repository
 import dev.sayed.uns.billing.BillingEvent
 import dev.sayed.uns.billing.BillingService
 import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.dao.CatalogCacheDao
 import dev.sayed.uns.data.datasources.remote.UserRemoteDataSource
 import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.repository.SubscriptionRepository
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 class SubscriptionRepositoryImpl(
     private val preferencesManager: PreferencesManager,
     private val billingService: BillingService,
-    private val userRemoteDataSource: UserRemoteDataSource
+    private val userRemoteDataSource: UserRemoteDataSource,
+    private val catalogCacheDao: CatalogCacheDao
 ) : SubscriptionRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -56,7 +58,7 @@ class SubscriptionRepositoryImpl(
                         return true
                     }
                 } else {
-                    preferencesManager.setSubscribed(false)
+                    setSubscribed(false)
                 }
             }
         } catch (_: Exception) {}
@@ -70,11 +72,24 @@ class SubscriptionRepositoryImpl(
             }
         } catch (_: Exception) {}
 
-        return preferencesManager.isSubscribedFlow.first()
+        val currentLocalSub = preferencesManager.isSubscribedFlow.first()
+        if (!currentLocalSub) {
+            try {
+                catalogCacheDao.clearAllCatalogCache()
+            } catch (_: Exception) {}
+        }
+        return currentLocalSub
     }
 
     override suspend fun setSubscribed(isSubscribed: Boolean) {
         preferencesManager.setSubscribed(isSubscribed)
+        if (!isSubscribed) {
+            try {
+                catalogCacheDao.clearAllCatalogCache()
+            } catch (e: Exception) {
+                println("UNS_DEBUG: Failed to clear catalog cache on subscription revoke: ${e.message}")
+            }
+        }
         try {
             val cachedUser = preferencesManager.getCachedUser()
             if (cachedUser != null) {

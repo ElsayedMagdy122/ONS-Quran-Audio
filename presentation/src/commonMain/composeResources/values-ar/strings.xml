@@ -118,6 +118,7 @@
     <string name="continue_as_a_guest">المتابعة كزائر</string>
     <string name="or">أو</string>
     <string name="dont_have_an_account">ليس لديك حساب؟</string>
+    <string name="already_have_an_account">لديك حساب بالفعل؟</string>
     <string name="read_more">اقرأ المزيد</string>
     <string name="read_less">عرض أقل</string>
     <string name="known_for">أبرز الأعمال</string>

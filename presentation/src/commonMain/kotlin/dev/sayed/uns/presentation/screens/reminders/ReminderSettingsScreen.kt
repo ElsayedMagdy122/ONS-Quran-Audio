@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.BottomSheet
+import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -52,7 +55,7 @@ import dev.sayed.uns.presentation.screens.reminders.components.TimePickerDialog
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.ic_delete_24
+import uns.presentation.generated.resources.ic_trash
 import uns.presentation.generated.resources.ic_plus_add
 import uns.presentation.generated.resources.img_scheduling_notifications_dark
 import uns.presentation.generated.resources.img_scheduling_notifications_light
@@ -159,7 +162,7 @@ fun ReminderSettingsScreen(
                                         contentAlignment = Alignment.CenterEnd
                                     ) {
                                         Icon(
-                                            painter = painterResource(Res.drawable.ic_delete_24),
+                                            painter = painterResource(Res.drawable.ic_trash),
                                             contentDescription = "حذف التنبيه",
                                             tint = Theme.color.brand.onPrimary,
                                             modifier = Modifier.size(22.dp)
@@ -212,44 +215,17 @@ fun ReminderSettingsScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
-                Row(
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    text = "حذف",
+                    onClick = {
+                        viewModel.onDeleteReminder(itemToDelete.id)
+                        pendingDeleteItem = null
+                    },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Theme.color.surfaces.surfaceContainer)
-                            .clickable { pendingDeleteItem = null }
-                            .padding(vertical = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "إلغاء",
-                            style = Theme.textStyle.title.mediumMedium14,
-                            color = Theme.color.surfaces.onSurface
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFE53935))
-                            .clickable {
-                                viewModel.onDeleteReminder(itemToDelete.id)
-                                pendingDeleteItem = null
-                            }
-                            .padding(vertical = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "حذف",
-                            style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
-                        )
-                    }
-                }
+                    containerColor = Theme.color.system.error,
+                    contentColor = Color.White
+                )
             }
         }
     }

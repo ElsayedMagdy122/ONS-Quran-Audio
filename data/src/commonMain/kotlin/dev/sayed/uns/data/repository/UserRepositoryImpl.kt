@@ -41,10 +41,11 @@ class UserRepositoryImpl(
         name: String,
         email: String,
         password: String,
-        profilePictureUrl: String?
+        profilePictureUrl: String?,
+        profileImageBytes: ByteArray?
     ): Result<User> {
         return try {
-            val user = remoteDataSource.signUp(name, email, password, profilePictureUrl)
+            val user = remoteDataSource.signUp(name, email, password, profilePictureUrl, profileImageBytes)
             preferencesManager.saveCachedUser(user)
             preferencesManager.setSubscribed(user.isSubscribed)
             Result.success(user)

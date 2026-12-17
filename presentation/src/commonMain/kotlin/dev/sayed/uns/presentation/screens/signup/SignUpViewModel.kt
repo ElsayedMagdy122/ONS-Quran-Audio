@@ -29,6 +29,11 @@ class SignUpViewModel(
         resetValidation(SignUpScreenState.FormField.PASSWORD)
     }
 
+    override fun onProfileImagePicked(bytes: ByteArray) {
+        val compressed = dev.sayed.uns.presentation.utils.ImageCompressor.compressToWebp(bytes, maxDimension = 512, quality = 80)
+        updateState { it.copy(profileImageBytes = compressed) }
+    }
+
     override fun onPasswordVisibilityIconClick() {
         updateState { it.copy(isPasswordVisible = !it.isPasswordVisible) }
     }
@@ -38,7 +43,15 @@ class SignUpViewModel(
 
         val state = screenState.value
         tryToCall(
-            block = { userRepository.signUp(name = state.name, email = state.email, password = state.password, profilePictureUrl = null) },
+            block = {
+                userRepository.signUp(
+                    name = state.name,
+                    email = state.email,
+                    password = state.password,
+                    profilePictureUrl = null,
+                    profileImageBytes = state.profileImageBytes
+                )
+            },
             onSuccess = { result ->
                 result.fold(
                     onSuccess = {

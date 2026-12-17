@@ -7,7 +7,13 @@ interface UserRepository {
     val currentUserFlow: Flow<User?>
 
     suspend fun getCurrentUser(): User?
-    suspend fun signUp(name: String, email: String, password: String, profilePictureUrl: String?): Result<User>
+    suspend fun signUp(
+        name: String,
+        email: String,
+        password: String,
+        profilePictureUrl: String?,
+        profileImageBytes: ByteArray? = null
+    ): Result<User>
     suspend fun signIn(email: String, password: String): Result<User>
     suspend fun signOut()
     suspend fun updateProfile(name: String, profilePictureUrl: String?): Result<User>

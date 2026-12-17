@@ -200,6 +200,17 @@ class DownloadRepositoryImpl(
         downloadedTrackDao.deleteDownload(trackId)
     }
 
+    override suspend fun cancelAllDownloads() {
+        val pending = downloadedTrackDao.getAllPendingDownloads()
+        val fileManager = NSFileManager.defaultManager
+        for (entity in pending) {
+            if (fileManager.fileExistsAtPath(entity.localFilePath)) {
+                fileManager.removeItemAtPath(entity.localFilePath, error = null)
+            }
+        }
+        downloadedTrackDao.deleteAllPendingDownloads()
+    }
+
     override suspend fun deleteDownload(trackId: String) {
         cancelDownload(trackId)
     }

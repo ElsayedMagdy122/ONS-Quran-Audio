@@ -157,6 +157,7 @@ fun MoreScreenContent(
             MoreHeaderSection(
                 name = state.name,
                 username = state.username,
+                profileImageUrl = state.userProfileImage,
                 isDark = Theme.isDark
             )
 
