@@ -77,13 +77,12 @@ fun Scaffold(
             }
         }
 
-        // Snackbar
+        // Snackbar / Toast (Top Positioned with 16.dp padding)
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = if (isBottomBarVisible && bottomBar != null) 80.dp + 8.dp else 24.dp + 16.dp)
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(16.dp)
                 .fillMaxWidth()
         ) {
             snackbar()

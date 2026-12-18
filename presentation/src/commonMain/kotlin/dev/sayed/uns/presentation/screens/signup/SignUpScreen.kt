@@ -76,9 +76,21 @@ fun SignUpScreen(
         }
     }
 
+    LaunchedEffect(snackBarMessage) {
+        if (snackBarMessage != null) {
+            kotlinx.coroutines.delay(3000L)
+            snackBarMessage = null
+        }
+    }
+
     Scaffold(
         fullScreen = true,
-        modifier = modifier
+        modifier = modifier,
+        snackbar = {
+            dev.sayed.uns.designsystem.components.Snackbar(
+                message = snackBarMessage
+            )
+        }
     ) {
         SignUpScreenContent(
             uiState = uiState,

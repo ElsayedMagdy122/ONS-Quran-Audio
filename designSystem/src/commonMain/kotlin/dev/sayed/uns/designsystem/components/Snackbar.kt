@@ -47,11 +47,11 @@ fun Snackbar(
                 dampingRatio = Spring.DampingRatioMediumBouncy,
                 stiffness = Spring.StiffnessLow
             ),
-            initialOffsetY = { it }
+            initialOffsetY = { -it }
         ) + fadeIn(animationSpec = tween(300)),
         exit = slideOutVertically(
             animationSpec = tween(250),
-            targetOffsetY = { it }
+            targetOffsetY = { -it }
         ) + fadeOut(animationSpec = tween(200)),
         modifier = modifier
             .fillMaxWidth()
