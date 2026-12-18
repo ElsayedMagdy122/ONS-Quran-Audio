@@ -21,6 +21,7 @@ import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.best_for_tajwid
 import uns.presentation.generated.resources.collections
 import uns.presentation.generated.resources.ic_arrow
+import uns.presentation.generated.resources.most_played_albums
 import uns.presentation.generated.resources.mujawwad_albums
 import uns.presentation.generated.resources.mujawwad_reciters
 import uns.presentation.generated.resources.murattal_albums
@@ -325,6 +326,71 @@ fun LazyStaggeredGridScope.mujawwadAlbumsSection(
                             trailingText = stringResource(Res.string.see_all),
                             trailingIcon = Res.drawable.ic_arrow,
                             onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_ALBUMS, titleText) }
+                        )
+
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(albums) { album ->
+                                QuranAlbumCard(
+                                    albumTitle = album.title,
+                                    reciterName = album.reciterName,
+                                    imageUrl = album.imageUrl,
+                                    riwayaName = album.riwayaName,
+                                    recitationType = album.recitationType,
+                                    onClick = { onAlbumClick(album) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun LazyStaggeredGridScope.mostPlayedAlbumsSection(
+    albums: List<HomeAlbumUiState>,
+    isLoading: Boolean,
+    onAlbumClick: (HomeAlbumUiState) -> Unit,
+    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+) {
+    if (!isLoading && albums.isEmpty()) return
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column {
+            val titleText = stringResource(Res.string.most_played_albums)
+
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "MostPlayedAlbumsTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                        ) {
+                            items(4) {
+                                QuranAlbumCardShimmer()
+                            }
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
                         )
 
                         LazyRow(

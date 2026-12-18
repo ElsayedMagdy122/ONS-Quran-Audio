@@ -59,6 +59,7 @@ class HomeViewModel(
                 isPlaylistsLoading = true,
                 isRecommendedRecitersLoading = true,
                 isRecommendedAlbumsLoading = true,
+                isMostPlayedAlbumsLoading = true,
                 isMurattalLoading = true,
                 isMujawwadLoading = true
             )
@@ -80,9 +81,32 @@ class HomeViewModel(
         fetchRecommendedReciters()
         fetchMujawwadReciters()
         fetchRecommendedAlbums()
+        fetchMostPlayedAlbums()
         fetchMurattalAlbums()
         fetchMujawwadAlbums()
         fetchSystemPlaylists()
+    }
+
+    private fun fetchMostPlayedAlbums() {
+        tryToCall(
+            block = { albumRepository.getRecommendedAlbums(page = 1, pageSize = 20).first() },
+            onSuccess = { list ->
+                updateState {
+                    it.copy(
+                        mostPlayedAlbums = list.map { item -> item.toUiState() },
+                        isMostPlayedAlbumsLoading = false
+                    )
+                }
+            },
+            onError = { _ ->
+                updateState {
+                    it.copy(
+                        isMostPlayedAlbumsLoading = false
+                    )
+                }
+            },
+            onStart = { updateState { it.copy(isMostPlayedAlbumsLoading = true) } }
+        )
     }
 
     private fun fetchMujawwadReciters() {

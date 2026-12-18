@@ -23,6 +23,7 @@ import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.presentation.screens.home.components.homeHeaderSection
+import dev.sayed.uns.presentation.screens.home.components.mostPlayedAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.mujawwadAlbumsSection
 import dev.sayed.uns.presentation.screens.home.components.mujawwadRecitersSection
 import dev.sayed.uns.presentation.screens.home.components.murattalAlbumsSection
@@ -157,6 +158,14 @@ fun HomeScreenContent(
                     recommendedAlbumsSection(
                         albums = state.recommendedAlbums,
                         isLoading = state.isRecommendedAlbumsLoading,
+                        onAlbumClick = onAlbumClick,
+                        onViewAllClick = onViewAllClick
+                    )
+
+                    // 4. Most Listened Albums (الألبومات الأكثر استماعاً)
+                    mostPlayedAlbumsSection(
+                        albums = state.mostPlayedAlbums,
+                        isLoading = state.isMostPlayedAlbumsLoading,
                         onAlbumClick = onAlbumClick,
                         onViewAllClick = onViewAllClick
                     )
