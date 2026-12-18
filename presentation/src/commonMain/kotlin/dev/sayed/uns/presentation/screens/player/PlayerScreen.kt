@@ -131,10 +131,9 @@ fun PlayerScreenContent(
     var isTextsVisible by remember { mutableStateOf(true) }
     var isBackgroundThemeSheetOpen by remember { mutableStateOf(false) }
     var isWallpaperSheetOpen by remember { mutableStateOf(false) }
-    var selectedBackgroundTheme by remember { mutableStateOf("none") }
-    var selectedWallpaperUrl by remember { mutableStateOf<String?>(null) }
 
-    val hasCustomBackground = !selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original"
+    val selectedWallpaperUrl = screenState.selectedWallpaperUrl
+    val hasCustomBackground = !selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original" && selectedWallpaperUrl != "none"
 
     val versesAlpha by animateFloatAsState(
         targetValue = if (isTextsVisible) 1f else 0f,
@@ -172,7 +171,6 @@ fun PlayerScreenContent(
         Box(modifier = Modifier.fillMaxSize().background(Theme.color.surfaces.surface)) {
             PlayerBackgroundSection(
                 imageUrl = currentTrack.imageUrl,
-                selectedTheme = selectedBackgroundTheme,
                 selectedWallpaperUrl = selectedWallpaperUrl
             )
 
@@ -412,9 +410,13 @@ fun PlayerScreenContent(
 
             BackgroundSoundsBottomSheet(
                 isBottomSheetOpen = isBackgroundThemeSheetOpen,
-                selectedThemeId = selectedBackgroundTheme,
-                onThemeSelected = { selectedBackgroundTheme = it },
+                selectedThemeId = selectedWallpaperUrl,
+                onThemeSelected = { wallpaperUrl ->
+                    listener.onWallpaperSelect(wallpaperUrl)
+                },
                 onDismiss = { isBackgroundThemeSheetOpen = false },
+                wallpapers = screenState.wallpapers,
+                isLoading = screenState.isWallpapersLoading,
                 isSubscribed = isSubscribed,
                 onOpenSubscription = onOpenSubscription
             )
@@ -423,7 +425,6 @@ fun PlayerScreenContent(
                 isBottomSheetOpen = isWallpaperSheetOpen,
                 selectedWallpaperUrl = selectedWallpaperUrl,
                 onWallpaperSelected = { wallpaperUrl ->
-                    selectedWallpaperUrl = wallpaperUrl
                     listener.onWallpaperSelect(wallpaperUrl)
                 },
                 onDismiss = {

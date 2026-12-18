@@ -148,28 +148,27 @@ class PlayerViewModel(
     }
 
     private fun fetchWallpapers() {
-        println("UNS_WALLPAPER_DEBUG: PlayerViewModel.fetchWallpapers() called")
         updateState { it.copy(isWallpapersLoading = true) }
         wallpaperRepository.getWallpapers()
             .onEach { remoteWallpapers ->
-                println("UNS_WALLPAPER_DEBUG: PlayerViewModel received wallpapers count: ${remoteWallpapers.size}")
                 if (remoteWallpapers.isNotEmpty()) {
                     val wallpaperItems = remoteWallpapers.map { w ->
                         dev.sayed.uns.presentation.screens.player.components.WallpaperItem(
                             id = w.id,
+                            title = w.title,
+                            category = w.category,
                             imageUrl = w.url,
+                            isVideo = w.isVideo,
+                            isFree = w.isFree,
                             aspectRatio = w.aspectRatio
                         )
                     }
                     updateState { it.copy(wallpapers = wallpaperItems, isWallpapersLoading = false) }
                 } else {
-                    println("UNS_WALLPAPER_DEBUG: Remote wallpapers list is empty!")
                     updateState { it.copy(isWallpapersLoading = false) }
                 }
             }
-            .catch { e ->
-                println("UNS_WALLPAPER_DEBUG: Flow exception in fetchWallpapers: ${e.message}")
-                e.printStackTrace()
+            .catch { _ ->
                 updateState { it.copy(isWallpapersLoading = false) }
             }
             .launchIn(viewModelScope)

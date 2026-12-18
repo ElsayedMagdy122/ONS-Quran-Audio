@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -36,11 +38,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
+import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
@@ -56,6 +59,7 @@ import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.no_wallpapers
 import uns.presentation.generated.resources.no_wallpapers_description
+import uns.presentation.generated.resources.search_placeholder
 import uns.presentation.generated.resources.wallpaper_label
 import uns.presentation.generated.resources.wallpaper_subtitle
 import kotlin.math.cos
@@ -63,7 +67,12 @@ import kotlin.math.sin
 
 data class WallpaperItem(
     val id: String,
+    val title: String = "",
+    val category: String = "الكل",
     val imageUrl: String,
+    val isVideo: Boolean = false,
+    val isFree: Boolean = false,
+    val isDownloaded: Boolean = false,
     val aspectRatio: Float = 1.0f
 )
 
@@ -79,6 +88,33 @@ fun WallpaperSelectionBottomSheet(
     isSubscribed: Boolean = true,
     onOpenSubscription: () -> Unit = {}
 ) {
+    var selectedCategory by remember { mutableStateOf("الكل") }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val imageWallpapers = remember(wallpapers) {
+        wallpapers.filter { !it.isVideo }
+    }
+
+    val categories = remember(imageWallpapers) {
+        val dynamicCategories = imageWallpapers.map { it.category }.filter { it.isNotBlank() }.distinct()
+        if (dynamicCategories.isNotEmpty()) {
+            (listOf("الكل") + dynamicCategories).distinct()
+        } else {
+            listOf("الكل")
+        }
+    }
+
+    val filteredWallpapers = remember(imageWallpapers, selectedCategory, searchQuery) {
+        val categoryFiltered = if (selectedCategory == "الكل") imageWallpapers
+        else imageWallpapers.filter { it.category == selectedCategory }
+
+        if (searchQuery.isBlank()) categoryFiltered
+        else categoryFiltered.filter {
+            it.title.contains(searchQuery, ignoreCase = true) ||
+                    it.category.contains(searchQuery, ignoreCase = true)
+        }
+    }
+
     BottomSheet(
         isVisible = isBottomSheetOpen,
         onDismiss = onDismiss
@@ -126,7 +162,43 @@ fun WallpaperSelectionBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Search Input Field
+            InputField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = stringResource(Res.string.search_placeholder),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Category Filter Chips
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(categories) { category ->
+                    val isSelected = selectedCategory == category
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
+                            .clickable { selectedCategory = category }
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = category,
+                            style = Theme.textStyle.body.mediumMedium12,
+                            color = if (isSelected) Color.White else Theme.color.surfaces.onSurface
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Staggered Grid with dynamic card heights and shimmer loading / empty state
             val placeholderRatios = listOf(0.85f, 1.25f, 1.10f, 0.75f, 1.30f, 0.90f)
@@ -137,9 +209,9 @@ fun WallpaperSelectionBottomSheet(
                 verticalItemSpacing = 16.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 380.dp)
+                    .heightIn(max = 350.dp)
             ) {
-                if (isLoading && wallpapers.isEmpty()) {
+                if (isLoading && imageWallpapers.isEmpty()) {
                     // Shimmer loading placeholders
                     items(6) { index ->
                         val ratio = placeholderRatios[index % placeholderRatios.size]
@@ -154,8 +226,8 @@ fun WallpaperSelectionBottomSheet(
                                 )
                         )
                     }
-                } else if (wallpapers.isEmpty()) {
-                    // Empty State matching search empty state
+                } else if (filteredWallpapers.isEmpty()) {
+                    // Empty State
                     item(span = StaggeredGridItemSpan.FullLine) {
                         val isDark = Theme.isDark
                         val illustration = if (isDark) {
@@ -174,10 +246,9 @@ fun WallpaperSelectionBottomSheet(
                         )
                     }
                 } else {
-                    items(wallpapers) { item ->
+                    items(filteredWallpapers) { item ->
                         val isSelected = item.imageUrl == selectedWallpaperUrl
-                        val itemIndex = wallpapers.indexOf(item)
-                        val isLocked = itemIndex >= 1 && !isSubscribed
+                        val isLocked = !item.isFree && !isSubscribed
                         var isImageLoading by remember { mutableStateOf(true) }
 
                         Box(
@@ -220,6 +291,24 @@ fun WallpaperSelectionBottomSheet(
                                 onSuccess = { isImageLoading = false },
                                 onError = { isImageLoading = false }
                             )
+
+                            // Free Badge
+                            if (item.isFree) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(8.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color(0xFF2E7D32))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "مجاني",
+                                        style = Theme.textStyle.body.smallRegular10.copy(fontWeight = FontWeight.Bold),
+                                        color = Color.White
+                                    )
+                                }
+                            }
 
                             if (isLocked) {
                                 Box(
@@ -312,7 +401,7 @@ fun WallpaperSelectionBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Done Button
             Box(
