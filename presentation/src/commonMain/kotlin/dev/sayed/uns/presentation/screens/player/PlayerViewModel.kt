@@ -37,7 +37,8 @@ class PlayerViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
     private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository,
-    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository
+    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository,
+    private val userRepository: dev.sayed.uns.repository.UserRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -47,12 +48,14 @@ class PlayerViewModel(
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
     private var lastHistoryTrackId: String? = null
 
+    private var activeTrackId: String? = null
     private var activeTrackTitle: String? = null
     private var activeReciterId: String? = null
     private var activeReciterName: String? = null
     private var activeReciterImageUrl: String? = null
     private var trackingJob: kotlinx.coroutines.Job? = null
     private var sessionElapsedSeconds = 0
+    private var lastFlushedSeconds = 0
     private var currentSessionDbId: Long = 0L
 
     init {
@@ -81,11 +84,13 @@ class PlayerViewModel(
                     val newReciterName = metadata.artist.ifEmpty { "قارئ" }
                     val newReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
                     val newImageUrl = metadata.imageUrl ?: ""
+                    val newTrackId = metadata.id
 
                     if (activeTrackTitle != null && activeTrackTitle != newTitle) {
                         stopTrackingAndFlush()
                     }
 
+                    activeTrackId = newTrackId
                     activeTrackTitle = newTitle
                     activeReciterName = newReciterName
                     activeReciterId = newReciterId
@@ -99,6 +104,10 @@ class PlayerViewModel(
 
                                 if (sessionElapsedSeconds % 5 == 0) {
                                     saveSessionLive()
+                                }
+
+                                if (sessionElapsedSeconds - lastFlushedSeconds >= 300) {
+                                    flushSupabasePlayEvent()
                                 }
                             }
                         }
@@ -139,12 +148,30 @@ class PlayerViewModel(
         }
     }
 
+    private fun flushSupabasePlayEvent() {
+        val delta = sessionElapsedSeconds - lastFlushedSeconds
+        val trackId = activeTrackId
+        if (delta >= 2 && !trackId.isNullOrEmpty()) {
+            val secsToLog = delta
+            lastFlushedSeconds = sessionElapsedSeconds
+            viewModelScope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    try {
+                        userRepository.logPlayEvent(trackId, secsToLog)
+                    } catch (_: Throwable) {}
+                }
+            }
+        }
+    }
+
     private fun stopTrackingAndFlush() {
         trackingJob?.cancel()
         trackingJob = null
         saveSessionLive()
+        flushSupabasePlayEvent()
         currentSessionDbId = 0L
         sessionElapsedSeconds = 0
+        lastFlushedSeconds = 0
     }
 
     private fun fetchWallpapers() {

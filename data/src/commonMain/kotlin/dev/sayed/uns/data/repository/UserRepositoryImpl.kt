@@ -107,4 +107,13 @@ class UserRepositoryImpl(
             Result.failure(e.toAppException())
         }
     }
+
+    override suspend fun logPlayEvent(trackId: String, listenedSeconds: Int): Result<Unit> {
+        return try {
+            remoteDataSource.logPlayEvent(trackId, listenedSeconds)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
 }

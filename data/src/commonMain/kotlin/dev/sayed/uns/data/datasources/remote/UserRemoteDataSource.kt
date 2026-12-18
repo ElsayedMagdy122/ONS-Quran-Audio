@@ -1,5 +1,6 @@
 package dev.sayed.uns.data.datasources.remote
 
+import dev.sayed.uns.data.datasources.remote.dto.stats.PlayEventDto
 import dev.sayed.uns.data.datasources.remote.dto.user.UserDto
 import dev.sayed.uns.data.mapper.toUser
 import dev.sayed.uns.data.utils.safeCall
@@ -156,6 +157,18 @@ class UserRemoteDataSource(
             }
 
             getCurrentUser() ?: throw AppException.AuthException.UserNotFoundException()
+        }
+    }
+
+    suspend fun logPlayEvent(trackId: String, listenedSeconds: Int) {
+        safeCall {
+            val authUser = supabaseClient.auth.currentUserOrNull()
+            val playEvent = PlayEventDto(
+                trackId = trackId,
+                userId = authUser?.id,
+                listenedSeconds = listenedSeconds
+            )
+            supabaseClient.postgrest.from("play_events").insert(playEvent)
         }
     }
 }
