@@ -88,7 +88,8 @@ import uns.presentation.generated.resources.upgrade_to_premium
 
 @Composable
 fun MoreScreen(
-    rootNavController: NavController,
+    navController: NavController,
+    rootNavController: NavController = navController,
     viewModel: MoreViewModel = koinViewModel(),
     subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
@@ -113,9 +114,9 @@ fun MoreScreen(
         isSubscribed = isSubscribed,
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
-        onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) },
+        onNotificationsClick = { navController.navigate(Route.ReminderSettings) },
         onSubscriptionClick = { isSubscriptionSheetOpen = true },
-        onInsightsClick = { rootNavController.navigate(Route.Insights) }
+        onInsightsClick = { navController.navigate(Route.Insights) }
     )
 
     SubscriptionBottomSheet(
