@@ -250,6 +250,11 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.Leaderboard> {
+                                dev.sayed.uns.presentation.screens.leaderboard.LeaderboardScreen(
+                                    navController = bottomNavController
+                                )
+                            }
                         }
 
                         if (isPlayerVisible) {

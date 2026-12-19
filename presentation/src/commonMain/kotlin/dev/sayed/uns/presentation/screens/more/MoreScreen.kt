@@ -116,7 +116,7 @@ fun MoreScreen(
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
         onNotificationsClick = { navController.navigate(Route.ReminderSettings) },
         onSubscriptionClick = { isSubscriptionSheetOpen = true },
-        onInsightsClick = { navController.navigate(Route.Insights) }
+        onInsightsClick = { navController.navigate(Route.Leaderboard) }
     )
 
     SubscriptionBottomSheet(

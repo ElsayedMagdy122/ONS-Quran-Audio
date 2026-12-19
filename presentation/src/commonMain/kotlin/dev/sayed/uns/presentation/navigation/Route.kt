@@ -68,4 +68,7 @@ sealed interface Route {
 
     @Serializable
     data object Insights : Route
+
+    @Serializable
+    data object Leaderboard : Route
 }
