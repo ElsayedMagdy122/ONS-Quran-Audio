@@ -740,6 +740,82 @@ fun InsightsContent(
                                     )
                                 }
                             }
+
+                            // User Leaderboard Section (متصدرو الاستماع)
+                            if (state.userLeaderboard.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                val leaderboardTitle = if (isArabic) "🏆 متصدرو الاستماع" else "🏆 Top Listeners Leaderboard"
+                                Text(
+                                    text = leaderboardTitle,
+                                    style = Theme.textStyle.headline.largeBold18,
+                                    color = Theme.color.surfaces.onSurface,
+                                    modifier = Modifier.padding(bottom = 12.dp)
+                                )
+
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    state.userLeaderboard.forEach { user ->
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(16.dp))
+                                                .background(
+                                                    when (user.rank) {
+                                                        1 -> Theme.color.brand.primary.copy(alpha = 0.15f)
+                                                        2 -> Theme.color.surfaces.surfaceContainer
+                                                        3 -> Theme.color.surfaces.surfaceContainer
+                                                        else -> Theme.color.surfaces.surfaceContainer.copy(alpha = 0.6f)
+                                                    }
+                                                )
+                                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                ) {
+                                                    Text(
+                                                        text = user.medalEmoji,
+                                                        style = Theme.textStyle.title.largeBold16,
+                                                        color = Theme.color.brand.primary
+                                                    )
+
+                                                    if (!user.profilePictureUrl.isNullOrEmpty()) {
+                                                        Image(
+                                                            model = user.profilePictureUrl,
+                                                            contentDescription = null,
+                                                            modifier = Modifier
+                                                                .size(36.dp)
+                                                                .clip(CircleShape)
+                                                        )
+                                                    }
+
+                                                    Column {
+                                                        Text(
+                                                            text = user.name,
+                                                            style = Theme.textStyle.title.mediumMedium14,
+                                                            color = Theme.color.surfaces.onSurface
+                                                        )
+                                                    }
+                                                }
+
+                                                Text(
+                                                    text = if (isArabic) "${user.totalListenMinutes.toLocalizedNumber(true)} دقيقة" else "${user.totalListenMinutes.toLocalizedNumber(false)} min",
+                                                    style = Theme.textStyle.label.mediumMedium12,
+                                                    color = Theme.color.surfaces.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

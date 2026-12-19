@@ -9,6 +9,20 @@ data class SurahStatUiState(
     val playsCount: Int
 )
 
+data class UserLeaderboardUiState(
+    val userId: String,
+    val name: String,
+    val profilePictureUrl: String?,
+    val totalListenMinutes: Int,
+    val rank: Int,
+    val medalEmoji: String = when (rank) {
+        1 -> "🥇"
+        2 -> "🥈"
+        3 -> "🥉"
+        else -> "#$rank"
+    }
+)
+
 data class InsightsUiState(
     val isArabic: Boolean = true,
     val selectedTimeRange: String = "آخر 7 أيام",
@@ -32,6 +46,9 @@ data class InsightsUiState(
 
     // Surahs
     val topSurahs: List<SurahStatUiState> = emptyList(),
+
+    // User Leaderboard / Rankings
+    val userLeaderboard: List<UserLeaderboardUiState> = emptyList(),
 
     // Hourly Activity
     val peakHourOfDay: Int = -1,

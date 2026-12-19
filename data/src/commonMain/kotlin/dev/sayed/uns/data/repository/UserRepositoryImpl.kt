@@ -116,4 +116,23 @@ class UserRepositoryImpl(
             Result.failure(e.toAppException())
         }
     }
+
+    override suspend fun fetchUserLeaderboard(limit: Int): Result<List<dev.sayed.uns.entity.UserLeaderboardItem>> {
+        return try {
+            val dtos = remoteDataSource.fetchUserLeaderboard(limit)
+            val items = dtos.mapIndexed { index, dto ->
+                dev.sayed.uns.entity.UserLeaderboardItem(
+                    userId = dto.userId,
+                    name = dto.userName.ifBlank { "مستمع" },
+                    profilePictureUrl = dto.profilePictureUrl,
+                    totalListenMinutes = (dto.totalListenSeconds / 60).toInt(),
+                    totalPlayCount = dto.totalPlayCount,
+                    rank = index + 1
+                )
+            }
+            Result.success(items)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
 }

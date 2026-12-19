@@ -20,4 +20,5 @@ interface UserRepository {
     suspend fun updateUserSubscription(userId: String, isSubscribed: Boolean, expiryMs: Long? = null): Result<Unit>
     suspend fun setUserBanned(userId: String, isBanned: Boolean): Result<Unit>
     suspend fun logPlayEvent(trackId: String, listenedSeconds: Int): Result<Unit>
+    suspend fun fetchUserLeaderboard(limit: Int = 20): Result<List<dev.sayed.uns.entity.UserLeaderboardItem>>
 }

@@ -5,17 +5,38 @@ import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.repository.ListeningStatsRepository
 import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 
 class InsightsViewModel(
     private val listeningStatsRepository: ListeningStatsRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val userRepository: UserRepository
 ) : BaseViewModel<InsightsUiState, InsightsUiEffect>(InsightsUiState()) {
 
     init {
         observeInsights()
+        fetchLeaderboard()
+    }
+
+    private fun fetchLeaderboard() {
+        viewModelScope.launch {
+            val result = userRepository.fetchUserLeaderboard(limit = 20)
+            result.onSuccess { list ->
+                val uiList = list.map { item ->
+                    UserLeaderboardUiState(
+                        userId = item.userId,
+                        name = item.name,
+                        profilePictureUrl = item.profilePictureUrl,
+                        totalListenMinutes = item.totalListenMinutes,
+                        rank = item.rank
+                    )
+                }
+                updateState { it.copy(userLeaderboard = uiList) }
+            }
+        }
     }
 
     private fun observeInsights() {

@@ -163,12 +163,30 @@ class UserRemoteDataSource(
     suspend fun logPlayEvent(trackId: String, listenedSeconds: Int) {
         safeCall {
             val authUser = supabaseClient.auth.currentUserOrNull()
+            println("UNS_DEBUG: logPlayEvent -> trackId=$trackId, userId=${authUser?.id}, listenedSeconds=$listenedSeconds")
             val playEvent = PlayEventDto(
                 trackId = trackId,
                 userId = authUser?.id,
                 listenedSeconds = listenedSeconds
             )
             supabaseClient.postgrest.from("play_events").insert(playEvent)
+            println("UNS_DEBUG: logPlayEvent -> SUCCESS inserted into Supabase!")
+        }
+    }
+
+    suspend fun fetchUserLeaderboard(limit: Int = 20): List<dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto> {
+        return safeCall {
+            try {
+                supabaseClient.postgrest.from("user_leaderboard")
+                    .select(columns = io.github.jan.supabase.postgrest.query.Columns.ALL) {
+                        order("total_listen_seconds", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                        limit(limit.toLong())
+                    }
+                    .decodeList<dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto>()
+            } catch (_: Exception) {
+                emptyMap<String, String>()
+                emptyList()
+            }
         }
     }
 }
