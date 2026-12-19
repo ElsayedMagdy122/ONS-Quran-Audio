@@ -205,3 +205,12 @@ private fun HomeScreenPreview() {
         )
     }
 }
+
+@Preview
+@Composable
+private fun HomeScreenShimmerPreview() {
+    UNSTheme {
+        dev.sayed.uns.presentation.screens.home.components.HomeScreenShimmer()
+    }
+}
+
