@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
@@ -21,6 +21,10 @@ import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.components.WheelTimePicker
 import dev.sayed.uns.designsystem.theme.Theme
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.reminders_save_time
+import uns.presentation.generated.resources.reminders_time_label
 
 @Composable
 fun TimePickerDialog(
@@ -48,16 +52,16 @@ fun TimePickerDialog(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
+                .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "وقت التنبيه",
+                text = stringResource(Res.string.reminders_time_label),
                 style = Theme.textStyle.headline.largeBold18,
                 color = Theme.color.surfaces.onSurface,
-                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
 
@@ -76,10 +80,10 @@ fun TimePickerDialog(
                 }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Button(
-                text = "حفظ الوقت",
+                text = stringResource(Res.string.reminders_save_time),
                 onClick = {
                     onConfirm(selectedHour24, selectedMinuteVal)
                 },

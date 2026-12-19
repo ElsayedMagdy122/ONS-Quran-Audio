@@ -17,7 +17,8 @@ fun SectionTitleShimmer(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .defaultMinSize(minHeight = 40.dp)
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -43,7 +44,8 @@ fun RecitersHeaderShimmer(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -68,12 +70,13 @@ fun RecitersHeaderShimmer(modifier: Modifier = Modifier) {
 fun ReciterCardShimmer(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .padding(horizontal = 6.5.dp),
+            .width(92.dp)
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier
-                .size(88.dp)
+                .size(84.dp)
                 .clip(CircleShape)
                 .shimmer(shape = CircleShape)
         )
@@ -91,8 +94,7 @@ fun ReciterCardShimmer(modifier: Modifier = Modifier) {
 @Composable
 fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .width(124.dp),
+        modifier = modifier.width(124.dp),
         horizontalAlignment = Alignment.Start
     ) {
         Box(
@@ -126,8 +128,7 @@ fun QuranAlbumCardShimmer(modifier: Modifier = Modifier) {
 @Composable
 fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -137,7 +138,7 @@ fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
                 .clip(RoundedCornerShape(PlaylistCardCorner))
                 .shimmer(shape = RoundedCornerShape(PlaylistCardCorner))
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Box(
             modifier = Modifier
                 .width(180.dp)
@@ -152,6 +153,14 @@ fun PlaylistCardShimmer(modifier: Modifier = Modifier) {
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .shimmer(shape = RoundedCornerShape(4.dp))
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .width(52.dp)
+                .height(6.dp)
+                .clip(CircleShape)
+                .shimmer(shape = CircleShape)
         )
     }
 }

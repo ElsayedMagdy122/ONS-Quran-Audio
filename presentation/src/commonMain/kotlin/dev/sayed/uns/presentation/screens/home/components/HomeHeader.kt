@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +34,8 @@ import dev.sayed.uns.designsystem.theme.UNSTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.a11y_insights
+import uns.presentation.generated.resources.a11y_notifications
 import uns.presentation.generated.resources.ic_notifications
 import uns.presentation.generated.resources.ic_activity
 import uns.presentation.generated.resources.profile_image
@@ -68,7 +71,10 @@ fun HomeHeader(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.clickable(onClick = onProfileClick)
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp)
+                .clickable(onClick = onProfileClick)
         ) {
             Box(
                 modifier = Modifier
@@ -99,12 +105,16 @@ fun HomeHeader(
                 Text(
                     text = welcomeText,
                     style = Theme.textStyle.label.smallRegular12,
-                    color = Theme.color.surfaces.onSurfaceVariant
+                    color = Theme.color.surfaces.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = titleText,
                     style = Theme.textStyle.display.largeBold18,
-                    color = Theme.color.surfaces.onSurface
+                    color = Theme.color.surfaces.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -124,7 +134,7 @@ fun HomeHeader(
             ) {
                 androidx.compose.material3.Icon(
                     painter = painterResource(Res.drawable.ic_activity),
-                    contentDescription = "Insights",
+                    contentDescription = stringResource(Res.string.a11y_insights),
                     tint = Theme.color.surfaces.onSurface,
                     modifier = Modifier.size(22.dp)
                 )
@@ -140,7 +150,7 @@ fun HomeHeader(
             ) {
                 androidx.compose.material3.Icon(
                     painter = painterResource(Res.drawable.ic_notifications),
-                    contentDescription = "Notifications",
+                    contentDescription = stringResource(Res.string.a11y_notifications),
                     tint = Theme.color.surfaces.onSurface,
                     modifier = Modifier.size(22.dp)
                 )
@@ -153,7 +163,7 @@ fun HomeHeader(
                             .padding(top = 2.dp, end = 2.dp)
                             .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFE53935)) // Solid high-contrast red
+                            .background(Theme.color.system.onErrorContainer)
                             .padding(horizontal = 4.dp, vertical = 2.dp),
                         contentAlignment = Alignment.Center
                     ) {

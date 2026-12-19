@@ -2,19 +2,20 @@ package dev.sayed.uns.presentation.screens.home.model
 
 data class HomeUiState(
     // Sections
+    val recentTracks: List<HomeTrackUiState> = emptyList(),
     val recommendedReciters: List<HomeReciterUiState> = emptyList(),
-    val mujawwadReciters: List<HomeReciterUiState> = emptyList(),
     val recommendedAlbums: List<HomeAlbumUiState> = emptyList(),
-    val mostPlayedAlbums: List<HomeAlbumUiState> = emptyList(),
     val murattalAlbums: List<HomeAlbumUiState> = emptyList(),
     val mujawwadAlbums: List<HomeAlbumUiState> = emptyList(),
     val playlists: List<HomePlaylistUiState> = emptyList(),
 
+    // Playback state for Continue Listening
+    val currentPlayingTrackId: String? = null,
+    val isAudioPlaying: Boolean = false,
+
     // Loading states per section
     val isRecommendedRecitersLoading: Boolean = true,
-    val isMujawwadRecitersLoading: Boolean = true,
     val isRecommendedAlbumsLoading: Boolean = true,
-    val isMostPlayedAlbumsLoading: Boolean = true,
     val isMurattalLoading: Boolean = true,
     val isMujawwadLoading: Boolean = true,
     val isPlaylistsLoading: Boolean = true,

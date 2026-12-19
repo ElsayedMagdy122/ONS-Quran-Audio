@@ -333,4 +333,62 @@
     <string name="error_too_many_requests">تم إرسال طلبات كثيرة، يرجى الانتظار قليلاً والمحاولة مرة أخرى</string>
     <string name="personal_info">المعلومات الشخصية</string>
     <string name="security">الأمان</string>
+
+    <!-- Notifications & Reminders -->
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="save">حفظ</string>
+    <string name="notifications_inbox_title">الإشعارات</string>
+    <string name="reminders_title">التنبيهات والتذكير</string>
+    <string name="notifications_filter_all">الكل (%1$s)</string>
+    <string name="notifications_filter_unread">غير مقروء (%1$s)</string>
+    <string name="notifications_empty_title">لا توجد إشعارات حالياً</string>
+    <string name="notifications_empty_desc">ستصلك الإشعارات الجديدة فور إضافتها</string>
+    <string name="notifications_unread_empty_title">أنت على اطّلاع بكل جديد</string>
+    <string name="notifications_unread_empty_desc">تمت قراءة جميع الإشعارات.</string>
+    <string name="notifications_mark_all_read">تحديد الكل كمقروء</string>
+    <string name="notifications_clear_all">مسح الكل</string>
+    <string name="notifications_clear_all_title">مسح جميع الإشعارات</string>
+    <string name="notifications_clear_all_desc">هل أنت متأكد من رغبتك في حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="notifications_delete_title">حذف الإشعار</string>
+    <string name="notifications_delete_desc">هل أنت متأكد من رغبتك في حذف هذا الإشعار؟</string>
+    <string name="notifications_marked_all_read">تم تحديد جميع الإشعارات كمقروءة</string>
+    <string name="notifications_cleared_all">تم مسح جميع الإشعارات</string>
+    <string name="time_just_now">الآن</string>
+    <string name="time_minutes_ago">منذ %1$s دقيقة</string>
+    <string name="time_hours_ago">منذ %1$s ساعة</string>
+    <string name="time_days_ago">منذ %1$s يوم</string>
+    <string name="reminders_empty_title">ابدأ بتذكير يقرّبك</string>
+    <string name="reminders_empty_desc">لم تضف أي تذكير بعد. اختر وقتاً لأذكارك أو وردك القرآني ودعنا نذكّرك كل يوم.</string>
+    <string name="reminders_add_first">إضافة أول تنبيه</string>
+    <string name="reminders_add_action">إضافة تنبيه</string>
+    <string name="reminders_edit_title">تعديل التنبيه</string>
+    <string name="reminders_add_title">إضافة تنبيه جديد</string>
+    <string name="reminders_name_label">اسم التذكير</string>
+    <string name="reminders_name_placeholder">أذكار الصباح</string>
+    <string name="reminders_body_label">نص التنبيه</string>
+    <string name="reminders_body_placeholder">لا تنس أذكار الصباح والتحصين</string>
+    <string name="reminders_time_label">وقت التنبيه</string>
+    <string name="reminders_save_time">حفظ الوقت</string>
+    <string name="reminders_repeat_label">التكرار</string>
+    <string name="reminders_repeat_daily">يومي</string>
+    <string name="reminders_repeat_weekly">أسبوعي</string>
+    <string name="reminders_repeat_once">مرة واحدة</string>
+    <string name="reminders_delete_title">حذف التنبيه</string>
+    <string name="reminders_delete_desc_named">هل أنت متأكد من رغبتك في حذف تنبيه "%1$s"؟</string>
+    <string name="reminders_delete_desc_generic">هل أنت متأكد من رغبتك في حذف هذا التنبيه؟</string>
+    <string name="reminders_saved_success">تم حفظ التنبيه بنجاح</string>
+    <string name="reminders_deleted_success">تم حذف التنبيه</string>
+    <string name="reminder_desc_morning_azkar">لا تنس أذكار الصباح والتحصين</string>
+    <string name="reminder_desc_evening_azkar">لا تنس أذكار المساء لحفظك ونور صدرك</string>
+    <string name="reminder_desc_daily_word">حان وقت وردك القرآني اليومي</string>
+    <string name="reminder_desc_friday_sunnan">سنن الجمعة وقراءة سورة الكهف والصلاة على النبي</string>
+
+    <!-- Random Reciter -->
+    <string name="random_reciter_start">ابدأ الاختيار العشوائي</string>
+    <string name="random_reciter_spin_again">اختيار قارئ آخر</string>
+    <string name="random_reciter_hint">اضغط لاكتشاف صوت قرآني يرافق يومك</string>
+    <string name="random_reciter_choosing">جاري اختيار قارئ لك…</string>
+    <string name="random_reciter_empty">لا يوجد قارئ متوفر حالياً</string>
+    <string name="random_reciter_error">تعذر جلب قائمة القرّاء حالياً</string>
 </resources>

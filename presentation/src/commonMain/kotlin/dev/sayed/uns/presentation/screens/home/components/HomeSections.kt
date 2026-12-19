@@ -5,29 +5,122 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.home.model.HomeAlbumUiState
+import dev.sayed.uns.presentation.screens.home.model.HomePlaylistUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.best_for_tajwid
-import uns.presentation.generated.resources.collections
+import uns.presentation.generated.resources.browse_all_reciters
+import uns.presentation.generated.resources.featured_playlists
 import uns.presentation.generated.resources.ic_arrow
-import uns.presentation.generated.resources.most_played_albums
 import uns.presentation.generated.resources.mujawwad_albums
-import uns.presentation.generated.resources.mujawwad_reciters
 import uns.presentation.generated.resources.murattal_albums
-import uns.presentation.generated.resources.new_reciters
 import uns.presentation.generated.resources.recommended_albums
 import uns.presentation.generated.resources.see_all
+
+private val SectionTopSpacing = 24.dp
+private val SectionContentSpacing = 12.dp
+private val HorizontalPadding = 16.dp
+private val AlbumItemSpacing = 12.dp
+private val ReciterItemSpacing = 12.dp
+
+fun LazyStaggeredGridScope.homeTopHeaderItem(
+    isUserLoggedIn: Boolean,
+    userName: String?,
+    userProfileImage: String?,
+    unreadNotificationsCount: Int,
+    onProfileClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
+    onInsightsClick: () -> Unit
+) {
+    item(
+        key = "home_header",
+        span = StaggeredGridItemSpan.FullLine
+    ) {
+        HomeHeader(
+            isUserLoggedIn = isUserLoggedIn,
+            userName = userName,
+            userProfileImage = userProfileImage,
+            unreadNotificationsCount = unreadNotificationsCount,
+            onProfileClick = onProfileClick,
+            onNotificationsClick = onNotificationsClick,
+            onInsightsClick = onInsightsClick
+        )
+    }
+}
+
+fun LazyStaggeredGridScope.featuredPlaylistsSection(
+    pagerState: PagerState,
+    playlists: List<HomePlaylistUiState>,
+    isLoading: Boolean,
+    onPlaylistSelected: (HomePlaylistUiState) -> Unit,
+    onViewAllClick: (Route.SectionType, String) -> Unit
+) {
+    if (!isLoading && playlists.isEmpty()) return
+
+    item(
+        key = "featured_playlists_section",
+        span = StaggeredGridItemSpan.FullLine
+    ) {
+        val titleText = stringResource(Res.string.featured_playlists)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
+        ) {
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "FeaturedPlaylistsTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer()
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
+                        PlaylistCardShimmer()
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(horizontal = HorizontalPadding),
+                            title = titleText,
+                            trailingText = stringResource(Res.string.see_all),
+                            trailingIcon = Res.drawable.ic_arrow,
+                            onTrailingClick = {
+                                onViewAllClick(Route.SectionType.PLAYLISTS, titleText)
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
+                        PlaylistCarousel(
+                            playlists = playlists,
+                            pagerState = pagerState,
+                            onPlaylistSelected = onPlaylistSelected
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 
 fun LazyStaggeredGridScope.recitersSection(
     reciters: List<HomeReciterUiState>,
@@ -38,10 +131,17 @@ fun LazyStaggeredGridScope.recitersSection(
 ) {
     if (!isLoading && reciters.isEmpty()) return
 
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.new_reciters)
+    item(
+        key = "reciters_section",
+        span = StaggeredGridItemSpan.FullLine
+    ) {
+        val titleText = stringResource(Res.string.browse_all_reciters)
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = SectionTopSpacing)
+        ) {
             AnimatedContent(
                 targetState = isLoading,
                 transitionSpec = {
@@ -52,10 +152,10 @@ fun LazyStaggeredGridScope.recitersSection(
                 if (loading) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         RecitersHeaderShimmer()
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(top = 8.dp)
+                            contentPadding = PaddingValues(horizontal = HorizontalPadding),
+                            horizontalArrangement = Arrangement.spacedBy(ReciterItemSpacing)
                         ) {
                             items(4) {
                                 ReciterCardShimmer()
@@ -65,18 +165,21 @@ fun LazyStaggeredGridScope.recitersSection(
                 } else {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         RecitersHeaderBar(
-                            modifier = Modifier.padding(top = 8.dp),
-                            onBrowseAllClick = { onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText) },
+                            title = titleText,
+                            onBrowseAllClick = {
+                                onViewAllClick(Route.SectionType.TRENDING_RECITERS, titleText)
+                            },
                             onRandomReciterClick = onRandomReciterClick
                         )
-
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(top = 8.dp)
+                            contentPadding = PaddingValues(horizontal = HorizontalPadding),
+                            horizontalArrangement = Arrangement.spacedBy(ReciterItemSpacing)
                         ) {
-                            items(reciters.indices.toList()) { index ->
-                                val reciter = reciters[index]
+                            items(
+                                items = reciters,
+                                key = { it.id }
+                            ) { reciter ->
                                 ReciterCard(
                                     reciterName = reciter.name,
                                     reciterImageUrl = reciter.imageUrl,
@@ -93,67 +196,21 @@ fun LazyStaggeredGridScope.recitersSection(
     }
 }
 
-fun LazyStaggeredGridScope.mujawwadRecitersSection(
-    reciters: List<HomeReciterUiState>,
+fun LazyStaggeredGridScope.murattalAlbumsSection(
+    albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
-    onReciterClick: (HomeReciterUiState) -> Unit = {},
+    onAlbumClick: (HomeAlbumUiState) -> Unit,
     onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
-    if (!isLoading && reciters.isEmpty()) return
-
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.mujawwad_reciters)
-
-            AnimatedContent(
-                targetState = isLoading,
-                transitionSpec = {
-                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
-                },
-                label = "MujawwadRecitersSectionTransition"
-            ) { loading ->
-                if (loading) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitleShimmer()
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
-                            items(4) {
-                                ReciterCardShimmer()
-                            }
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitle(
-                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                            title = titleText,
-                            trailingText = stringResource(Res.string.see_all),
-                            trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_RECITERS, titleText) }
-                        )
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
-                            items(reciters) { reciter ->
-                                ReciterCard(
-                                    reciterName = reciter.name,
-                                    reciterImageUrl = reciter.imageUrl,
-                                    isNew = false,
-                                    onClick = { onReciterClick(reciter) }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    albumsRowSection(
+        key = "murattal_albums_section",
+        titleRes = Res.string.murattal_albums,
+        sectionType = Route.SectionType.MURATTAL_ALBUMS,
+        albums = albums,
+        isLoading = isLoading,
+        onAlbumClick = onAlbumClick,
+        onViewAllClick = onViewAllClick
+    )
 }
 
 fun LazyStaggeredGridScope.recommendedAlbumsSection(
@@ -162,128 +219,15 @@ fun LazyStaggeredGridScope.recommendedAlbumsSection(
     onAlbumClick: (HomeAlbumUiState) -> Unit,
     onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
-    if (!isLoading && albums.isEmpty()) return
-
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.recommended_albums)
-
-            AnimatedContent(
-                targetState = isLoading,
-                transitionSpec = {
-                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
-                },
-                label = "RecommendedAlbumsTransition"
-            ) { loading ->
-                if (loading) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitleShimmer()
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(4) {
-                                QuranAlbumCardShimmer()
-                            }
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitle(
-                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                            title = titleText,
-                            trailingText = stringResource(Res.string.see_all),
-                            trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
-                        )
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(albums) { album ->
-                                QuranAlbumCard(
-                                    albumTitle = album.title,
-                                    reciterName = album.reciterName,
-                                    imageUrl = album.imageUrl,
-                                    riwayaName = album.riwayaName,
-                                    recitationType = album.recitationType,
-                                    onClick = { onAlbumClick(album) }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-fun LazyStaggeredGridScope.murattalAlbumsSection(
-    albums: List<HomeAlbumUiState>,
-    isLoading: Boolean,
-    onAlbumClick: (HomeAlbumUiState) -> Unit,
-    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
-) {
-    if (!isLoading && albums.isEmpty()) return
-
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.murattal_albums)
-
-            AnimatedContent(
-                targetState = isLoading,
-                transitionSpec = {
-                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
-                },
-                label = "MurattalAlbumsTransition"
-            ) { loading ->
-                if (loading) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitleShimmer()
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(4) {
-                                QuranAlbumCardShimmer()
-                            }
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitle(
-                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                            title = titleText,
-                            trailingText = stringResource(Res.string.see_all),
-                            trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.MURATTAL_ALBUMS, titleText) }
-                        )
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(albums) { album ->
-                                QuranAlbumCard(
-                                    albumTitle = album.title,
-                                    reciterName = album.reciterName,
-                                    imageUrl = album.imageUrl,
-                                    riwayaName = album.riwayaName,
-                                    recitationType = album.recitationType,
-                                    onClick = { onAlbumClick(album) }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    albumsRowSection(
+        key = "recommended_albums_section",
+        titleRes = Res.string.recommended_albums,
+        sectionType = Route.SectionType.RECOMMENDED_ALBUMS,
+        albums = albums,
+        isLoading = isLoading,
+        onAlbumClick = onAlbumClick,
+        onViewAllClick = onViewAllClick
+    )
 }
 
 fun LazyStaggeredGridScope.mujawwadAlbumsSection(
@@ -292,91 +236,53 @@ fun LazyStaggeredGridScope.mujawwadAlbumsSection(
     onAlbumClick: (HomeAlbumUiState) -> Unit,
     onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
 ) {
-    if (!isLoading && albums.isEmpty()) return
-
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.mujawwad_albums)
-
-            AnimatedContent(
-                targetState = isLoading,
-                transitionSpec = {
-                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
-                },
-                label = "MujawwadAlbumsTransition"
-            ) { loading ->
-                if (loading) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitleShimmer()
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(4) {
-                                QuranAlbumCardShimmer()
-                            }
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        SectionTitle(
-                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
-                            title = titleText,
-                            trailingText = stringResource(Res.string.see_all),
-                            trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.MUJAWWAD_ALBUMS, titleText) }
-                        )
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
-                        ) {
-                            items(albums) { album ->
-                                QuranAlbumCard(
-                                    albumTitle = album.title,
-                                    reciterName = album.reciterName,
-                                    imageUrl = album.imageUrl,
-                                    riwayaName = album.riwayaName,
-                                    recitationType = album.recitationType,
-                                    onClick = { onAlbumClick(album) }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    albumsRowSection(
+        key = "mujawwad_albums_section",
+        titleRes = Res.string.mujawwad_albums,
+        sectionType = Route.SectionType.MUJAWWAD_ALBUMS,
+        albums = albums,
+        isLoading = isLoading,
+        onAlbumClick = onAlbumClick,
+        onViewAllClick = onViewAllClick
+    )
 }
 
-fun LazyStaggeredGridScope.mostPlayedAlbumsSection(
+private fun LazyStaggeredGridScope.albumsRowSection(
+    key: String,
+    titleRes: StringResource,
+    sectionType: Route.SectionType,
     albums: List<HomeAlbumUiState>,
     isLoading: Boolean,
     onAlbumClick: (HomeAlbumUiState) -> Unit,
-    onViewAllClick: (Route.SectionType, String) -> Unit = { _, _ -> }
+    onViewAllClick: (Route.SectionType, String) -> Unit
 ) {
     if (!isLoading && albums.isEmpty()) return
 
-    item(span = StaggeredGridItemSpan.FullLine) {
-        Column {
-            val titleText = stringResource(Res.string.most_played_albums)
+    item(
+        key = key,
+        span = StaggeredGridItemSpan.FullLine
+    ) {
+        val titleText = stringResource(titleRes)
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = SectionTopSpacing)
+        ) {
             AnimatedContent(
                 targetState = isLoading,
                 transitionSpec = {
                     fadeIn(tween(350)) togetherWith fadeOut(tween(350))
                 },
-                label = "MostPlayedAlbumsTransition"
+                label = "${key}_transition"
             ) { loading ->
                 if (loading) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         SectionTitleShimmer()
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                            contentPadding = PaddingValues(horizontal = HorizontalPadding),
+                            horizontalArrangement = Arrangement.spacedBy(AlbumItemSpacing)
                         ) {
                             items(4) {
                                 QuranAlbumCardShimmer()
@@ -386,19 +292,21 @@ fun LazyStaggeredGridScope.mostPlayedAlbumsSection(
                 } else {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         SectionTitle(
-                            modifier = Modifier.padding(top = 24.dp).padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = HorizontalPadding),
                             title = titleText,
                             trailingText = stringResource(Res.string.see_all),
                             trailingIcon = Res.drawable.ic_arrow,
-                            onTrailingClick = { onViewAllClick(Route.SectionType.RECOMMENDED_ALBUMS, titleText) }
+                            onTrailingClick = { onViewAllClick(sectionType, titleText) }
                         )
-
+                        Spacer(modifier = Modifier.height(SectionContentSpacing))
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                            contentPadding = PaddingValues(horizontal = HorizontalPadding),
+                            horizontalArrangement = Arrangement.spacedBy(AlbumItemSpacing)
                         ) {
-                            items(albums) { album ->
+                            items(
+                                items = albums,
+                                key = { it.id }
+                            ) { album ->
                                 QuranAlbumCard(
                                     albumTitle = album.title,
                                     reciterName = album.reciterName,

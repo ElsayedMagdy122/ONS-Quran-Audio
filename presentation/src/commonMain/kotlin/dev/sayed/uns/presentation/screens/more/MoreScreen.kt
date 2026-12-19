@@ -84,7 +84,7 @@ import uns.presentation.generated.resources.login
 import uns.presentation.generated.resources.logout
 import uns.presentation.generated.resources.logout_description
 import uns.presentation.generated.resources.more_apps
-import uns.presentation.generated.resources.notifications
+import uns.presentation.generated.resources.reminders_title
 import uns.presentation.generated.resources.settings_section_account
 import uns.presentation.generated.resources.settings_section_more
 import uns.presentation.generated.resources.settings_section_preferences
@@ -255,7 +255,7 @@ fun MoreScreenContent(
                 SettingsItemDivider()
                 SettingsItem(
                     icon = painterResource(Res.drawable.ic_notifications),
-                    title = stringResource(Res.string.notifications),
+                    title = stringResource(Res.string.reminders_title),
                     trailingIcon = painterResource(Res.drawable.ic_arrow),
                     onClick = onNotificationsClick
                 )

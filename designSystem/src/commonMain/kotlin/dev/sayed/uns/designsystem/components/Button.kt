@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,14 +61,16 @@ fun Button(
         ),
         label = "rotation_animation"
     )
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
             .background(
                 if (isEnabled) containerColor else containerColor.copy(alpha = 0.5f)
             )
             .clickable(
+                enabled = isEnabled && !isLoading,
                 onClick = onClick,
-                interactionSource = MutableInteractionSource()
+                interactionSource = interactionSource
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -112,17 +115,20 @@ fun OutlinedButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
     shape: Shape = RoundedCornerShape(24.dp),
     contentColor: Color = Theme.color.surfaces.onSurface,
-    borderColor: Color = Color(0xFFFFFFFF).copy(alpha = 0.12f),
+    borderColor: Color = Theme.color.surfaces.onSurface.copy(alpha = 0.12f),
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
             .border(width = 1.dp, color = borderColor, shape = shape)
             .background(Color.Transparent)
             .clickable(
+                enabled = isEnabled,
                 onClick = onClick,
-                interactionSource = MutableInteractionSource()
+                interactionSource = interactionSource
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
