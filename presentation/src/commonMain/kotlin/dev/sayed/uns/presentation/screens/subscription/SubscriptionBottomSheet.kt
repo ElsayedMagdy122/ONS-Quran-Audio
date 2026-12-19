@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,13 +40,18 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.utils.openUrl
 import kotlinx.coroutines.flow.collectLatest
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.ic_check_circle
+import uns.presentation.generated.resources.ic_crown_24
 import uns.presentation.generated.resources.login
 import uns.presentation.generated.resources.login_required_for_subscription_desc
 import uns.presentation.generated.resources.login_required_title
+import uns.presentation.generated.resources.manage_subscription
+import uns.presentation.generated.resources.monthly_plan_active_desc
+import uns.presentation.generated.resources.monthly_plan_desc
 import uns.presentation.generated.resources.restore_purchases
 import uns.presentation.generated.resources.subscribe_now
 import uns.presentation.generated.resources.subscription_benefit_downloads
@@ -53,13 +59,17 @@ import uns.presentation.generated.resources.subscription_benefit_insights
 import uns.presentation.generated.resources.subscription_benefit_playlists
 import uns.presentation.generated.resources.subscription_benefit_quality
 import uns.presentation.generated.resources.subscription_benefit_sounds
+import uns.presentation.generated.resources.subscription_general_error
 import uns.presentation.generated.resources.subscription_monthly_plan
 import uns.presentation.generated.resources.subscription_monthly_price
+import uns.presentation.generated.resources.subscription_pending
+import uns.presentation.generated.resources.subscription_processing_error
 import uns.presentation.generated.resources.subscription_subtitle
 import uns.presentation.generated.resources.subscription_success_message
 import uns.presentation.generated.resources.subscription_title
 import uns.presentation.generated.resources.toggle_test_subscription
 import uns.presentation.generated.resources.uns_app_icon
+import uns.presentation.generated.resources.you_are_subscribed
 
 @Composable
 fun SubscriptionBottomSheet(
@@ -77,10 +87,10 @@ fun SubscriptionBottomSheet(
 
     var isLoginPromptOpen by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    val successMsg = stringResource(Res.string.subscription_success_message)
 
     LaunchedEffect(isOpen) {
         if (isOpen) {
+            message = null
             viewModel.checkUserLoggedIn()
             viewModel.refresh()
         }
@@ -89,10 +99,10 @@ fun SubscriptionBottomSheet(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             message = when (event) {
-                BillingEvent.Success -> Pair(successMsg, true)
-                BillingEvent.Pending -> Pair("طلب الشراء قيد المعالجة...", false)
-                BillingEvent.ProcessingError -> Pair("حدث خطأ أثناء معالجة عملية الشراء", false)
-                BillingEvent.GeneralError -> Pair("يتعذر الاتصال بـ Google Play. يرجى المحاولة لاحقاً", false)
+                BillingEvent.Success -> Pair(getString(Res.string.subscription_success_message), true)
+                BillingEvent.Pending -> Pair(getString(Res.string.subscription_pending), false)
+                BillingEvent.ProcessingError -> Pair(getString(Res.string.subscription_processing_error), false)
+                BillingEvent.GeneralError -> Pair(getString(Res.string.subscription_general_error), false)
             }
         }
     }
@@ -111,17 +121,24 @@ fun SubscriptionBottomSheet(
                 .padding(bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header Crown / Badge
+            // Header Crown Badge
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(Theme.color.brand.primary.copy(alpha = 0.15f)),
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(Theme.color.surfaces.onSurfaceAt5)
+                    .border(
+                        width = 1.5.dp,
+                        brush = Brush.linearGradient(Theme.color.gradients.primary),
+                        shape = CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "👑",
-                    style = Theme.textStyle.display.largeBold18
+                Icon(
+                    painter = painterResource(Res.drawable.ic_crown_24),
+                    contentDescription = null,
+                    tint = Theme.color.brand.primary,
+                    modifier = Modifier.size(30.dp)
                 )
             }
 
@@ -130,29 +147,34 @@ fun SubscriptionBottomSheet(
             // Title & Description
             Text(
                 text = stringResource(Res.string.subscription_title),
-                style = Theme.textStyle.display.largeBold18,
+                style = Theme.textStyle.display.largeBold20,
                 color = Theme.color.surfaces.onSurface,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(Res.string.subscription_subtitle),
-                style = Theme.textStyle.body.smallRegular16,
+                style = Theme.textStyle.label.smallRegular14,
                 color = Theme.color.surfaces.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Benefits List
+            // Benefits Card matching design system cards
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Theme.color.surfaces.surfaceVariant)
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .border(
+                        width = 1.dp,
+                        color = Theme.color.surfaces.onSurfaceAt3,
+                        shape = RoundedCornerShape(16.dp)
+                    )
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 BenefitItem(text = stringResource(Res.string.subscription_benefit_downloads))
                 BenefitItem(text = stringResource(Res.string.subscription_benefit_playlists))
@@ -161,72 +183,75 @@ fun SubscriptionBottomSheet(
                 BenefitItem(text = stringResource(Res.string.subscription_benefit_quality))
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Plan Card
-            Box(
+            // Plan Card matching selected BottomSheetItem style
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Theme.color.brand.primary.copy(alpha = 0.12f))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Theme.color.surfaces.onSurfaceAt5)
                     .border(
-                        width = 2.dp,
-                        color = Theme.color.brand.primary,
-                        shape = RoundedCornerShape(16.dp)
+                        width = 1.5.dp,
+                        brush = Brush.linearGradient(Theme.color.gradients.logo),
+                        shape = RoundedCornerShape(12.dp)
                     )
-                    .padding(16.dp)
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.subscription_monthly_plan),
-                            style = Theme.textStyle.title.largeBold16,
-                            color = Theme.color.surfaces.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (isSubscribed) "أنت مشترك في الباقة المميزة 🌟" else "وصول كامل لكافة المزايا المميزة",
-                            style = Theme.textStyle.body.smallRegular10,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                    }
-
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(Res.string.subscription_monthly_price, priceText),
+                        text = stringResource(Res.string.subscription_monthly_plan),
                         style = Theme.textStyle.title.largeBold16,
-                        color = Theme.color.brand.primary
+                        color = Theme.color.surfaces.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (isSubscribed) {
+                            stringResource(Res.string.monthly_plan_active_desc)
+                        } else {
+                            stringResource(Res.string.monthly_plan_desc)
+                        },
+                        style = Theme.textStyle.label.smallRegular12,
+                        color = Theme.color.surfaces.onSurfaceVariant
                     )
                 }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = stringResource(Res.string.subscription_monthly_price, priceText),
+                    style = Theme.textStyle.title.largeBold14,
+                    color = Theme.color.brand.primary
+                )
             }
 
             message?.let { (msgText, isSuccess) ->
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSuccess) Theme.color.system.success.copy(alpha = 0.15f)
-                            else Theme.color.system.error.copy(alpha = 0.15f)
+                            if (isSuccess) Theme.color.system.success.copy(alpha = 0.14f)
+                            else Theme.color.system.error
                         )
-                        .padding(12.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = msgText,
-                        style = Theme.textStyle.body.smallRegular16,
-                        color = if (isSuccess) Theme.color.system.success else Theme.color.system.error
+                        style = Theme.textStyle.label.smallRegular12,
+                        color = if (isSuccess) Theme.color.system.success else Theme.color.system.errorContainer,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Main Action Button: Check if logged in first!
+            // Primary Action Button
             Button(
                 onClick = {
                     if (!isUserLoggedIn) {
@@ -236,12 +261,16 @@ fun SubscriptionBottomSheet(
                     }
                 },
                 isEnabled = !isSubscribed,
-                text = if (isSubscribed) "أنت مشترك في الباقة المميزة 👑" else stringResource(Res.string.subscribe_now)
+                text = if (isSubscribed) {
+                    stringResource(Res.string.you_are_subscribed)
+                } else {
+                    stringResource(Res.string.subscribe_now)
+                }
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Subscribed manage option or restore purchases option
+            // Secondary Actions
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -249,8 +278,8 @@ fun SubscriptionBottomSheet(
             ) {
                 if (isSubscribed) {
                     Text(
-                        text = "إدارة الاشتراك في Google Play",
-                        style = Theme.textStyle.body.mediumMedium14,
+                        text = stringResource(Res.string.manage_subscription),
+                        style = Theme.textStyle.label.mediumMedium12,
                         color = Theme.color.brand.primary,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -262,7 +291,7 @@ fun SubscriptionBottomSheet(
                 } else {
                     Text(
                         text = stringResource(Res.string.restore_purchases),
-                        style = Theme.textStyle.body.mediumMedium14,
+                        style = Theme.textStyle.label.mediumMedium12,
                         color = Theme.color.surfaces.onSurfaceVariant,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -277,23 +306,18 @@ fun SubscriptionBottomSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
-
                 Box(
                     modifier = Modifier
+                        .padding(horizontal = 6.dp)
                         .size(4.dp)
-                        .background(
-                            Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(2.dp)
-                        )
+                        .clip(CircleShape)
+                        .background(Theme.color.surfaces.onSurfaceAt2)
                 )
-
-                Spacer(modifier = Modifier.width(12.dp))
 
                 Text(
                     text = stringResource(Res.string.toggle_test_subscription),
-                    style = Theme.textStyle.body.mediumMedium14,
-                    color = Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.7f),
+                    style = Theme.textStyle.label.mediumMedium12,
+                    color = Theme.color.surfaces.onSurfaceVariant,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable {
@@ -309,7 +333,7 @@ fun SubscriptionBottomSheet(
         }
     }
 
-    // Login Required BottomSheet Prompt matching logout confirmation style
+    // Login Required BottomSheet matching logout confirmation style
     if (isLoginPromptOpen) {
         BottomSheet(
             isVisible = isLoginPromptOpen,
@@ -386,7 +410,7 @@ private fun BenefitItem(text: String) {
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = text,
-            style = Theme.textStyle.body.mediumMedium14,
+            style = Theme.textStyle.title.mediumMedium14,
             color = Theme.color.surfaces.onSurface
         )
     }

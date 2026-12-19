@@ -255,6 +255,12 @@ fun MainContainer(
                                     navController = bottomNavController
                                 )
                             }
+                            composable<Route.EditProfile> {
+                                dev.sayed.uns.presentation.screens.edit_profile.EditProfileScreen(
+                                    navController = bottomNavController,
+                                    rootNavController = rootNavController
+                                )
+                            }
                         }
 
                         if (isPlayerVisible) {

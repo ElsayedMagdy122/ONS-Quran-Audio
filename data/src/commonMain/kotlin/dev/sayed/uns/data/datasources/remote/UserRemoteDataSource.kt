@@ -1,16 +1,27 @@
 package dev.sayed.uns.data.datasources.remote
 
 import dev.sayed.uns.data.datasources.remote.dto.stats.PlayEventDto
+import dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto
 import dev.sayed.uns.data.datasources.remote.dto.user.UserDto
+import dev.sayed.uns.data.mapper.AVATARS_BUCKET
 import dev.sayed.uns.data.mapper.toUser
+import dev.sayed.uns.data.utils.extractBucketObjectKey
+import dev.sayed.uns.data.utils.extractStorageFileName
+import dev.sayed.uns.data.utils.formatStorageUrl
+import dev.sayed.uns.data.utils.getCurrentTimeMillis
 import dev.sayed.uns.data.utils.safeCall
 import dev.sayed.uns.entity.User
 import dev.sayed.uns.exception.AppException
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.OtpType
+import io.github.jan.supabase.auth.OtpVerifyResult
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
@@ -25,13 +36,14 @@ class UserRemoteDataSource(
         profileImageBytes: ByteArray? = null
     ): User {
         return safeCall {
+            val initialAvatarPath = extractStorageFileName(profilePictureUrl, AVATARS_BUCKET)
             supabaseClient.auth.signUpWith(Email) {
                 this.email = email
                 this.password = password
                 this.data = buildJsonObject {
                     put("name", JsonPrimitive(name))
-                    if (profilePictureUrl != null) {
-                        put("profile_picture_url", JsonPrimitive(profilePictureUrl))
+                    if (initialAvatarPath != null) {
+                        put("profile_picture_url", JsonPrimitive(initialAvatarPath))
                     }
                 }
             }
@@ -39,24 +51,30 @@ class UserRemoteDataSource(
             val authUser = supabaseClient.auth.currentUserOrNull()
                 ?: throw AppException.AuthException("Sign up failed or requires email confirmation")
 
-            var finalAvatarUrl = profilePictureUrl
+            var finalAvatarPath = initialAvatarPath
 
             if (profileImageBytes != null && profileImageBytes.isNotEmpty()) {
                 try {
-                    val fileName = "${authUser.id}.webp"
-                    supabaseClient.storage.from("avatars").upload(fileName, profileImageBytes) {
+                    val fileName = "${authUser.id}_${getCurrentTimeMillis()}.webp"
+                    supabaseClient.storage.from(AVATARS_BUCKET).upload(fileName, profileImageBytes) {
                         upsert = true
                     }
-                    finalAvatarUrl = supabaseClient.storage.from("avatars").publicUrl(fileName)
+                    // Store only the relative filename (last part), like wallpapers
+                    finalAvatarPath = fileName
                 } catch (e: Exception) {
                     println("UNS_DEBUG: Upload avatar failed: ${e.message}")
                 }
             }
 
+            val fallbackAvatarPath = extractStorageFileName(
+                authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
+                AVATARS_BUCKET
+            )
+
             val userDto = UserDto(
                 id = authUser.id,
                 name = name,
-                profilePictureUrl = finalAvatarUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
+                profilePictureUrl = finalAvatarPath ?: fallbackAvatarPath,
                 createdAt = 0L
             )
 
@@ -64,6 +82,20 @@ class UserRemoteDataSource(
                 supabaseClient.postgrest.from("users").upsert(userDto)
             } catch (_: Exception) {
                 // Ignore if database trigger already inserted the user
+            }
+
+            if (finalAvatarPath != null) {
+                try {
+                    supabaseClient.auth.updateUser {
+                        data = buildJsonObject {
+                            put("name", JsonPrimitive(name))
+                            put("profile_picture_url", JsonPrimitive(finalAvatarPath))
+                            put("avatar_url", JsonPrimitive(finalAvatarPath))
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Best-effort metadata sync
+                }
             }
 
             userDto.toUser(email = authUser.email ?: email)
@@ -93,13 +125,16 @@ class UserRemoteDataSource(
             }
 
             val name = userDto?.name ?: authUser.userMetadata?.get("name")?.toString()?.removeSurrounding("\"") ?: authUser.email.orEmpty()
-            val avatar = userDto?.profilePictureUrl ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\"")
+            val rawAvatar = userDto?.profilePictureUrl
+                ?: authUser.userMetadata?.get("profile_picture_url")?.toString()?.removeSurrounding("\"")
+                ?: authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\"")
+            val formattedAvatar = formatStorageUrl(rawAvatar, AVATARS_BUCKET).ifBlank { null }
 
             User(
                 id = authUser.id,
                 name = name,
                 email = authUser.email.orEmpty(),
-                profilePictureUrl = avatar,
+                profilePictureUrl = formattedAvatar,
                 createdAt = userDto?.createdAt ?: 0L,
                 isSubscribed = userDto?.isSubscribed ?: false,
                 subscriptionExpiry = userDto?.subscriptionExpiry,
@@ -143,20 +178,140 @@ class UserRemoteDataSource(
         }
     }
 
-    suspend fun updateProfile(name: String, profilePictureUrl: String?): User {
+    suspend fun updateProfile(
+        name: String,
+        profileImageBytes: ByteArray? = null,
+        removeProfileImage: Boolean = false
+    ): User {
         return safeCall {
             val authUser = supabaseClient.auth.currentUserOrNull()
                 ?: throw AppException.AuthException.UserNotFoundException()
 
-            val updated = mapOf(
-                "name" to name,
-                "profile_picture_url" to (profilePictureUrl ?: "")
-            )
-            supabaseClient.postgrest.from("users").update(updated) {
+            val existingUserDto = try {
+                supabaseClient.postgrest.from("users")
+                    .select { filter { eq("id", authUser.id) } }
+                    .decodeSingleOrNull<UserDto>()
+            } catch (_: Exception) {
+                null
+            }
+            val oldObjectKey = extractBucketObjectKey(existingUserDto?.profilePictureUrl, AVATARS_BUCKET)
+
+            var newAvatarPath: String? = null
+            var shouldUpdateAvatarColumn = false
+
+            if (profileImageBytes != null && profileImageBytes.isNotEmpty()) {
+                val fileName = "${authUser.id}_${getCurrentTimeMillis()}.webp"
+                supabaseClient.storage.from(AVATARS_BUCKET).upload(fileName, profileImageBytes) {
+                    upsert = true
+                }
+                newAvatarPath = fileName
+                shouldUpdateAvatarColumn = true
+
+                // Best-effort cleanup of previous avatar file
+                if (oldObjectKey != null && oldObjectKey != fileName) {
+                    try {
+                        supabaseClient.storage.from(AVATARS_BUCKET).delete(oldObjectKey)
+                    } catch (_: Exception) {
+                    }
+                }
+            } else if (removeProfileImage) {
+                newAvatarPath = null
+                shouldUpdateAvatarColumn = true
+
+                if (oldObjectKey != null) {
+                    try {
+                        supabaseClient.storage.from(AVATARS_BUCKET).delete(oldObjectKey)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+
+            val payload = buildJsonObject {
+                put("name", JsonPrimitive(name))
+                if (shouldUpdateAvatarColumn) {
+                    if (newAvatarPath != null) {
+                        put("profile_picture_url", JsonPrimitive(newAvatarPath))
+                    } else {
+                        put("profile_picture_url", JsonNull)
+                    }
+                }
+            }
+
+            supabaseClient.postgrest.from("users").update(payload) {
                 filter { eq("id", authUser.id) }
             }
 
+            try {
+                supabaseClient.auth.updateUser {
+                    data = buildJsonObject {
+                        put("name", JsonPrimitive(name))
+                        if (shouldUpdateAvatarColumn) {
+                            if (newAvatarPath != null) {
+                                put("profile_picture_url", JsonPrimitive(newAvatarPath))
+                                put("avatar_url", JsonPrimitive(newAvatarPath))
+                            } else {
+                                put("profile_picture_url", JsonNull)
+                                put("avatar_url", JsonNull)
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Best-effort auth metadata sync
+            }
+
             getCurrentUser() ?: throw AppException.AuthException.UserNotFoundException()
+        }
+    }
+
+    suspend fun sendPasswordResetOtp(email: String) {
+        safeCall {
+            supabaseClient.auth.resetPasswordForEmail(email.trim())
+        }
+    }
+
+    suspend fun verifyPasswordResetOtp(email: String, otp: String) {
+        safeCall {
+            val result = supabaseClient.auth.verifyEmailOtp(
+                type = OtpType.Email.RECOVERY,
+                email = email.trim(),
+                token = otp.trim()
+            )
+            if (result !is OtpVerifyResult.Authenticated) {
+                throw AppException.AuthException.InvalidOtpException()
+            }
+        }
+    }
+
+    suspend fun updatePassword(newPassword: String) {
+        safeCall {
+            supabaseClient.auth.updateUser {
+                password = newPassword
+            }
+        }
+    }
+
+    suspend fun changePassword(currentPassword: String, newPassword: String) {
+        safeCall {
+            val email = supabaseClient.auth.currentUserOrNull()?.email
+                ?: throw AppException.AuthException.UserNotFoundException()
+
+            try {
+                supabaseClient.auth.signInWith(Email) {
+                    this.email = email
+                    this.password = currentPassword
+                }
+            } catch (e: Exception) {
+                val msg = e.message?.lowercase().orEmpty()
+                if (msg.contains("invalid login credentials") || msg.contains("invalid_grant") || msg.contains("invalid password")) {
+                    throw AppException.AuthException.WrongCurrentPasswordException()
+                }
+                throw e
+            }
+
+            supabaseClient.auth.updateUser {
+                password = newPassword
+            }
         }
     }
 
@@ -174,18 +329,35 @@ class UserRemoteDataSource(
         }
     }
 
-    suspend fun fetchUserLeaderboard(limit: Int = 20): List<dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto> {
+    suspend fun fetchUserLeaderboard(limit: Int = 20): List<UserLeaderboardDto> {
         return safeCall {
             try {
                 supabaseClient.postgrest.from("user_leaderboard")
-                    .select(columns = io.github.jan.supabase.postgrest.query.Columns.ALL) {
-                        order("total_listen_seconds", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                    .select(columns = Columns.ALL) {
+                        order("total_listen_seconds", Order.DESCENDING)
                         limit(limit.toLong())
                     }
-                    .decodeList<dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto>()
-            } catch (_: Exception) {
-                emptyMap<String, String>()
-                emptyList()
+                    .decodeList<UserLeaderboardDto>()
+            } catch (e: Exception) {
+                println("UNS_DEBUG: fetchUserLeaderboard view error: ${e.message}, falling back to users table...")
+                try {
+                    val users = supabaseClient.postgrest.from("users")
+                        .select(columns = Columns.ALL) {
+                            limit(limit.toLong())
+                        }
+                        .decodeList<UserDto>()
+                    users.map { u ->
+                        UserLeaderboardDto(
+                            userId = u.id,
+                            userName = u.name.ifBlank { "مستمع" },
+                            profilePictureUrl = u.profilePictureUrl,
+                            totalListenSeconds = 0,
+                            totalPlayCount = 0
+                        )
+                    }
+                } catch (_: Exception) {
+                    emptyList()
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.login.model.LoginEffect
 import dev.sayed.uns.presentation.screens.login.model.LoginScreenState
+import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.toUiMessage
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.SettingsRepository
@@ -103,8 +104,7 @@ class LoginViewModel(
     }
 
     private fun validateUsername(): Boolean {
-        val email = screenState.value.username
-        val gmailRegex = "^[a-zA-Z0-9._%+-]+@gmail\\.com$".toRegex()
+        val email = screenState.value.username.trim()
         return when {
             email.isEmpty() -> {
                 updateState {
@@ -117,7 +117,7 @@ class LoginViewModel(
                 }
                 false
             }
-            !email.matches(gmailRegex) -> {
+            !AuthValidator.isValidEmail(email) -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {
@@ -137,7 +137,6 @@ class LoginViewModel(
 
     private fun validatePassword(): Boolean {
         val password = screenState.value.password
-        val passwordRegex = "^[a-zA-Z0-9@#$%^&+=_.-]{4,}$".toRegex()
         return when {
             password.isEmpty() -> {
                 updateState {
@@ -150,7 +149,7 @@ class LoginViewModel(
                 }
                 false
             }
-            password.length < 4 -> {
+            password.length < AuthValidator.MIN_PASSWORD_LENGTH -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {
@@ -161,7 +160,7 @@ class LoginViewModel(
                 }
                 false
             }
-            !password.matches(passwordRegex) -> {
+            !AuthValidator.isValidPassword(password) -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {

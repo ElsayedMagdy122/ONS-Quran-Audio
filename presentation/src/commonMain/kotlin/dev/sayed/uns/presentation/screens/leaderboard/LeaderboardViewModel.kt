@@ -7,7 +7,6 @@ import dev.sayed.uns.presentation.screens.leaderboard.model.LeaderboardUiState
 import dev.sayed.uns.presentation.screens.leaderboard.model.UserLeaderboardItemUiState
 import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.UserRepository
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -20,9 +19,15 @@ class LeaderboardViewModel(
         loadLeaderboard()
     }
 
-    fun loadLeaderboard() {
+    fun loadLeaderboard(isRefresh: Boolean = false) {
         viewModelScope.launch {
-            updateState { it.copy(isLoading = true, error = null) }
+            updateState {
+                it.copy(
+                    isLoading = !isRefresh && it.leaderboardUsers.isEmpty(),
+                    isRefreshing = isRefresh,
+                    error = null
+                )
+            }
             val lang = settingsRepository.languageFlow.first()
             val isArabic = lang == "ar"
             val currentUser = userRepository.getCurrentUser()
@@ -46,15 +51,17 @@ class LeaderboardViewModel(
                         leaderboardUsers = uiItems,
                         currentUserId = currentUser?.id,
                         isLoading = false,
-                        isRefreshing = false
+                        isRefreshing = false,
+                        error = null
                     )
                 }
             }.onFailure { error ->
                 updateState {
                     it.copy(
+                        isArabic = isArabic,
                         isLoading = false,
                         isRefreshing = false,
-                        error = error.message ?: "فشل جلب قائمة المتصدرين"
+                        error = error.message ?: "load_failed"
                     )
                 }
             }
@@ -62,11 +69,7 @@ class LeaderboardViewModel(
     }
 
     fun refresh() {
-        viewModelScope.launch {
-            updateState { it.copy(isRefreshing = true) }
-            delay(500)
-            loadLeaderboard()
-        }
+        loadLeaderboard(isRefresh = true)
     }
 
     fun onBackClick() {

@@ -2,20 +2,22 @@ package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.remote.UserRemoteDataSource
+import dev.sayed.uns.data.mapper.AVATARS_BUCKET
+import dev.sayed.uns.data.utils.formatStorageUrl
 import dev.sayed.uns.data.utils.toAppException
 import dev.sayed.uns.entity.User
 import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class UserRepositoryImpl(
     private val remoteDataSource: UserRemoteDataSource,
     private val preferencesManager: PreferencesManager
 ) : UserRepository {
 
-    override val currentUserFlow: Flow<User?> = flow {
-        emit(getCurrentUser())
-    }
+    private val _currentUserFlow = MutableStateFlow<User?>(null)
+    override val currentUserFlow: Flow<User?> = _currentUserFlow.asStateFlow()
 
     override suspend fun getCurrentUser(): User? {
         val remoteUser = try {
@@ -27,6 +29,7 @@ class UserRepositoryImpl(
         if (remoteUser != null) {
             preferencesManager.saveCachedUser(remoteUser)
             preferencesManager.setSubscribed(remoteUser.isSubscribed)
+            _currentUserFlow.value = remoteUser
             return remoteUser
         }
 
@@ -34,6 +37,7 @@ class UserRepositoryImpl(
         if (cachedUser != null) {
             preferencesManager.setSubscribed(cachedUser.isSubscribed)
         }
+        _currentUserFlow.value = cachedUser
         return cachedUser
     }
 
@@ -48,6 +52,7 @@ class UserRepositoryImpl(
             val user = remoteDataSource.signUp(name, email, password, profilePictureUrl, profileImageBytes)
             preferencesManager.saveCachedUser(user)
             preferencesManager.setSubscribed(user.isSubscribed)
+            _currentUserFlow.value = user
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
@@ -59,6 +64,7 @@ class UserRepositoryImpl(
             val user = remoteDataSource.signIn(email, password)
             preferencesManager.saveCachedUser(user)
             preferencesManager.setSubscribed(user.isSubscribed)
+            _currentUserFlow.value = user
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
@@ -71,15 +77,62 @@ class UserRepositoryImpl(
         } finally {
             preferencesManager.clearCachedUser()
             preferencesManager.setSubscribed(false)
+            _currentUserFlow.value = null
         }
     }
 
-    override suspend fun updateProfile(name: String, profilePictureUrl: String?): Result<User> {
+    override suspend fun updateProfile(
+        name: String,
+        profileImageBytes: ByteArray?,
+        removeProfileImage: Boolean
+    ): Result<User> {
         return try {
-            val user = remoteDataSource.updateProfile(name, profilePictureUrl)
+            val user = remoteDataSource.updateProfile(
+                name = name,
+                profileImageBytes = profileImageBytes,
+                removeProfileImage = removeProfileImage
+            )
             preferencesManager.saveCachedUser(user)
             preferencesManager.setSubscribed(user.isSubscribed)
+            _currentUserFlow.value = user
             Result.success(user)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun sendPasswordResetOtp(email: String): Result<Unit> {
+        return try {
+            remoteDataSource.sendPasswordResetOtp(email)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun verifyPasswordResetOtp(email: String, otp: String): Result<Unit> {
+        return try {
+            remoteDataSource.verifyPasswordResetOtp(email, otp)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun updatePassword(newPassword: String): Result<Unit> {
+        return try {
+            remoteDataSource.updatePassword(newPassword)
+            getCurrentUser()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> {
+        return try {
+            remoteDataSource.changePassword(currentPassword, newPassword)
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
         }
@@ -93,6 +146,13 @@ class UserRepositoryImpl(
         return try {
             remoteDataSource.updateSubscriptionStatus(userId, isSubscribed, expiryMs)
             preferencesManager.setSubscribed(isSubscribed)
+            _currentUserFlow.value?.let { current ->
+                if (current.id == userId) {
+                    val updated = current.copy(isSubscribed = isSubscribed, subscriptionExpiry = expiryMs ?: current.subscriptionExpiry)
+                    preferencesManager.saveCachedUser(updated)
+                    _currentUserFlow.value = updated
+                }
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e.toAppException())
@@ -124,7 +184,7 @@ class UserRepositoryImpl(
                 dev.sayed.uns.entity.UserLeaderboardItem(
                     userId = dto.userId,
                     name = dto.userName.ifBlank { "مستمع" },
-                    profilePictureUrl = dto.profilePictureUrl,
+                    profilePictureUrl = formatStorageUrl(dto.profilePictureUrl, AVATARS_BUCKET).ifBlank { null },
                     totalListenMinutes = (dto.totalListenSeconds / 60).toInt(),
                     totalPlayCount = dto.totalPlayCount,
                     rank = index + 1

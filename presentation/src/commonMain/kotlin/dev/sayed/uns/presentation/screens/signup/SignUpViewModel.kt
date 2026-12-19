@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.signup.model.SignUpEffect
 import dev.sayed.uns.presentation.screens.signup.model.SignUpScreenState
+import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.toUiMessage
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.SettingsRepository
@@ -93,18 +94,17 @@ class SignUpViewModel(
     }
 
     private fun validateName(): Boolean {
-        val name = screenState.value.name
-        val nameRegex = "^[a-zA-Z\\u0600-\\u06FF\\s]+$".toRegex()
+        val name = screenState.value.name.trim()
         return when {
             name.isEmpty() -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.NAME to SignUpScreenState.ValidationError.EMPTY_FIELD)) }
                 false
             }
-            name.length > 20 -> {
+            name.length > AuthValidator.MAX_NAME_LENGTH -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.NAME to SignUpScreenState.ValidationError.TOO_LONG_FIELD)) }
                 false
             }
-            !name.matches(nameRegex) -> {
+            !AuthValidator.isValidName(name) -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.NAME to SignUpScreenState.ValidationError.INVALID_CHARACTERS)) }
                 false
             }
@@ -116,14 +116,13 @@ class SignUpViewModel(
     }
 
     private fun validateEmail(): Boolean {
-        val email = screenState.value.email
-        val gmailRegex = "^[a-zA-Z0-9._%+-]+@gmail\\.com$".toRegex()
+        val email = screenState.value.email.trim()
         return when {
             email.isEmpty() -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.EMAIL to SignUpScreenState.ValidationError.EMPTY_FIELD)) }
                 false
             }
-            !email.matches(gmailRegex) -> {
+            !AuthValidator.isValidEmail(email) -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.EMAIL to SignUpScreenState.ValidationError.INVALID_EMAIL)) }
                 false
             }
@@ -136,17 +135,16 @@ class SignUpViewModel(
 
     private fun validatePassword(): Boolean {
         val password = screenState.value.password
-        val passwordRegex = "^[a-zA-Z0-9@#$%^&+=_.-]{4,}$".toRegex()
         return when {
             password.isEmpty() -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.PASSWORD to SignUpScreenState.ValidationError.EMPTY_FIELD)) }
                 false
             }
-            password.length < 4 -> {
+            password.length < AuthValidator.MIN_PASSWORD_LENGTH -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.PASSWORD to SignUpScreenState.ValidationError.TOO_SHORT_FIELD)) }
                 false
             }
-            !password.matches(passwordRegex) -> {
+            !AuthValidator.isValidPassword(password) -> {
                 updateState { it.copy(errors = it.errors + (SignUpScreenState.FormField.PASSWORD to SignUpScreenState.ValidationError.INVALID_CHARACTERS)) }
                 false
             }

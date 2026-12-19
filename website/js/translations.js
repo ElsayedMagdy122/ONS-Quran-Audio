@@ -109,7 +109,8 @@ const translations = {
         selectSurahLabel: 'اختر السورة',
         addToListBtn: 'إضافة للقائمة',
         generateSqlBtn: 'توليد كود SQL للقائمة',
-        copySqlBtn: 'نسخ كود SQL'
+        copySqlBtn: 'نسخ كود SQL',
+        tabWallpapers: 'خلفيات الشاشة (Wallpapers)'
     },
     en: {
         pageTitle: 'Uns - Your Quran Companion',
@@ -217,6 +218,7 @@ const translations = {
         selectSurahLabel: 'Select Surah',
         addToListBtn: 'Add to List',
         generateSqlBtn: 'Generate Playlist SQL',
-        copySqlBtn: 'Copy SQL Code'
+        copySqlBtn: 'Copy SQL Code',
+        tabWallpapers: 'Wallpapers Generator'
     }
 };

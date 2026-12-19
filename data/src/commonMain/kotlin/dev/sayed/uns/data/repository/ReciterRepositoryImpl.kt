@@ -41,7 +41,7 @@ class ReciterRepositoryImpl(
             isCacheEnabled = isSubscribed
         )
         println("UNS_DEBUG: ReciterRepositoryImpl - emitting recommended reciters count: ${reciters.size}")
-        emit(reciters.shuffled())
+        emit(reciters)
     }
 
     override fun getMujawwadReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {

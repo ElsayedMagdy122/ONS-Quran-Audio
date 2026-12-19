@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,26 +35,64 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
+import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
 import dev.sayed.uns.designsystem.components.RefreshBox
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Text
+import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.designsystem.theme.UNSTheme
+import dev.sayed.uns.presentation.components.NoInternetContainer
+import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.screens.leaderboard.model.LeaderboardUiEffect
 import dev.sayed.uns.presentation.screens.leaderboard.model.LeaderboardUiState
+import dev.sayed.uns.presentation.screens.leaderboard.model.ListenerTier
 import dev.sayed.uns.presentation.screens.leaderboard.model.UserLeaderboardItemUiState
 import dev.sayed.uns.presentation.utils.CollectEffect
 import dev.sayed.uns.presentation.utils.toLocalizedNumber
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
-import uns.presentation.generated.resources.uns_app_icon
+import uns.presentation.generated.resources.ic_activity
+import uns.presentation.generated.resources.ic_crown_24
+import uns.presentation.generated.resources.ic_no_profile_img
+import uns.presentation.generated.resources.img_happy_listen_dark
+import uns.presentation.generated.resources.img_happy_listen_light
+import uns.presentation.generated.resources.leaderboard_active_listeners
+import uns.presentation.generated.resources.leaderboard_community_label
+import uns.presentation.generated.resources.leaderboard_empty_desc
+import uns.presentation.generated.resources.leaderboard_empty_title
+import uns.presentation.generated.resources.leaderboard_error_desc
+import uns.presentation.generated.resources.leaderboard_error_title
+import uns.presentation.generated.resources.leaderboard_rankings
+import uns.presentation.generated.resources.leaderboard_title
+import uns.presentation.generated.resources.leaderboard_top_listeners
+import uns.presentation.generated.resources.leaderboard_total_listening
+import uns.presentation.generated.resources.leaderboard_you_badge
+import uns.presentation.generated.resources.leaderboard_your_rank
+import uns.presentation.generated.resources.tier_beginner
+import uns.presentation.generated.resources.tier_bronze
+import uns.presentation.generated.resources.tier_gold
+import uns.presentation.generated.resources.tier_regular
+import uns.presentation.generated.resources.tier_silver
+import uns.presentation.generated.resources.unit_hours
+import uns.presentation.generated.resources.unit_minutes
+
+private enum class LeaderboardContentState {
+    LOADING,
+    ERROR,
+    EMPTY,
+    CONTENT
+}
 
 @Composable
 fun LeaderboardScreen(
@@ -80,89 +121,123 @@ fun LeaderboardScreenContent(
     onRefresh: () -> Unit = {}
 ) {
     val isArabic = state.isArabic
-    val title = if (isArabic) "متصدرو الاستماع 🏆" else "Listeners Leaderboard 🏆"
+    val contentState = when {
+        (state.isLoading || state.isRefreshing) && state.leaderboardUsers.isEmpty() -> LeaderboardContentState.LOADING
+        state.error != null && state.leaderboardUsers.isEmpty() -> LeaderboardContentState.ERROR
+        state.leaderboardUsers.isEmpty() -> LeaderboardContentState.EMPTY
+        else -> LeaderboardContentState.CONTENT
+    }
 
     Scaffold(
+        fullScreen = true,
         topBar = {
             AppBar(
-                title = title,
+                title = stringResource(Res.string.leaderboard_title),
                 onBackClick = onBackClick
             )
         }
     ) { paddingValues ->
         RefreshBox(
-            isRefreshing = state.isRefreshing,
+            isRefreshing = state.isRefreshing && state.leaderboardUsers.isNotEmpty(),
             onRefresh = onRefresh,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
             AnimatedContent(
-                targetState = state.isLoading && state.leaderboardUsers.isEmpty(),
+                targetState = contentState,
                 transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) },
                 label = "LeaderboardContentTransition"
-            ) { loading ->
-                if (loading) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isArabic) "جاري جلب جدول المتصدرين..." else "Loading leaderboard...",
-                            style = Theme.textStyle.body.mediumMedium14,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
+            ) { target ->
+                when (target) {
+                    LeaderboardContentState.LOADING -> {
+                        LeaderboardShimmer()
                     }
-                } else if (state.leaderboardUsers.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (isArabic) "لا توجد إحصائيات متصدرين حالياً" else "No leaderboard records found",
-                            style = Theme.textStyle.title.mediumMedium16,
-                            color = Theme.color.surfaces.onSurfaceVariant
-                        )
-                    }
-                } else {
-                    val top3 = state.leaderboardUsers.take(3)
-                    val remainingUsers = state.leaderboardUsers.drop(3)
-                    val totalMinutesCommunity = state.leaderboardUsers.sumOf { it.totalListenMinutes }
 
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Community Stats Summary Card
-                        item {
-                            CommunitySummaryCard(
-                                totalMinutes = totalMinutesCommunity,
-                                activeUsersCount = state.leaderboardUsers.size,
-                                isArabic = isArabic
+                    LeaderboardContentState.ERROR -> {
+                        NoInternetContainer(
+                            onRetry = onRefresh,
+                            title = stringResource(Res.string.leaderboard_error_title),
+                            description = stringResource(Res.string.leaderboard_error_desc)
+                        )
+                    }
+
+                    LeaderboardContentState.EMPTY -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            StateMessage(
+                                imageDrawable = if (Theme.isDark) {
+                                    Res.drawable.img_happy_listen_dark
+                                } else {
+                                    Res.drawable.img_happy_listen_light
+                                },
+                                title = stringResource(Res.string.leaderboard_empty_title),
+                                description = stringResource(Res.string.leaderboard_empty_desc)
                             )
                         }
+                    }
 
-                        // Top 3 Podium
-                        if (top3.isNotEmpty()) {
-                            item {
-                                LeaderboardPodiumSection(
-                                    top3Users = top3,
+                    LeaderboardContentState.CONTENT -> {
+                        val top3 = state.leaderboardUsers.take(3)
+                        val remainingUsers = state.leaderboardUsers.drop(3)
+                        val totalMinutesCommunity = state.leaderboardUsers.sumOf { it.totalListenMinutes }
+                        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 8.dp,
+                                bottom = navBarBottom + 24.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            item(key = "community_summary") {
+                                CommunitySummaryCard(
+                                    totalMinutes = totalMinutesCommunity,
+                                    activeUsersCount = state.leaderboardUsers.size,
+                                    currentUserRank = state.currentUserRank,
                                     isArabic = isArabic
                                 )
                             }
-                        }
 
-                        // Remaining Ranked Users List
-                        items(remainingUsers) { user ->
-                            LeaderboardUserRow(
-                                user = user,
-                                isArabic = isArabic
-                            )
-                        }
+                            if (top3.isNotEmpty()) {
+                                item(key = "top_listeners_header") {
+                                    SectionHeaderLabel(
+                                        text = stringResource(Res.string.leaderboard_top_listeners),
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
 
-                        item {
-                            Spacer(modifier = Modifier.height(24.dp))
+                                item(key = "podium_section") {
+                                    LeaderboardPodiumSection(
+                                        top3Users = top3,
+                                        isArabic = isArabic
+                                    )
+                                }
+                            }
+
+                            if (remainingUsers.isNotEmpty()) {
+                                item(key = "rankings_header") {
+                                    SectionHeaderLabel(
+                                        text = stringResource(Res.string.leaderboard_rankings),
+                                        modifier = Modifier.padding(top = 4.dp)
+                                    )
+                                }
+
+                                items(
+                                    items = remainingUsers,
+                                    key = { it.userId }
+                                ) { user ->
+                                    LeaderboardUserRow(
+                                        user = user,
+                                        isArabic = isArabic
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -172,65 +247,143 @@ fun LeaderboardScreenContent(
 }
 
 @Composable
+private fun SectionHeaderLabel(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        style = Theme.textStyle.label.mediumMedium12,
+        color = Theme.color.surfaces.onSurfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp)
+    )
+}
+
+@Composable
 private fun CommunitySummaryCard(
     totalMinutes: Int,
     activeUsersCount: Int,
+    currentUserRank: Int?,
     isArabic: Boolean
 ) {
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.horizontalGradient(
-                    listOf(
-                        Theme.color.brand.primary.copy(alpha = 0.25f),
-                        Theme.color.surfaces.surfaceContainer
-                    )
-                )
-            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(Theme.color.surfaces.surfaceContainer)
             .border(
                 width = 1.dp,
-                color = Theme.color.brand.primary.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(20.dp)
+                color = Theme.color.surfaces.onSurfaceAt3,
+                shape = RoundedCornerShape(16.dp)
             )
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column {
-                Text(
-                    text = if (isArabic) "مجتمع قراء UNS 🌟" else "UNS Readers Community 🌟",
-                    style = Theme.textStyle.body.smallRegular10,
-                    color = Theme.color.surfaces.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = if (isArabic) "${activeUsersCount.toLocalizedNumber(true)} مستمع نشط" else "$activeUsersCount Active Listeners",
-                    style = Theme.textStyle.title.largeBold16,
-                    color = Theme.color.surfaces.onSurface
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(Theme.color.surfaces.onSurfaceAt5),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_activity),
+                    contentDescription = null,
+                    tint = Theme.color.brand.primary,
+                    modifier = Modifier.size(16.dp)
                 )
             }
+            Text(
+                text = stringResource(Res.string.leaderboard_community_label),
+                style = Theme.textStyle.title.largeBold14,
+                color = Theme.color.surfaces.onSurface
+            )
+        }
 
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = if (isArabic) "إجمالي الاستماع" else "Total Listen Time",
-                    style = Theme.textStyle.body.smallRegular10,
-                    color = Theme.color.surfaces.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                val totalHours = (totalMinutes / 60).coerceAtLeast(1)
-                Text(
-                    text = if (isArabic) "${totalHours.toLocalizedNumber(true)} ساعة" else "$totalHours Hours",
-                    style = Theme.textStyle.title.largeBold16,
-                    color = Theme.color.brand.primary
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SummaryStatItem(
+                value = activeUsersCount.toLocalizedNumber(isArabic),
+                label = stringResource(Res.string.leaderboard_active_listeners),
+                valueColor = Theme.color.surfaces.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+
+            SummaryStatDivider()
+
+            val totalValue = if (totalMinutes >= 60) {
+                "${(totalMinutes / 60).toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_hours)}"
+            } else {
+                "${totalMinutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}"
+            }
+            SummaryStatItem(
+                value = totalValue,
+                label = stringResource(Res.string.leaderboard_total_listening),
+                valueColor = Theme.color.surfaces.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (currentUserRank != null) {
+                SummaryStatDivider()
+
+                SummaryStatItem(
+                    value = "#${currentUserRank.toLocalizedNumber(isArabic)}",
+                    label = stringResource(Res.string.leaderboard_your_rank),
+                    valueColor = Theme.color.brand.primary,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
     }
+}
+
+@Composable
+private fun SummaryStatItem(
+    value: String,
+    label: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = value,
+            style = Theme.textStyle.title.largeBold16,
+            color = valueColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = label,
+            style = Theme.textStyle.body.smallRegular10,
+            color = Theme.color.surfaces.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun SummaryStatDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(28.dp)
+            .background(Theme.color.surfaces.onSurfaceAt3)
+    )
 }
 
 @Composable
@@ -243,47 +396,63 @@ private fun LeaderboardPodiumSection(
     val rank3 = top3Users.getOrNull(2)
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        // Rank 2 (Silver - Left)
         if (rank2 != null) {
             PodiumCard(
                 user = rank2,
-                badge = "🥈",
-                badgeBorderColor = Color(0xFFC0C0C0),
-                cardHeight = 165.dp,
+                rank = 2,
+                avatarSize = 48.dp,
+                cardHeight = 166.dp,
                 isArabic = isArabic,
+                isTopRank = false,
+                ringBrush = Brush.linearGradient(
+                    listOf(
+                        Theme.color.surfaces.onSurfaceContainer,
+                        Theme.color.surfaces.onSurfaceContainer
+                    )
+                ),
+                badgeBackgroundColor = Theme.color.surfaces.onSurfaceContainer,
+                badgeContentColor = Theme.color.surfaces.surface,
                 modifier = Modifier.weight(1f)
             )
         } else {
             Spacer(modifier = Modifier.weight(1f))
         }
 
-        // Rank 1 (Gold - Center/Tallest)
         if (rank1 != null) {
             PodiumCard(
                 user = rank1,
-                badge = "🥇",
-                badgeBorderColor = Color(0xFFFFD700),
-                cardHeight = 198.dp,
+                rank = 1,
+                avatarSize = 58.dp,
+                cardHeight = 200.dp,
                 isArabic = isArabic,
                 isTopRank = true,
-                modifier = Modifier.weight(1.15f)
+                ringBrush = Brush.linearGradient(Theme.color.gradients.primary),
+                badgeBackgroundColor = Theme.color.brand.primary,
+                badgeContentColor = Theme.color.brand.onPrimary,
+                modifier = Modifier.weight(1.12f)
             )
         }
 
-        // Rank 3 (Bronze - Right)
         if (rank3 != null) {
             PodiumCard(
                 user = rank3,
-                badge = "🥉",
-                badgeBorderColor = Color(0xFFCD7F32),
-                cardHeight = 150.dp,
+                rank = 3,
+                avatarSize = 44.dp,
+                cardHeight = 152.dp,
                 isArabic = isArabic,
+                isTopRank = false,
+                ringBrush = Brush.linearGradient(
+                    listOf(
+                        Theme.color.surfaces.onSurfaceVariant,
+                        Theme.color.surfaces.onSurfaceVariant
+                    )
+                ),
+                badgeBackgroundColor = Theme.color.surfaces.surfaceVariant,
+                badgeContentColor = Theme.color.surfaces.onSurface,
                 modifier = Modifier.weight(1f)
             )
         } else {
@@ -295,27 +464,43 @@ private fun LeaderboardPodiumSection(
 @Composable
 private fun PodiumCard(
     user: UserLeaderboardItemUiState,
-    badge: String,
-    badgeBorderColor: Color,
-    cardHeight: androidx.compose.ui.unit.Dp,
+    rank: Int,
+    avatarSize: Dp,
+    cardHeight: Dp,
     isArabic: Boolean,
-    modifier: Modifier = Modifier,
-    isTopRank: Boolean = false
+    isTopRank: Boolean,
+    ringBrush: Brush,
+    badgeBackgroundColor: Color,
+    badgeContentColor: Color,
+    modifier: Modifier = Modifier
 ) {
+    val cardBackground = if (isTopRank || user.isCurrentUser) {
+        Theme.color.surfaces.onSurfaceAt5
+    } else {
+        Theme.color.surfaces.surfaceContainer
+    }
+    val cardBorderBrush = if (isTopRank || user.isCurrentUser) {
+        Brush.linearGradient(Theme.color.gradients.primary)
+    } else {
+        Brush.linearGradient(
+            listOf(
+                Theme.color.surfaces.onSurfaceAt3,
+                Theme.color.surfaces.onSurfaceAt3
+            )
+        )
+    }
+
     Box(
         modifier = modifier
             .height(cardHeight)
-            .clip(RoundedCornerShape(22.dp))
-            .background(
-                if (isTopRank) Theme.color.brand.primary.copy(alpha = 0.18f)
-                else Theme.color.surfaces.surfaceContainer
-            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(cardBackground)
             .border(
-                width = if (isTopRank) 2.dp else 1.dp,
-                color = if (isTopRank) Color(0xFFFFD700) else badgeBorderColor.copy(alpha = 0.6f),
-                shape = RoundedCornerShape(22.dp)
+                width = if (isTopRank || user.isCurrentUser) 1.5.dp else 1.dp,
+                brush = cardBorderBrush,
+                shape = RoundedCornerShape(16.dp)
             )
-            .padding(10.dp),
+            .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -323,60 +508,72 @@ private fun PodiumCard(
             verticalArrangement = Arrangement.Center
         ) {
             if (isTopRank) {
-                Text(text = "👑 🥇", style = Theme.textStyle.title.mediumMedium16)
-            } else {
-                Text(text = badge, style = Theme.textStyle.title.mediumMedium16)
+                Icon(
+                    painter = painterResource(Res.drawable.ic_crown_24),
+                    contentDescription = null,
+                    tint = Theme.color.warning.warning,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                contentAlignment = Alignment.BottomCenter,
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+                LeaderboardAvatar(
+                    name = user.name,
+                    profilePictureUrl = user.profilePictureUrl,
+                    size = avatarSize,
+                    ringBrush = ringBrush,
+                    ringWidth = if (isTopRank) 2.dp else 1.5.dp,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                )
 
-            Box(contentAlignment = Alignment.Center) {
-                if (!user.profilePictureUrl.isNullOrEmpty()) {
-                    Image(
-                        model = user.profilePictureUrl,
-                        contentDescription = user.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .border(1.5.dp, badgeBorderColor, CircleShape)
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(badgeBackgroundColor)
+                        .border(1.5.dp, cardBackground, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = rank.toLocalizedNumber(isArabic),
+                        style = Theme.textStyle.body.smallRegular10,
+                        color = badgeContentColor
                     )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(Theme.color.brand.primary.copy(alpha = 0.3f))
-                            .border(1.5.dp, badgeBorderColor, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = user.name.take(1).uppercase(),
-                            style = Theme.textStyle.title.largeBold16,
-                            color = Theme.color.surfaces.onSurface
-                        )
-                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
-
             Text(
                 text = user.name,
-                style = Theme.textStyle.body.mediumMedium12,
+                style = if (isTopRank) {
+                    Theme.textStyle.title.largeBold14
+                } else {
+                    Theme.textStyle.title.mediumMedium14
+                },
                 color = Theme.color.surfaces.onSurface,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = if (isArabic) "${user.totalListenMinutes.toLocalizedNumber(true)} دقيقة" else "${user.totalListenMinutes.toLocalizedNumber(false)} min",
-                style = Theme.textStyle.body.smallRegular10,
-                color = Theme.color.brand.primary,
-                fontWeight = FontWeight.Bold
+                text = "${user.totalListenMinutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}",
+                style = Theme.textStyle.label.mediumMedium12,
+                color = if (isTopRank) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
             )
+
+            if (user.isCurrentUser) {
+                Spacer(modifier = Modifier.height(6.dp))
+                CurrentUserBadge()
+            }
         }
     }
 }
@@ -386,106 +583,345 @@ private fun LeaderboardUserRow(
     user: UserLeaderboardItemUiState,
     isArabic: Boolean
 ) {
-    Box(
+    val cardBackground = if (user.isCurrentUser) {
+        Theme.color.surfaces.onSurfaceAt5
+    } else {
+        Theme.color.surfaces.surfaceContainer
+    }
+    val cardBorderBrush = if (user.isCurrentUser) {
+        Brush.linearGradient(Theme.color.gradients.primary)
+    } else {
+        Brush.linearGradient(
+            listOf(
+                Theme.color.surfaces.onSurfaceAt3,
+                Theme.color.surfaces.onSurfaceAt3
+            )
+        )
+    }
+
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(
-                if (user.isCurrentUser) Theme.color.brand.primary.copy(alpha = 0.15f)
-                else Theme.color.surfaces.surfaceContainer
-            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(cardBackground)
             .border(
-                width = if (user.isCurrentUser) 2.dp else 1.dp,
-                color = if (user.isCurrentUser) Theme.color.brand.primary else Theme.color.surfaces.surfaceVariant,
-                shape = RoundedCornerShape(18.dp)
+                width = if (user.isCurrentUser) 1.5.dp else 1.dp,
+                brush = cardBorderBrush,
+                shape = RoundedCornerShape(16.dp)
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(
+                    if (user.isCurrentUser) Theme.color.brand.primary
+                    else Theme.color.surfaces.surfaceVariant
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = user.rank.toLocalizedNumber(isArabic),
+                style = Theme.textStyle.label.mediumMedium12,
+                color = if (user.isCurrentUser) Theme.color.brand.onPrimary
+                else Theme.color.surfaces.onSurfaceContainer
+            )
+        }
+
+        LeaderboardAvatar(
+            name = user.name,
+            profilePictureUrl = user.profilePictureUrl,
+            size = 42.dp,
+            ringBrush = if (user.isCurrentUser) {
+                Brush.linearGradient(Theme.color.gradients.primary)
+            } else {
+                Brush.linearGradient(
+                    listOf(
+                        Theme.color.surfaces.onSurfaceAt3,
+                        Theme.color.surfaces.onSurfaceAt3
+                    )
+                )
+            },
+            ringWidth = if (user.isCurrentUser) 1.5.dp else 1.dp
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Theme.color.surfaces.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "#${user.rank.toLocalizedNumber(isArabic)}",
-                        style = Theme.textStyle.body.smallRegular10.copy(fontWeight = FontWeight.Bold),
-                        color = Theme.color.surfaces.onSurface
-                    )
-                }
-
-                if (!user.profilePictureUrl.isNullOrEmpty()) {
-                    Image(
-                        model = user.profilePictureUrl,
-                        contentDescription = user.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Theme.color.brand.primary.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = user.name.take(1).uppercase(),
-                            style = Theme.textStyle.title.largeBold16,
-                            color = Theme.color.surfaces.onSurface
-                        )
-                    }
-                }
-
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = user.name,
-                            style = Theme.textStyle.title.mediumMedium14,
-                            color = Theme.color.surfaces.onSurface
-                        )
-                        if (user.isCurrentUser) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(Theme.color.brand.primary)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = if (isArabic) "أنت" else "You",
-                                    style = Theme.textStyle.body.smallRegular10,
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = user.tierTitle,
-                        style = Theme.textStyle.body.smallRegular10,
-                        color = Theme.color.brand.primary
-                    )
+                Text(
+                    text = user.name,
+                    style = Theme.textStyle.title.mediumMedium14,
+                    color = Theme.color.surfaces.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (user.isCurrentUser) {
+                    CurrentUserBadge()
                 }
             }
 
             Text(
-                text = if (isArabic) "${user.totalListenMinutes.toLocalizedNumber(true)} دقيقة" else "${user.totalListenMinutes.toLocalizedNumber(false)} min",
-                style = Theme.textStyle.label.mediumMedium12,
-                color = Theme.color.surfaces.onSurface
+                text = user.tier.toLabel(),
+                style = Theme.textStyle.label.smallRegular12,
+                color = if (user.isCurrentUser) {
+                    Theme.color.brand.primary
+                } else {
+                    Theme.color.surfaces.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = user.totalListenMinutes.toLocalizedNumber(isArabic),
+                style = Theme.textStyle.title.largeBold14,
+                color = if (user.isCurrentUser) {
+                    Theme.color.brand.primary
+                } else {
+                    Theme.color.surfaces.onSurface
+                }
+            )
+            Text(
+                text = stringResource(Res.string.unit_minutes),
+                style = Theme.textStyle.body.smallRegular10,
+                color = Theme.color.surfaces.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun LeaderboardAvatar(
+    name: String,
+    profilePictureUrl: String?,
+    size: Dp,
+    ringBrush: Brush,
+    ringWidth: Dp,
+    modifier: Modifier = Modifier
+) {
+    val innerSize = size - (ringWidth * 2) - 2.dp
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .border(
+                width = ringWidth,
+                brush = ringBrush,
+                shape = CircleShape
+            )
+            .padding(ringWidth + 1.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (!profilePictureUrl.isNullOrBlank()) {
+            Image(
+                model = profilePictureUrl,
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(Res.drawable.ic_no_profile_img),
+                error = painterResource(Res.drawable.ic_no_profile_img),
+                modifier = Modifier
+                    .size(innerSize)
+                    .clip(CircleShape)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(innerSize)
+                    .clip(CircleShape)
+                    .background(Theme.color.surfaces.onSurfaceAt5),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = name.trim().take(1).uppercase(),
+                    style = Theme.textStyle.title.largeBold16,
+                    color = Theme.color.brand.primary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrentUserBadge() {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(Theme.color.brand.primary)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = stringResource(Res.string.leaderboard_you_badge),
+            style = Theme.textStyle.body.smallRegular10,
+            color = Theme.color.brand.onPrimary
+        )
+    }
+}
+
+@Composable
+private fun ListenerTier.toLabel(): String = when (this) {
+    ListenerTier.GOLD -> stringResource(Res.string.tier_gold)
+    ListenerTier.SILVER -> stringResource(Res.string.tier_silver)
+    ListenerTier.BRONZE -> stringResource(Res.string.tier_bronze)
+    ListenerTier.REGULAR -> stringResource(Res.string.tier_regular)
+    ListenerTier.BEGINNER -> stringResource(Res.string.tier_beginner)
+}
+
+@Composable
+private fun LeaderboardShimmer(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(110.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .shimmer(shape = RoundedCornerShape(16.dp))
+        )
+
+        Box(
+            modifier = Modifier
+                .width(100.dp)
+                .height(14.dp)
+                .clip(RoundedCornerShape(50.dp))
+                .shimmer(shape = RoundedCornerShape(50.dp))
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(166.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shimmer(shape = RoundedCornerShape(16.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1.12f)
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shimmer(shape = RoundedCornerShape(16.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(152.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shimmer(shape = RoundedCornerShape(16.dp))
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .width(90.dp)
+                .height(14.dp)
+                .clip(RoundedCornerShape(50.dp))
+                .shimmer(shape = RoundedCornerShape(50.dp))
+        )
+
+        repeat(4) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .shimmer(shape = RoundedCornerShape(16.dp))
+            )
+        }
+    }
+}
+
+private val previewLeaderboardUsers = listOf(
+    UserLeaderboardItemUiState(
+        userId = "1",
+        name = "أحمد محمد",
+        profilePictureUrl = null,
+        totalListenMinutes = 6420,
+        totalPlayCount = 240,
+        rank = 1
+    ),
+    UserLeaderboardItemUiState(
+        userId = "2",
+        name = "عمر خالد",
+        profilePictureUrl = null,
+        totalListenMinutes = 3510,
+        totalPlayCount = 152,
+        rank = 2
+    ),
+    UserLeaderboardItemUiState(
+        userId = "3",
+        name = "يوسف علي",
+        profilePictureUrl = null,
+        totalListenMinutes = 1280,
+        totalPlayCount = 87,
+        rank = 3
+    ),
+    UserLeaderboardItemUiState(
+        userId = "4",
+        name = "السيد مجدي",
+        profilePictureUrl = null,
+        totalListenMinutes = 745,
+        totalPlayCount = 46,
+        rank = 4,
+        isCurrentUser = true
+    ),
+    UserLeaderboardItemUiState(
+        userId = "5",
+        name = "محمود حسن",
+        profilePictureUrl = null,
+        totalListenMinutes = 290,
+        totalPlayCount = 21,
+        rank = 5
+    )
+)
+
+@Preview
+@Composable
+private fun LeaderboardScreenDarkPreview() {
+    UNSTheme(isDarkTheme = true) {
+        LeaderboardScreenContent(
+            state = LeaderboardUiState(
+                isArabic = true,
+                leaderboardUsers = previewLeaderboardUsers,
+                currentUserId = "4",
+                isLoading = false
+            )
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun LeaderboardScreenLightPreview() {
+    UNSTheme(isDarkTheme = false) {
+        LeaderboardScreenContent(
+            state = LeaderboardUiState(
+                isArabic = false,
+                leaderboardUsers = previewLeaderboardUsers,
+                currentUserId = "4",
+                isLoading = false
+            )
+        )
     }
 }

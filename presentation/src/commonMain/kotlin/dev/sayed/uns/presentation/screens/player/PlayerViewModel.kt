@@ -106,7 +106,7 @@ class PlayerViewModel(
                                     saveSessionLive()
                                 }
 
-                                if (sessionElapsedSeconds - lastFlushedSeconds >= 300) {
+                                if (sessionElapsedSeconds - lastFlushedSeconds >= 30) {
                                     flushSupabasePlayEvent()
                                 }
                             }
@@ -151,14 +151,19 @@ class PlayerViewModel(
     private fun flushSupabasePlayEvent() {
         val delta = sessionElapsedSeconds - lastFlushedSeconds
         val trackId = activeTrackId
-        if (delta >= 2 && !trackId.isNullOrEmpty()) {
+        if (delta >= 1 && !trackId.isNullOrEmpty()) {
+            println("UNS_DEBUG: FLUSHING PLAY EVENT -> delta=$delta, trackId=$trackId")
             val secsToLog = delta
             lastFlushedSeconds = sessionElapsedSeconds
             viewModelScope.launch {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                     try {
-                        userRepository.logPlayEvent(trackId, secsToLog)
-                    } catch (_: Throwable) {}
+                        val res = userRepository.logPlayEvent(trackId, secsToLog)
+                        println("UNS_DEBUG: logPlayEvent Result = $res")
+                    } catch (e: Throwable) {
+                        println("UNS_DEBUG: logPlayEvent Exception = ${e.message}")
+                        e.printStackTrace()
+                    }
                 }
             }
         }
@@ -172,6 +177,8 @@ class PlayerViewModel(
         currentSessionDbId = 0L
         sessionElapsedSeconds = 0
         lastFlushedSeconds = 0
+        activeTrackId = null
+        activeTrackTitle = null
     }
 
     private fun fetchWallpapers() {

@@ -7,6 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.sayed.uns.data.mapper.AVATARS_BUCKET
+import dev.sayed.uns.data.utils.extractStorageFileName
+import dev.sayed.uns.data.utils.formatStorageUrl
 import dev.sayed.uns.entity.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -178,7 +181,8 @@ class PreferencesManager(
             preferences[PreferencesKeys.USER_ID_KEY] = user.id
             preferences[PreferencesKeys.USER_NAME_KEY] = user.name
             preferences[PreferencesKeys.USER_EMAIL_KEY] = user.email
-            user.profilePictureUrl?.let { preferences[PreferencesKeys.USER_AVATAR_KEY] = it }
+            val storedAvatar = extractStorageFileName(user.profilePictureUrl, AVATARS_BUCKET)
+            storedAvatar?.let { preferences[PreferencesKeys.USER_AVATAR_KEY] = it }
                 ?: preferences.remove(PreferencesKeys.USER_AVATAR_KEY)
             preferences[PreferencesKeys.USER_CREATED_AT_KEY] = user.createdAt
             preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] = user.isSubscribed
@@ -191,7 +195,8 @@ class PreferencesManager(
         val id = preferences[PreferencesKeys.USER_ID_KEY] ?: return null
         val name = preferences[PreferencesKeys.USER_NAME_KEY] ?: ""
         val email = preferences[PreferencesKeys.USER_EMAIL_KEY] ?: ""
-        val avatar = preferences[PreferencesKeys.USER_AVATAR_KEY]
+        val rawAvatar = preferences[PreferencesKeys.USER_AVATAR_KEY]
+        val avatar = formatStorageUrl(rawAvatar, AVATARS_BUCKET).ifBlank { null }
         val createdAt = preferences[PreferencesKeys.USER_CREATED_AT_KEY] ?: 0L
         val isSubscribed = preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] ?: false
         val isBanned = preferences[PreferencesKeys.USER_IS_BANNED_KEY] ?: false

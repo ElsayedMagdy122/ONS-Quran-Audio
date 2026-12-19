@@ -157,8 +157,9 @@ function setLanguage(lang, save = true) {
     // Tools specific translations
     updateText('tools-heading', t.toolsHeading);
     updateText('tools-sub', t.toolsSub);
-    updateText('tab-albums', t.tabAlbums);
-    updateText('tab-playlist', t.tabPlaylist);
+    updateText('tab-albums-btn', t.tabAlbums);
+    updateText('tab-playlist-btn', t.tabPlaylist);
+    updateText('tab-wallpapers-btn', t.tabWallpapers);
     updateText('loadBtn', t.fetchReadersBtn);
     updateText('lbl-title', t.playlistTitleLabel);
     updateText('lbl-desc', t.playlistDescLabel);

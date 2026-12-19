@@ -48,7 +48,9 @@ fun LoginScreen(
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
-            LoginEffect.NavigateToForgetPassword ->{}
+            LoginEffect.NavigateToForgetPassword -> {
+                navController.navigate(Route.ForgotPasswordRoute(initialEmail = uiState.username))
+            }
 
             LoginEffect.NavigateAfterLoginSuccessfully -> {
                 navController.navigate(Route.AppRoute) {

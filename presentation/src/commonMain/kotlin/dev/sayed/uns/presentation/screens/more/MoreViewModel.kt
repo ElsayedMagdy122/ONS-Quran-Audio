@@ -97,6 +97,14 @@ class MoreViewModel(
         sendEffect(MoreEffect.NavigateToLogin)
     }
 
+    override fun onEditProfileClick() {
+        if (screenState.value.isUserLoggedIn) {
+            sendEffect(MoreEffect.NavigateToEditProfile)
+        } else {
+            sendEffect(MoreEffect.NavigateToLogin)
+        }
+    }
+
     override fun onMoreAppsClick() {
         // Handled via UriHandler in Screen
     }
