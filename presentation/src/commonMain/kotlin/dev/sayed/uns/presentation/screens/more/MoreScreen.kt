@@ -76,6 +76,13 @@ import uns.presentation.generated.resources.subscription_active
 import uns.presentation.generated.resources.subscription_free_user
 import uns.presentation.generated.resources.system_mode
 import uns.presentation.generated.resources.theme
+import uns.presentation.generated.resources.tier_beginner
+import uns.presentation.generated.resources.tier_bronze
+import uns.presentation.generated.resources.tier_gold
+import uns.presentation.generated.resources.tier_regular
+import uns.presentation.generated.resources.tier_silver
+import uns.presentation.generated.resources.user_insights_title
+import uns.presentation.generated.resources.user_listener_tier_title
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.upgrade_to_premium
 
@@ -107,7 +114,8 @@ fun MoreScreen(
         listener = viewModel,
         onMoreAppsClick = { openUrl("https://play.google.com/store/apps/developer?id=Elsayed+Magdy", uriHandler) },
         onNotificationsClick = { rootNavController.navigate(Route.ReminderSettings) },
-        onSubscriptionClick = { isSubscriptionSheetOpen = true }
+        onSubscriptionClick = { isSubscriptionSheetOpen = true },
+        onInsightsClick = { rootNavController.navigate(Route.Insights) }
     )
 
     SubscriptionBottomSheet(
@@ -126,7 +134,8 @@ fun MoreScreenContent(
     listener: MoreInteractionListener,
     onMoreAppsClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onSubscriptionClick: () -> Unit = {}
+    onSubscriptionClick: () -> Unit = {},
+    onInsightsClick: () -> Unit = {}
 ) {
     val animatedBlur by animateDpAsState(
         if (state.isThemeBottomSheetOpen || state.isLanguageBottomSheetOpen || state.isLogoutButtonVisible) 4.dp else 0.dp
@@ -214,6 +223,56 @@ fun MoreScreenContent(
                 }
             }
 
+            // User Listener Tier / Classification Card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .border(
+                        width = 1.dp,
+                        color = Theme.color.surfaces.surfaceVariant,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .clickable { onInsightsClick() }
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "🏆",
+                            style = Theme.textStyle.title.largeBold16
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = stringResource(Res.string.user_listener_tier_title),
+                                style = Theme.textStyle.body.smallRegular10,
+                                color = Theme.color.surfaces.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(Res.string.tier_regular),
+                                style = Theme.textStyle.title.largeBold16,
+                                color = Theme.color.surfaces.onSurface
+                            )
+                        }
+                    }
+
+                    Image(
+                        painter = painterResource(Res.drawable.ic_arrow),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_theme_24),
                 title = stringResource(Res.string.theme),
@@ -233,6 +292,13 @@ fun MoreScreenContent(
                 trailingIcon = painterResource(Res.drawable.ic_arrow),
                 modifier = Modifier.padding(bottom = 12.dp),
                 onClick = { listener.onLanguageClick() }
+            )
+            SettingsItem(
+                icon = painterResource(Res.drawable.ic_theme_24),
+                title = stringResource(Res.string.user_insights_title),
+                trailingIcon = painterResource(Res.drawable.ic_arrow),
+                modifier = Modifier.padding(bottom = 12.dp),
+                onClick = onInsightsClick
             )
             SettingsItem(
                 icon = painterResource(Res.drawable.ic_notifications),

@@ -220,6 +220,14 @@
     <string name="quran_title">The Holy Quran</string>
     <string name="new_reciters">Recommended for you</string>
     <string name="most_played_albums">Most Listened Albums</string>
+    <string name="user_insights_title">Listener Ranks &amp; Insights</string>
+    <string name="user_listener_tier_title">Listener Rank</string>
+    <string name="tier_beginner">Beginner Listener 📖</string>
+    <string name="tier_regular">Regular Listener 🌟</string>
+    <string name="tier_bronze">Bronze Listener 🥉</string>
+    <string name="tier_silver">Silver Listener 🥈</string>
+    <string name="tier_gold">Gold Listener 👑</string>
+    <string name="tier_progress_text">Listened to %1$s minutes so far</string>
     <string name="collections">Collections</string>
     <string name="best_for_tajwid">Best for Tajwid</string>
     <string name="library_title">Library</string>
