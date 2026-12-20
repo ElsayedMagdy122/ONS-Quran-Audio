@@ -29,6 +29,7 @@
                 <a href="tools.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-tools">أدوات المطورين</a>
                 <a href="covermaker.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-covermaker">استوديو الأغلفة</a>
                 <a href="privacy.html" class="nav-link text-[#724CF8] font-bold" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="terms.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-terms">شروط الاستخدام</a>
                 <a href="index.html#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
             </nav>
             <div class="flex items-center space-x-3 space-x-reverse">
@@ -75,8 +76,8 @@
                     <li><a href="#intro" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-intro">مقدمة السياسة</a></li>
                     <li><a href="#collection" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p1">1. البيانات التي نجمعها</a></li>
                     <li><a href="#storage" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p2">2. التخزين المحلي</a></li>
-                    <li><a href="#network" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p3">3. السيرفرات والشبكة</a></li>
-                    <li><a href="#families" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p4">4. حماية العائلات</a></li>
+                    <li><a href="#network" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p3">3. السيرفرات والخدمات</a></li>
+                    <li><a href="#families" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p4">4. الاشتراكات والمدفوعات</a></li>
                     <li><a href="#ads" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p5">5. الإعلانات والتحليلات</a></li>
                     <li><a href="#permissions" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p6">6. أذونات الجهاز</a></li>
                     <li><a href="#contact" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p7">7. اتصل بنا</a></li>
@@ -89,40 +90,40 @@
                 <!-- Header Card -->
                 <div id="intro" class="bento-card p-8 rounded-3xl space-y-4">
                     <h1 class="text-3xl font-black" id="privacy-title">سياسة الخصوصية</h1>
-                    <div class="text-xs opacity-70" id="privacy-updated">آخر تحديث: 4 أكتوبر 2026</div>
-                    <p class="opacity-85 leading-relaxed" id="privacy-intro">تحدد سياسة الخصوصية هذه كيفية التعامل مع المعلومات والبيانات عند استخدامك لتطبيقنا المخصص لتشغيل واستماع القرآن الكريم. نحن نلتزم بالكامل بحماية خصوصيتك وضمان تقديم تجربة آمنة ومريحة.</p>
+                    <div class="text-xs opacity-70" id="privacy-updated">آخر تحديث: 20 ديسمبر 2026</div>
+                    <p class="opacity-85 leading-relaxed" id="privacy-intro">تحدد سياسة الخصوصية هذه كيفية جمع واستخدام وحماية المعلومات عند استخدامك لتطبيق أُنس (UNS). نلتزم بحماية خصوصيتك وضمان الشفافية الكاملة وفق متطلبات Google Play.</p>
                 </div>
 
                 <!-- Section 1 -->
                 <div id="collection" class="bento-card p-8 rounded-3xl space-y-4">
                     <h2 class="text-xl font-bold" id="p1-title">1. البيانات التي نجمعها</h2>
                     <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
-                        <li id="p1-li1"><strong>لا نجمع أي بيانات شخصية:</strong> التطبيق لا يطلب ولا يجمع أي معلومات تعريف شخصية من المستخدمين (مثل: الاسم، البريد الإلكتروني، رقم الهاتف).</li>
-                        <li id="p1-li2"><strong>لا يلزم تسجيل الدخول:</strong> يمكنك استخدام كافة ميزات التطبيق والاستماع إلى السور دون الحاجة لإنشاء حساب.</li>
+                        <li id="p1-li1">بيانات الحساب الاختياري: عند تسجيل الدخول عبر Supabase Auth نحفظ البريد الإلكتروني، الاسم، وصورة الملف الشخصي (إن أضفتها) لمزامنة مفضلتك وقوائمك واشتراكك.</li>
+                        <li id="p1-li2">وضع الضيف: يمكنك تصفح والاستماع للقرآن الكريم دون إنشاء حساب، وتبقى بياناتك الأساسية محلية على جهازك.</li>
                     </ul>
                 </div>
 
                 <!-- Section 2 -->
                 <div id="storage" class="bento-card p-8 rounded-3xl space-y-4">
                     <h2 class="text-xl font-bold" id="p2-title">2. التخزين المحلي للبيانات</h2>
-                    <p class="opacity-85 text-sm leading-relaxed" id="p2-desc">يقتصر حفظ البيانات على التخزين المحلي داخل جهازك فقط لتقديم وظائف التطبيق الأساسية مثل حفظ السور المفضلة ونقطة التوقف الأخيرة.</p>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p2-desc">نستخدم التخزين المحلي (Room وDataStore) لحفظ التلاوات المحمّلة للاستماع أوفلاين، التفضيلات، سجل الاستماع، وحالة الاشتراك.</p>
                     <div class="p-4 rounded-2xl bg-[#724CF8]/15 border border-[#724CF8]/30 text-sm font-semibold" id="p2-box">
-                        هذه البيانات مخزنة كلياً على جهازك ولا يتم نقلها أو رفعها لأي سيرفرات خارجية.
+                        يمكنك حذف حسابك وجميع بياناتك في أي وقت من داخل إعدادات التطبيق (تعديل الملف الشخصي ← حذف الحساب).
                     </div>
                 </div>
 
                 <!-- Section 3 -->
                 <div id="network" class="bento-card p-8 rounded-3xl space-y-4">
-                    <h2 class="text-xl font-bold" id="p3-title">3. الاتصال بالسيرفرات الخارجية</h2>
-                    <p class="opacity-85 text-sm leading-relaxed" id="p3-desc">يتصل التطبيق بسيرفرات آمنة وموثوقة حصراً لجلب وبث المقاطع الصوتية وقوائم السور والتلاوات دون مشاركة أي بيانات شخصية.</p>
+                    <h2 class="text-xl font-bold" id="p3-title">3. السيرفرات والخدمات الخارجية</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p3-desc">يستخدم التطبيق Supabase للمصادقة وقاعدة البيانات وتخزين الصور والخلفيات، وFirebase Analytics/Messaging لتحسين الأداء وإرسال الإشعارات الاختيارية، ولا نبيع بياناتك لأي طرف ثالث.</p>
                 </div>
 
                 <!-- Section 4 -->
                 <div id="families" class="bento-card p-8 rounded-3xl space-y-4">
-                    <h2 class="text-xl font-bold" id="p4-title">4. سياسة حماية الأطفال والعائلات</h2>
+                    <h2 class="text-xl font-bold" id="p4-title">4. الاشتراكات والمدفوعات وحماية العائلات</h2>
                     <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
-                        <li id="p4-li1">التطبيق مناسب لجميع الفئات العمرية بما في ذلك الأطفال.</li>
-                        <li id="p4-li2">نحن نلتزم بالكامل بسياسة العائلات في Google Play ولا نجمع أي معلومات من الأطفال.</li>
+                        <li id="p4-li1">تُعالج جميع الاشتراكات الشهرية (أُنس المميز) والتبرعات عبر Google Play Billing ولا نطلع على بيانات بطاقتك البنكية مطلقاً. نحتفظ فقط بمعرّف الشراء (Purchase Token) للتحقق من حالة الاشتراك وتفعيله على حسابك.</li>
+                        <li id="p4-li2">التطبيق خالٍ من المحتوى الضار ومناسب لجميع الأعمار مع الالتزام بسياسات Google Play.</li>
                     </ul>
                 </div>
 
@@ -130,21 +131,21 @@
                 <div id="ads" class="bento-card p-8 rounded-3xl space-y-4">
                     <h2 class="text-xl font-bold" id="p5-title">5. الإعلانات والتحليلات</h2>
                     <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
-                        <li id="p5-li1">التطبيق لا يحتوي على أي إعلانات تجارية.</li>
-                        <li id="p5-li2">لا يتم استخدام أدوات تتبع أو تحليلات تسجل سلوك المستخدم.</li>
+                        <li id="p5-li1">التطبيق لا يحتوي على أي إعلانات تجارية حالياً.</li>
+                        <li id="p5-li2">يستخدم التطبيق Firebase Analytics لقياس الأداء العام وتشخيص الأعطال فقط لتحسين جودة الخدمة.</li>
                     </ul>
                 </div>
 
                 <!-- Section 6 -->
                 <div id="permissions" class="bento-card p-8 rounded-3xl space-y-4">
                     <h2 class="text-xl font-bold" id="p6-title">6. أذونات الجهاز</h2>
-                    <p class="opacity-85 text-sm leading-relaxed" id="p6-desc">يطلب التطبيق فقط إذن الاتصال بالإنترنت لجلب البث الصوتي والتلاوات.</p>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p6-desc">يطلب التطبيق أذونات الإنترنت لبث وتحميل التلاوات، وإذن الإشعارات (اختياري) للتذكيرات وحالة التحميل والتشغيل في الخلفية.</p>
                 </div>
 
                 <!-- Section 7 -->
                 <div id="contact" class="bento-card p-8 rounded-3xl space-y-4">
                     <h2 class="text-xl font-bold" id="p7-title">7. اتصل بنا</h2>
-                    <p class="opacity-85 text-sm leading-relaxed" id="p7-desc">إذا كان لديك أي أسئلة أو استفسارات حول سياسة الخصوصية، يمكنك التواصل معنا عبر البريد الإلكتروني:</p>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p7-desc">إذا كان لديك أي أسئلة أو طلبات حذف بيانات، يمكنك التواصل معنا عبر البريد الإلكتروني:</p>
                     <a href="mailto:saikoo1236@gmail.com" class="inline-block text-[#B7A4FB] font-bold hover:underline">saikoo1236@gmail.com</a>
                 </div>
 

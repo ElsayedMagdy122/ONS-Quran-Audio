@@ -35,7 +35,7 @@ fun DonationBottomSheet(
     val launchDonation = rememberDonationLauncher(viewModel)
     
     var selectedProduct by remember { mutableStateOf<DonationProduct?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<Pair<String, BillingMessageType>?>(null) }
 
     val successMsg = stringResource(Res.string.donation_success)
     val processingErrorMsg = stringResource(Res.string.donation_processing_error)
@@ -45,10 +45,12 @@ fun DonationBottomSheet(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             message = when (event) {
-                BillingEvent.Success -> successMsg
-                BillingEvent.ProcessingError -> processingErrorMsg
-                BillingEvent.Pending -> pendingMsg
-                BillingEvent.GeneralError -> generalErrorMsg
+                is BillingEvent.Success -> successMsg to BillingMessageType.SUCCESS
+                BillingEvent.ProcessingError -> processingErrorMsg to BillingMessageType.ERROR
+                BillingEvent.Pending -> pendingMsg to BillingMessageType.WARNING
+                BillingEvent.UserCancelled -> null
+                BillingEvent.NotSupported -> generalErrorMsg to BillingMessageType.WARNING
+                BillingEvent.GeneralError -> generalErrorMsg to BillingMessageType.ERROR
             }
         }
     }
@@ -177,20 +179,30 @@ fun DonationBottomSheet(
                 }
             }
 
-            message?.let { msg ->
+            message?.let { (msg, type) ->
+                val bgColor = when (type) {
+                    BillingMessageType.SUCCESS -> Theme.color.system.success.copy(alpha = 0.15f)
+                    BillingMessageType.WARNING -> Theme.color.system.warning.copy(alpha = 0.15f)
+                    BillingMessageType.ERROR -> Theme.color.system.errorContainer
+                }
+                val textColor = when (type) {
+                    BillingMessageType.SUCCESS -> Theme.color.system.success
+                    BillingMessageType.WARNING -> Theme.color.system.warning
+                    BillingMessageType.ERROR -> Theme.color.system.onErrorContainer
+                }
                 Spacer(modifier = Modifier.height(16.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Theme.color.system.success.copy(alpha = 0.15f))
+                        .background(bgColor)
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = msg,
                         style = Theme.textStyle.body.smallRegular16,
-                        color = Theme.color.system.success
+                        color = textColor
                     )
                 }
             }
@@ -263,4 +275,10 @@ fun DonationBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+private enum class BillingMessageType {
+    SUCCESS,
+    WARNING,
+    ERROR
 }

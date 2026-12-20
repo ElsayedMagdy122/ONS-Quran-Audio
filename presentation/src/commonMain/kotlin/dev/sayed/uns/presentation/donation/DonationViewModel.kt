@@ -22,7 +22,7 @@ class DonationViewModel(
 ) : ViewModel() {
 
     val products: StateFlow<List<DonationProduct>> = billingService.products
-    val events: SharedFlow<BillingEvent> = billingService.events
+    val events: SharedFlow<BillingEvent> = billingService.donationEvents
     val isBillingConnected: StateFlow<Boolean> = billingService.isBillingConnected
 
     private val _isDonationBottomSheetOpen = MutableStateFlow(false)

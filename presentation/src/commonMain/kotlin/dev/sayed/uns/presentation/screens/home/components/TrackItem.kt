@@ -59,7 +59,7 @@ fun TrackItem(
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false,
     downloadStatus: DownloadStatus? = null,
-    downloadProgress: Int? = null,
+    downloadProgress: Int? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()

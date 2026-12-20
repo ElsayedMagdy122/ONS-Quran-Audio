@@ -5,12 +5,20 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.entity.ReminderConfig
 import dev.sayed.uns.model.RecurrencePattern
 import dev.sayed.uns.repository.ReminderSettingsRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+enum class ReminderMessage {
+    SAVED,
+    DELETED
+}
 
 class ReminderSettingsViewModel(
     private val settingsRepository: ReminderSettingsRepository
@@ -18,6 +26,9 @@ class ReminderSettingsViewModel(
 
     private val _screenState = MutableStateFlow(ReminderUiState(isLoading = true))
     val screenState: StateFlow<ReminderUiState> = _screenState.asStateFlow()
+
+    private val _messages = MutableSharedFlow<ReminderMessage>()
+    val messages: SharedFlow<ReminderMessage> = _messages.asSharedFlow()
 
     init {
         observeReminders()
@@ -45,6 +56,7 @@ class ReminderSettingsViewModel(
     fun onDeleteReminder(id: Long) {
         viewModelScope.launch {
             settingsRepository.deleteReminder(id)
+            _messages.emit(ReminderMessage.DELETED)
         }
     }
 
@@ -145,6 +157,7 @@ class ReminderSettingsViewModel(
                     editingReminderId = null
                 )
             }
+            _messages.emit(ReminderMessage.SAVED)
         }
     }
 }

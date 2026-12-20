@@ -19,6 +19,7 @@ class ReciterRepositoryImpl(
     override fun getRecommendedReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
         println("UNS_DEBUG: ReciterRepositoryImpl - getRecommendedReciters called")
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val reciters = offlineFirstCall(
             fetchRemote = { 
                 println("UNS_DEBUG: ReciterRepositoryImpl - fetching remote recommended reciters...")
@@ -36,19 +37,22 @@ class ReciterRepositoryImpl(
                     println("UNS_DEBUG: ReciterRepositoryImpl - cached reciters count: ${it.size}")
                 }
             },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         println("UNS_DEBUG: ReciterRepositoryImpl - emitting recommended reciters count: ${reciters.size}")
-        emit(reciters.shuffled())
+        emit(reciters)
     }
 
     override fun getMujawwadReciters(page: Int, pageSize: Int): Flow<List<Reciter>> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val reciters = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchMujawwadReciters(page, pageSize) },
             saveCache = { dtos -> catalogCacheDao.upsertReciters(dtos.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
             fetchCache = { catalogCacheDao.getCachedReciters().map { it.toReciter() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         emit(reciters)
     }
@@ -56,22 +60,26 @@ class ReciterRepositoryImpl(
     override fun searchReciters(query: String, page: Int, pageSize: Int): Flow<List<Reciter>> =
         flow {
             val isArabic = preferencesManager.isArabic()
+            val isSubscribed = preferencesManager.isSubscribedFlow.value
             val reciters = offlineFirstCall(
                 fetchRemote = { remoteDataSource.searchReciters(query, page, pageSize) },
                 saveCache = { catalogCacheDao.upsertReciters(it.map { dto -> dto.toReciterCacheEntity(isArabic) }) },
                 fetchCache = { catalogCacheDao.searchCachedReciters(query).map { it.toReciter() } },
-                mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } }
+                mapRemote = { dtos -> dtos.mapNotNull { it.toReciter(isArabic) } },
+                isCacheEnabled = isSubscribed
             )
             emit(reciters)
         }
 
     override fun getReciterDetails(reciterId: String): Flow<Reciter?> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val reciter = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchReciterById(reciterId) },
             saveCache = { dto -> dto?.let { catalogCacheDao.upsertReciters(listOf(it.toReciterCacheEntity(isArabic))) } },
             fetchCache = { catalogCacheDao.getCachedReciters().find { it.id == reciterId }?.toReciter() },
-            mapRemote = { dto -> dto?.toReciter(isArabic) }
+            mapRemote = { dto -> dto?.toReciter(isArabic) },
+            isCacheEnabled = isSubscribed
         )
         emit(reciter)
     }

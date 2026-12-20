@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import androidx.core.content.ContextCompat
+import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.DownloadedTrackDao
 import dev.sayed.uns.data.download.DownloadService
 import dev.sayed.uns.data.mapper.toDomain
@@ -16,13 +17,15 @@ import dev.sayed.uns.repository.DownloadRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 
 class DownloadRepositoryImpl(
     private val context: Context,
-    private val downloadedTrackDao: DownloadedTrackDao
+    private val downloadedTrackDao: DownloadedTrackDao,
+    private val preferencesManager: PreferencesManager
 ) : DownloadRepository {
 
     private fun getDownloadsDirectory(): File {
@@ -65,6 +68,12 @@ class DownloadRepositoryImpl(
 
     override suspend fun downloadTrack(track: SurahTrack): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            val isSubscribed = preferencesManager.isSubscribedFlow.first()
+            val usedCount = downloadedTrackDao.getUsedDownloadSlotsCount()
+            if (!isSubscribed && usedCount >= 10) {
+                throw DownloadException.FreeLimitReachedException()
+            }
+
             val existing = downloadedTrackDao.getDownloadByTrackIdOnce(track.id)
             if (existing != null && existing.status == DownloadStatus.COMPLETED.name) {
                 val file = File(existing.localFilePath)
@@ -145,7 +154,43 @@ class DownloadRepositoryImpl(
             }
 
             tracksToDownload.forEach { track ->
-                downloadTrack(track)
+                val targetFile = getTrackFile(track.id)
+                val reciterNameResolved = track.album?.reciter?.name?.takeIf { it.isNotBlank() }
+                    ?: track.album?.title?.takeIf { it.isNotBlank() }
+                    ?: "قارئ"
+                val albumNameResolved = track.album?.title?.takeIf { it.isNotBlank() }
+                    ?: track.album?.type?.takeIf { it.isNotBlank() }
+                    ?: "مرتل"
+
+                val estimatedBytes = if (track.durationMs > 0) {
+                    (track.durationMs / 1000) * 16 * 1024
+                } else {
+                    5 * 1024 * 1024L
+                }
+
+                val entity = DownloadedTrack(
+                    trackId = track.id,
+                    albumId = track.albumId,
+                    surahNumber = track.surahNumber,
+                    title = track.title,
+                    audioUrl = track.audioUrl,
+                    localFilePath = targetFile.absolutePath,
+                    fileSizeBytes = estimatedBytes,
+                    status = DownloadStatus.QUEUED,
+                    progressPercent = 0,
+                    reciterName = reciterNameResolved,
+                    albumName = albumNameResolved,
+                    imageUrl = track.album?.coverImageUrl ?: ""
+                ).toEntity()
+
+                downloadedTrackDao.insertDownload(entity)
+            }
+
+            val intent = DownloadService.processQueueIntent(context)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ContextCompat.startForegroundService(context, intent)
+            } else {
+                context.startService(intent)
             }
             Unit
         }
@@ -173,6 +218,11 @@ class DownloadRepositoryImpl(
         context.startService(intent)
     }
 
+    override suspend fun cancelAllDownloads(): Unit = withContext(Dispatchers.IO) {
+        val intent = DownloadService.cancelAllIntent(context)
+        context.startService(intent)
+    }
+
     override suspend fun deleteDownload(trackId: String): Unit = withContext(Dispatchers.IO) {
         val existing = downloadedTrackDao.getDownloadByTrackIdOnce(trackId)
         if (existing != null) {
@@ -185,8 +235,7 @@ class DownloadRepositoryImpl(
     }
 
     override fun canDownloadPlaylist(): Boolean {
-        // Ready for future monetisation/feature-flag gate. Currently open/free.
-        return true
+        return preferencesManager.isSubscribedFlow.value
     }
 
     override suspend fun checkStorageAvailability(requiredBytes: Long): Boolean = withContext(Dispatchers.IO) {

@@ -65,7 +65,8 @@ fun DownloadsScreen(
         onResumeClick = { viewModel.onResumeClick(it) },
         onDeleteClick = { viewModel.onDeleteClick(it) },
         onDeleteConfirm = { viewModel.onDeleteConfirm() },
-        onDeleteDismiss = { viewModel.onDeleteDismiss() }
+        onDeleteDismiss = { viewModel.onDeleteDismiss() },
+        onCancelAllClick = { viewModel.onCancelAllClick() }
     )
 }
 
@@ -77,7 +78,8 @@ fun DownloadsContent(
     onResumeClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
     onDeleteConfirm: () -> Unit,
-    onDeleteDismiss: () -> Unit
+    onDeleteDismiss: () -> Unit,
+    onCancelAllClick: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -143,15 +145,29 @@ fun DownloadsContent(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = "جاري التحميل",
+                                                style = Theme.textStyle.headline.largeBold16,
+                                                color = Theme.color.surfaces.onSurface
+                                            )
+                                            Text(
+                                                text = "(${downloadingList.size})",
+                                                style = Theme.textStyle.body.mediumMedium12,
+                                                color = Theme.color.surfaces.onSurfaceVariant
+                                            )
+                                        }
                                         Text(
-                                            text = "جاري التحميل",
-                                            style = Theme.textStyle.headline.largeBold16,
-                                            color = Theme.color.surfaces.onSurface
-                                        )
-                                        Text(
-                                            text = "${downloadingList.size} عناصر",
-                                            style = Theme.textStyle.body.mediumMedium12,
-                                            color = Theme.color.surfaces.onSurfaceVariant
+                                            text = "إلغاء الكل",
+                                            style = Theme.textStyle.label.smallRegular12,
+                                            color = Theme.color.system.error,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .noRippleClickable { onCancelAllClick() }
+                                                .padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
                                 }

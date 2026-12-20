@@ -23,6 +23,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -62,12 +65,20 @@ import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.*
 
+import dev.sayed.uns.presentation.navigation.Route
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
+
 @Composable
 fun LibraryScreen(
     navController: NavController,
-    viewModel: LibraryViewModel = koinViewModel()
+    rootNavController: NavController = navController,
+    viewModel: LibraryViewModel = koinViewModel(),
+    subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
     val screenState by viewModel.screenState.collectAsState()
+    var isSubscriptionSheetOpen by remember { mutableStateOf(false) }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -78,7 +89,9 @@ fun LibraryScreen(
                     )
                 )
             }
-
+            LibraryUiEffect.OpenSubscriptionPaywall -> {
+                isSubscriptionSheetOpen = true
+            }
             else -> {}
         }
     }
@@ -86,6 +99,15 @@ fun LibraryScreen(
     LibraryScreenContent(
         screenState = screenState,
         listener = viewModel
+    )
+
+    SubscriptionBottomSheet(
+        isOpen = isSubscriptionSheetOpen,
+        onDismiss = { isSubscriptionSheetOpen = false },
+        viewModel = subscriptionViewModel,
+        reason = SubscriptionPaywallReason.PLAYLIST_LIMIT,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 
@@ -221,13 +243,11 @@ fun ListsSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
-            if (screenState.lists.isEmpty()) {
-                item {
-                    EmptyListContainer(
-                        modifier = Modifier.width(158.dp),
-                        onClick = listener::onAddListClick
-                    )
-                }
+            item {
+                EmptyListContainer(
+                    modifier = Modifier.width(158.dp),
+                    onClick = listener::onAddListClick
+                )
             }
             items(screenState.lists) { list ->
                 ListContainer(

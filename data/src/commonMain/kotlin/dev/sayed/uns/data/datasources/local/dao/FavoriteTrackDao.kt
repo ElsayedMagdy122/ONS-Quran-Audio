@@ -26,4 +26,7 @@ interface FavoriteTrackDao {
 
     @Query("DELETE FROM favorite_tracks WHERE trackId = :trackId")
     suspend fun deleteFavoriteTrack(trackId: String)
+
+    @Query("DELETE FROM favorite_tracks")
+    suspend fun clearFavorites()
 }

@@ -26,6 +26,8 @@ import dev.sayed.uns.data.repository.ReminderSettingsRepositoryImpl
 import dev.sayed.uns.repository.ReminderSettingsRepository
 import dev.sayed.uns.data.repository.ListeningStatsRepositoryImpl
 import dev.sayed.uns.repository.ListeningStatsRepository
+import dev.sayed.uns.data.repository.SubscriptionRepositoryImpl
+import dev.sayed.uns.repository.SubscriptionRepository
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -44,4 +46,5 @@ val repositoryModule = module {
     singleOf(::WallpaperRepositoryImpl) { bind<WallpaperRepository>() }
     singleOf(::ReminderSettingsRepositoryImpl) { bind<ReminderSettingsRepository>() }
     singleOf(::ListeningStatsRepositoryImpl) { bind<ListeningStatsRepository>() }
+    singleOf(::SubscriptionRepositoryImpl) { bind<SubscriptionRepository>() }
 }

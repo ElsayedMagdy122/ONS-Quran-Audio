@@ -21,6 +21,10 @@ sealed class DownloadException(message: String, cause: Throwable? = null) :
     class AlreadyDownloadedException(val trackId: String) :
         DownloadException("Track $trackId is already downloaded")
 
+    /** Free tier download limit reached (10 tracks max). */
+    class FreeLimitReachedException :
+        DownloadException("Free download limit reached (10 tracks). Subscribe to download unlimited surahs.")
+
     /** No active internet connection when download was attempted. */
     class NoInternetException :
         DownloadException("No internet connection available")

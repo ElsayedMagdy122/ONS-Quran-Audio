@@ -23,6 +23,10 @@ import dev.sayed.uns.presentation.donation.DonationViewModel
 import dev.sayed.uns.presentation.screens.random_reciter.RandomReciterViewModel
 import dev.sayed.uns.presentation.screens.reminders.ReminderSettingsViewModel
 import dev.sayed.uns.presentation.screens.insights.InsightsViewModel
+import dev.sayed.uns.presentation.screens.leaderboard.LeaderboardViewModel
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
+import dev.sayed.uns.presentation.screens.edit_profile.EditProfileViewModel
+import dev.sayed.uns.presentation.screens.forgot_password.ForgotPasswordViewModel
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -50,4 +54,8 @@ val presentationModule = module {
     viewModelOf(::RandomReciterViewModel)
     viewModelOf(::ReminderSettingsViewModel)
     viewModelOf(::InsightsViewModel)
+    viewModelOf(::LeaderboardViewModel)
+    viewModelOf(::SubscriptionViewModel)
+    viewModelOf(::EditProfileViewModel)
+    viewModelOf(::ForgotPasswordViewModel)
 }

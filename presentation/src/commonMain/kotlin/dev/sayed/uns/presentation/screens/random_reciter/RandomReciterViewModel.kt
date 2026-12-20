@@ -1,12 +1,10 @@
 package dev.sayed.uns.presentation.screens.random_reciter
 
-import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.repository.ReciterRepository
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class RandomReciterViewModel(
     private val reciterRepository: ReciterRepository
@@ -20,7 +18,9 @@ class RandomReciterViewModel(
         tryToCall(
             block = { reciterRepository.getRecommendedReciters(page = 1, pageSize = 30).first() },
             onSuccess = { list ->
-                val uiReciters = list.map { it.toUiState() }
+                val uiReciters = list
+                    .distinctBy { it.id }
+                    .map { it.toUiState() }
                 val initialSelected = uiReciters.firstOrNull()
                 updateState {
                     it.copy(
@@ -36,7 +36,7 @@ class RandomReciterViewModel(
                 updateState {
                     it.copy(
                         isLoading = false,
-                        error = error.message ?: "حدث خطأ في جلب بيانات القرّاء"
+                        error = error.message.orEmpty()
                     )
                 }
             },
@@ -50,9 +50,14 @@ class RandomReciterViewModel(
         updateState {
             it.copy(
                 selectedReciter = reciter,
-                selectedIndex = index
+                selectedIndex = index,
+                isSpinning = false
             )
         }
+    }
+
+    fun onSpinningChanged(spinning: Boolean) {
+        updateState { it.copy(isSpinning = spinning) }
     }
 
     fun onBackClick() {

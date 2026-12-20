@@ -49,6 +49,9 @@ import dev.sayed.uns.presentation.screens.player.components.MiniPlayer
 import dev.sayed.uns.presentation.screens.search.SearchScreen
 import dev.sayed.uns.presentation.donation.DonationBottomSheet
 import dev.sayed.uns.presentation.donation.DonationViewModel
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
 import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.delay
@@ -126,10 +129,16 @@ fun MainContainer(
 
     CompositionLocalProvider(LocalTrackOptionsViewModel provides trackOptionsViewModel) {
         var snackbarMessage by remember { mutableStateOf<String?>(null) }
+        var isTrackOptionsPaywallOpen by remember { mutableStateOf(false) }
+        var trackOptionsPaywallReason by remember { mutableStateOf(SubscriptionPaywallReason.GENERAL) }
 
         CollectEffect(trackOptionsViewModel.effect) { effect ->
             when (effect) {
                 is TrackOptionsUiEffect.ShowSnackbar -> snackbarMessage = effect.message
+                is TrackOptionsUiEffect.OpenSubscriptionPaywall -> {
+                    trackOptionsPaywallReason = effect.reason
+                    isTrackOptionsPaywallOpen = true
+                }
             }
         }
 
@@ -197,9 +206,15 @@ fun MainContainer(
                         ) {
                             composable<Route.Home> { HomeScreen(bottomNavController) }
                             composable<Route.Search> { SearchScreen(bottomNavController) }
-                            composable<Route.Library> { LibraryScreen(bottomNavController) }
+                            composable<Route.Library> {
+                                LibraryScreen(
+                                    navController = bottomNavController,
+                                    rootNavController = rootNavController
+                                )
+                            }
                             composable<Route.More> {
                                 MoreScreen(
+                                    navController = bottomNavController,
                                     rootNavController = rootNavController,
                                     viewModel = moreViewModel
                                 )
@@ -211,7 +226,8 @@ fun MainContainer(
                             }
                             composable<Route.AlbumDetail> {
                                 dev.sayed.uns.presentation.screens.album_detail.AlbumDetailScreen(
-                                    bottomNavController
+                                    navController = bottomNavController,
+                                    rootNavController = rootNavController
                                 )
                             }
                             composable<Route.PlaylistDetail> {
@@ -246,7 +262,19 @@ fun MainContainer(
                             }
                             composable<Route.Insights> {
                                 dev.sayed.uns.presentation.screens.insights.InsightsScreen(
+                                    navController = bottomNavController,
+                                    rootNavController = rootNavController
+                                )
+                            }
+                            composable<Route.Leaderboard> {
+                                dev.sayed.uns.presentation.screens.leaderboard.LeaderboardScreen(
                                     navController = bottomNavController
+                                )
+                            }
+                            composable<Route.EditProfile> {
+                                dev.sayed.uns.presentation.screens.edit_profile.EditProfileScreen(
+                                    navController = bottomNavController,
+                                    rootNavController = rootNavController
                                 )
                             }
                         }
@@ -323,6 +351,16 @@ fun MainContainer(
                 isOpen = isDonationOpen,
                 onDismiss = { donationViewModel.setDonationBottomSheetOpen(false) },
                 viewModel = donationViewModel
+            )
+
+            val trackOptionsSubscriptionViewModel: SubscriptionViewModel = koinViewModel()
+            SubscriptionBottomSheet(
+                isOpen = isTrackOptionsPaywallOpen,
+                onDismiss = { isTrackOptionsPaywallOpen = false },
+                viewModel = trackOptionsSubscriptionViewModel,
+                reason = trackOptionsPaywallReason,
+                onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+                onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
             )
 
         }

@@ -24,11 +24,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.model.AppTheme
 import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.presentation.screens.forgot_password.ForgotPasswordScreen
 import dev.sayed.uns.presentation.screens.login.LoginScreen
 import dev.sayed.uns.presentation.screens.player.PlayerScreen
 import dev.sayed.uns.presentation.screens.signup.SignUpScreen
@@ -97,7 +99,14 @@ fun AppNavigation() {
                                 false
                             }
 
-                            if (currentUser != null || isGuest) {
+                            if (currentUser?.isBanned == true) {
+                                try {
+                                    userRepository.signOut()
+                                } catch (_: Throwable) {}
+                                navController.navigate(Route.LoginRoute) {
+                                    popUpTo(Route.SplashRoute) { inclusive = true }
+                                }
+                            } else if (currentUser != null || isGuest) {
                                 navController.navigate(Route.AppRoute) {
                                     popUpTo(Route.SplashRoute) { inclusive = true }
                                 }
@@ -157,6 +166,28 @@ fun AppNavigation() {
                         }
                     ) {
                         SignUpScreen(navController)
+                    }
+
+                    composable<Route.ForgotPasswordRoute>(
+                        enterTransition = {
+                            fadeIn(animationSpec = tween(450, easing = FastOutSlowInEasing))
+                        },
+                        exitTransition = {
+                            fadeOut(animationSpec = tween(450, easing = FastOutSlowInEasing))
+                        },
+                        popEnterTransition = {
+                            fadeIn(animationSpec = tween(450, easing = FastOutSlowInEasing))
+                        },
+                        popExitTransition = {
+                            fadeOut(animationSpec = tween(450, easing = FastOutSlowInEasing))
+                        }
+                    ) { backStackEntry ->
+                        val args = backStackEntry.toRoute<Route.ForgotPasswordRoute>()
+                        ForgotPasswordScreen(
+                            navController = navController,
+                            initialEmail = args.initialEmail,
+                            fromProfile = args.fromProfile
+                        )
                     }
                     composable<Route.Player>(
                         enterTransition = {

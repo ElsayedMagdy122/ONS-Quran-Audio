@@ -36,6 +36,7 @@ class PlaylistRepositoryImpl(
     override fun getRandomSystemPlaylists(limit: Int): Flow<List<Playlist>> = flow {
         println("UNS_DEBUG: PlaylistRepositoryImpl - getRandomSystemPlaylists called")
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val playlists = offlineFirstCall(
             fetchRemote = { 
                 println("UNS_DEBUG: PlaylistRepositoryImpl - fetching remote system playlists...")
@@ -53,7 +54,8 @@ class PlaylistRepositoryImpl(
                     println("UNS_DEBUG: PlaylistRepositoryImpl - cached system playlists count: ${it.size}")
                 }
             },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toPlaylist(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toPlaylist(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         println("UNS_DEBUG: PlaylistRepositoryImpl - emitting playlists count: ${playlists.size}")
         emit(playlists)
@@ -61,13 +63,15 @@ class PlaylistRepositoryImpl(
 
     override fun getPlaylistDetails(playlistId: String): Flow<Playlist?> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val playlist = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchPlaylistById(playlistId) },
             saveCache = { dto -> dto?.let { catalogCacheDao.upsertPlaylists(listOf(it.toPlaylistCacheEntity())) } },
             fetchCache = { 
                 catalogCacheDao.getCachedSystemPlaylists().find { it.id == playlistId }?.toPlaylist()
             },
-            mapRemote = { dto -> dto?.toPlaylist(isArabic) }
+            mapRemote = { dto -> dto?.toPlaylist(isArabic) },
+            isCacheEnabled = isSubscribed
         )
         emit(playlist)
     }

@@ -2,6 +2,7 @@ package dev.sayed.uns.data.datasources.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import dev.sayed.uns.data.datasources.local.entity.AlbumCacheEntity
 import dev.sayed.uns.data.datasources.local.entity.PlaylistCacheEntity
@@ -47,4 +48,20 @@ interface CatalogCacheDao {
 
     @Query("DELETE FROM playlist_cache WHERE cachedAt < :threshold")
     suspend fun clearExpiredPlaylists(threshold: Long)
+
+    @Query("DELETE FROM reciter_cache")
+    suspend fun clearRecitersCache()
+
+    @Query("DELETE FROM album_cache")
+    suspend fun clearAlbumsCache()
+
+    @Query("DELETE FROM playlist_cache")
+    suspend fun clearPlaylistsCache()
+
+    @Transaction
+    suspend fun clearAllCatalogCache() {
+        clearRecitersCache()
+        clearAlbumsCache()
+        clearPlaylistsCache()
+    }
 }

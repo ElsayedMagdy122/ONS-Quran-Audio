@@ -1,5 +1,6 @@
 package dev.sayed.uns.data.repository
 
+import dev.sayed.uns.data.datasources.local.PreferencesManager
 import dev.sayed.uns.data.datasources.local.dao.DownloadedTrackDao
 import dev.sayed.uns.data.mapper.toDomain
 import dev.sayed.uns.data.mapper.toEntity
@@ -17,14 +18,18 @@ import io.ktor.utils.io.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.cinterop.*
 import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class DownloadRepositoryImpl(
-    private val downloadedTrackDao: DownloadedTrackDao
+    private val downloadedTrackDao: DownloadedTrackDao,
+    private val preferencesManager: PreferencesManager
 ) : DownloadRepository {
+
+    private val freeDownloadLimit = 10
 
     private val client = HttpClient(Darwin)
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -70,6 +75,12 @@ class DownloadRepositoryImpl(
 
     override suspend fun downloadTrack(track: SurahTrack): Result<Unit> = withContext(Dispatchers.Default) {
         runCatching {
+            val isSubscribed = preferencesManager.isSubscribedFlow.first()
+            val usedCount = downloadedTrackDao.getUsedDownloadSlotsCount()
+            if (!isSubscribed && usedCount >= freeDownloadLimit) {
+                throw DownloadException.FreeLimitReachedException()
+            }
+
             val existing = downloadedTrackDao.getDownloadByTrackIdOnce(track.id)
             if (existing != null && existing.status == DownloadStatus.COMPLETED.name) {
                 val fileManager = NSFileManager.defaultManager
@@ -162,8 +173,11 @@ class DownloadRepositoryImpl(
 
     override suspend fun downloadPlaylist(tracks: List<SurahTrack>): Result<Unit> = withContext(Dispatchers.Default) {
         runCatching {
+            if (!canDownloadPlaylist()) {
+                throw DownloadException.PlaylistDownloadNotAllowedException()
+            }
             for (track in tracks) {
-                downloadTrack(track)
+                downloadTrack(track).getOrThrow()
             }
             Unit
         }
@@ -200,11 +214,22 @@ class DownloadRepositoryImpl(
         downloadedTrackDao.deleteDownload(trackId)
     }
 
+    override suspend fun cancelAllDownloads() {
+        val pending = downloadedTrackDao.getAllPendingDownloads()
+        val fileManager = NSFileManager.defaultManager
+        for (entity in pending) {
+            if (fileManager.fileExistsAtPath(entity.localFilePath)) {
+                fileManager.removeItemAtPath(entity.localFilePath, error = null)
+            }
+        }
+        downloadedTrackDao.deleteAllPendingDownloads()
+    }
+
     override suspend fun deleteDownload(trackId: String) {
         cancelDownload(trackId)
     }
 
-    override fun canDownloadPlaylist(): Boolean = true
+    override fun canDownloadPlaylist(): Boolean = preferencesManager.isSubscribedFlow.value
 
     override suspend fun checkStorageAvailability(requiredBytes: Long): Boolean = true
 

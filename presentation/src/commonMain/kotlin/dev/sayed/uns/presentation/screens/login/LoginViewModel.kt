@@ -4,10 +4,13 @@ import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.login.model.LoginEffect
 import dev.sayed.uns.presentation.screens.login.model.LoginScreenState
+import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.toUiMessage
 import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.SettingsRepository
 import kotlinx.coroutines.launch
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.account_banned_message
 
 class LoginViewModel(
     private val userRepository: UserRepository,
@@ -43,12 +46,21 @@ class LoginViewModel(
             block = { userRepository.signIn(email = username, password = password) },
             onSuccess = { result ->
                 result.fold(
-                    onSuccess = {
-                        viewModelScope.launch {
-                            settingsRepository.setGuestState(false)
+                    onSuccess = { user ->
+                        if (user.isBanned) {
+                            viewModelScope.launch {
+                                userRepository.signOut()
+                            }
+                            val banMsg = Res.string.account_banned_message
+                            updateState { it.copy(error = banMsg) }
+                            sendEffect(LoginEffect.ShowSnackbar(banMsg))
+                        } else {
+                            viewModelScope.launch {
+                                settingsRepository.setGuestState(false)
+                            }
+                            updateState { it.copy(error = null) }
+                            sendEffect(LoginEffect.NavigateAfterLoginSuccessfully)
                         }
-                        updateState { it.copy(error = null) }
-                        sendEffect(LoginEffect.NavigateAfterLoginSuccessfully)
                     },
                     onFailure = { error ->
                         handleError(error)
@@ -92,8 +104,7 @@ class LoginViewModel(
     }
 
     private fun validateUsername(): Boolean {
-        val email = screenState.value.username
-        val gmailRegex = "^[a-zA-Z0-9._%+-]+@gmail\\.com$".toRegex()
+        val email = screenState.value.username.trim()
         return when {
             email.isEmpty() -> {
                 updateState {
@@ -106,7 +117,7 @@ class LoginViewModel(
                 }
                 false
             }
-            !email.matches(gmailRegex) -> {
+            !AuthValidator.isValidEmail(email) -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {
@@ -126,7 +137,6 @@ class LoginViewModel(
 
     private fun validatePassword(): Boolean {
         val password = screenState.value.password
-        val passwordRegex = "^[a-zA-Z0-9@#$%^&+=_.-]{4,}$".toRegex()
         return when {
             password.isEmpty() -> {
                 updateState {
@@ -139,7 +149,7 @@ class LoginViewModel(
                 }
                 false
             }
-            password.length < 4 -> {
+            password.length < AuthValidator.MIN_PASSWORD_LENGTH -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {
@@ -150,7 +160,7 @@ class LoginViewModel(
                 }
                 false
             }
-            !password.matches(passwordRegex) -> {
+            !AuthValidator.isValidPassword(password) -> {
                 updateState {
                     it.copy(
                         errors = it.errors.toMutableMap().apply {

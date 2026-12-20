@@ -1,16 +1,24 @@
 package dev.sayed.uns.presentation.screens.home
 
 import androidx.lifecycle.viewModelScope
+import dev.sayed.uns.player.AudioMetadata
+import dev.sayed.uns.player.AudioPlayer
+import dev.sayed.uns.player.AudioPlayerStatus
+import dev.sayed.uns.player.AudioSource
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.mapper.toUiState
 import dev.sayed.uns.presentation.screens.home.model.HomeUiEffect
 import dev.sayed.uns.presentation.screens.home.model.HomeUiState
 import dev.sayed.uns.repository.AlbumRepository
+import dev.sayed.uns.repository.DownloadRepository
+import dev.sayed.uns.repository.HistoryRepository
 import dev.sayed.uns.repository.NotificationRepository
 import dev.sayed.uns.repository.PlaylistRepository
 import dev.sayed.uns.repository.ReciterRepository
 import dev.sayed.uns.repository.UserRepository
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -21,13 +29,18 @@ class HomeViewModel(
     private val reciterRepository: ReciterRepository,
     private val playlistRepository: PlaylistRepository,
     private val userRepository: UserRepository,
-    private val notificationRepository: NotificationRepository
+    private val notificationRepository: NotificationRepository,
+    private val historyRepository: HistoryRepository,
+    private val downloadRepository: DownloadRepository,
+    private val audioPlayer: AudioPlayer
 ) : BaseViewModel<HomeUiState, HomeUiEffect>(HomeUiState()) {
 
     init {
         loadHomeData()
         observeUser()
         observeUnreadNotifications()
+        observeHistory()
+        observePlayerState()
     }
 
     private fun observeUnreadNotifications() {
@@ -52,6 +65,63 @@ class HomeViewModel(
             .launchIn(viewModelScope)
     }
 
+    private fun observeHistory() {
+        historyRepository.getHistoryTracks()
+            .onEach { tracks ->
+                val recent = tracks
+                    .distinctBy { it.id }
+                    .take(MAX_RECENT_TRACKS)
+                    .map { it.toUiState() }
+                updateState { it.copy(recentTracks = recent) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observePlayerState() {
+        audioPlayer.playerState
+            .onEach { playerState ->
+                val currentId = playerState.currentSource?.metadata?.id
+                val isPlaying = playerState.status == AudioPlayerStatus.PLAYING
+                updateState {
+                    it.copy(
+                        currentPlayingTrackId = currentId,
+                        isAudioPlaying = isPlaying
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun onRecentTrackClick(trackId: String) {
+        viewModelScope.launch {
+            val tracks = screenState.value.recentTracks
+            val selectedIndex = tracks.indexOfFirst { it.id == trackId }
+            if (selectedIndex == -1) return@launch
+
+            val sources = tracks.map { item ->
+                val metadata = AudioMetadata(
+                    id = item.id,
+                    title = item.title,
+                    artist = item.artist,
+                    albumName = item.albumName ?: "",
+                    imageUrl = item.imageUrl,
+                    surahId = item.surahNumber
+                )
+                val localPath = try {
+                    downloadRepository.getValidLocalAudioPath(item.id)
+                } catch (_: Exception) {
+                    null
+                }
+                if (localPath != null) {
+                    AudioSource.LocalFile(path = localPath, metadata = metadata)
+                } else {
+                    AudioSource.RemoteUrl(url = item.audioUrl, metadata = metadata)
+                }
+            }
+            audioPlayer.play(sources, selectedIndex)
+        }
+    }
+
     fun retry() {
         updateState {
             it.copy(
@@ -69,183 +139,139 @@ class HomeViewModel(
     fun refresh() {
         viewModelScope.launch {
             updateState { it.copy(isRefreshing = true, error = null) }
-            delay(500)
-            loadHomeData()
-            delay(1000)
-            updateState { it.copy(isRefreshing = false) }
+            try {
+                fetchAllSections()
+            } finally {
+                updateState { it.copy(isRefreshing = false) }
+            }
         }
     }
 
     private fun loadHomeData() {
-        fetchRecommendedReciters()
-        fetchMujawwadReciters()
-        fetchRecommendedAlbums()
-        fetchMurattalAlbums()
-        fetchMujawwadAlbums()
-        fetchSystemPlaylists()
+        viewModelScope.launch {
+            fetchAllSections()
+        }
     }
 
-    private fun fetchMujawwadReciters() {
-        println("UNS_DEBUG: HomeViewModel - fetching mujawwad reciters...")
-        tryToCall(
-            block = { reciterRepository.getMujawwadReciters(page = 1, pageSize = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - mujawwad reciters success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        mujawwadReciters = list.map { it.toUiState() },
-                        isMujawwadRecitersLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - mujawwad reciters error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isMujawwadRecitersLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = { updateState { it.copy(isMujawwadRecitersLoading = true) } }
-        )
+    private suspend fun fetchAllSections() {
+        coroutineScope {
+            awaitAll(
+                async { loadRecommendedReciters() },
+                async { loadRecommendedAlbums() },
+                async { loadMurattalAlbums() },
+                async { loadMujawwadAlbums() },
+                async { loadSystemPlaylists() }
+            )
+        }
     }
 
-    private fun fetchMurattalAlbums() {
-        println("UNS_DEBUG: HomeViewModel - fetching murattal albums...")
-        tryToCall(
-            block = { albumRepository.getMurattalAlbums(limit = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - murattal albums success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        murattalAlbums = list.map { it.toUiState() },
-                        isMurattalLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - murattal albums error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isMurattalLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = { updateState { it.copy(isMurattalLoading = true) } }
-        )
-    }
-
-    private fun fetchMujawwadAlbums() {
-        println("UNS_DEBUG: HomeViewModel - fetching mujawwad albums...")
-        tryToCall(
-            block = { albumRepository.getMujawwadAlbums(limit = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - mujawwad albums success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        mujawwadAlbums = list.map { it.toUiState() },
-                        isMujawwadLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - mujawwad albums error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isMujawwadLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = { updateState { it.copy(isMujawwadLoading = true) } }
-        )
-    }
-
-    private fun fetchRecommendedReciters() {
-        println("UNS_DEBUG: HomeViewModel - fetching recommended reciters...")
-        tryToCall(
-            block = { reciterRepository.getRecommendedReciters(page = 1, pageSize = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - recommended reciters success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        recommendedReciters = list.map { it.toUiState() },
-                        isRecommendedRecitersLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - recommended reciters error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isRecommendedRecitersLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = { updateState { it.copy(isRecommendedRecitersLoading = true) } }
-        )
-    }
-
-    private fun fetchRecommendedAlbums() {
-        println("UNS_DEBUG: HomeViewModel - fetching recommended albums...")
-        tryToCall(
-            block = { albumRepository.getRecommendedAlbums(page = 1, pageSize = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - recommended albums success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        recommendedAlbums = list.map { it.toUiState() },
-                        isRecommendedAlbumsLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - recommended albums error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isRecommendedAlbumsLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = { updateState { it.copy(isRecommendedAlbumsLoading = true) } }
-        )
-    }
-
-    private fun fetchSystemPlaylists() {
-        println("UNS_DEBUG: HomeViewModel - fetching system playlists...")
-        tryToCall(
-            block = { playlistRepository.getRandomSystemPlaylists(limit = 20).first() },
-            onSuccess = { list ->
-                println("UNS_DEBUG: HomeViewModel - system playlists success, count: ${list.size}")
-                updateState {
-                    it.copy(
-                        playlists = list.map { it.toUiState() },
-                        isPlaylistsLoading = false
-                    )
-                }
-            },
-            onError = { error ->
-                println("UNS_DEBUG: HomeViewModel - system playlists error: ${error.message}")
-                error.printStackTrace()
-                updateState {
-                    it.copy(
-                        isPlaylistsLoading = false,
-                        error = error.message ?: "حدث خطأ في الاتصال بالشبكة"
-                    )
-                }
-            },
-            onStart = {
-                updateState { it.copy(isPlaylistsLoading = true) }
+    private suspend fun loadRecommendedReciters() {
+        try {
+            val list = reciterRepository.getRecommendedReciters(page = 1, pageSize = SECTION_PAGE_SIZE)
+                .first()
+                .distinctBy { it.id }
+            updateState {
+                it.copy(
+                    recommendedReciters = list.map { reciter -> reciter.toUiState() },
+                    isRecommendedRecitersLoading = false
+                )
             }
-        )
+        } catch (error: Throwable) {
+            updateState {
+                it.copy(
+                    isRecommendedRecitersLoading = false,
+                    error = error.message.orEmpty()
+                )
+            }
+        }
+    }
+
+    private suspend fun loadRecommendedAlbums() {
+        try {
+            val list = albumRepository.getRecommendedAlbums(page = 1, pageSize = SECTION_PAGE_SIZE)
+                .first()
+                .distinctBy { it.id }
+            updateState {
+                it.copy(
+                    recommendedAlbums = list.map { album -> album.toUiState() },
+                    isRecommendedAlbumsLoading = false
+                )
+            }
+        } catch (error: Throwable) {
+            updateState {
+                it.copy(
+                    isRecommendedAlbumsLoading = false,
+                    error = error.message.orEmpty()
+                )
+            }
+        }
+    }
+
+    private suspend fun loadMurattalAlbums() {
+        try {
+            val list = albumRepository.getMurattalAlbums(limit = SECTION_PAGE_SIZE)
+                .first()
+                .distinctBy { it.id }
+            updateState {
+                it.copy(
+                    murattalAlbums = list.map { album -> album.toUiState() },
+                    isMurattalLoading = false
+                )
+            }
+        } catch (error: Throwable) {
+            updateState {
+                it.copy(
+                    isMurattalLoading = false,
+                    error = error.message.orEmpty()
+                )
+            }
+        }
+    }
+
+    private suspend fun loadMujawwadAlbums() {
+        try {
+            val list = albumRepository.getMujawwadAlbums(limit = SECTION_PAGE_SIZE)
+                .first()
+                .distinctBy { it.id }
+            updateState {
+                it.copy(
+                    mujawwadAlbums = list.map { album -> album.toUiState() },
+                    isMujawwadLoading = false
+                )
+            }
+        } catch (error: Throwable) {
+            updateState {
+                it.copy(
+                    isMujawwadLoading = false,
+                    error = error.message.orEmpty()
+                )
+            }
+        }
+    }
+
+    private suspend fun loadSystemPlaylists() {
+        try {
+            val list = playlistRepository.getRandomSystemPlaylists(limit = SECTION_PAGE_SIZE)
+                .first()
+                .distinctBy { it.id }
+            updateState {
+                it.copy(
+                    playlists = list.map { playlist -> playlist.toUiState() },
+                    isPlaylistsLoading = false
+                )
+            }
+        } catch (error: Throwable) {
+            updateState {
+                it.copy(
+                    isPlaylistsLoading = false,
+                    error = error.message.orEmpty()
+                )
+            }
+        }
+    }
+
+    private companion object {
+        const val SECTION_PAGE_SIZE = 20
+        const val MAX_RECENT_TRACKS = 10
     }
 }
