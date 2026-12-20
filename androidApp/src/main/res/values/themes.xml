@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.UNS" parent="android:Theme.Material.NoActionBar">
+        <!-- Use design system surface color (DayNight) instead of pure black/white to eliminate flicker -->
+        <item name="android:windowBackground">@color/app_surface</item>
+    </style>
+</resources>

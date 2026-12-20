@@ -43,9 +43,11 @@ val lightThemeColors = UNSColors(
         defaultImageBackground = Color(0xFFA1AEC3)
     ),
     warning = UNSWarning(
-        onWarning = Color(0xFFCDBE87)
+        onWarning = Color(0xFFCDBE87),
+        warning = Color(0xFFDBAF15)
     ),
     gradients = Gradients(
-        primary = listOf(Color(0xFFB7A4FB), Color(0xFF663EF6))
+        primary = listOf(Color(0xFFB7A4FB), Color(0xFF663EF6)),
+        logo = listOf(Color(0xFFEBE6FE), Color(0xFF663EF6))
     )
 )

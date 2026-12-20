@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">أنس (Uns) - سياسة الخصوصية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
+
+    <!-- Header / Navbar -->
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300 bg-[#080D24]/85 border-slate-800/80">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
+            <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
+                <div class="h-11 w-11 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-11 w-11 object-contain drop-shadow-md">
+                </div>
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <a href="index.html" class="text-xl font-black tracking-tight hover:text-[#724CF8] transition" id="nav-brand">أنس</a>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-semibold">
+                <a href="index.html#features" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-features">المميزات</a>
+                <a href="index.html#recitations" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-recitations">التلاوات والقراء</a>
+                <a href="index.html#more-apps" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+                <a href="tools.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-tools">أدوات المطورين</a>
+                <a href="covermaker.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-covermaker">استوديو الأغلفة</a>
+                <a href="privacy.html" class="nav-link text-[#724CF8] font-bold" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="terms.html" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-terms">شروط الاستخدام</a>
+                <a href="index.html#about" class="nav-link hover:text-[#724CF8] transition duration-200" id="nav-about">عن التطبيق</a>
+            </nav>
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Language Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleLangDropdown(event)" class="movio-btn" aria-label="Change language" title="اختر اللغة">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                    </button>
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                            <span>English</span>
+                        </button>
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium hover:bg-[#724CF8]/20 transition flex items-center justify-between">
+                            <span>العربية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="movio-btn" aria-label="Toggle theme" title="تبديل المظهر">
+                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+
+                <!-- Download Button -->
+                <a href="index.html#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
+                    <span id="nav-download">تحميل</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-16 max-w-5xl">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+
+            <!-- Sidebar Navigation -->
+            <aside class="lg:col-span-1 bento-card p-6 rounded-3xl sticky top-28 space-y-3">
+                <h3 class="font-bold text-lg mb-4 pb-2 border-b border-slate-700/50" id="privacy-contents">محتويات السياسة</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#intro" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-intro">مقدمة السياسة</a></li>
+                    <li><a href="#collection" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p1">1. البيانات التي نجمعها</a></li>
+                    <li><a href="#storage" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p2">2. التخزين المحلي</a></li>
+                    <li><a href="#network" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p3">3. السيرفرات والخدمات</a></li>
+                    <li><a href="#families" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p4">4. الاشتراكات والمدفوعات</a></li>
+                    <li><a href="#ads" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p5">5. الإعلانات والتحليلات</a></li>
+                    <li><a href="#permissions" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p6">6. أذونات الجهاز</a></li>
+                    <li><a href="#contact" class="block p-2 rounded-xl hover:bg-[#724CF8]/20 hover:text-[#B7A4FB] transition" id="sidebar-p7">7. اتصل بنا</a></li>
+                </ul>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="lg:col-span-3 space-y-8 text-right">
+
+                <!-- Header Card -->
+                <div id="intro" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h1 class="text-3xl font-black" id="privacy-title">سياسة الخصوصية</h1>
+                    <div class="text-xs opacity-70" id="privacy-updated">آخر تحديث: 20 ديسمبر 2026</div>
+                    <p class="opacity-85 leading-relaxed" id="privacy-intro">تحدد سياسة الخصوصية هذه كيفية جمع واستخدام وحماية المعلومات عند استخدامك لتطبيق أُنس (UNS). نلتزم بحماية خصوصيتك وضمان الشفافية الكاملة وفق متطلبات Google Play.</p>
+                </div>
+
+                <!-- Section 1 -->
+                <div id="collection" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p1-title">1. البيانات التي نجمعها</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p1-li1">بيانات الحساب الاختياري: عند تسجيل الدخول عبر Supabase Auth نحفظ البريد الإلكتروني، الاسم، وصورة الملف الشخصي (إن أضفتها) لمزامنة مفضلتك وقوائمك واشتراكك.</li>
+                        <li id="p1-li2">وضع الضيف: يمكنك تصفح والاستماع للقرآن الكريم دون إنشاء حساب، وتبقى بياناتك الأساسية محلية على جهازك.</li>
+                    </ul>
+                </div>
+
+                <!-- Section 2 -->
+                <div id="storage" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p2-title">2. التخزين المحلي للبيانات</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p2-desc">نستخدم التخزين المحلي (Room وDataStore) لحفظ التلاوات المحمّلة للاستماع أوفلاين، التفضيلات، سجل الاستماع، وحالة الاشتراك.</p>
+                    <div class="p-4 rounded-2xl bg-[#724CF8]/15 border border-[#724CF8]/30 text-sm font-semibold" id="p2-box">
+                        يمكنك حذف حسابك وجميع بياناتك في أي وقت من داخل إعدادات التطبيق (تعديل الملف الشخصي ← حذف الحساب).
+                    </div>
+                </div>
+
+                <!-- Section 3 -->
+                <div id="network" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p3-title">3. السيرفرات والخدمات الخارجية</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p3-desc">يستخدم التطبيق Supabase للمصادقة وقاعدة البيانات وتخزين الصور والخلفيات، وFirebase Analytics/Messaging لتحسين الأداء وإرسال الإشعارات الاختيارية، ولا نبيع بياناتك لأي طرف ثالث.</p>
+                </div>
+
+                <!-- Section 4 -->
+                <div id="families" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p4-title">4. الاشتراكات والمدفوعات وحماية العائلات</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p4-li1">تُعالج جميع الاشتراكات الشهرية (أُنس المميز) والتبرعات عبر Google Play Billing ولا نطلع على بيانات بطاقتك البنكية مطلقاً. نحتفظ فقط بمعرّف الشراء (Purchase Token) للتحقق من حالة الاشتراك وتفعيله على حسابك.</li>
+                        <li id="p4-li2">التطبيق خالٍ من المحتوى الضار ومناسب لجميع الأعمار مع الالتزام بسياسات Google Play.</li>
+                    </ul>
+                </div>
+
+                <!-- Section 5 -->
+                <div id="ads" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p5-title">5. الإعلانات والتحليلات</h2>
+                    <ul class="list-disc list-inside space-y-2 opacity-85 text-sm leading-relaxed">
+                        <li id="p5-li1">التطبيق لا يحتوي على أي إعلانات تجارية حالياً.</li>
+                        <li id="p5-li2">يستخدم التطبيق Firebase Analytics لقياس الأداء العام وتشخيص الأعطال فقط لتحسين جودة الخدمة.</li>
+                    </ul>
+                </div>
+
+                <!-- Section 6 -->
+                <div id="permissions" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p6-title">6. أذونات الجهاز</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p6-desc">يطلب التطبيق أذونات الإنترنت لبث وتحميل التلاوات، وإذن الإشعارات (اختياري) للتذكيرات وحالة التحميل والتشغيل في الخلفية.</p>
+                </div>
+
+                <!-- Section 7 -->
+                <div id="contact" class="bento-card p-8 rounded-3xl space-y-4">
+                    <h2 class="text-xl font-bold" id="p7-title">7. اتصل بنا</h2>
+                    <p class="opacity-85 text-sm leading-relaxed" id="p7-desc">إذا كان لديك أي أسئلة أو طلبات حذف بيانات، يمكنك التواصل معنا عبر البريد الإلكتروني:</p>
+                    <a href="mailto:saikoo1236@gmail.com" class="inline-block text-[#B7A4FB] font-bold hover:underline">saikoo1236@gmail.com</a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="about" class="border-t py-16 transition-colors duration-300 mt-20" style="border-color: rgba(114, 76, 248, 0.2);">
+        <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="h-10 w-10 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">
+                </div>
+                <div class="flex flex-col text-right">
+                    <span id="footer-brand" class="text-xl font-black">تطبيق أنس (Uns)</span>
+                    <span id="footer-tagline" class="text-xs opacity-70">رفيقك مع القرآن الكريم</span>
+                </div>
+            </div>
+            <p id="footer-copy" class="opacity-75 text-sm">جميع الحقوق محفوظة © 2026 تطبيق أنس - تم التطوير بعناية لخدمة القرآن وأهله.</p>
+        </div>
+    </footer>
+
+    <!-- Modular JavaScript Assets -->
+    <script src="js/translations.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

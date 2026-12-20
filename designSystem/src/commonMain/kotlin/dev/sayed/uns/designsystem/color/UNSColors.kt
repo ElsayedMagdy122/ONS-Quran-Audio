@@ -24,6 +24,7 @@ data class Brand(
 @Immutable
 data class Gradients(
     val primary: List<Color>,
+    val logo: List<Color>,
 )
 
 @Immutable
@@ -65,6 +66,7 @@ data class UNSSystem(
 
 @Immutable
 data class UNSWarning(
+    val warning: Color,
     val onWarning: Color
 )
 

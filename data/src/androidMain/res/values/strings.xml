@@ -1,0 +1,12 @@
+<resources>
+    <string name="notification_channel_name">Recitation Downloads</string>
+    <string name="notification_channel_desc">Shows download progress for recitations</string>
+    <string name="notification_status_preparing">Preparing download…</string>
+    <string name="notification_status_downloading">Downloading %d%%</string>
+    <string name="notification_status_paused">Paused (%d%%)</string>
+    <string name="notification_status_completed">Download completed</string>
+    <string name="notification_status_connection_lost">Connection lost. Paused.</string>
+    <string name="notification_action_resume">Resume</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_cancel">Cancel</string>
+</resources>

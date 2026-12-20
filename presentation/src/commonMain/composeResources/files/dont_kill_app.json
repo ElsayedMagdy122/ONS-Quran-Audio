@@ -1,0 +1,550 @@
+{
+  "brands": [
+    {
+      "manufacturer": "huawei",
+      "name": "Huawei",
+      "dialog": {
+        "ar": {
+          "title": "السماح بتشغيل التطبيق في الخلفية",
+          "message": "بعض أجهزة هواوي قد تمنع تشغيل تطبيق أنس في الخلفية مما قد يؤثر على التنبيهات.",
+          "steps": [
+            "الإعدادات ← البطارية ← تشغيل التطبيقات (App launch)",
+            "قم بإيقاف (الإدارة التلقائية)",
+            "اختر تطبيق أنس",
+            "فعّل الخيارات التالية:",
+            "تشغيل تلقائي",
+            "تشغيل ثانوي",
+            "تشغيل في الخلفية",
+            "الإعدادات ← البطارية ← تحسين البطارية",
+            "ابحث عن أنس واختر (عدم السماح بالتحسين)"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "Some Huawei devices may stop UNS from running in the background which can affect notifications.",
+          "steps": [
+            "Settings → Battery → App launch",
+            "Disable Manage automatically",
+            "Select UNS",
+            "Enable the following options:",
+            "Auto launch",
+            "Secondary launch",
+            "Run in background",
+            "Settings → Battery → Battery optimization",
+            "Find UNS and choose Don't allow"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "xiaomi",
+      "name": "Xiaomi",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "في بعض أجهزة شاومي قد يقوم نظام MIUI بإيقاف تطبيق أنس في الخلفية مما قد يمنع التنبيهات من العمل.",
+          "steps": [
+            "الإعدادات ← التطبيقات ← أنس",
+            "البطارية ← اختر (بدون قيود)",
+            "الإعدادات ← التطبيقات ← الأذونات",
+            "فعّل (التشغيل التلقائي)",
+            "افتح التطبيقات الحديثة Recent Apps",
+            "اضغط مطولاً على أنس واختر رمز القفل 🔒",
+            "افتح تطبيق Security ← البطارية ← App battery saver",
+            "اختر أنس ← No restrictions"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Xiaomi devices MIUI may stop UNS from running in the background which can affect notifications.",
+          "steps": [
+            "Settings → Apps → UNS",
+            "Battery → Select (No restrictions)",
+            "Settings → Apps → Permissions",
+            "Enable Background Autostart",
+            "Open Recent Apps",
+            "Long press UNS and enable the lock icon",
+            "Open Security app → Battery → App battery saver",
+            "Select UNS → No restrictions"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "oneplus",
+      "name": "OnePlus",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام OxygenOS في أجهزة OnePlus بإيقاف تطبيق أنس في الخلفية مما قد يؤثر على التنبيهات.",
+          "steps": [
+            "الإعدادات ← التطبيقات ← أنس",
+            "البطارية ← تعطيل (تحسين البطارية)",
+            "الإعدادات ← البطارية ← تحسين البطارية",
+            "اختر أنس ← لا تقم بالتحسين",
+            "الإعدادات ← البطارية ← التحسين المتقدم (Advanced optimization)",
+            "قم بإيقاف Deep optimization أو Adaptive Battery",
+            "افتح التطبيقات الحديثة Recent Apps",
+            "اضغط مطولاً على أنس واختر رمز القفل 🔒"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some OnePlus devices OxygenOS may stop UNS in the background which can affect notifications.",
+          "steps": [
+            "Settings → Apps → UNS",
+            "Battery → Disable Battery optimization",
+            "Settings → Battery → Battery optimization",
+            "Select UNS → Don't optimize",
+            "Settings → Battery → Advanced optimization",
+            "Disable Deep optimization or Adaptive Battery",
+            "Open Recent Apps",
+            "Long press UNS and enable the lock icon"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "samsung",
+      "name": "Samsung",
+      "dialog": {
+        "ar": {
+          "title": "إلغاء قيود البطارية",
+          "message": "قد يقوم نظام Samsung بإيقاف تطبيق أنس في الخلفية مما قد يمنع التنبيهات من العمل بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← التطبيقات ← أنس",
+            "البطارية ← اختر (غير مقيّد) أو (السماح بالنشاط في الخلفية)",
+            "الإعدادات ← البطارية والعناية بالجهاز ← البطارية",
+            "حدود الاستخدام في الخلفية ← التطبيقات النائمة",
+            "احذف أنس من Sleeping apps و Deep sleeping apps",
+            "أضف أنس إلى قائمة Never sleeping apps",
+            "الإعدادات ← البطارية ← إعدادات إضافية",
+            "قم بإيقاف Adaptive battery",
+            "افتح التطبيقات الحديثة Recent Apps",
+            "اضغط مطولاً على أنس واختر قفل التطبيق"
+          ]
+        },
+        "en": {
+          "title": "Remove battery restrictions",
+          "message": "Samsung may stop UNS from running in the background which can affect notifications and alarms.",
+          "steps": [
+            "Settings → Apps → UNS",
+            "Battery → Select Unrestricted or Allow background activity",
+            "Settings → Battery and device care → Battery",
+            "Background usage limits → Sleeping apps",
+            "Remove UNS from Sleeping apps and Deep sleeping apps",
+            "Add UNS to Never sleeping apps",
+            "Settings → Battery → More battery settings",
+            "Disable Adaptive battery",
+            "Open Recent Apps",
+            "Long press UNS and lock the app"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "meizu",
+      "name": "Meizu",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام Flyme في أجهزة Meizu بإيقاف تطبيق أنس في الخلفية مما قد يمنع التنبيهات من العمل.",
+          "steps": [
+            "الإعدادات ← الإعدادات المتقدمة ← مدير البطارية",
+            "اختر خطة الطاقة ← Performance",
+            "الإعدادات ← الإعدادات المتقدمة ← مدير البطارية",
+            "التطبيقات المحمية Protected apps ← فعّل أنس",
+            "الإعدادات ← التطبيقات ← أنس ← البطارية",
+            "فعّل Power-intensive prompt",
+            "فعّل Keep running after screen off",
+            "Security ← Permissions ← Background processes",
+            "اسمح لتطبيق أنس بالعمل في الخلفية"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "Flyme OS on some Meizu devices may stop UNS in the background which can affect notifications.",
+          "steps": [
+            "Settings → Advanced settings → Battery manager",
+            "Set Power plan to Performance",
+            "Settings → Advanced settings → Battery manager",
+            "Protected apps → Enable UNS",
+            "Settings → Apps → UNS → Battery",
+            "Enable Power-intensive prompt",
+            "Enable Keep running after screen off",
+            "Security → Permissions → Background processes",
+            "Allow UNS to run in background"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "asus",
+      "name": "ASUS",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام ASUS بإيقاف تطبيق أنس في الخلفية مما قد يمنع التنبيهات من العمل بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← البطارية ← إدارة البطارية",
+            "اختر (حر) أو (غير مقيّد) لتطبيق أنس",
+            "الإعدادات ← التطبيقات ← أنس ← الأذونات",
+            "السماح للتطبيق بالعمل في الخلفية وحتى في وضع الخمول",
+            "إذا كان هناك خيار (عدم تحسين البطارية) قم بتفيله لأنس"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "ASUS may stop UNS from running in the background which can affect notifications and alarms.",
+          "steps": [
+            "Settings → Battery → Battery management",
+            "Select (Free) or (Unrestricted) for UNS",
+            "Settings → Apps → UNS → Permissions",
+            "Allow background activity and idle mode",
+            "If available, enable (Don’t optimize) for UNS"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "wiko",
+      "name": "Wiko",
+      "dialog": {
+        "ar": {
+          "title": "إعدادات البطارية للسماح بالخلفية",
+          "message": "قد يقوم نظام Wiko بحظر تشغيل تطبيق أنس في الخلفية بسبب وضع توفير الطاقة، مما قد يمنع التنبيهات من العمل بشكل صحيح.",
+          "steps": [
+            "افتح Phone Assistant / Manager ← البطارية ← أوقف Eco Mode",
+            "في Battery أو Power Saver ابحث عن Optimized mode",
+            "قم بإيقاف (Optimized mode) أو أضف أنس إلى القائمة البيضاء",
+            "في Power Saver ← الإعدادات المتقدمة ← Background apps whitelist",
+            "تأكد أن أنس موجود في القائمة البيضاء للسماح بالخلفية",
+            "في إعدادات البطارية، قم بإيقاف Power saving و User Battery manager",
+            "ضمن إعدادات بطارية التطبيق:",
+            "App optimization → App optimized ← تعطيل",
+            "Standby wakeup optimization → No optimize",
+            "Standby sleep optimization → No optimize",
+            "Standby network data → No optimize",
+            "Auto launch management → فعّل Auto‑launch و Secondary‑launch لأنس"
+          ]
+        },
+        "en": {
+          "title": "Battery settings to allow background",
+          "message": "Wiko may block UNS running in the background due to aggressive power saving which can affect alarms and notifications.",
+          "steps": [
+            "Open Phone Assistant / Manager → Battery → turn off Eco Mode",
+            "In Battery or Power Saver find Optimized mode",
+            "Disable Optimized mode or whitelist UNS",
+            "In Power Saver → Advanced settings → Background apps whitelist",
+            "Ensure UNS is on the whitelist for background",
+            "In battery settings disable Power saving and User Battery manager",
+            "Under App’s battery settings:",
+            "App optimization → App optimized → disable",
+            "Standby wakeup optimization → No optimize",
+            "Standby sleep optimization → No optimize",
+            "Standby network data → No optimize",
+            "Auto launch management → enable Auto‑launch and Secondary‑launch for UNS"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "lenovo",
+      "name": "Lenovo",
+      "dialog": {
+        "ar": {
+          "title": "تشغيل التطبيق في الخلفية",
+          "message": "في بعض أجهزة Lenovo، قد يتم قتل تطبيق أنس عند السحب من شاشة التطبيقات الأخيرة مما يمنع التنبيهات من العمل.",
+          "steps": [
+            "افتح شاشة التطبيقات الحديثة (Recent Apps)",
+            "اضغط مطولاً على أنس",
+            "قم بتمكين رمز «🔒» لقفل التطبيق",
+            "تأكد من عدم سحب التطبيق بعيدًا من شاشة التطبيقات الحديثة لأن ذلك قد يوقفه فورًا"
+          ]
+        },
+        "en": {
+          "title": "Keep app running in background",
+          "message": "On some Lenovo devices, apps like UNS are killed when swiped away from Recent Apps which can stop background services.",
+          "steps": [
+            "Open the Recent Apps screen",
+            "Long‑press on UNS",
+            "Enable the lock icon to lock the app",
+            "Avoid swiping the app away from Recent Apps as it may be killed"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "oppo",
+      "name": "Oppo",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "في بعض أجهزة Oppo قد يقوم النظام بقتل الخدمات في الخلفية عند إطفاء الشاشة مما قد يمنع التنبيهات في تطبيق أنس من العمل بشكل صحيح.",
+          "steps": [
+            "افتح شاشة التطبيقات الحديثة (Recent Apps) وثبّت أنس هناك (Pin) حتى لا يتم قتله عند إغلاق الشاشة.",
+            "افتح تطبيق Security / مدير الأمان ← Startup Manager وفعّل Auto‑start لأنس.",
+            "افتح قائمة التطبيقات ← اختر أنس ← البطارية ← شغّل Allow background activity أو Run in background.",
+            "قم بإيقاف تحسينات البطارية (Battery optimization) للتطبيق.",
+            "إذا كان لديك خدمة تعمل في الخلفية استخدم Foreground Service مع إشعار ثابت."
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Oppo devices the system may kill background services when the screen is turned off, which can prevent notifications in UNS from working correctly.",
+          "steps": [
+            "Open Recent Apps and Pin UNS so it isn’t killed when the screen turns off.",
+            "Open the Security / Safety app → Startup Manager and enable Auto‑start for UNS.",
+            "Go to App list → UNS → Battery → Enable Allow background activity or Run in background.",
+            "Turn off Battery optimization for the app.",
+            "If using a background service, use a Foreground Service with a persistent notification."
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "vivo",
+      "name": "Vivo",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام Vivo في بعض الأجهزة بوقف تشغيل تطبيق أنس في الخلفية مما قد يؤثر على التنبيهات.",
+          "steps": [
+            "افتح الإعدادات ← البطارية ← استهلاك البطارية في الخلفية.",
+            "قم بتفعيل (السماح بتشغيل التطبيقات في الخلفية) لتطبيق أنس.",
+            "قم بإيقاف تحسينات البطارية (Battery optimization) من إعدادات البطارية للتطبيق.",
+            "إذا كان هناك خيار (السماح بالإطلاق التلقائي) أو (Auto‑start)، فعّله لتطبيق أنس.",
+            "افتح التطبيقات الحديثة Recent Apps وثبّت (Pin) تطبيق أنس حتى لا يتم قتله."
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Vivo devices the system may stop UNS from running in the background which can affect notifications.",
+          "steps": [
+            "Open Settings → Battery → Background battery usage.",
+            "Enable (Allow app to run in background) for UNS.",
+            "Turn off Battery optimization for the app in battery settings.",
+            "If available, enable Auto‑start for UNS.",
+            "Open Recent Apps and Pin UNS so it isn’t killed."
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "realme",
+      "name": "Realme",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام Realme / ColorOS بإيقاف تطبيق أنس في الخلفية أو تحسين البطارية بشكل عدواني، مما قد يمنع التنبيهات من العمل بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← البطارية ← تحسين البطارية",
+            "ابحث عن تطبيق أنس في القائمة",
+            "اختر (عدم تحسين) أو (لا تقم بتحسين البطارية) لـ أنس",
+            "الإعدادات ← التطبيقات ← مدير التطبيقات",
+            "اختر أنس ← البطارية ← السماح بالتشغيل في الخلفية",
+            "افتح التطبيقات الحديثة (Recent Apps)",
+            "اضغط مطولاً على أنس واختر رمز القفل 🔒 حتى لا يتم قتله"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Realme / ColorOS devices the system may aggressively optimize battery and stop UNS in the background which can affect notifications.",
+          "steps": [
+            "Settings → Battery → Battery optimization",
+            "Find UNS in the list",
+            "Select Don’t optimize or No battery optimization for UNS",
+            "Settings → Apps → App management",
+            "Select UNS → Battery → Allow background activity",
+            "Open Recent Apps",
+            "Long‑press UNS and enable the lock icon so it isn’t killed"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "motorola",
+      "name": "Motorola",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "في بعض أجهزة Motorola قد تطبق قيود بطارية قد تمنع تشغيل تطبيق أنس في الخلفية مما يؤثر على التنبيهات.",
+          "steps": [
+            "الإعدادات ← البطارية ← تحسين البطارية",
+            "ابحث عن تطبيق أنس في القائمة",
+            "اختر (عدم التحسين) أو (عدم تحسين البطارية) لـ أنس",
+            "الإعدادات ← التطبيقات ← أنس ← البطارية",
+            "فعّل (السماح بالنشاط في الخلفية)",
+            "افتح التطبيقات الحديثة Recent Apps وقم بقفل أنس حتى لا يتم قتله عند السحب"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Motorola devices battery restrictions may stop UNS from running in the background, affecting notifications.",
+          "steps": [
+            "Settings → Battery → Battery optimization",
+            "Find UNS in the list",
+            "Select Don’t optimize or No battery optimization for UNS",
+            "Settings → Apps → UNS → Battery",
+            "Enable Allow background activity",
+            "Open Recent Apps and lock UNS so it isn’t killed when swiped away"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "blackview",
+      "name": "Blackview",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "في بعض أجهزة Blackview قد يتم قتل التطبيقات في الخلفية حتى بعد تعطيل تحسين البطارية، مما قد يمنع التنبيهات في تطبيق أنس من العمل بشكل صحيح.",
+          "steps": [
+            "افتح شاشة التطبيقات الحديثة (Recent Apps)",
+            "اضغط على ثلاث نقاط أو اضغط مطولاً على أنس ثم اختر (Lock) أو رمز القفل 🔒 لمنع النظام من قتله.",
+            "افتح مدير النظام System Manager (إذا وجد) ← App Management أو Background management",
+            "فعّل السماح بالتشغيل التلقائي (Auto‑start) و السماح للخدمات في الخلفية (Allow background activity) لتطبيق أنس.",
+            "في إعدادات البطارية ← اختر أنس ← Background activity restrictions ← قم بإيقاف القيود (Off)",
+            "تأكد من تعطيل أي خيار لتحسين البطارية (Battery optimization) للتطبيق."
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Blackview devices apps may be killed in the background even after disabling battery optimizations, which can prevent notifications in UNS from working correctly.",
+          "steps": [
+            "Open the Recent Apps screen",
+            "Tap the three dots on UNS or long‑press it and select (Lock) or the lock icon 🔒 so the system won’t kill it.",
+            "Open System Manager (if present) → App Management or Background management",
+            "Enable Auto‑start and Allow background activity for UNS.",
+            "In Battery settings → select UNS → Background activity restrictions → turn Off",
+            "Ensure you disable any Battery optimization for the app."
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "tecno",
+      "name": "Tecno",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "قد يقوم نظام Tecno/HiOS بقتل التطبيقات في الخلفية بسبب تحسينات البطارية، مما قد يمنع عمل التنبيهات في تطبيق أنس.",
+          "steps": [
+            "الإعدادات ← البطارية ← إدارة الطاقة (Power management أو Battery optimization).",
+            "اختر تطبيق أنس من القائمة.",
+            "قم بتعطيل تحسين البطارية (Don’t optimize أو No battery optimization) لأنس.",
+            "الإعدادات ← التطبيقات ← App info أو Application manager.",
+            "اختر أنس ← البطارية ← السماح بالتشغيل في الخلفية (Allow background activity).",
+            "افتح شاشة التطبيقات الحديثة (Recent Apps).",
+            "اضغط مطولاً على أنس واختر رمز القفل 🔒 حتى لا يتم قتله عند السحب."
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Tecno/HiOS devices the system may kill apps in the background due to battery optimization which can affect notifications in UNS.",
+          "steps": [
+            "Settings → Battery → Power management or Battery optimization.",
+            "Select UNS in the list.",
+            "Disable battery optimization (Don’t optimize or No battery optimization) for UNS.",
+            "Settings → Apps → App info or Application manager.",
+            "Select UNS → Battery → Allow background activity.",
+            "Open Recent Apps screen.",
+            "Long‑press UNS and enable the lock icon 🔒 so it isn’t killed when swiped away."
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "sony",
+      "name": "Sony",
+      "dialog": {
+        "ar": {
+          "title": "إعدادات البطارية ونظام STAMINA",
+          "message": "على بعض أجهزة Sony، نظام STAMINA أو خيار تحسين البطارية قد يوقف التطبيقات في الخلفية مثل أنس، مما قد يمنع التنبيهات من العمل بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← البطارية ← STAMINA mode",
+            "إذا كان STAMINA mode قيد التشغيل، قم بإيقافه (Off)",
+            "الإعدادات ← التطبيقات ← أنس ← البطارية",
+            "قم بإيقاف تحسين البطارية (Battery optimization) لأنس",
+            "الإعدادات ← التطبيقات & الإشعارات ← وصول خاص ← Power‑saving feature",
+            "أضف أنس إلى القائمة الاستثنائية (Excepted / Don’t optimize)",
+            "تأكد أن Adaptive Battery في إعدادات البطارية مُعطّل"
+          ]
+        },
+        "en": {
+          "title": "Battery & STAMINA settings",
+          "message": "On some Sony devices, STAMINA mode or aggressive battery optimizations can stop background apps like UNS, which can affect notifications.",
+          "steps": [
+            "Settings → Battery → STAMINA mode",
+            "If STAMINA mode is on, turn it Off",
+            "Settings → Apps → UNS → Battery",
+            "Turn off Battery optimization for UNS",
+            "Settings → Apps & notifications → Advanced → Special app access → Power‑saving feature",
+            "Add UNS to Excepted / Don’t optimize",
+            "Ensure Adaptive Battery (if present) is disabled in Battery settings"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "unihertz",
+      "name": "Unihertz",
+      "dialog": {
+        "ar": {
+          "title": "السماح للتطبيق بالعمل في الخلفية",
+          "message": "في بعض أجهزة Unihertz مثل Atom L/XL وJelly 2 وJelly Star، يوجد نظام لحظر التطبيقات في الخلفية قد يمنع عمل تطبيق أنس بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← Intelligent assistance ← App blocker",
+            "ابحث عن أنس في قائمة App blocker",
+            "افتح إعدادات App blocker لتطبيق أنس",
+            "قم بإيقاف القواعد التالية إذا وجدت:",
+            "Boot blocker",
+            "Start blocker",
+            "Background blocker",
+            "Background cleanup",
+            "إذا لم يظهر App blocker في Intelligent assistance، استخدم شريط البحث في الإعدادات للعثور عليه"
+          ]
+        },
+        "en": {
+          "title": "Allow background activity",
+          "message": "On some Unihertz devices like Atom L/XL, Jelly 2, and Jelly Star, a built‑in app blocker can prevent background tasks, which may stop UNS from working correctly.",
+          "steps": [
+            "Settings → Intelligent assistance → App blocker",
+            "Find UNS in the App blocker list",
+            "Open App blocker settings for UNS",
+            "Turn off the following if present:",
+            "Boot blocker",
+            "Start blocker",
+            "Background blocker",
+            "Background cleanup",
+            "If App blocker is not visible under Intelligent assistance, use Settings search to find it"
+          ]
+        }
+      }
+    },
+    {
+      "manufacturer": "default",
+      "name": "Default",
+      "dialog": {
+        "ar": {
+          "title": "تحقق من إعدادات التطبيق",
+          "message": "جهازك قد لا يكون مدعومًا مباشرة، تأكد من إعدادات البطارية وتشغيل تطبيق أنس في الخلفية لضمان عمله بشكل صحيح.",
+          "steps": [
+            "الإعدادات ← البطارية ← تحسين البطارية",
+            "ابحث عن تطبيق أنس واختر (عدم السماح بالتحسين)",
+            "تأكد من السماح لتطبيق أنس بالتشغيل في الخلفية"
+          ]
+        },
+        "en": {
+          "title": "Check App Settings",
+          "message": "Your device may not be directly supported. Make sure battery settings allow UNS to run in the background.",
+          "steps": [
+            "Settings → Battery → Battery optimization",
+            "Find UNS and choose Don't allow",
+            "Make sure background activity is allowed for UNS"
+          ]
+        }
+      }
+    }
+  ]
+}

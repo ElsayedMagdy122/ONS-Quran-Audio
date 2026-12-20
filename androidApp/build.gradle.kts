@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.google.gms.google.services)
 }
 
 kotlin {
@@ -20,6 +21,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.uiToolingPreview)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.messaging)
+    implementation(libs.koin.android)
     debugImplementation(libs.compose.uiTooling)
 }
 
@@ -31,21 +35,45 @@ android {
         applicationId = "dev.sayed.uns"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 5
+        versionName = "1.0.0"
     }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
+//    androidResources {
+//        localeFilters += setOf("en", "ar")
+//    }
+//    packaging {
+//        resources {
+//            excludes += setOf(
+//                "/META-INF/{AL2.0,LGPL2.1}",
+//                "/META-INF/*.version",
+//                "META-INF/licenses/**",
+//                "META-INF/NOTICE",
+//                "META-INF/NOTICE.txt",
+//                "META-INF/LICENSE",
+//                "META-INF/LICENSE.txt",
+//                "META-INF/DEPENDENCIES",
+//            )
+//        }
+//    }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
+        }
+    }
+    bundle {
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+        language {
+            enableSplit = false
         }
     }
     compileOptions {

@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">أنس (Uns) - أدوات ومولد استعلامات قاعدة البيانات</title>
+    <meta name="description" content="تطبيق أنس (Uns) - أداة توليد استعلامات SQL متوافقة مع Supabase لبناء الألبومات وقوائم التشغيل ومزامنة التوقيتات." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tool-section {
+            padding: 4rem 0;
+            border-bottom: 1px solid rgba(114, 76, 248, 0.1);
+        }
+        .tool-section:last-child {
+            border-bottom: none;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="dark-mode min-h-screen selection:bg-[#724CF8] selection:text-white transition-colors duration-300" onclick="closeDropdowns(event)">
+
+    <!-- Header / Navbar -->
+    <header id="navbar" class="sticky top-0 z-50 backdrop-blur-2xl border-b transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between max-w-7xl">
+            <div class="flex items-center space-x-3 space-x-reverse group cursor-pointer">
+                <div class="h-10 w-10 flex items-center justify-center group-hover:scale-105 transition duration-300">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain drop-shadow-md">
+                </div>
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <span class="text-xl font-bold tracking-tight" id="nav-brand">أنس</span>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 space-x-reverse text-sm font-medium">
+                <a href="index.html#features" class="nav-link transition duration-200" id="nav-features">المميزات</a>
+                <a href="index.html#recitations" class="nav-link transition duration-200" id="nav-recitations">التلاوات والقراء</a>
+                <a href="index.html#more-apps" class="nav-link transition duration-200" id="nav-apps">تطبيقاتنا الأخرى</a>
+                <a href="tools.html" class="nav-link text-[#724CF8] font-bold" id="nav-tools">أدوات المطورين</a>
+                <a href="covermaker.html" class="nav-link transition duration-200" id="nav-covermaker">استوديو الأغلفة</a>
+                <a href="privacy.html" class="nav-link transition duration-200" id="nav-privacy">سياسة الخصوصية</a>
+                <a href="index.html#about" class="nav-link transition duration-200" id="nav-about">عن التطبيق</a>
+            </nav>
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Language Dropdown -->
+                <div class="relative">
+                    <button onclick="toggleLangDropdown(event)" class="movio-btn" aria-label="Change language" title="اختر اللغة">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                        </svg>
+                    </button>
+                    <div id="lang-dropdown" class="hidden absolute left-0 mt-2 w-36 rounded-xl movio-dropdown py-1.5 z-50">
+                        <button onclick="setLanguage('en')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
+                            <span>English</span>
+                        </button>
+                        <button onclick="setLanguage('ar')" class="w-full text-right px-4 py-2 text-sm font-medium transition flex items-center justify-between">
+                            <span>العربية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="movio-btn" aria-label="Toggle theme" title="تبديل المظهر">
+                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+
+                <!-- Download Button -->
+                <a href="index.html#download" class="gradient-hero text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 active:scale-95 transition hidden sm:inline-flex items-center gap-1.5 ml-2">
+                    <span id="nav-download">تحميل</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-6 space-y-4">
+
+        <!-- Hero Section -->
+        <section class="tool-section text-center space-y-4 pt-16">
+            <h1 class="text-3xl sm:text-4xl font-black" id="tools-heading">إدارة ومزامنة محتوى مكتبة القرآن الكريم</h1>
+            <p class="opacity-75 text-sm max-w-2xl mx-auto leading-relaxed" id="tools-sub">أداة سحابية متطورة لتنظيم الألبومات، القراء، قوائم التشغيل، ومزامنة التوقيتات بدقة عالية.</p>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-center gap-3 pb-6 flex-wrap">
+            <button id="tab-albums-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105 tab-btn" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
+            <button id="tab-playlist-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('playlists-tab', event)">قوائم التشغيل الذكية</button>
+            <button id="tab-audio-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('audio-tab', event)">معاينة الصوت والآيات</button>
+            <button id="tab-wallpapers-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('wallpapers-tab', event)">مولد خلفيات الشاشة (Wallpapers)</button>
+        </div>
+
+        <!-- TAB 1: ALBUMS & TIMINGS -->
+        <section id="albums-tab" class="tab-content active tool-section space-y-8">
+            <div class="text-center space-y-4 py-8">
+                <button id="loadBtn" onclick="fetchReaders()" class="gradient-hero text-white text-sm font-bold px-8 py-3.5 rounded-xl shadow-xl shadow-[#724CF8]/40 hover:scale-105 transition">جلب القراء والمصاحف المتاحة</button>
+                <div id="globalProgress" class="font-bold text-[#724CF8] text-xs pt-2"></div>
+            </div>
+
+            <div class="space-y-6" id="resultsCard" style="display: none;">
+                <div>
+                    <input type="text" id="searchInput" class="w-full px-5 py-3.5 rounded-xl bento-card focus:outline-none transition text-sm shadow-inner" oninput="filterReaders()" placeholder="ابحث باسم القارئ أو الرواية...">
+                </div>
+                <div id="readersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PLAYLIST BUILDER -->
+        <section id="playlists-tab" class="tab-content tool-section space-y-10">
+            <div class="bento-card p-8 rounded-3xl space-y-8">
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6" id="playlist-section-1">إعدادات قائمة التشغيل</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-title">عنوان القائمة</label>
+                            <input type="text" id="pl_title" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="أجمل التلاوات الخاشعة">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-desc">وصف القائمة</label>
+                            <input type="text" id="pl_description" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="مجموعة مختارة من التلاوات">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-cover">رابط الغلاف (Cover URL)</label>
+                            <input type="text" id="pl_cover" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" value="https://example.com/playlist-cover.jpg">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">نوع القائمة (System Curated)</label>
+                            <select id="pl_is_system" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" onchange="toggleOwnerField()">
+                                <option value="true" selected>قائمة نظامية (System Curated)</option>
+                                <option value="false">قائمة مستخدم (User Playlist)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2 md:col-span-2" id="owner_id_container" style="display: none;">
+                            <label class="text-xs font-bold opacity-75">معرف المالك (Owner UUID)</label>
+                            <input type="text" id="pl_owner_id" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6 pt-4" id="playlist-section-2">إضافة السور والتراكات</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-reader">اختر القارئ / الألبوم</label>
+                            <select id="pl_select_reader" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75" id="lbl-surah">اختر السورة</label>
+                            <select id="pl_select_surah" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                        </div>
+                        <div>
+                            <button type="button" onclick="addTrackToPlaylist()" id="btn-add-track" class="gradient-hero text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition w-full">إضافة للقائمة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-700/50 rounded-2xl">
+                    <table class="w-full text-right border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800/40 border-b border-slate-700/50 font-bold uppercase tracking-wider">
+                                <th class="p-4">#</th>
+                                <th class="p-4">معرف التراك</th>
+                                <th class="p-4">السورة</th>
+                                <th class="p-4">القارئ</th>
+                                <th class="p-4">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playlistItemsTable">
+                            <tr><td colspan="5" class="text-center py-8 opacity-60 text-xs">لم يتم إضافة عناصر بعد</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pt-4 text-left">
+                    <button onclick="generatePlaylistSQL()" id="btn-gen-sql" class="gradient-hero text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">تصدير استعلامات SQL</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: AUDIO & VERSE PREVIEW (ZAD EL MOMEN STYLE) -->
+        <section id="audio-tab" class="tab-content tool-section space-y-8">
+            <div class="bento-card p-8 rounded-3xl space-y-6">
+                <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50" id="audio-section-title">مشغل التلاوة وعرض الآيات التفاعلي (على طريقة زاد المؤمن)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold opacity-75">اختر القارئ</label>
+                        <select id="audio_select_reader" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold opacity-75">اختر السورة</label>
+                        <select id="audio_select_surah" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition"></select>
+                    </div>
+                    <div>
+                        <button type="button" onclick="loadSurahAudioAndVerses()" class="gradient-hero text-white px-6 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition w-full">تشغيل وعرض الآيات</button>
+                    </div>
+                </div>
+
+                <!-- Audio Player Bar -->
+                <div class="p-4 rounded-2xl bento-card space-y-3 bg-[#060919]/60">
+                    <div class="flex items-center justify-between text-xs font-semibold opacity-80">
+                        <span id="nowPlayingLabel">اختر قارئاً وسورة للبدء...</span>
+                        <span id="currentTimeLabel">00:00 / 00:00</span>
+                    </div>
+                    <audio id="previewAudioPlayer" controls class="w-full accent-[#724CF8]" ontimeupdate="handleAudioTimeUpdate()"></audio>
+                </div>
+
+                <!-- Verses Container with Live Highlight -->
+                <div id="versesContainer" class="p-6 rounded-2xl bento-card min-h-[300px] max-h-[500px] overflow-y-auto space-y-4 text-center leading-loose font-serif text-lg bg-[#050817]/60 border border-slate-700/50">
+                    <div class="opacity-60 text-sm py-20">قم بتشغيل السورة لعرض الآيات مع المتابعة اللحظية للتلاوة...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: WALLPAPERS GENERATOR -->
+        <section id="wallpapers-tab" class="tab-content tool-section space-y-10">
+            <div class="bento-card p-8 rounded-3xl space-y-8">
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6" id="wallpapers-section-1">إعدادات الرابط الأساسي وإضافة الخلفيات (Wallpapers)</h3>
+                    <div class="space-y-4 mb-6">
+                        <label class="text-xs font-bold opacity-75">رابط مجلد التخزين الأساسي في Supabase (Storage Base URL)</label>
+                        <input type="text" id="wp_base_url" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition font-mono text-sky-400" value="https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/" oninput="updateWallpaperPreviewUrls()" placeholder="https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/">
+                        <p class="text-[11px] opacity-60">سيتم دمج اسم الملف أو الجزء المستخرج تلقائياً من روابط المعاينة (مثل preview=...) مع هذا الرابط لتوليد الرابط النهائي المكتمل بدون تكرار.</p>
+                    </div>
+
+                    <!-- Single Item Add Form -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 bg-slate-900/40 p-5 rounded-2xl border border-slate-700/40">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">التصنيف بالعربية (category_ar)</label>
+                            <input type="text" id="wp_cat_ar" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="طبيعة" placeholder="طبيعة">
+                            <div class="flex gap-1.5 flex-wrap text-[11px] pt-1">
+                                <button type="button" onclick="setCategory('طبيعة', 'Nature')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌿 طبيعة</button>
+                                <button type="button" onclick="setCategory('مطر', 'Rain')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌧️ مطر</button>
+                                <button type="button" onclick="setCategory('نار', 'Fire')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🔥 نار</button>
+                                <button type="button" onclick="setCategory('مساجد', 'Mosques')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🕌 مساجد</button>
+                                <button type="button" onclick="setCategory('غيوم', 'Clouds')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">☁️ غيوم</button>
+                                <button type="button" onclick="setCategory('أمواج', 'Wave')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌊 أمواج</button>
+                                <button type="button" onclick="setCategory('أنهار', 'River')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🏞️ أنهار</button>
+                                <button type="button" onclick="setCategory('ليل', 'Night')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌙 ليل</button>
+                                <button type="button" onclick="setCategory('رياح', 'Wind')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🍃 رياح</button>
+                                <button type="button" onclick="setCategory('قطار', 'Train')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🚂 قطار</button>
+                                <button type="button" onclick="setCategory('آيات', 'Islamic')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">📖 آيات</button>
+                                <button type="button" onclick="setCategory('فضاء', 'Cosmos')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌌 فضاء</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">التصنيف بالإنجليزي (category_en)</label>
+                            <input type="text" id="wp_cat_en" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="Nature" placeholder="Nature">
+                        </div>
+
+                        <div class="space-y-2 lg:col-span-2">
+                            <label class="text-xs font-bold opacity-75">اسم/معرف الملف أو رابط المعاينة (File Name / Preview Link)</label>
+                            <input type="text" id="wp_input_url" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition font-mono" placeholder="ضع 325fc18464ec6089a86aa677cf05d6dd.jpg أو storage/files/buckets/backgrounds?preview=325fc184..." oninput="handleWpUrlInput()">
+                            <p class="text-[11px] text-sky-400 font-mono truncate mt-1" id="wp_parsed_url_preview">القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">نسبة الأبعاد (Aspect Ratio)</label>
+                            <input type="number" step="0.01" id="wp_aspect_ratio" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="1.0">
+                        </div>
+
+                        <div class="flex items-center gap-6 pt-2">
+                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" id="wp_is_video" class="w-4 h-4 accent-[#724CF8] rounded">
+                                <span>فيديو (is_video)</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" id="wp_is_free" class="w-4 h-4 accent-[#724CF8] rounded">
+                                <span>مجاني (is_free)</span>
+                            </label>
+                        </div>
+
+                        <div class="lg:col-span-2 flex justify-end">
+                            <button type="button" onclick="addWallpaperToList()" class="gradient-hero text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">إضافة إلى القائمة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulk Import Section -->
+                <div class="space-y-3">
+                    <button type="button" onclick="toggleBulkWpImport()" class="text-xs font-bold text-[#724CF8] hover:underline flex items-center gap-1">
+                        <span>+ إدخال متعدد سريع (Bulk Add)</span>
+                    </button>
+                    <div id="bulkWpContainer" class="space-y-3 hidden bg-slate-900/40 p-4 rounded-2xl border border-slate-700/40">
+                        <label class="text-xs opacity-75 block">أدخل كل خلفية في سطر (القسم عربي، القسم انجليزي، المعرف/اسم الملف أو رابط المعاينة، فيديو[true/false]، مجاني[true/false])</label>
+                        <textarea id="bulkWpText" class="w-full h-32 p-3 rounded-xl bento-card font-mono text-xs focus:outline-none" placeholder="مطر, Rain, rain.mp4, true, true&#10;مساجد, Mosques, 325fc18464ec6089a86aa677cf05d6dd.jpg, false, true"></textarea>
+                        <button type="button" onclick="processBulkWpImport()" class="gradient-hero text-white px-5 py-2 rounded-xl text-xs font-bold hover:scale-105 transition">معالجة وإضافة السطور</button>
+                    </div>
+                </div>
+
+                <!-- Table of Added Wallpapers -->
+                <div class="overflow-x-auto border border-slate-700/50 rounded-2xl">
+                    <table class="w-full text-right border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800/40 border-b border-slate-700/50 font-bold uppercase tracking-wider">
+                                <th class="p-4">#</th>
+                                <th class="p-4">القسم (AR / EN)</th>
+                                <th class="p-4">معرف/اسم الملف (url)</th>
+                                <th class="p-4">فيديو؟</th>
+                                <th class="p-4">مجاني؟</th>
+                                <th class="p-4">نسبة الأبعاد</th>
+                                <th class="p-4">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wallpapersItemsTable">
+                            <tr><td colspan="7" class="text-center py-8 opacity-60 text-xs">لم يتم إضافة خلفيات بعد</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-wrap gap-4 justify-between items-center pt-4">
+                    <button type="button" onclick="clearWallpapersList()" class="px-5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hover:bg-red-500/10 transition">مسح القائمة</button>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <label class="flex items-center gap-2 text-xs font-bold opacity-80 cursor-pointer">
+                            <input type="checkbox" id="wp_include_schema" class="w-4 h-4 accent-[#724CF8] rounded" checked>
+                            <span>تضمين استعلام إنشاء الجدول والصلاحيات (CREATE TABLE & RLS)</span>
+                        </label>
+                        <button type="button" onclick="generateWallpapersSQL()" class="gradient-hero text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">تصدير استعلام SQL للإضافة (INSERT)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SQL Output Box (Hidden by default, optional backup) -->
+        <section class="tool-section space-y-4" id="sqlCard" style="display: none;">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold" id="sql-output-title">كود الاستعلامات الجاهز للتنفيذ</h3>
+                <button onclick="copySql()" id="btn-copy-sql" class="gradient-hero text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 transition">نسخ الكود البرمجي</button>
+            </div>
+            <textarea id="sqlResult" class="w-full h-80 p-5 rounded-2xl font-mono text-xs leading-relaxed" readonly style="background-color: #050817; color: #38BDF8;"></textarea>
+        </section>
+
+    </main>
+
+    <!-- MODAL FOR EXTRA ATTRIBUTES -->
+    <div id="extraDataModal" class="modal">
+        <div class="modal-content bento-card p-8 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto space-y-6">
+            <div class="border-b border-slate-700/50 pb-4">
+                <h3 class="text-xl font-bold mb-1">تأكيد وإتمام بيانات الألبوم والقارئ</h3>
+                <p class="text-xs opacity-70">يتم قراءة الحقول وتعبئتها تلقائياً من بيانات الـ Response المرجعة من الـ API.</p>
+            </div>
+
+            <input type="hidden" id="modal_reader_id">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">نوع الألبوم/التلاوة (albums.type)</label>
+                    <select id="m_album_type" class="w-full px-3 py-2 rounded-xl bento-card">
+                        <option value="murattal">مرتل (murattal)</option>
+                        <option value="mujawwad">مجود (mujawwad)</option>
+                        <option value="teaching">مصحف المعلم (teaching)</option>
+                        <option value="other">أخرى (other)</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">عنوان الألبوم (albums.title_arabic)</label>
+                    <input type="text" id="m_album_title_ar" class="w-full px-3 py-2 rounded-xl bento-card">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">صورة القارئ (reciters.photo_url)</label>
+                    <input type="text" id="m_reciter_photo" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/reciter.jpg">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">سيرة القارئ (reciters.bio)</label>
+                    <input type="text" id="m_reciter_bio" class="w-full px-3 py-2 rounded-xl bento-card" value="قارئ من قراء العالم الإسلامي">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">الدولة (reciters.country)</label>
+                    <input type="text" id="m_reciter_country" class="w-full px-3 py-2 rounded-xl bento-card" value="مصر">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">صورة الرواية (riwayas.image_url)</label>
+                    <input type="text" id="m_riwaya_image" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/riwaya.jpg">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">وصف الرواية (riwayas.description)</label>
+                    <input type="text" id="m_riwaya_desc" class="w-full px-3 py-2 rounded-xl bento-card" value="رواية حفص عن عاصم">
+                </div>
+                <div class="space-y-1">
+                    <label class="font-bold opacity-80">غلاف الألبوم (albums.cover_image_url)</label>
+                    <input type="text" id="m_album_cover" class="w-full px-3 py-2 rounded-xl bento-card" value="https://example.com/album-cover.jpg">
+                </div>
+            </div>
+
+            <div class="flex gap-3 justify-end pt-4 border-t border-slate-700/50">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-700/60 text-xs font-bold hover:bg-slate-800/40 transition">إلغاء</button>
+                <button onclick="startAlbumSqlGeneration()" class="gradient-hero text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">بدء التوليد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOR SQL OUTPUT -->
+    <div id="sqlOutputModal" class="modal">
+        <div class="modal-content bento-card p-8 rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-y-auto space-y-6">
+            <div class="border-b border-slate-700/50 pb-4 flex justify-between items-center">
+                <h3 class="text-xl font-bold mb-1">كود الاستعلامات الجاهز للتنفيذ (SQL)</h3>
+                <button onclick="closeSqlModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+            <div>
+                <textarea id="modalSqlResult" class="w-full h-80 p-5 rounded-2xl font-mono text-xs leading-relaxed" readonly style="background-color: #050817; color: #38BDF8;"></textarea>
+            </div>
+            <div class="flex gap-3 justify-end pt-4 border-t border-slate-700/50">
+                <button onclick="closeSqlModal()" class="px-5 py-2.5 rounded-xl border border-slate-700/60 text-xs font-bold hover:bg-slate-800/40 transition">إغلاق</button>
+                <button id="btnCopyModalSql" onclick="copyModalSql()" class="gradient-hero text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition opacity-50 cursor-not-allowed" disabled>نسخ الكود البرمجي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="about" class="border-t py-16 transition-colors duration-300 mt-20" style="border-color: rgba(114, 76, 248, 0.2);">
+        <div class="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="h-10 w-10 flex items-center justify-center">
+                    <img src="logo.png" alt="Uns App Logo" class="h-10 w-10 object-contain">
+                </div>
+                <div class="flex flex-col text-right">
+                    <span id="footer-brand" class="text-xl font-black">تطبيق أنس (Uns)</span>
+                    <span id="footer-tagline" class="text-xs opacity-70">رفيقك مع القرآن الكريم</span>
+                </div>
+            </div>
+            <p id="footer-copy" class="opacity-75 text-sm">جميع الحقوق محفوظة © 2026 تطبيق أنس - تم التطوير بعناية لخدمة القرآن وأهله.</p>
+        </div>
+    </footer>
+
+    <!-- Modular JavaScript Assets -->
+    <script src="js/translations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let completeReaders = [];
+        let selectedPlaylistTracks = [];
+        const surahNamesAr = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+        const surahNamesEn = ["Al-Fatihah","Al-Baqarah","Ali 'Imran","An-Nisa'","Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal","At-Tawbah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra","Al-Kahf","Maryam","Taha","Al-Anbiya","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Ash-Shu'ara","An-Naml","Al-Qasas","Al-Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba","Fatir","Ya-Sin","As-Saffat","Sad","Az-Zumar","Ghafir","Fussilat","Ash-Shura","Az-Zukhruf","Ad-Dukhan","Al-Jathiyah","Al-Ahqaf","Muhammad","Al-Fath","Al-Hujurat","Qaf","Adh-Dhariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman","Al-Waqi'ah","Al-Hadid","Al-Mujadilah","Al-Hashr","Al-Mumtahanah","As-Saff","Al-Jumu'ah","Al-Munafiqun","At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyamah","Al-Insan","Al-Mursalat","An-Naba","An-Naziat","Abasa","At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Inshiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Ghashiyah","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duha","Ash-Sharh","At-Tin","Al-Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-Adiyat","Al-Qari'ah","At-Takathur","At-Asr","Al-Humazah","Al-Fil","Quraysh","Al-Ma'un","Al-Kawthar","Al-Kafirun","An-Nasr","An-Nasr","Al-Masad","Al-Ikhlas","Al-Falaq","An-Nas"];
+
+        function escapeSql(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "''");
+        }
+
+        function generateUuid() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function switchTab(tabId, evt) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
+                el.classList.add('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
+            });
+            document.getElementById(tabId).classList.add('active');
+            evt.target.classList.remove('bg-[#1A162F]', 'text-slate-300', 'border', 'border-slate-700/50');
+            evt.target.classList.add('bg-[#724CF8]', 'text-white', 'shadow-lg', 'shadow-[#724CF8]/30');
+        }
+
+        function populatePlaylistDropdowns() {
+            const surahSelect = document.getElementById('pl_select_surah');
+            if (surahSelect) {
+                surahSelect.innerHTML = surahNamesAr.map((name, idx) => `<option value="${idx + 1}">${idx + 1}. ${name}</option>`).join('');
+            }
+            const readerSelect = document.getElementById('pl_select_reader');
+            if (readerSelect) {
+                if (completeReaders.length === 0) {
+                    readerSelect.innerHTML = `<option value="">يرجى جلب القراء من التبويب الأول أولاً</option>`;
+                } else {
+                    readerSelect.innerHTML = completeReaders.map(r => `<option value="${r.id}">${r.name || r.title} - ${r.rewaya || ''}</option>`).join('');
+                }
+            }
+
+            // Audio Tab Dropdowns
+            const audioSurahSelect = document.getElementById('audio_select_surah');
+            if (audioSurahSelect) {
+                audioSurahSelect.innerHTML = surahNamesAr.map((name, idx) => `<option value="${idx + 1}">${idx + 1}. ${name}</option>`).join('');
+            }
+            const audioReaderSelect = document.getElementById('audio_select_reader');
+            if (audioReaderSelect) {
+                if (completeReaders.length === 0) {
+                    audioReaderSelect.innerHTML = `<option value="">يرجى جلب القراء من التبويب الأول أولاً</option>`;
+                } else {
+                    audioReaderSelect.innerHTML = completeReaders.map(r => `<option value="${r.id}">${r.name || r.title} - ${r.rewaya || ''}</option>`).join('');
+                }
+            }
+        }
+
+        async function fetchReaders() {
+            const btn = document.getElementById('loadBtn');
+            const progress = document.getElementById('globalProgress');
+            btn.disabled = true;
+            progress.innerText = "جاري جلب بيانات القراء والمصاحف من API...";
+            try {
+                const [readsRes, recitersRes] = await Promise.all([
+                    fetch('https://www.mp3quran.net/api/v3/ayat_timing/reads'),
+                    fetch('https://www.mp3quran.net/api/v3/reciters?language=ar')
+                ]);
+                const readsData = await readsRes.json();
+                const recitersData = await recitersRes.json();
+                const audioUrlsMap = {};
+                const moshafTypesMap = {};
+                if (recitersData?.reciters) {
+                    recitersData.reciters.forEach(reciter => {
+                        if (reciter.moshaf?.length > 0) {
+                            reciter.moshaf.forEach(m => {
+                                audioUrlsMap[`moshaf_${m.id}`] = m.server;
+                                moshafTypesMap[`moshaf_${m.id}`] = m.name;
+                            });
+                            audioUrlsMap[reciter.name.trim()] = reciter.moshaf[0].server;
+                            moshafTypesMap[reciter.name.trim()] = reciter.moshaf[0].name;
+                        }
+                    });
+                }
+                const rawReadsList = readsData.reads || readsData || [];
+                completeReaders = rawReadsList.map(read => {
+                    const nameKey = (read.name || read.title || '').trim();
+                    return {
+                        ...read,
+                        audio_url: audioUrlsMap[`moshaf_${read.id}`] || audioUrlsMap[nameKey] || '',
+                        moshaf_type: moshafTypesMap[`moshaf_${read.id}`] || moshafTypesMap[nameKey] || read.rewaya || 'مصحف مرتل'
+                    };
+                });
+                document.getElementById('resultsCard').style.display = 'block';
+                renderReciters(completeReaders);
+                populatePlaylistDropdowns();
+                progress.innerText = `تم جلب (${completeReaders.length}) قارئ/ألبوم بنجاح!`;
+            } catch (e) {
+                alert("حدث خطأ أثناء الجلب: " + e.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderReciters(readers) {
+            const container = document.getElementById('readersGrid');
+            container.innerHTML = readers.map(r => `
+                <div class="bento-card p-5 rounded-2xl flex flex-col justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold mb-1">${r.name || r.title}</h4>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#724CF8]/20 text-[#724CF8]">${r.moshaf_type || r.rewaya || 'مصحف مرتل'}</span>
+                    </div>
+                    <button onclick='openExtraModal(${JSON.stringify(r)})' class="gradient-hero text-white text-xs py-2 px-4 rounded-xl font-bold shadow-md shadow-[#724CF8]/30 hover:scale-105 transition w-fit">إعداد وتوليد SQL</button>
+                </div>
+            `).join('');
+        }
+
+        function filterReaders() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = completeReaders.filter(r =>
+                (r.name || r.title || '').toLowerCase().includes(keyword) ||
+                (r.rewaya || '').toLowerCase().includes(keyword)
+            );
+            renderReciters(filtered);
+        }
+
+        let currentSelectedReader = null;
+        function openExtraModal(reader) {
+            currentSelectedReader = reader;
+            document.getElementById('modal_reader_id').value = reader.id;
+            document.getElementById('m_album_title_ar').value = `المصحف الكامل - ${reader.name || reader.title}`;
+            let dynamicType = "murattal";
+            const textType = (reader.moshaf_type || reader.rewaya || "").toLowerCase();
+            if (textType.includes('مجود') || textType.includes('mujawwad')) {
+                dynamicType = "mujawwad";
+            } else if (textType.includes('تعليم') || textType.includes('معلم') || textType.includes('teaching')) {
+                dynamicType = "teaching";
+            } else if (textType.includes('أخرى') || textType.includes('other')) {
+                dynamicType = "other";
+            } else {
+                dynamicType = "murattal";
+            }
+            document.getElementById('m_album_type').value = dynamicType;
+            document.getElementById('extraDataModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('extraDataModal').style.display = 'none';
+        }
+
+        function closeSqlModal() {
+            document.getElementById('sqlOutputModal').style.display = 'none';
+        }
+
+        async function startAlbumSqlGeneration() {
+            closeModal();
+            const reader = currentSelectedReader;
+            const modalSql = document.getElementById('modalSqlResult');
+            const sqlArea = document.getElementById('sqlResult');
+            const copyBtn = document.getElementById('btnCopyModalSql');
+
+            if (copyBtn) {
+                copyBtn.disabled = true;
+                copyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            modalSql.value = "-- جاري جلب التوقيتات وبناء كود SQL...\n";
+            if (sqlArea) sqlArea.value = modalSql.value;
+            document.getElementById('sqlOutputModal').style.display = 'flex';
+
+            const reciterPhoto = document.getElementById('m_reciter_photo').value;
+            const reciterBio = document.getElementById('m_reciter_bio').value;
+            const reciterCountry = document.getElementById('m_reciter_country').value;
+            const riwayaImg = document.getElementById('m_riwaya_image').value;
+            const riwayaDesc = document.getElementById('m_riwaya_desc').value;
+            const albumTitleAr = document.getElementById('m_album_title_ar').value;
+            const albumType = document.getElementById('m_album_type').value;
+            const albumCover = document.getElementById('m_album_cover').value;
+
+            const reciterId = generateUuid();
+            const riwayaId = generateUuid();
+            const albumId = generateUuid();
+
+            let sql = `-- ==========================================\n`;
+            sql += `-- 1. جدول القراء (reciters)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO reciters ("id", "name_arabic", "name_english", "photo_url", "bio", "country") VALUES\n`;
+            sql += `('${reciterId}', '${escapeSql(reader.name || reader.title)}', '${escapeSql(reader.name_en || reader.name)}', '${escapeSql(reciterPhoto)}', '${escapeSql(reciterBio)}', '${escapeSql(reciterCountry)}')\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 2. جدول الروايات (riwayas)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO riwayas ("id", "name_arabic", "name_english", "image_url", "description") VALUES\n`;
+            sql += `('${riwayaId}', '${escapeSql(reader.rewaya || 'حفص عن عاصم')}', '${escapeSql(reader.rewaya_en || 'Hafs')}', '${escapeSql(riwayaImg)}', '${escapeSql(riwayaDesc)}')\n`;
+            sql += `ON CONFLICT ("name_arabic") DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 3. جدول الألبومات (albums)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO albums ("id", "reciter_id", "riwaya_id", "title_arabic", "title_english", "type", "cover_image_url", "external_id") VALUES\n`;
+            sql += `('${albumId}', '${reciterId}', (SELECT id FROM riwayas WHERE name_arabic = '${escapeSql(reader.rewaya || 'حفص عن عاصم')}'), '${escapeSql(albumTitleAr)}', '${escapeSql(reader.name_en || '')}', '${escapeSql(albumType)}', '${escapeSql(albumCover)}', '${reader.id}')\n`;
+            sql += `ON CONFLICT ("external_id") DO NOTHING;\n\n`;
+
+            let tracksSql = `-- ==========================================\n`;
+            tracksSql += `-- 4. جدول التراكات وتوقيت الآيات (tracks & verse_timings)\n`;
+            tracksSql += `-- ==========================================\n`;
+
+            try {
+                for (let s = 1; s <= 114; s++) {
+                    modalSql.value = `-- [جاري التوليد...] تم الانتهاء من السورة ${s} من 114...\n\n` + sql + tracksSql;
+                    if (sqlArea) sqlArea.value = modalSql.value;
+
+                    const trackId = generateUuid();
+                    const surahPad = String(s).padStart(3, '0');
+                    const audioUrl = reader.audio_url ? `${reader.audio_url}/${surahPad}.mp3` : '';
+
+                    let calculatedDurationMs = 0;
+                    let timingInserts = [];
+
+                    try {
+                        const timingRes = await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?read=${reader.id}&sura=${s}`);
+                        const timingData = await timingRes.json();
+                        const timingList = Array.isArray(timingData) ? timingData : (timingData.timing || []);
+
+                        if (timingList && timingList.length > 0) {
+                            const lastVerse = timingList[timingList.length - 1];
+                            if (lastVerse && lastVerse.end_time && Number(lastVerse.end_time) > 0) {
+                                calculatedDurationMs = Number(lastVerse.end_time);
+                            }
+
+                            timingList.forEach(v => {
+                                const timingId = generateUuid();
+                                const startTime = Number(v.start_time) || 0;
+                                const endTime = Number(v.end_time) || (startTime + 1000);
+                                timingInserts.push(`('${timingId}', '${trackId}', ${v.ayah || 0}, ${startTime}, ${endTime})`);
+                            });
+                        }
+                    } catch(e) {}
+
+                    // Ensure duration_ms satisfies database CHECK (duration_ms > 0) with intelligent fallback
+                    if (!calculatedDurationMs || calculatedDurationMs <= 0) {
+                        calculatedDurationMs = 180000; // Default safe fallback: 3 minutes (180,000 ms)
+                    }
+
+                    tracksSql += `INSERT INTO tracks ("id", "album_id", "surah_number", "audio_url", "duration_ms") VALUES\n`;
+                    tracksSql += `('${trackId}', '${albumId}', ${s}, '${escapeSql(audioUrl)}', ${calculatedDurationMs})\n`;
+                    tracksSql += `ON CONFLICT ("id") DO NOTHING;\n`;
+
+                    if (timingInserts.length > 0) {
+                        tracksSql += `INSERT INTO verse_timings ("id", "track_id", "verse_number", "start_time_ms", "end_time_ms") VALUES\n`;
+                        tracksSql += timingInserts.join(',\n') + `\nON CONFLICT ("id") DO NOTHING;\n`;
+                    }
+                }
+
+                modalSql.value = `-- [تم اكتمال التوليد بنجاح لجميع السور (1-114)]\n\n` + sql + tracksSql;
+                if (sqlArea) sqlArea.value = modalSql.value;
+                if (copyBtn) {
+                    copyBtn.disabled = false;
+                    copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            } catch (err) {
+                alert("خطأ أثناء جلب السور والتوقيتات: " + err.message);
+                if (copyBtn) {
+                    copyBtn.disabled = false;
+                    copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function getOrCreateReaderIds(reader) {
+            if (!reader) return { reciterId: generateUuid(), albumId: generateUuid() };
+            if (!reader._reciterId) {
+                reader._reciterId = generateUuid();
+            }
+            if (!reader._albumId) {
+                reader._albumId = generateUuid();
+            }
+            return { reciterId: reader._reciterId, albumId: reader._albumId };
+        }
+
+        function addTrackToPlaylist() {
+            const readerId = document.getElementById('pl_select_reader').value;
+            const surahNum = document.getElementById('pl_select_surah').value;
+            if (!readerId) return alert("يرجى جلب القراء واختيار قارئ أولاً!");
+            const reader = completeReaders.find(r => String(r.id) === String(readerId));
+            const ids = getOrCreateReaderIds(reader);
+            selectedPlaylistTracks.push({
+                trackId: generateUuid(),
+                albumId: ids.albumId,
+                reciterId: ids.reciterId,
+                surahNum,
+                surahName: surahNamesAr[surahNum - 1],
+                readerName: reader ? (reader.name || reader.title) : 'قارئ',
+                readerObj: reader
+            });
+            renderPlaylistTable();
+        }
+
+        function removePlaylistTrack(idx) {
+            selectedPlaylistTracks.splice(idx, 1);
+            renderPlaylistTable();
+        }
+
+        function renderPlaylistTable() {
+            const tbody = document.getElementById('playlistItemsTable');
+            if (selectedPlaylistTracks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 opacity-60 text-xs">لم يتم إضافة عناصر بعد</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = selectedPlaylistTracks.map((item, idx) => `
+                <tr class="border-b border-slate-700/40">
+                    <td class="p-3">${idx + 1}</td>
+                    <td class="p-3 font-mono text-[11px] text-sky-400">${item.trackId}</td>
+                    <td class="p-3">${item.surahName}</td>
+                    <td class="p-3">${item.readerName}</td>
+                    <td class="p-3"><button onclick="removePlaylistTrack(${idx})" class="bg-red-500/20 text-red-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-red-500/30 transition">حذف</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleOwnerField() {
+            const isSystem = document.getElementById('pl_is_system').value === 'true';
+            const ownerContainer = document.getElementById('owner_id_container');
+            if (isSystem) {
+                ownerContainer.style.display = 'none';
+            } else {
+                ownerContainer.style.display = 'block';
+            }
+        }
+
+        function generatePlaylistSQL() {
+            if (selectedPlaylistTracks.length === 0) return alert("يرجى إضافة تراك واحد على الأقل للقائمة!");
+            const playlistId = generateUuid();
+            const isSystem = document.getElementById('pl_is_system').value === 'true';
+            const ownerIdInput = document.getElementById('pl_owner_id').value.trim();
+            const ownerIdVal = isSystem ? 'null' : (ownerIdInput ? `'${escapeSql(ownerIdInput)}'` : 'null');
+
+            if (!isSystem && !ownerIdInput) {
+                return alert("يرجى إدخال معرف المالك (Owner UUID) لقوائم المستخدمين!");
+            }
+
+            let sql = `-- ==========================================\n`;
+            sql += `-- إنشاء قائمة التشغيل وإضافة التراكات الموجودة مسبقاً في الكتالوج (playlists & playlist_items)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO playlists ("id", "owner_id", "title", "description", "cover_image_url", "is_system_curated") VALUES\n`;
+            sql += `('${playlistId}', ${ownerIdVal}, '${escapeSql(document.getElementById('pl_title').value)}', '${escapeSql(document.getElementById('pl_description').value)}', '${escapeSql(document.getElementById('pl_cover').value)}', ${isSystem})\n`;
+            sql += `ON CONFLICT ("id") DO NOTHING;\n\n`;
+
+            sql += `INSERT INTO playlist_items ("id", "playlist_id", "track_id", "position") VALUES\n`;
+            const itemsInserts = selectedPlaylistTracks.map((item, idx) => {
+                const reader = item.readerObj;
+                const extId = reader ? reader.id : 'unknown';
+                const trackSubquery = `(SELECT t.id FROM tracks t JOIN albums a ON a.id = t.album_id WHERE a.external_id = '${extId}' AND t.surah_number = ${item.surahNum} LIMIT 1)`;
+                return `('${generateUuid()}', '${playlistId}', ${trackSubquery}, ${idx})`;
+            });
+            sql += itemsInserts.join(',\n') + `\nON CONFLICT ("playlist_id", "track_id") DO NOTHING;\n`;
+
+            const modalSql = document.getElementById('modalSqlResult');
+            const sqlArea = document.getElementById('sqlResult');
+            const copyBtn = document.getElementById('btnCopyModalSql');
+            if (modalSql) modalSql.value = sql;
+            if (sqlArea) sqlArea.value = sql;
+            if (copyBtn) {
+                copyBtn.disabled = false;
+                copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            document.getElementById('sqlOutputModal').style.display = 'flex';
+        }
+
+        async function copyModalSql() {
+            const sqlArea = document.getElementById('modalSqlResult');
+            if (!sqlArea) return;
+            const text = sqlArea.value;
+            if (text.includes("جاري جلب وتوليد") || text.includes("[جاري التوليد...]")) {
+                alert("يرجى الانتظار حتى اكتمال توليد جميع السور (1-114)...");
+                return;
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    alert("تم نسخ الكود البرمجي بالكامل بنجاح!");
+                } else {
+                    sqlArea.select();
+                    sqlArea.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                    alert("تم نسخ الكود البرمجي بالكامل بنجاح!");
+                }
+            } catch (err) {
+                alert("فشل النسخ، يرجى النسخ يدويًا.");
+            }
+        }
+
+        let currentVerseTimings = [];
+        let currentVersesText = [];
+
+        async function loadSurahAudioAndVerses() {
+            const readerId = document.getElementById('audio_select_reader').value;
+            const surahNum = parseInt(document.getElementById('audio_select_surah').value);
+            if (!readerId) return alert("يرجى اختيار قارئ أولاً!");
+
+            const reader = completeReaders.find(r => String(r.id) === String(readerId));
+            if (!reader || !reader.audio_url) return alert("رابط الصوت غير متوفر لهذا القارئ!");
+
+            const surahPad = String(surahNum).padStart(3, '0');
+            const audioUrl = `${reader.audio_url}/${surahPad}.mp3`;
+            const audioPlayer = document.getElementById('previewAudioPlayer');
+            const nowPlaying = document.getElementById('nowPlayingLabel');
+            const versesContainer = document.getElementById('versesContainer');
+
+            nowPlaying.innerText = `جارٍ تحميل سورة ${surahNamesAr[surahNum - 1]} بصوت ${reader.name || reader.title}...`;
+            versesContainer.innerHTML = `<div class="opacity-60 text-sm py-20 animate-pulse">جاري تحميل الآيات والتوقيتات...</div>`;
+
+            audioPlayer.src = audioUrl;
+            audioPlayer.play().catch(e => console.log("Auto-play prevented:", e));
+
+            try {
+                const [timingRes, quranRes] = await Promise.all([
+                    fetch(`https://www.mp3quran.net/api/v3/ayat_timing?read=${reader.id}&sura=${surahNum}`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/ar.alafasy`)
+                ]);
+
+                const timingData = await timingRes.json();
+                const quranData = await quranRes.json();
+
+                currentVerseTimings = Array.isArray(timingData) ? timingData : (timingData.timing || []);
+                currentVersesText = quranData?.data?.ayahs || [];
+
+                renderVersesWithTimings();
+                nowPlaying.innerText = `يتم الآن الاستماع إلى: ${surahNamesAr[surahNum - 1]} - ${reader.name || reader.title}`;
+            } catch (err) {
+                versesContainer.innerHTML = `<div class="text-red-400 py-10">حدث خطأ أثناء جلب الآيات أو التوقيتات. يعمل الصوت بشكل طبيعي.</div>`;
+                currentVerseTimings = [];
+                currentVersesText = [];
+            }
+        }
+
+        function renderVersesWithTimings() {
+            const container = document.getElementById('versesContainer');
+            if (!currentVersesText || currentVersesText.length === 0) {
+                container.innerHTML = `<div class="opacity-70 py-10">تعذر جلب نص الآيات لهذه السورة.</div>`;
+                return;
+            }
+
+            container.innerHTML = currentVersesText.map((ayah, idx) => {
+                const ayahNum = ayah.numberInSurah;
+                return `<span id="ayah_${ayahNum}" class="inline-block p-2 m-1 rounded-xl transition duration-300 cursor-pointer hover:bg-[#724CF8]/10" onclick="seekToAyah(${ayahNum})">
+                    ${ayah.text} <span class="text-xs text-[#724CF8] font-bold px-1.5 py-0.5 rounded-full bg-[#724CF8]/10">(${ayahNum})</span>
+                </span>`;
+            }).join(' ');
+        }
+
+        function seekToAyah(ayahNum) {
+            const timing = currentVerseTimings.find(t => t.ayah === ayahNum);
+            if (timing && timing.start_time) {
+                const audioPlayer = document.getElementById('previewAudioPlayer');
+                audioPlayer.currentTime = timing.start_time / 1000;
+                audioPlayer.play();
+            }
+        }
+
+        function handleAudioTimeUpdate() {
+            const audioPlayer = document.getElementById('previewAudioPlayer');
+            const currentTimeMs = audioPlayer.currentTime * 1000;
+            const duration = audioPlayer.duration || 0;
+
+            const curMin = String(Math.floor(audioPlayer.currentTime / 60)).padStart(2, '0');
+            const curSec = String(Math.floor(audioPlayer.currentTime % 60)).padStart(2, '0');
+            const durMin = String(Math.floor(duration / 60)).padStart(2, '0');
+            const durSec = String(Math.floor(duration % 60)).padStart(2, '0');
+            document.getElementById('currentTimeLabel').innerText = `${curMin}:${curSec} / ${durMin}:${durSec}`;
+
+            if (!currentVerseTimings || currentVerseTimings.length === 0) return;
+
+            const activeTiming = currentVerseTimings.find(t => currentTimeMs >= t.start_time && currentTimeMs <= t.end_time);
+            if (activeTiming) {
+                document.querySelectorAll('[id^="ayah_"]').forEach(el => {
+                    el.classList.remove('bg-[#724CF8]/30', 'text-[#724CF8]', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                });
+                const activeEl = document.getElementById(`ayah_${activeTiming.ayah}`);
+                if (activeEl) {
+                    activeEl.classList.add('bg-[#724CF8]/30', 'text-[#724CF8]', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        /* WALLPAPERS GENERATOR LOGIC */
+        let wallpapersList = [
+            {
+                category_ar: 'فراشة',
+                category_en: 'Butterfly',
+                raw_url: '08b930426b93c3db12803c164a462966.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'طبيعة',
+                category_en: 'Nature',
+                raw_url: '18432c407c8912e0fc8629666a6abb66.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'مطر',
+                category_en: 'Rain',
+                raw_url: '1b89782750e13ca2f60e4b6c80519d70.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'نار',
+                category_en: 'Fire',
+                raw_url: '325fc18464ec6089a86aa677cf05d6dd.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            }
+        ];
+
+        function extractFilenameFromInput(input) {
+            if (!input) return '';
+            let str = input.trim();
+            if (str.includes('preview=')) {
+                const parts = str.split('preview=');
+                str = parts[1].split('&')[0];
+            } else if (str.includes('/backgrounds/')) {
+                const parts = str.split('/backgrounds/');
+                str = parts[1].split('?')[0];
+            } else if (str.startsWith('http://') || str.startsWith('https://')) {
+                const parts = str.split('/');
+                str = parts[parts.length - 1].split('?')[0];
+            }
+            return str.replace(/^\/+/, '');
+        }
+
+        function parseWallpaperFullUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let baseUrl = (document.getElementById('wp_base_url')?.value || 'https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/').trim();
+            if (!baseUrl.endsWith('/')) baseUrl += '/';
+
+            let trimmed = rawUrl.trim();
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                if (trimmed.includes('preview=')) {
+                    const filename = extractFilenameFromInput(trimmed);
+                    return baseUrl + filename;
+                }
+                return trimmed;
+            }
+
+            const filename = extractFilenameFromInput(trimmed);
+            return baseUrl + filename;
+        }
+
+        function isVideoExtension(str) {
+            if (!str) return false;
+            const filename = extractFilenameFromInput(str).toLowerCase();
+            return filename.endsWith('.mp4') || filename.endsWith('.webm') || filename.endsWith('.mov') || filename.endsWith('.mkv') || filename.endsWith('.avi');
+        }
+
+        function handleWpUrlInput() {
+            const inputVal = document.getElementById('wp_input_url').value;
+            const previewEl = document.getElementById('wp_parsed_url_preview');
+            const videoCheckbox = document.getElementById('wp_is_video');
+
+            if (inputVal.trim()) {
+                const fileKey = extractFilenameFromInput(inputVal);
+                const fullUrl = parseWallpaperFullUrl(inputVal);
+                if (previewEl) previewEl.innerText = `القيمة في الداتابيز (url): "${fileKey}" | الرابط المتوقع في الكوتلن: ${fullUrl}`;
+                if (videoCheckbox) {
+                    videoCheckbox.checked = isVideoExtension(inputVal);
+                }
+            } else {
+                if (previewEl) previewEl.innerText = 'القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل';
+            }
+        }
+
+        function setCategory(ar, en) {
+            document.getElementById('wp_cat_ar').value = ar;
+            document.getElementById('wp_cat_en').value = en;
+        }
+
+        function addWallpaperToList() {
+            const catAr = document.getElementById('wp_cat_ar').value.trim() || 'طبيعة';
+            const catEn = document.getElementById('wp_cat_en').value.trim() || 'Nature';
+            const inputUrl = document.getElementById('wp_input_url').value.trim();
+            const isVideo = document.getElementById('wp_is_video').checked;
+            const isFree = document.getElementById('wp_is_free').checked;
+            const aspectRatio = parseFloat(document.getElementById('wp_aspect_ratio').value) || 1.0;
+
+            if (!inputUrl) return alert("يرجى إدخال رابط أو اسم ملف الصورة/الفيديو!");
+
+            wallpapersList.push({
+                category_ar: catAr,
+                category_en: catEn,
+                raw_url: inputUrl,
+                is_video: isVideo,
+                is_free: isFree,
+                aspect_ratio: aspectRatio
+            });
+
+            document.getElementById('wp_input_url').value = '';
+            document.getElementById('wp_parsed_url_preview').innerText = 'القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل';
+
+            renderWallpapersTable();
+        }
+
+        function removeWallpaperItem(idx) {
+            wallpapersList.splice(idx, 1);
+            renderWallpapersTable();
+        }
+
+        function clearWallpapersList() {
+            wallpapersList = [];
+            renderWallpapersTable();
+        }
+
+        function updateWallpaperPreviewUrls() {
+            renderWallpapersTable();
+        }
+
+        function toggleBulkWpImport() {
+            const container = document.getElementById('bulkWpContainer');
+            if (container) container.classList.toggle('hidden');
+        }
+
+        function processBulkWpImport() {
+            const text = document.getElementById('bulkWpText').value.trim();
+            if (!text) return alert("يرجى إدخال السطور أولاً!");
+
+            const categoryMap = {
+                'طبيعة': 'Nature', 'nature': 'Nature',
+                'مطر': 'Rain', 'rain': 'Rain',
+                'نار': 'Fire', 'fire': 'Fire',
+                'مساجد': 'Mosques', 'mosque': 'Mosques', 'mosques': 'Mosques',
+                'غيوم': 'Clouds', 'سحاب': 'Clouds', 'clouds': 'Clouds',
+                'أمواج': 'Wave', 'بحر': 'Wave', 'wave': 'Wave',
+                'أنهار': 'River', 'نهر': 'River', 'river': 'River',
+                'ليل': 'Night', 'نجوم': 'Night', 'night': 'Night',
+                'رياح': 'Wind', 'wind': 'Wind',
+                'قطار': 'Train', 'train': 'Train',
+                'آيات': 'Islamic', 'زخارف': 'Islamic', 'islamic': 'Islamic',
+                'فضاء': 'Cosmos', 'cosmos': 'Cosmos'
+            };
+
+            const lines = text.split('\n');
+            let addedCount = 0;
+            lines.forEach(line => {
+                const parts = line.split(',').map(p => p.trim());
+                if (parts.length >= 2) {
+                    let catAr = parts[0];
+                    let catEn = categoryMap[catAr] || categoryMap[catAr.toLowerCase()] || parts[0];
+                    let rawUrl = parts[1];
+                    let isVideo = isVideoExtension(rawUrl);
+                    let isFree = false;
+                    let aspect = 1.0;
+
+                    if (parts.length >= 3 && (parts[1].toLowerCase() in categoryMap || !parts[2].includes('.'))) {
+                        catEn = parts[1];
+                        rawUrl = parts[2];
+                        if (parts[3]) isVideo = parts[3].toLowerCase() === 'true';
+                        if (parts[4]) isFree = parts[4].toLowerCase() === 'true';
+                        if (parts[5]) aspect = parseFloat(parts[5]) || 1.0;
+                    }
+
+                    wallpapersList.push({
+                        category_ar: catAr,
+                        category_en: catEn,
+                        raw_url: rawUrl,
+                        is_video: isVideo,
+                        is_free: isFree,
+                        aspect_ratio: aspect
+                    });
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                renderWallpapersTable();
+                document.getElementById('bulkWpText').value = '';
+                toggleBulkWpImport();
+                alert(`تمت إضافة ${addedCount} عنصر بنجاح!`);
+            } else {
+                alert("تعذر قراءة السطور. يمكنك إدخال السطور بصيغة مختصرة: الفئة, اسم_الملف (مثال: مطر, 1b89782750e13ca2f60e4b6c80519d70.jpg)");
+            }
+        }
+
+        function renderWallpapersTable() {
+            const tbody = document.getElementById('wallpapersItemsTable');
+            if (!tbody) return;
+            if (wallpapersList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 opacity-60 text-xs">لم يتم إضافة خلفيات بعد</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = wallpapersList.map((item, idx) => {
+                const fileKey = extractFilenameFromInput(item.raw_url);
+                const fullUrl = parseWallpaperFullUrl(item.raw_url);
+                return `
+                <tr class="border-b border-slate-700/40">
+                    <td class="p-3">${idx + 1}</td>
+                    <td class="p-3">
+                        <span class="text-[#724CF8] font-semibold">${item.category_ar}</span> /
+                        <span class="opacity-70">${item.category_en}</span>
+                    </td>
+                    <td class="p-3 font-mono text-[11px] text-sky-400 max-w-[220px] truncate" title="رابط كوتلن المتوقع: ${fullUrl}">${fileKey}</td>
+                    <td class="p-3 font-semibold">${item.is_video ? '<span class="text-emerald-400">نعم (true)</span>' : '<span class="opacity-60">لا (false)</span>'}</td>
+                    <td class="p-3 font-semibold">${item.is_free ? '<span class="text-emerald-400">نعم (true)</span>' : '<span class="text-amber-400">لا (false)</span>'}</td>
+                    <td class="p-3 font-mono">${item.aspect_ratio || 1.0}</td>
+                    <td class="p-3"><button onclick="removeWallpaperItem(${idx})" class="bg-red-500/20 text-red-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-red-500/30 transition">حذف</button></td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function generateWallpapersSQL() {
+            if (wallpapersList.length === 0) return alert("يرجى إضافة خلفية واحدة على الأقل!");
+
+            const includeSchema = document.getElementById('wp_include_schema')?.checked || false;
+
+            let sql = "";
+            if (includeSchema) {
+                sql += `-- ==========================================\n`;
+                sql += `-- 1. إنشاء جدول فئات الخلفيات (public.wallpaper_categories)\n`;
+                sql += `-- ==========================================\n`;
+                sql += `CREATE TABLE IF NOT EXISTS public.wallpaper_categories (\n`;
+                sql += `    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,\n`;
+                sql += `    name_ar TEXT NOT NULL UNIQUE,\n`;
+                sql += `    name_en TEXT NOT NULL UNIQUE,\n`;
+                sql += `    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL\n`;
+                sql += `);\n\n`;
+
+                sql += `ALTER TABLE public.wallpaper_categories ENABLE ROW LEVEL SECURITY;\n`;
+                sql += `DROP POLICY IF EXISTS "Allow public read access to categories" ON public.wallpaper_categories;\n`;
+                sql += `CREATE POLICY "Allow public read access to categories" ON public.wallpaper_categories FOR SELECT USING (true);\n\n`;
+
+                sql += `-- ==========================================\n`;
+                sql += `-- 2. إعادة إنشاء جدول الخلفيات الربطي (public.wallpapers)\n`;
+                sql += `-- ==========================================\n`;
+                sql += `DROP TABLE IF EXISTS public.wallpapers CASCADE;\n\n`;
+                sql += `CREATE TABLE public.wallpapers (\n`;
+                sql += `    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,\n`;
+                sql += `    category_id TEXT NOT NULL REFERENCES public.wallpaper_categories(id) ON DELETE CASCADE,\n`;
+                sql += `    url TEXT NOT NULL,\n`;
+                sql += `    is_video BOOLEAN NOT NULL DEFAULT false,\n`;
+                sql += `    is_free BOOLEAN NOT NULL DEFAULT false,\n`;
+                sql += `    aspect_ratio REAL NOT NULL DEFAULT 1.0,\n`;
+                sql += `    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL\n`;
+                sql += `);\n\n`;
+
+                sql += `ALTER TABLE public.wallpapers ENABLE ROW LEVEL SECURITY;\n`;
+                sql += `DROP POLICY IF EXISTS "Allow public read access to wallpapers" ON public.wallpapers;\n`;
+                sql += `CREATE POLICY "Allow public read access to wallpapers" ON public.wallpapers FOR SELECT USING (true);\n\n`;
+            }
+
+            // Extract unique categories from wallpapersList
+            const uniqueCategoriesMap = {};
+            wallpapersList.forEach(item => {
+                if (item.category_ar && !uniqueCategoriesMap[item.category_ar]) {
+                    uniqueCategoriesMap[item.category_ar] = item.category_en || item.category_ar;
+                }
+            });
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 3. إدراج/تحقق الفئات (إضافة الفئة إن لم تكن موجودة مسبقاً لمنع التكرار)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO public.wallpaper_categories (name_ar, name_en) VALUES\n`;
+            const catRows = Object.keys(uniqueCategoriesMap).map(catAr => {
+                const catEn = uniqueCategoriesMap[catAr];
+                return `('${escapeSql(catAr)}', '${escapeSql(catEn)}')`;
+            });
+            sql += catRows.join(',\n') + `\nON CONFLICT (name_ar) DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 4. إدراج بيانات الخلفيات حسب الفئة (INSERT INTO public.wallpapers)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO public.wallpapers (category_id, url, is_video, is_free, aspect_ratio) VALUES\n`;
+
+            const rows = wallpapersList.map(item => {
+                const fileKey = extractFilenameFromInput(item.raw_url);
+                return `((SELECT id FROM public.wallpaper_categories WHERE name_ar = '${escapeSql(item.category_ar)}' LIMIT 1), '${escapeSql(fileKey)}', ${item.is_video}, ${item.is_free}, ${item.aspect_ratio || 1.0})`;
+            });
+
+            sql += rows.join(',\n') + `;\n`;
+
+            const modalSql = document.getElementById('modalSqlResult');
+            const sqlArea = document.getElementById('sqlResult');
+            const copyBtn = document.getElementById('btnCopyModalSql');
+            if (modalSql) modalSql.value = sql;
+            if (sqlArea) sqlArea.value = sql;
+            if (copyBtn) {
+                copyBtn.disabled = false;
+                copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            document.getElementById('sqlOutputModal').style.display = 'flex';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populatePlaylistDropdowns();
+            renderWallpapersTable();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+package dev.sayed.uns.entity
+
+/**
+ * Represents a full recitation collection (e.g., a complete Mushaf) by a specific reciter.
+ *
+ * @property id Unique identifier for the album (e.g., "album_hasary_hafs_murattal").
+ * @property reciterId Reference to the [Reciter] ID.
+ * @property riwaya The specific narration style used in this recitation.
+ * @property title Title of the album (e.g., "المصحف المرتل").
+ * @property coverImageUrl URL to the album's cover image.
+ * @property surahsCount Total number of Surahs available in this album.
+ * @property type The type of recitation (e.g., "مرتل", "مجود").
+ * @property externalId External ID for synchronization with providers like MP3Quran.
+ */
+data class RecitationAlbum(
+    val id: String,
+    val reciterId: String,
+    val riwaya: Riwaya,
+    val title: String,
+    val coverImageUrl: String,
+    val surahsCount: Int,
+    val type: String,
+    val externalId: String?,
+    val reciter: Reciter? = null
+)

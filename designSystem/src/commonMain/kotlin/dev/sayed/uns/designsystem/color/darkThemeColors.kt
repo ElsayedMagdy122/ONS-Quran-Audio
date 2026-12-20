@@ -24,7 +24,7 @@ val darkThemeColors = UNSColors(
         onSurfaceAt3 = Color(0x1FFFFFFF),
         onSurfaceAt4 = Color(0x991A162F),
         onSurfaceAt5 = Color(0x33734EF8),
-        overlay = Color(0x7A000000),
+        overlay = Color(0xCC000000),
         horizontalImageOverlay = Color(0xD6000000)
     ),
     system = UNSSystem(
@@ -43,9 +43,11 @@ val darkThemeColors = UNSColors(
         defaultImageBackground = Color(0xFF252E3C)
     ),
     warning = UNSWarning(
-        onWarning = Color(0xFFFFFEF9)
+        onWarning = Color(0xFFFFFEF9),
+        warning = Color(0xFFDDBD2D)
     ),
     gradients = Gradients(
-        primary = listOf(Color(0xFFB7A4FB), Color(0xFF663EF6))
+        primary = listOf(Color(0xFFB7A4FB), Color(0xFF663EF6)),
+        logo = listOf(Color(0xFFEBE6FE), Color(0xFF663EF6))
     )
 )

@@ -1,0 +1,12 @@
+<resources>
+    <string name="notification_channel_name">تحميل التلاوات</string>
+    <string name="notification_channel_desc">إظهار تقدم تحميل السور والتلاوات</string>
+    <string name="notification_status_preparing">جاري تجهيز التحميل…</string>
+    <string name="notification_status_downloading">جاري التحميل %d%%</string>
+    <string name="notification_status_paused">متوقف مؤقتاً (%d%%)</string>
+    <string name="notification_status_completed">اكتمال التحميل</string>
+    <string name="notification_status_connection_lost">انقطع الاتصال. تم الإيقاف المؤقت.</string>
+    <string name="notification_action_resume">استئناف</string>
+    <string name="notification_action_pause">إيقاف مؤقت</string>
+    <string name="notification_action_cancel">إلغاء</string>
+</resources>

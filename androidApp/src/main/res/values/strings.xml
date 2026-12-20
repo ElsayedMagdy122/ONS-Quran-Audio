@@ -1,3 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">UNS</string>
+    <string name="app_name">أنس - رفيقك مع القرآن</string>
+
+    <!-- Notification Strings (Default / English) -->
+    <string name="notification_channel_name">Recitation Downloads</string>
+    <string name="notification_channel_desc">Download progress notifications with control actions</string>
+    <string name="notification_action_resume">Resume</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_cancel">Cancel</string>
+    <string name="notification_status_preparing">Preparing download…</string>
+    <string name="notification_status_downloading">Downloading: %1$d%%</string>
+    <string name="notification_status_paused">Paused (%1$d%%)</string>
+    <string name="notification_status_connection_lost">Download paused - Connection lost</string>
+    <string name="notification_status_completed">Download completed</string>
 </resources>
