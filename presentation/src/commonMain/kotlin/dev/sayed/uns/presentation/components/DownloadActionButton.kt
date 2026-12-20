@@ -17,7 +17,12 @@ import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.DownloadStatus
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.a11y_download
+import uns.presentation.generated.resources.a11y_download_premium
+import uns.presentation.generated.resources.a11y_downloaded
+import uns.presentation.generated.resources.a11y_resume_download
 import uns.presentation.generated.resources.ic_check_circle
 import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_lock
@@ -46,7 +51,7 @@ fun DownloadActionButton(
             if (locked && currentStatus != DownloadStatus.COMPLETED) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_lock),
-                    contentDescription = "ميزة تنزيل مدفوعة",
+                    contentDescription = stringResource(Res.string.a11y_download_premium),
                     tint = Theme.color.brand.primary,
                     modifier = Modifier
                         .size(16.dp)
@@ -76,7 +81,7 @@ fun DownloadActionButton(
                     DownloadStatus.COMPLETED -> {
                         Icon(
                             painter = painterResource(Res.drawable.ic_check_circle),
-                            contentDescription = "تم التحميل",
+                            contentDescription = stringResource(Res.string.a11y_downloaded),
                             tint = Theme.color.brand.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -85,7 +90,7 @@ fun DownloadActionButton(
                     DownloadStatus.PAUSED -> {
                         Icon(
                             painter = painterResource(Res.drawable.ic_play_24),
-                            contentDescription = "استئناف التحميل",
+                            contentDescription = stringResource(Res.string.a11y_resume_download),
                             tint = Theme.color.system.warning,
                             modifier = Modifier
                                 .size(18.dp)
@@ -96,7 +101,7 @@ fun DownloadActionButton(
                     else -> {
                         Icon(
                             painter = painterResource(Res.drawable.ic_download_24),
-                            contentDescription = "تحميل",
+                            contentDescription = stringResource(Res.string.a11y_download),
                             tint = Theme.color.surfaces.onSurfaceVariant,
                             modifier = Modifier
                                 .size(16.dp)

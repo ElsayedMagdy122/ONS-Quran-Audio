@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.*
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 
@@ -63,7 +65,7 @@ fun VolumeControlCard(
                     color = Color.White.copy(alpha = 0.7f)
                 )
                 Text(
-                    text = "صوت القرآن",
+                    text = stringResource(Res.string.quran_volume),
                     style = Theme.textStyle.title.largeBold14,
                     color = Color.White
                 )
@@ -95,7 +97,7 @@ fun VolumeControlCard(
                     color = Color.White.copy(alpha = 0.7f)
                 )
                 Text(
-                    text = "صوت الطبيعة",
+                    text = stringResource(Res.string.nature_volume),
                     style = Theme.textStyle.title.largeBold14,
                     color = Color.White
                 )

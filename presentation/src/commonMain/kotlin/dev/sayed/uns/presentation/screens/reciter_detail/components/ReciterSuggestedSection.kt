@@ -21,6 +21,8 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.Reciter
 import dev.sayed.uns.presentation.screens.home.components.ReciterCard
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.*
 
 @Composable
 fun ReciterSuggestedSection(
@@ -28,9 +30,11 @@ fun ReciterSuggestedSection(
     onReciterClick: (Reciter) -> Unit,
     onViewAllClick: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "قراء مقترحة"
+    title: String? = null
 ) {
     if (reciters.isEmpty()) return
+
+    val sectionTitle = title ?: stringResource(Res.string.suggested_reciters)
 
     Column(
         modifier = modifier.fillMaxWidth()
@@ -44,13 +48,13 @@ fun ReciterSuggestedSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = title,
+                text = sectionTitle,
                 style = Theme.textStyle.headline.largeBold16,
                 color = Theme.color.surfaces.onSurface
             )
 
             Text(
-                text = "عرض المزيد",
+                text = stringResource(Res.string.show_more),
                 style = Theme.textStyle.body.mediumMedium12,
                 color = Theme.color.surfaces.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier.clickable(

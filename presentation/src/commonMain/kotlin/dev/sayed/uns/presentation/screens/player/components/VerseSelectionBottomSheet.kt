@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,7 +78,7 @@ fun VerseSelectionBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "اختيار الآيات",
+                    text = stringResource(Res.string.select_verses),
                     style = Theme.textStyle.display.largeBold20,
                     color = Theme.color.surfaces.onSurface
                 )
@@ -112,7 +114,7 @@ fun VerseSelectionBottomSheet(
             InputField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = "ابحث برقم أو نص الآية...",
+                placeholder = stringResource(Res.string.search_verse_placeholder),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -126,7 +128,7 @@ fun VerseSelectionBottomSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "لا توجد آيات متاحة لهذه السورة",
+                        text = stringResource(Res.string.no_verses_available),
                         style = Theme.textStyle.body.mediumMedium12,
                         color = Theme.color.surfaces.onSurfaceVariant
                     )
@@ -209,7 +211,7 @@ fun VerseSelectionBottomSheet(
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
                                     Text(
-                                        text = if (isStart) "البداية ✓" else "بداية",
+                                        text = if (isStart) stringResource(Res.string.start_verse_label) + " ✓" else stringResource(Res.string.start_verse_label),
                                         style = Theme.textStyle.label.smallRegular12,
                                         color = if (isStart) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurfaceVariant
                                     )
@@ -226,7 +228,7 @@ fun VerseSelectionBottomSheet(
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
                                     Text(
-                                        text = if (isEnd) "النهاية ✓" else "نهاية",
+                                        text = if (isEnd) stringResource(Res.string.end_verse_label) + " ✓" else stringResource(Res.string.end_verse_label),
                                         style = Theme.textStyle.label.smallRegular12,
                                         color = if (isEnd) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurfaceVariant
                                     )
@@ -242,7 +244,7 @@ fun VerseSelectionBottomSheet(
             // Play confirmation button using Design System Button
             if (selectedStartVerse != null) {
                 Button(
-                    text = "تشغيل",
+                    text = stringResource(Res.string.action_play),
                     onClick = {
                         onPlayVerseRange(selectedStartVerse, selectedEndVerse)
                     },

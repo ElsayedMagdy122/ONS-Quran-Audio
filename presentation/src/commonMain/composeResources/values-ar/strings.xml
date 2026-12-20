@@ -416,4 +416,41 @@
     <string name="delete_account_confirm_desc">هل أنت متأكد من رغبتك في حذف حسابك نهائياً؟ سيتم مسح جميع بياناتك ولا يمكن التراجع عن هذا الإجراء.</string>
     <string name="account_deleted_success">تم حذف الحساب بنجاح</string>
     <string name="delete_account_failed">فشل حذف الحساب، يرجى المحاولة مرة أخرى</string>
+    <!-- Download Actions & Info -->
+    <string name="a11y_download_premium">ميزة تنزيل مدفوعة</string>
+    <string name="a11y_downloaded">تم التحميل</string>
+    <string name="a11y_resume_download">استئناف التحميل</string>
+    <string name="a11y_download">تحميل</string>
+    <string name="downloading_progress">جاري التحميل…</string>
+    <string name="cancel_all">إلغاء الكل</string>
+    <string name="downloads_completed_ready">المكتملة (جاهزة بدون إنترنت)</string>
+    <string name="storage_used_downloads">التخزين المستخدم للتحميلات</string>
+    <string name="downloads_saved_safely">جميع التلاوات المحملة محفوظة بأمان على جهازك للاستماع في أي وقت.</string>
+    <string name="playlist_reciters">قراء القائمة</string>
+
+    <!-- Track & Playlist Options -->
+    <string name="add_to_favorites">إضافة إلى المفضلة</string>
+    <string name="remove_from_favorites">إزالة من المفضلة</string>
+    <string name="add_to_playlist">إضافة إلى قائمة تشغيل</string>
+
+    <!-- Verses & Audio Player -->
+    <string name="select_verses">اختيار الآيات</string>
+    <string name="search_verse_placeholder">ابحث برقم أو نص الآية…</string>
+    <string name="no_verses_available">لا توجد آيات متاحة لهذه السورة</string>
+    <string name="quran_volume">صوت القرآن</string>
+    <string name="nature_volume">صوت الطبيعة</string>
+    <string name="no_ambient_sound">بدون أجواء</string>
+    <string name="free_label">مجاني</string>
+    <string name="start_verse_label">البداية</string>
+    <string name="end_verse_label">النهاية</string>
+
+    <!-- Reciters & Sections -->
+    <string name="suggested_reciters">قراء مقترحة</string>
+    <string name="show_more">عرض المزيد</string>
+
+    <!-- Profile & Sign Up -->
+    <string name="profile_picture_optional">إضافة صورة شخصية (اختياري)</string>
+    <string name="click_to_choose_profile">انقر هنا لاختيار صورة للبروفايل</string>
+    <string name="picture_selected_successfully">تم اختيار الصورة بنجاح 🌟</string>
+    <string name="click_to_change_picture">انقر لتغيير الصورة</string>
 </resources>

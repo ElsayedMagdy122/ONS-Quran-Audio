@@ -415,4 +415,41 @@
     <string name="delete_account_confirm_desc">Are you sure you want to permanently delete your account? All your data will be removed and this action cannot be undone.</string>
     <string name="account_deleted_success">Account deleted successfully</string>
     <string name="delete_account_failed">Failed to delete account, please try again</string>
+    <!-- Download Actions & Info -->
+    <string name="a11y_download_premium">Premium download feature</string>
+    <string name="a11y_downloaded">Downloaded</string>
+    <string name="a11y_resume_download">Resume download</string>
+    <string name="a11y_download">Download</string>
+    <string name="downloading_progress">Downloading…</string>
+    <string name="cancel_all">Cancel All</string>
+    <string name="downloads_completed_ready">Completed (Offline Ready)</string>
+    <string name="storage_used_downloads">Storage Used for Downloads</string>
+    <string name="downloads_saved_safely">All downloaded recitations are stored safely on your device for offline listening anytime.</string>
+    <string name="playlist_reciters">Playlist Reciters</string>
+
+    <!-- Track & Playlist Options -->
+    <string name="add_to_favorites">Add to Favorites</string>
+    <string name="remove_from_favorites">Remove from Favorites</string>
+    <string name="add_to_playlist">Add to Playlist</string>
+
+    <!-- Verses & Audio Player -->
+    <string name="select_verses">Select Verses</string>
+    <string name="search_verse_placeholder">Search by verse number or text…</string>
+    <string name="no_verses_available">No verses available for this Surah</string>
+    <string name="quran_volume">Quran Volume</string>
+    <string name="nature_volume">Ambient Volume</string>
+    <string name="no_ambient_sound">No Ambient Sound</string>
+    <string name="free_label">Free</string>
+    <string name="start_verse_label">Start</string>
+    <string name="end_verse_label">End</string>
+
+    <!-- Reciters & Sections -->
+    <string name="suggested_reciters">Suggested Reciters</string>
+    <string name="show_more">Show More</string>
+
+    <!-- Profile & Sign Up -->
+    <string name="profile_picture_optional">Add Profile Picture (Optional)</string>
+    <string name="click_to_choose_profile">Click here to choose a profile picture</string>
+    <string name="picture_selected_successfully">Profile picture selected successfully 🌟</string>
+    <string name="click_to_change_picture">Click to change picture</string>
 </resources>

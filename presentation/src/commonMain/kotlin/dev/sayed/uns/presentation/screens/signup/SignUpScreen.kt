@@ -215,13 +215,13 @@ fun SignUpScreenContent(
                         )
                         Column {
                             Text(
-                                text = "تم اختيار الصورة بنجاح 🌟",
+                                text = stringResource(Res.string.picture_selected_successfully),
                                 style = Theme.textStyle.title.mediumMedium14,
                                 color = Theme.color.surfaces.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "انقر لتغيير الصورة",
+                                text = stringResource(Res.string.click_to_change_picture),
                                 style = Theme.textStyle.label.smallRegular12,
                                 color = Theme.color.brand.primary
                             )
@@ -257,13 +257,13 @@ fun SignUpScreenContent(
 
                     Column {
                         Text(
-                            text = "إضافة صورة شخصية (اختياري)",
+                            text = stringResource(Res.string.profile_picture_optional),
                             style = Theme.textStyle.title.mediumMedium14,
                             color = Theme.color.surfaces.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "انقر هنا لاختيار صورة للبروفايل",
+                            text = stringResource(Res.string.click_to_choose_profile),
                             style = Theme.textStyle.label.smallRegular12,
                             color = Theme.color.surfaces.onSurfaceVariant
                         )

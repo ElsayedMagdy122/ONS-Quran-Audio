@@ -150,7 +150,7 @@ fun DownloadsContent(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             Text(
-                                                text = "جاري التحميل",
+                                                text = stringResource(Res.string.downloading_progress),
                                                 style = Theme.textStyle.headline.largeBold16,
                                                 color = Theme.color.surfaces.onSurface
                                             )
@@ -161,7 +161,7 @@ fun DownloadsContent(
                                             )
                                         }
                                         Text(
-                                            text = "إلغاء الكل",
+                                            text = stringResource(Res.string.cancel_all),
                                             style = Theme.textStyle.label.smallRegular12,
                                             color = Theme.color.system.error,
                                             modifier = Modifier
@@ -236,7 +236,7 @@ fun DownloadsContent(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "المكتملة (جاهزة بدون إنترنت)",
+                                            text = stringResource(Res.string.downloads_completed_ready),
                                             style = Theme.textStyle.headline.largeBold16,
                                             color = Theme.color.surfaces.onSurface
                                         )
@@ -353,7 +353,7 @@ fun DownloadsContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "إلغاء",
+                                    text = stringResource(Res.string.cancel),
                                     style = Theme.textStyle.title.mediumMedium14,
                                     color = Theme.color.surfaces.onSurface
                                 )
@@ -368,7 +368,7 @@ fun DownloadsContent(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "حذف",
+                                    text = stringResource(Res.string.delete),
                                     style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
                                     color = Color.White
                                 )
@@ -400,7 +400,7 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "التخزين المستخدم للتحميلات",
+                    text = stringResource(Res.string.storage_used_downloads),
                     style = Theme.textStyle.title.mediumMedium16,
                     color = Theme.color.surfaces.onSurface
                 )
@@ -426,7 +426,7 @@ private fun StorageHeaderCard(downloads: List<DownloadTrackUiState>) {
                 )
             }
             Text(
-                text = "جميع التلاوات المحملة محفوظة بأمان على جهازك للاستماع في أي وقت.",
+                text = stringResource(Res.string.downloads_saved_safely),
                 style = Theme.textStyle.body.mediumMedium12,
                 color = Theme.color.surfaces.onSurfaceVariant
             )

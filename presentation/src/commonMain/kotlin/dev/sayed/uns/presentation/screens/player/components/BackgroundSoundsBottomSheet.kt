@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import org.jetbrains.compose.resources.stringResource
+import uns.presentation.generated.resources.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -274,7 +276,7 @@ fun BackgroundSoundsBottomSheet(
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Text(
-                                        text = "مجاني",
+                                        text = stringResource(Res.string.free_label),
                                         style = Theme.textStyle.body.smallRegular10.copy(fontWeight = FontWeight.Bold),
                                         color = Color.White
                                     )
@@ -377,7 +379,7 @@ fun BackgroundSoundsBottomSheet(
                     }
 
                     Text(
-                        text = "بدون أجواء",
+                        text = stringResource(Res.string.no_ambient_sound),
                         style = Theme.textStyle.label.mediumMedium14,
                         color = Theme.color.surfaces.onSurface
                     )

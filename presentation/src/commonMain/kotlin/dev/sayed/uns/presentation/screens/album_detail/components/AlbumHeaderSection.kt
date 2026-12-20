@@ -41,12 +41,16 @@ import dev.sayed.uns.presentation.screens.home.components.ReciterCard
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.a11y_download
+import uns.presentation.generated.resources.action_shuffle
 import uns.presentation.generated.resources.download_album
+import uns.presentation.generated.resources.downloading_progress
 import uns.presentation.generated.resources.ic_download_24
 import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.ic_pause_24
 import uns.presentation.generated.resources.ic_play_24
 import uns.presentation.generated.resources.ic_shuffle_24
+import uns.presentation.generated.resources.playlist_reciters
 import uns.presentation.generated.resources.recitation_mujawwad
 import uns.presentation.generated.resources.recitation_murattal
 import uns.presentation.generated.resources.surahs_label
@@ -207,13 +211,13 @@ fun AlbumHeaderSection(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_shuffle_24),
-                        contentDescription = "خلط",
+                        contentDescription = stringResource(Res.string.action_shuffle),
                         tint = Theme.color.surfaces.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "خلط",
+                        text = stringResource(Res.string.action_shuffle),
                         style = Theme.textStyle.label.smallRegular12,
                         color = Theme.color.surfaces.onSurfaceVariant
                     )
@@ -275,7 +279,7 @@ fun AlbumHeaderSection(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (isDownloading) "جاري التحميل..." else "تحميل",
+                        text = if (isDownloading) stringResource(Res.string.downloading_progress) else stringResource(Res.string.a11y_download),
                         style = Theme.textStyle.label.smallRegular12,
                         color = if (isDownloading) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant
                     )
@@ -302,7 +306,7 @@ fun AlbumHeaderSection(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "قراء القائمة",
+                        text = stringResource(Res.string.playlist_reciters),
                         style = Theme.textStyle.title.largeBold16,
                         color = Theme.color.surfaces.onSurface,
                         modifier = Modifier.padding(bottom = 12.dp)

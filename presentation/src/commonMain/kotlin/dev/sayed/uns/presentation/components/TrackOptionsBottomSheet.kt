@@ -12,11 +12,15 @@ import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.utils.modifiers.noRippleClickable
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.add_to_favorites
+import uns.presentation.generated.resources.add_to_playlist
 import uns.presentation.generated.resources.ic_heart_not_selected
 import uns.presentation.generated.resources.ic_heart_selected
 import uns.presentation.generated.resources.ic_playlist_24
 import uns.presentation.generated.resources.ic_quran_24
+import uns.presentation.generated.resources.remove_from_favorites
 
 @Composable
 fun TrackOptionsBottomSheet(
@@ -57,7 +61,7 @@ fun TrackOptionsBottomSheet(
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = if (isFavorite) "إزالة من المفضلة" else "إضافة إلى المفضلة",
+                    text = if (isFavorite) stringResource(Res.string.remove_from_favorites) else stringResource(Res.string.add_to_favorites),
                     style = Theme.textStyle.title.mediumMedium16,
                     color = Theme.color.surfaces.onSurface
                 )
@@ -81,7 +85,7 @@ fun TrackOptionsBottomSheet(
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "إضافة إلى قائمة تشغيل",
+                    text = stringResource(Res.string.add_to_playlist),
                     style = Theme.textStyle.title.mediumMedium16,
                     color = Theme.color.surfaces.onSurface
                 )
