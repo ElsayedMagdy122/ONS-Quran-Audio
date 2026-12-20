@@ -15,6 +15,8 @@ import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailTrack
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
+import dev.sayed.uns.exception.DownloadException
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.DownloadRepository
@@ -305,7 +307,32 @@ class AlbumDetailViewModel(
                             )
                         )
                     )
-                    downloadRepository.downloadTrack(surahTrack)
+                    val result = downloadRepository.downloadTrack(surahTrack)
+                    result.onFailure { error ->
+                        when (error) {
+                            is DownloadException.FreeLimitReachedException -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                        SubscriptionPaywallReason.DOWNLOAD_LIMIT
+                                    )
+                                )
+                            }
+                            is DownloadException.PlaylistDownloadNotAllowedException -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                        SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                                    )
+                                )
+                            }
+                            else -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.ShowMessage(
+                                        error.message ?: "Download failed"
+                                    )
+                                )
+                            }
+                        }
+                    }
                 }
             } catch (_: Exception) {
                 // Ignore
@@ -317,6 +344,14 @@ class AlbumDetailViewModel(
         viewModelScope.launch {
             try {
                 val isDownloading = screenState.value.isAlbumDownloading
+                if (!isDownloading && !downloadRepository.canDownloadPlaylist()) {
+                    sendEffect(
+                        AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                            SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                        )
+                    )
+                    return@launch
+                }
                 val albumUi = screenState.value.album
                 val reciterName = albumUi?.reciterName ?: ""
                 val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
@@ -348,7 +383,21 @@ class AlbumDetailViewModel(
                             )
                         } else track
                     }
-                    downloadRepository.downloadPlaylist(tracksWithAlbum)
+                    val result = downloadRepository.downloadPlaylist(tracksWithAlbum)
+                    result.onFailure { error ->
+                        updateState { it.copy(isAlbumDownloading = false) }
+                        if (error is DownloadException.PlaylistDownloadNotAllowedException) {
+                            sendEffect(
+                                AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                    SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                                )
+                            )
+                        } else {
+                            sendEffect(
+                                AlbumDetailUiEffect.ShowMessage(error.message ?: "Download failed")
+                            )
+                        }
+                    }
                 }
             } catch (_: Exception) {
                 updateState { it.copy(isAlbumDownloading = false) }

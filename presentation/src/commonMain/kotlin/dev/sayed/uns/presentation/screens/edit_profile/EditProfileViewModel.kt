@@ -9,6 +9,7 @@ import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.ImageCompressor
 import dev.sayed.uns.presentation.utils.toUiMessage
 import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.repository.SubscriptionRepository
 import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -23,11 +24,18 @@ import uns.presentation.generated.resources.validation_same_password
 
 class EditProfileViewModel(
     private val userRepository: UserRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val subscriptionRepository: SubscriptionRepository
 ) : BaseViewModel<EditProfileUiState, EditProfileEffect>(EditProfileUiState()),
     EditProfileInteractionListener {
 
     init {
+        subscriptionRepository.isSubscribed
+            .onEach { isSubscribed ->
+                updateState { it.copy(isSubscribed = isSubscribed) }
+            }
+            .launchIn(viewModelScope)
+
         userRepository.currentUserFlow
             .onEach { user ->
                 if (user != null) {
@@ -37,15 +45,13 @@ class EditProfileViewModel(
                                 initialName = user.name,
                                 name = user.name,
                                 email = user.email,
-                                initialProfileImageUrl = user.profilePictureUrl,
-                                isSubscribed = user.isSubscribed
+                                initialProfileImageUrl = user.profilePictureUrl
                             )
                         } else {
                             state.copy(
                                 initialName = user.name,
                                 email = user.email,
-                                initialProfileImageUrl = user.profilePictureUrl,
-                                isSubscribed = user.isSubscribed
+                                initialProfileImageUrl = user.profilePictureUrl
                             )
                         }
                     }

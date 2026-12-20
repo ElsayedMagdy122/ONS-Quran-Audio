@@ -69,8 +69,8 @@ class DownloadRepositoryImpl(
     override suspend fun downloadTrack(track: SurahTrack): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val isSubscribed = preferencesManager.isSubscribedFlow.first()
-            val completedCount = downloadedTrackDao.getCompletedDownloadsCount()
-            if (!isSubscribed && completedCount >= 10) {
+            val usedCount = downloadedTrackDao.getUsedDownloadSlotsCount()
+            if (!isSubscribed && usedCount >= 10) {
                 throw DownloadException.FreeLimitReachedException()
             }
 
@@ -235,8 +235,7 @@ class DownloadRepositoryImpl(
     }
 
     override fun canDownloadPlaylist(): Boolean {
-        // Ready for future monetisation/feature-flag gate. Currently open/free.
-        return true
+        return preferencesManager.isSubscribedFlow.value
     }
 
     override suspend fun checkStorageAvailability(requiredBytes: Long): Boolean = withContext(Dispatchers.IO) {

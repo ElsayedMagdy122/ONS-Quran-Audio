@@ -58,6 +58,7 @@ import dev.sayed.uns.presentation.screens.player.components.WaveformProgress
 import dev.sayed.uns.presentation.screens.player.model.AudioPlayerUiState
 import dev.sayed.uns.presentation.screens.player.model.PlayerTrackUiState
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
@@ -83,6 +84,9 @@ fun PlayerScreen(
             is PlayerUiEffect.ExpandLyrics -> {}
             is PlayerUiEffect.ShowError -> {}
             is PlayerUiEffect.ShowSnackbar -> {}
+            is PlayerUiEffect.OpenSubscriptionPaywall -> {
+                isSubscriptionSheetOpen = true
+            }
         }
     }
 
@@ -107,6 +111,7 @@ fun PlayerScreen(
         isOpen = isSubscriptionSheetOpen,
         onDismiss = { isSubscriptionSheetOpen = false },
         viewModel = subscriptionViewModel,
+        reason = SubscriptionPaywallReason.WALLPAPERS,
         onNavigateToLogin = { navController.navigate(Route.LoginRoute) },
         onNavigateToSignUp = { navController.navigate(Route.SignUpRoute) }
     )
@@ -119,7 +124,7 @@ fun PlayerScreenContent(
     lyricsState: dev.sayed.uns.presentation.screens.lyrics.model.LyricsUiState,
     listener: PlayerInteractionListener,
     onBackClick: () -> Unit,
-    isSubscribed: Boolean = true,
+    isSubscribed: Boolean = false,
     onOpenSubscription: () -> Unit = {},
     screenState: dev.sayed.uns.presentation.screens.player.model.PlayerUiState = dev.sayed.uns.presentation.screens.player.model.PlayerUiState()
 ) {
@@ -418,7 +423,10 @@ fun PlayerScreenContent(
                 wallpapers = screenState.wallpapers,
                 isLoading = screenState.isWallpapersLoading,
                 isSubscribed = isSubscribed,
-                onOpenSubscription = onOpenSubscription
+                onOpenSubscription = {
+                    isBackgroundThemeSheetOpen = false
+                    onOpenSubscription()
+                }
             )
 
             WallpaperSelectionBottomSheet(
@@ -434,7 +442,11 @@ fun PlayerScreenContent(
                 wallpapers = screenState.wallpapers,
                 isLoading = screenState.isWallpapersLoading,
                 isSubscribed = isSubscribed,
-                onOpenSubscription = onOpenSubscription
+                onOpenSubscription = {
+                    isWallpaperSheetOpen = false
+                    listener.onDismissWallpaperSheet()
+                    onOpenSubscription()
+                }
             )
 
             VerseSelectionBottomSheet(

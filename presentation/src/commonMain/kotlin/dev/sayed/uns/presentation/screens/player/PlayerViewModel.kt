@@ -38,7 +38,8 @@ class PlayerViewModel(
     private val historyRepository: HistoryRepository,
     private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository,
     private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository,
-    private val userRepository: dev.sayed.uns.repository.UserRepository
+    private val userRepository: dev.sayed.uns.repository.UserRepository,
+    private val subscriptionRepository: dev.sayed.uns.repository.SubscriptionRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -462,6 +463,15 @@ class PlayerViewModel(
     }
 
     override fun onWallpaperSelect(wallpaperUrl: String?) {
+        if (wallpaperUrl != null) {
+            val matched = screenState.value.wallpapers.firstOrNull {
+                it.imageUrl == wallpaperUrl || it.id == wallpaperUrl
+            }
+            if (matched != null && !matched.isFree && !subscriptionRepository.isSubscribed.value) {
+                sendEffect(PlayerUiEffect.OpenSubscriptionPaywall)
+                return
+            }
+        }
         updateState { it.copy(selectedWallpaperUrl = wallpaperUrl) }
     }
 

@@ -65,12 +65,15 @@ import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
 import uns.presentation.generated.resources.*
 
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 
 @Composable
 fun LibraryScreen(
     navController: NavController,
+    rootNavController: NavController = navController,
     viewModel: LibraryViewModel = koinViewModel(),
     subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
@@ -102,8 +105,9 @@ fun LibraryScreen(
         isOpen = isSubscriptionSheetOpen,
         onDismiss = { isSubscriptionSheetOpen = false },
         viewModel = subscriptionViewModel,
-        onNavigateToLogin = { navController.navigate(dev.sayed.uns.presentation.navigation.Route.LoginRoute) },
-        onNavigateToSignUp = { navController.navigate(dev.sayed.uns.presentation.navigation.Route.SignUpRoute) }
+        reason = SubscriptionPaywallReason.PLAYLIST_LIMIT,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 

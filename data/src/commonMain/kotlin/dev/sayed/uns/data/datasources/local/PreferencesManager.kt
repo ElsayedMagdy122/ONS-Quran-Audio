@@ -38,6 +38,7 @@ class PreferencesManager(
         val NEXT_DONATION_PROMPT_TIME_KEY = longPreferencesKey("next_donation_prompt_time")
         val HAS_DONATED_KEY = booleanPreferencesKey("has_donated")
         val IS_SUBSCRIBED_KEY = booleanPreferencesKey("is_subscribed")
+        val SUBSCRIPTION_EXPIRY_KEY = longPreferencesKey("subscription_expiry")
         val USER_IS_BANNED_KEY = booleanPreferencesKey("cached_user_is_banned")
     }
 
@@ -81,6 +82,16 @@ class PreferencesManager(
             scope = coroutineScope,
             started = SharingStarted.Eagerly,
             initialValue = false
+        )
+
+    val subscriptionExpiryFlow: StateFlow<Long?> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY]?.takeIf { it > 0L }
+        }
+        .stateIn(
+            scope = coroutineScope,
+            started = SharingStarted.Eagerly,
+            initialValue = null
         )
 
     val nextDonationPromptTimeFlow: Flow<Long> = dataStore.data
@@ -164,6 +175,16 @@ class PreferencesManager(
         }
     }
 
+    suspend fun setSubscriptionExpiry(expiryMs: Long?) {
+        dataStore.edit { preferences ->
+            if (expiryMs != null && expiryMs > 0L) {
+                preferences[PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY] = expiryMs
+            } else {
+                preferences.remove(PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY)
+            }
+        }
+    }
+
     suspend fun setNextDonationPromptTime(timeMs: Long) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.NEXT_DONATION_PROMPT_TIME_KEY] = timeMs
@@ -186,6 +207,12 @@ class PreferencesManager(
                 ?: preferences.remove(PreferencesKeys.USER_AVATAR_KEY)
             preferences[PreferencesKeys.USER_CREATED_AT_KEY] = user.createdAt
             preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] = user.isSubscribed
+            val expiry = user.subscriptionExpiry
+            if (expiry != null && expiry > 0L) {
+                preferences[PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY] = expiry
+            } else {
+                preferences.remove(PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY)
+            }
             preferences[PreferencesKeys.USER_IS_BANNED_KEY] = user.isBanned
         }
     }
@@ -199,6 +226,7 @@ class PreferencesManager(
         val avatar = formatStorageUrl(rawAvatar, AVATARS_BUCKET).ifBlank { null }
         val createdAt = preferences[PreferencesKeys.USER_CREATED_AT_KEY] ?: 0L
         val isSubscribed = preferences[PreferencesKeys.IS_SUBSCRIBED_KEY] ?: false
+        val subscriptionExpiry = preferences[PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY]?.takeIf { it > 0L }
         val isBanned = preferences[PreferencesKeys.USER_IS_BANNED_KEY] ?: false
 
         return User(
@@ -208,6 +236,7 @@ class PreferencesManager(
             profilePictureUrl = avatar,
             createdAt = createdAt,
             isSubscribed = isSubscribed,
+            subscriptionExpiry = subscriptionExpiry,
             isBanned = isBanned
         )
     }
@@ -219,6 +248,8 @@ class PreferencesManager(
             preferences.remove(PreferencesKeys.USER_EMAIL_KEY)
             preferences.remove(PreferencesKeys.USER_AVATAR_KEY)
             preferences.remove(PreferencesKeys.USER_CREATED_AT_KEY)
+            preferences.remove(PreferencesKeys.IS_SUBSCRIBED_KEY)
+            preferences.remove(PreferencesKeys.SUBSCRIPTION_EXPIRY_KEY)
             preferences.remove(PreferencesKeys.USER_IS_BANNED_KEY)
         }
     }

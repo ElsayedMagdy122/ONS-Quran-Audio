@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -100,11 +101,16 @@ import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.year_overview
 
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
+import uns.presentation.generated.resources.insights_upsell_action
+import uns.presentation.generated.resources.insights_upsell_desc
+import uns.presentation.generated.resources.insights_upsell_title
 
 @Composable
 fun InsightsScreen(
     navController: NavController,
+    rootNavController: NavController = navController,
     viewModel: InsightsViewModel = koinViewModel(),
     subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
@@ -117,6 +123,9 @@ fun InsightsScreen(
             InsightsUiEffect.NavigateBack -> navController.popBackStack()
             is InsightsUiEffect.NavigateToReciterDetail -> {
                 navController.navigate(Route.ReciterDetail(effect.reciterId))
+            }
+            InsightsUiEffect.OpenSubscriptionPaywall -> {
+                isSubscriptionSheetOpen = true
             }
         }
     }
@@ -138,8 +147,9 @@ fun InsightsScreen(
         isOpen = isSubscriptionSheetOpen,
         onDismiss = { isSubscriptionSheetOpen = false },
         viewModel = subscriptionViewModel,
-        onNavigateToLogin = { navController.navigate(Route.LoginRoute) },
-        onNavigateToSignUp = { navController.navigate(Route.SignUpRoute) }
+        reason = SubscriptionPaywallReason.INSIGHTS,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 
@@ -147,7 +157,7 @@ fun InsightsScreen(
 @Composable
 fun InsightsContent(
     state: InsightsUiState,
-    isSubscribed: Boolean = true,
+    isSubscribed: Boolean = false,
     onBackClick: () -> Unit,
     onRefresh: () -> Unit,
     onTimeRangeSelected: (String) -> Unit,
@@ -599,13 +609,13 @@ fun InsightsContent(
                                             Spacer(modifier = Modifier.width(12.dp))
                                             Column {
                                                 Text(
-                                                    text = "فتح التحليلات السنوية والتفصيلية",
+                                                    text = stringResource(Res.string.insights_upsell_title),
                                                     style = Theme.textStyle.title.largeBold16,
                                                     color = Theme.color.surfaces.onSurface
                                                 )
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 Text(
-                                                    text = "انضم إلى UNS المميز للحصول على الإحصائيات الشاملة",
+                                                    text = stringResource(Res.string.insights_upsell_desc),
                                                     style = Theme.textStyle.body.smallRegular10,
                                                     color = Theme.color.surfaces.onSurfaceVariant
                                                 )
@@ -613,22 +623,30 @@ fun InsightsContent(
                                         }
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Button(
-                                            text = "اشترك 🔓",
+                                            text = stringResource(Res.string.insights_upsell_action),
                                             onClick = onOpenSubscription
                                         )
                                     }
                                 }
                             }
 
-                            // Year Overview Activity Grid
+                            // Year Overview Activity Grid (blurred + locked for free users)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
                                     .background(Theme.color.surfaces.surfaceContainer)
-                                    .padding(16.dp)
+                                    .then(
+                                        if (!isSubscribed) Modifier.clickable { onOpenSubscription() }
+                                        else Modifier
+                                    )
                             ) {
-                                Column {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .then(if (!isSubscribed) Modifier.blur(6.dp) else Modifier)
+                                        .padding(16.dp)
+                                ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -689,6 +707,37 @@ fun InsightsContent(
                                         style = Theme.textStyle.body.smallRegular10,
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
+                                }
+
+                                if (!isSubscribed) {
+                                    Box(
+                                        modifier = Modifier
+                                            .matchParentSize()
+                                            .background(Theme.color.surfaces.surfaceContainer.copy(alpha = 0.55f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .background(Theme.color.surfaces.surface)
+                                                .border(1.dp, Theme.color.brand.primary, RoundedCornerShape(50.dp))
+                                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        ) {
+                                            dev.sayed.uns.designsystem.components.Icon(
+                                                painter = painterResource(Res.drawable.ic_lock),
+                                                contentDescription = null,
+                                                tint = Theme.color.brand.primary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = stringResource(Res.string.insights_upsell_action),
+                                                style = Theme.textStyle.label.mediumMedium12,
+                                                color = Theme.color.brand.primary
+                                            )
+                                        }
+                                    }
                                 }
                             }
 

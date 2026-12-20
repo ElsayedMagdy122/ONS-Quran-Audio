@@ -85,7 +85,7 @@ fun WallpaperSelectionBottomSheet(
     onDismiss: () -> Unit,
     wallpapers: List<WallpaperItem> = emptyList(),
     isLoading: Boolean = false,
-    isSubscribed: Boolean = true,
+    isSubscribed: Boolean = false,
     onOpenSubscription: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf("الكل") }

@@ -21,6 +21,7 @@ import com.android.billingclient.api.queryPurchasesAsync
 import dev.sayed.uns.billing.BillingEvent
 import dev.sayed.uns.billing.BillingService
 import dev.sayed.uns.billing.DonationProduct
+import dev.sayed.uns.billing.SubscriptionCheckResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,6 +34,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 class BillingManager(
@@ -42,10 +45,17 @@ class BillingManager(
 
     // Donation product IDs from $1 to $100 tiers
     private val productIds = listOf("donate_1", "donate_5", "donate_10", "donate_20", "donate_50", "donate_100")
-    // Subscription product IDs
-    private val subscriptionProductIds = listOf("uns_monthly_sub", "monthly_subscription")
 
-    private val productDetailsMap = mutableMapOf<String, ProductDetails>()
+    // Active monthly subscription product ID configured in Google Play Console
+    private val subscriptionProductIds = listOf("uns_monthly_sub")
+
+    private val productDetailsMap = ConcurrentHashMap<String, ProductDetails>()
+
+    // Tracks which purchase flow was launched last so listener callbacks route errors/cancellations accurately
+    @Volatile
+    private var lastFlowType: FlowType? = null
+
+    private enum class FlowType { DONATION, SUBSCRIPTION }
 
     // Prevents processing the same purchase token twice at the same time
     private val processingTokens = mutableSetOf<String>()
@@ -58,33 +68,57 @@ class BillingManager(
     private val _subscriptionProducts = MutableStateFlow<List<DonationProduct>>(emptyList())
     override val subscriptionProducts = _subscriptionProducts.asStateFlow()
 
-    private val _events = MutableSharedFlow<BillingEvent>()
-    override val events = _events.asSharedFlow()
+    private val _donationEvents = MutableSharedFlow<BillingEvent>(extraBufferCapacity = 4)
+    override val donationEvents = _donationEvents.asSharedFlow()
+
+    private val _subscriptionEvents = MutableSharedFlow<BillingEvent>(extraBufferCapacity = 4)
+    override val subscriptionEvents = _subscriptionEvents.asSharedFlow()
 
     private val _isBillingConnected = MutableStateFlow(false)
     override val isBillingConnected = _isBillingConnected.asStateFlow()
 
+    override val isPlatformSupported: Boolean = true
+
     private val listener = PurchasesUpdatedListener { result, purchases ->
+        val flowType = lastFlowType
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 purchases?.forEach { purchase ->
-                    scope.launch { handlePurchase(purchase) }
+                    scope.launch { handlePurchase(purchase, emitSuccessEvent = true) }
                 }
             }
-            BillingClient.BillingResponseCode.USER_CANCELED -> {}
+            BillingClient.BillingResponseCode.USER_CANCELED -> {
+                scope.launch { emitForFlow(flowType, BillingEvent.UserCancelled) }
+            }
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
                 scope.launch {
-                    val active = checkActiveSubscriptions()
-                    if (active) {
-                        _events.emit(BillingEvent.Success)
+                    if (flowType == FlowType.SUBSCRIPTION) {
+                        when (val active = checkActiveSubscriptions()) {
+                            is SubscriptionCheckResult.Active -> _subscriptionEvents.emit(
+                                BillingEvent.Success(
+                                    productId = active.productId,
+                                    purchaseToken = active.purchaseToken
+                                )
+                            )
+                            SubscriptionCheckResult.Inactive,
+                            SubscriptionCheckResult.Error -> _subscriptionEvents.emit(BillingEvent.GeneralError)
+                        }
                     } else {
-                        _events.emit(BillingEvent.GeneralError)
+                        emitForFlow(flowType, BillingEvent.GeneralError)
                     }
                 }
             }
             else -> {
-                scope.launch { _events.emit(BillingEvent.GeneralError) }
+                scope.launch { emitForFlow(flowType, BillingEvent.GeneralError) }
             }
+        }
+    }
+
+    private suspend fun emitForFlow(flowType: FlowType?, event: BillingEvent) {
+        when (flowType) {
+            FlowType.SUBSCRIPTION -> _subscriptionEvents.emit(event)
+            FlowType.DONATION -> _donationEvents.emit(event)
+            null -> Unit
         }
     }
 
@@ -185,7 +219,7 @@ class BillingManager(
                     id = details.productId,
                     title = details.title,
                     description = details.description,
-                    price = offer?.formattedPrice ?: "",
+                    price = offer?.formattedPrice.orEmpty(),
                     priceAmountMicros = offer?.priceAmountMicros ?: 0L,
                     rawProduct = details
                 )
@@ -216,19 +250,36 @@ class BillingManager(
                 productDetailsMap[details.productId] = details
             }
 
-            _subscriptionProducts.value = detailsList.map { details ->
-                val subOffer = details.subscriptionOfferDetails?.firstOrNull()
-                val pricingPhase = subOffer?.pricingPhases?.pricingPhaseList?.firstOrNull()
+            val orderedDetails = subscriptionProductIds.mapNotNull { id ->
+                detailsList.find { it.productId == id }
+            }
+
+            _subscriptionProducts.value = orderedDetails.map { details ->
+                val subOffer = selectPreferredOffer(details)
+                // Use the last pricing phase (base recurring price) instead of a potential free trial phase
+                val recurringPhase = subOffer?.pricingPhases?.pricingPhaseList?.lastOrNull()
                 DonationProduct(
                     id = details.productId,
                     title = details.title,
                     description = details.description,
-                    price = pricingPhase?.formattedPrice ?: "$2.99",
-                    priceAmountMicros = pricingPhase?.priceAmountMicros ?: 2990000L,
+                    price = recurringPhase?.formattedPrice.orEmpty(),
+                    priceAmountMicros = recurringPhase?.priceAmountMicros ?: 0L,
                     rawProduct = details
                 )
             }
         }
+    }
+
+    private fun selectPreferredOffer(details: ProductDetails): ProductDetails.SubscriptionOfferDetails? {
+        val offers = details.subscriptionOfferDetails.orEmpty()
+        if (offers.isEmpty()) return null
+        // Prefer standard base plan offer (offerId == null) or fall back to first available offer
+        return offers.firstOrNull { it.offerId == null } ?: offers.firstOrNull()
+    }
+
+    private fun hashAccountId(accountId: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }.take(64)
     }
 
     override fun donate(
@@ -237,13 +288,13 @@ class BillingManager(
         quantity: Int
     ) {
         val activityInstance = activity as? Activity ?: run {
-            scope.launch { _events.emit(BillingEvent.GeneralError) }
+            scope.launch { _donationEvents.emit(BillingEvent.GeneralError) }
             return
         }
 
         scope.launch {
             if (!ensureConnected()) {
-                _events.emit(BillingEvent.GeneralError)
+                _donationEvents.emit(BillingEvent.GeneralError)
                 return@launch
             }
 
@@ -286,37 +337,37 @@ class BillingManager(
                     .setProductDetailsParamsList(listOf(productDetailsParamsBuilder.build()))
                     .build()
 
+                lastFlowType = FlowType.DONATION
                 val flowResult = withContext(Dispatchers.Main) {
                     billingClient.launchBillingFlow(activityInstance, billingFlowParams)
                 }
 
-                if (flowResult.responseCode != BillingClient.BillingResponseCode.OK &&
-                    flowResult.responseCode != BillingClient.BillingResponseCode.USER_CANCELED
-                ) {
-                    _events.emit(BillingEvent.GeneralError)
+                if (flowResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
+                    _donationEvents.emit(BillingEvent.UserCancelled)
+                } else if (flowResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                    _donationEvents.emit(BillingEvent.GeneralError)
                 }
             } else {
-                _events.emit(BillingEvent.GeneralError)
+                _donationEvents.emit(BillingEvent.GeneralError)
             }
         }
     }
 
-    override fun subscribe(activity: Any, productId: String) {
+    override fun subscribe(activity: Any, productId: String, accountId: String?) {
         val activityInstance = activity as? Activity ?: run {
-            scope.launch { _events.emit(BillingEvent.GeneralError) }
+            scope.launch { _subscriptionEvents.emit(BillingEvent.GeneralError) }
             return
         }
 
         scope.launch {
             if (!ensureConnected()) {
-                _events.emit(BillingEvent.GeneralError)
+                _subscriptionEvents.emit(BillingEvent.GeneralError)
                 return@launch
             }
 
-            val targetId = if (productId.isBlank()) "uns_monthly_sub" else productId
+            val targetId = productId.ifBlank { subscriptionProductIds.first() }
             var productDetails = productDetailsMap[targetId]
-                ?: productDetailsMap["uns_monthly_sub"]
-                ?: productDetailsMap["monthly_subscription"]
+                ?: subscriptionProductIds.firstNotNullOfOrNull { productDetailsMap[it] }
 
             if (productDetails == null) {
                 val productList = subscriptionProductIds.map { id ->
@@ -338,49 +389,64 @@ class BillingManager(
                     detailsList.forEach { details ->
                         productDetailsMap[details.productId] = details
                     }
-                    productDetails = productDetailsMap[targetId] ?: detailsList.firstOrNull()
+                    productDetails = productDetailsMap[targetId]
+                        ?: subscriptionProductIds.firstNotNullOfOrNull { productDetailsMap[it] }
                 }
             }
 
             if (productDetails != null) {
-                val offerDetails = productDetails.subscriptionOfferDetails?.firstOrNull()
+                val offerDetails = selectPreferredOffer(productDetails)
                 val offerToken = offerDetails?.offerToken.orEmpty()
+                if (offerToken.isEmpty()) {
+                    _subscriptionEvents.emit(BillingEvent.GeneralError)
+                    return@launch
+                }
 
                 val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
                     .setProductDetails(productDetails)
+                    .setOfferToken(offerToken)
 
-                if (offerToken.isNotEmpty()) {
-                    productDetailsParamsBuilder.setOfferToken(offerToken)
-                }
-
-                val billingFlowParams = BillingFlowParams.newBuilder()
+                val billingFlowParamsBuilder = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(listOf(productDetailsParamsBuilder.build()))
-                    .build()
 
-                val flowResult = withContext(Dispatchers.Main) {
-                    billingClient.launchBillingFlow(activityInstance, billingFlowParams)
+                if (!accountId.isNullOrBlank()) {
+                    billingFlowParamsBuilder.setObfuscatedAccountId(hashAccountId(accountId))
                 }
 
-                if (flowResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                    if (flowResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-                        val active = checkActiveSubscriptions()
-                        if (active) {
-                            _events.emit(BillingEvent.Success)
-                        } else {
-                            _events.emit(BillingEvent.GeneralError)
+                lastFlowType = FlowType.SUBSCRIPTION
+                val flowResult = withContext(Dispatchers.Main) {
+                    billingClient.launchBillingFlow(activityInstance, billingFlowParamsBuilder.build())
+                }
+
+                when (flowResult.responseCode) {
+                    BillingClient.BillingResponseCode.OK -> Unit
+                    BillingClient.BillingResponseCode.USER_CANCELED -> {
+                        _subscriptionEvents.emit(BillingEvent.UserCancelled)
+                    }
+                    BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                        when (val active = checkActiveSubscriptions()) {
+                            is SubscriptionCheckResult.Active -> _subscriptionEvents.emit(
+                                BillingEvent.Success(
+                                    productId = active.productId,
+                                    purchaseToken = active.purchaseToken
+                                )
+                            )
+                            SubscriptionCheckResult.Inactive,
+                            SubscriptionCheckResult.Error -> _subscriptionEvents.emit(BillingEvent.GeneralError)
                         }
-                    } else if (flowResult.responseCode != BillingClient.BillingResponseCode.USER_CANCELED) {
-                        _events.emit(BillingEvent.GeneralError)
+                    }
+                    else -> {
+                        _subscriptionEvents.emit(BillingEvent.GeneralError)
                     }
                 }
             } else {
-                _events.emit(BillingEvent.GeneralError)
+                _subscriptionEvents.emit(BillingEvent.GeneralError)
             }
         }
     }
 
-    override suspend fun checkActiveSubscriptions(): Boolean {
-        if (!ensureConnected()) return false
+    override suspend fun checkActiveSubscriptions(): SubscriptionCheckResult {
+        if (!ensureConnected()) return SubscriptionCheckResult.Error
 
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
@@ -390,13 +456,29 @@ class BillingManager(
             billingClient.queryPurchasesAsync(params)
         }
 
-        if (result.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-            val activeSub = result.purchasesList.any { purchase ->
-                purchase.purchaseState == Purchase.PurchaseState.PURCHASED
-            }
-            return activeSub
+        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
+            return SubscriptionCheckResult.Error
         }
-        return false
+
+        val matchingPurchases = result.purchasesList.filter { purchase ->
+            purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
+                purchase.products.any { it in subscriptionProductIds }
+        }
+
+        // Ensure any unacknowledged active subscription gets acknowledged promptly
+        matchingPurchases.filter { !it.isAcknowledged }.forEach { purchase ->
+            handlePurchase(purchase, emitSuccessEvent = false)
+        }
+
+        val activePurchase = matchingPurchases.firstOrNull()
+        return if (activePurchase != null) {
+            SubscriptionCheckResult.Active(
+                productId = activePurchase.products.firstOrNull { it in subscriptionProductIds },
+                purchaseToken = activePurchase.purchaseToken
+            )
+        } else {
+            SubscriptionCheckResult.Inactive
+        }
     }
 
     private suspend fun processOwnedPurchases() {
@@ -411,7 +493,7 @@ class BillingManager(
         }
         if (inAppResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             inAppResult.purchasesList.forEach { purchase ->
-                handlePurchase(purchase)
+                handlePurchase(purchase, emitSuccessEvent = false)
             }
         }
 
@@ -424,34 +506,47 @@ class BillingManager(
         }
         if (subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
             subsResult.purchasesList.forEach { purchase ->
-                handlePurchase(purchase)
+                handlePurchase(purchase, emitSuccessEvent = false)
             }
         }
     }
 
-    private suspend fun handlePurchase(purchase: Purchase) {
+    private suspend fun handlePurchase(purchase: Purchase, emitSuccessEvent: Boolean) {
         val token = purchase.purchaseToken
 
         // Skip if this purchase is already being processed
         val shouldProcess = processingLock.withLock { processingTokens.add(token) }
         if (!shouldProcess) return
 
+        val isSubscription = purchase.products.any { it in subscriptionProductIds }
+        val targetEvents = if (isSubscription) _subscriptionEvents else _donationEvents
+
         try {
             when (purchase.purchaseState) {
                 Purchase.PurchaseState.PURCHASED -> {
-                    val productsList = purchase.products
-                    val isSubscription = productsList.any { subscriptionProductIds.contains(it) }
-
                     if (isSubscription) {
-                        if (!purchase.isAcknowledged) {
+                        var acknowledged = purchase.isAcknowledged
+                        if (!acknowledged) {
                             val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
                                 .setPurchaseToken(token)
                                 .build()
-                            withContext(Dispatchers.IO) {
+                            val ackResult = withContext(Dispatchers.IO) {
                                 billingClient.acknowledgePurchase(acknowledgeParams)
                             }
+                            acknowledged = ackResult.responseCode == BillingClient.BillingResponseCode.OK
                         }
-                        _events.emit(BillingEvent.Success)
+                        if (acknowledged) {
+                            if (emitSuccessEvent) {
+                                targetEvents.emit(
+                                    BillingEvent.Success(
+                                        productId = purchase.products.firstOrNull { it in subscriptionProductIds },
+                                        purchaseToken = token
+                                    )
+                                )
+                            }
+                        } else if (emitSuccessEvent) {
+                            targetEvents.emit(BillingEvent.ProcessingError)
+                        }
                     } else {
                         val consumeParams = ConsumeParams.newBuilder()
                             .setPurchaseToken(token)
@@ -461,16 +556,25 @@ class BillingManager(
                             billingClient.consumePurchase(consumeParams)
                         }
                         if (consumeResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                            _events.emit(BillingEvent.Success)
-                        } else {
-                            _events.emit(BillingEvent.ProcessingError)
+                            if (emitSuccessEvent) {
+                                targetEvents.emit(
+                                    BillingEvent.Success(
+                                        productId = purchase.products.firstOrNull(),
+                                        purchaseToken = token
+                                    )
+                                )
+                            }
+                        } else if (emitSuccessEvent) {
+                            targetEvents.emit(BillingEvent.ProcessingError)
                         }
                     }
                 }
                 Purchase.PurchaseState.PENDING -> {
-                    _events.emit(BillingEvent.Pending)
+                    if (emitSuccessEvent) {
+                        targetEvents.emit(BillingEvent.Pending)
+                    }
                 }
-                else -> {}
+                else -> Unit
             }
         } finally {
             processingLock.withLock { processingTokens.remove(token) }

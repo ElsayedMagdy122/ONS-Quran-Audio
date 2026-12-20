@@ -5,4 +5,5 @@ sealed interface PlayerUiEffect {
     data class ShowSnackbar(val message: String) : PlayerUiEffect
     data object NavigateBack : PlayerUiEffect
     data object ExpandLyrics : PlayerUiEffect
+    data object OpenSubscriptionPaywall : PlayerUiEffect
 }

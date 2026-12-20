@@ -32,7 +32,9 @@ import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiS
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
 import dev.sayed.uns.presentation.screens.home.components.TrackItem
+import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
 import dev.sayed.uns.presentation.utils.CollectEffect
 import org.koin.compose.viewmodel.koinViewModel
@@ -40,6 +42,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AlbumDetailScreen(
     navController: NavController,
+    rootNavController: NavController = navController,
     viewModel: AlbumDetailViewModel = koinViewModel(),
     subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
@@ -47,11 +50,16 @@ fun AlbumDetailScreen(
     val isSubscribed by subscriptionViewModel.isSubscribed.collectAsState()
     val lazyTracks = state.tracksPagingFlow.collectAsLazyPagingItems()
     var isSubscriptionSheetOpen by remember { mutableStateOf(false) }
+    var paywallReason by remember { mutableStateOf(SubscriptionPaywallReason.GENERAL) }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             is AlbumDetailUiEffect.NavigateBack -> {
                 navController.popBackStack()
+            }
+            is AlbumDetailUiEffect.OpenSubscriptionPaywall -> {
+                paywallReason = effect.reason
+                isSubscriptionSheetOpen = true
             }
             is AlbumDetailUiEffect.ShowMessage -> {
                 // Toast or snackbar message
@@ -84,6 +92,7 @@ fun AlbumDetailScreen(
         },
         onDownloadAlbumClick = {
             if (!isSubscribed) {
+                paywallReason = SubscriptionPaywallReason.ALBUM_DOWNLOAD
                 isSubscriptionSheetOpen = true
             } else {
                 launchAlbumDownloadPermission()
@@ -95,8 +104,9 @@ fun AlbumDetailScreen(
         isOpen = isSubscriptionSheetOpen,
         onDismiss = { isSubscriptionSheetOpen = false },
         viewModel = subscriptionViewModel,
-        onNavigateToLogin = { navController.navigate(dev.sayed.uns.presentation.navigation.Route.LoginRoute) },
-        onNavigateToSignUp = { navController.navigate(dev.sayed.uns.presentation.navigation.Route.SignUpRoute) }
+        reason = paywallReason,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 
@@ -111,7 +121,7 @@ fun AlbumDetailContent(
     onTrackClick: (AlbumDetailTrackUiState) -> Unit,
     onDownloadTrackClick: (AlbumDetailTrackUiState) -> Unit,
     onDownloadAlbumClick: () -> Unit,
-    isSubscribed: Boolean = true,
+    isSubscribed: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Scaffold(

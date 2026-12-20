@@ -212,6 +212,13 @@ class LibraryViewModel(
         val name = screenState.value.listName.trim()
         if (name.isNotEmpty()) {
             viewModelScope.launch {
+                val isSubscribed = subscriptionRepository.isSubscribed.value
+                val currentListsCount = playlistRepository.getCustomPlaylists().first().size
+                if (!isSubscribed && currentListsCount >= 1) {
+                    updateState { it.copy(showCreateListBottomSheet = false, listName = "") }
+                    sendEffect(LibraryUiEffect.OpenSubscriptionPaywall)
+                    return@launch
+                }
                 playlistRepository.createCustomPlaylist(name)
                 updateState {
                     it.copy(

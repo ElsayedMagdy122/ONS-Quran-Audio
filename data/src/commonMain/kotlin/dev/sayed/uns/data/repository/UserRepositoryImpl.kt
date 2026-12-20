@@ -36,9 +36,6 @@ class UserRepositoryImpl(
         }
 
         val cachedUser = preferencesManager.getCachedUser()
-        if (cachedUser != null) {
-            preferencesManager.setSubscribed(cachedUser.isSubscribed)
-        }
         _currentUserFlow.value = cachedUser
         return cachedUser
     }

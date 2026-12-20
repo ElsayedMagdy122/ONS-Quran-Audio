@@ -115,4 +115,8 @@ interface DownloadedTrackDao {
     /** Count completed downloaded tracks. */
     @Query("SELECT COUNT(*) FROM download_tracks WHERE status = 'COMPLETED'")
     suspend fun getCompletedDownloadsCount(): Int
+
+    /** Count all active, paused, queued, and completed tracks toward the free-tier limit. */
+    @Query("SELECT COUNT(*) FROM download_tracks WHERE status IN ('COMPLETED', 'QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun getUsedDownloadSlotsCount(): Int
 }

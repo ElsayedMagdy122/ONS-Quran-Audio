@@ -5,6 +5,7 @@ import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.home.model.HomeReciterUiState
 import dev.sayed.uns.repository.ListeningStatsRepository
 import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.repository.SubscriptionRepository
 import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -13,7 +14,8 @@ import kotlinx.coroutines.launch
 class InsightsViewModel(
     private val listeningStatsRepository: ListeningStatsRepository,
     private val settingsRepository: SettingsRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val subscriptionRepository: SubscriptionRepository
 ) : BaseViewModel<InsightsUiState, InsightsUiEffect>(InsightsUiState()) {
 
     init {
@@ -41,10 +43,15 @@ class InsightsViewModel(
 
     private fun observeInsights() {
         viewModelScope.launch {
-            val rangeDays = when (screenState.value.selectedTimeRange) {
-                "This month", "هذا الشهر" -> 30
-                "This year", "هذا العام" -> 365
-                else -> 7
+            val isSubscribed = subscriptionRepository.isSubscribed.value
+            val rangeDays = if (!isSubscribed) {
+                7
+            } else {
+                when (screenState.value.selectedTimeRange) {
+                    "This month", "هذا الشهر" -> 30
+                    "This year", "هذا العام" -> 365
+                    else -> 7
+                }
             }
             combine(
                 listeningStatsRepository.getInsights(rangeDays),
@@ -124,6 +131,11 @@ class InsightsViewModel(
     }
 
     fun onTimeRangeSelected(range: String) {
+        val isPremiumRange = range == "This month" || range == "هذا الشهر" || range == "This year" || range == "هذا العام"
+        if (isPremiumRange && !subscriptionRepository.isSubscribed.value) {
+            sendEffect(InsightsUiEffect.OpenSubscriptionPaywall)
+            return
+        }
         updateState { it.copy(selectedTimeRange = range, isLoading = true) }
         observeInsights()
     }

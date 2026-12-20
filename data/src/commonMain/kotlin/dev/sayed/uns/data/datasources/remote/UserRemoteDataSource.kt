@@ -1,5 +1,6 @@
 package dev.sayed.uns.data.datasources.remote
 
+import dev.sayed.uns.data.BuildKonfig
 import dev.sayed.uns.data.datasources.remote.dto.stats.PlayEventDto
 import dev.sayed.uns.data.datasources.remote.dto.stats.UserLeaderboardDto
 import dev.sayed.uns.data.datasources.remote.dto.user.UserDto
@@ -21,12 +22,32 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
+import io.ktor.client.HttpClient
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
+@Serializable
+data class SubscriptionVerificationResponse(
+    val isSubscribed: Boolean,
+    val subscriptionExpiry: Long? = null,
+    val status: String? = null,
+    val productId: String? = null
+)
+
 class UserRemoteDataSource(
-    private val supabaseClient: SupabaseClient
+    private val supabaseClient: SupabaseClient,
+    private val httpClient: HttpClient
 ) {
     suspend fun signUp(
         name: String,
@@ -116,13 +137,11 @@ class UserRemoteDataSource(
     suspend fun getCurrentUser(): User? {
         return safeCall {
             val authUser = supabaseClient.auth.currentUserOrNull() ?: return@safeCall null
-            val userDto = try {
-                supabaseClient.postgrest.from("users")
-                    .select { filter { eq("id", authUser.id) } }
-                    .decodeSingleOrNull<UserDto>()
-            } catch (_: Exception) {
-                null
-            }
+            // Do NOT swallow Postgrest/network errors here, otherwise callers mistake
+            // a transient outage for isSubscribed = false and downgrade local entitlements.
+            val userDto = supabaseClient.postgrest.from("users")
+                .select { filter { eq("id", authUser.id) } }
+                .decodeSingleOrNull<UserDto>()
 
             val name = userDto?.name ?: authUser.userMetadata?.get("name")?.toString()?.removeSurrounding("\"") ?: authUser.email.orEmpty()
             val rawAvatar = userDto?.profilePictureUrl
@@ -140,6 +159,38 @@ class UserRemoteDataSource(
                 subscriptionExpiry = userDto?.subscriptionExpiry,
                 isBanned = userDto?.isBanned ?: false
             )
+        }
+    }
+
+    suspend fun verifySubscription(
+        purchaseToken: String,
+        productId: String,
+        platform: String = "android"
+    ): SubscriptionVerificationResponse {
+        return safeCall {
+            val accessToken = supabaseClient.auth.currentAccessTokenOrNull()
+                ?: throw AppException.AuthException.UserNotFoundException()
+            val endpoint = "${BuildKonfig.SUPABASE_URL.trimEnd('/')}/functions/v1/verify-subscription"
+            val payload = buildJsonObject {
+                put("purchaseToken", JsonPrimitive(purchaseToken))
+                put("productId", JsonPrimitive(productId))
+                put("platform", JsonPrimitive(platform))
+            }
+
+            val response = httpClient.post(endpoint) {
+                header(HttpHeaders.Authorization, "Bearer $accessToken")
+                header("apikey", BuildKonfig.SUPABASE_KEY)
+                contentType(ContentType.Application.Json)
+                setBody(payload)
+            }
+
+            val rawBody = response.bodyAsText()
+            if (!response.status.isSuccess()) {
+                throw IllegalStateException("Subscription verification failed (${response.status.value}): $rawBody")
+            }
+
+            Json { ignoreUnknownKeys = true }
+                .decodeFromString(SubscriptionVerificationResponse.serializer(), rawBody)
         }
     }
 
