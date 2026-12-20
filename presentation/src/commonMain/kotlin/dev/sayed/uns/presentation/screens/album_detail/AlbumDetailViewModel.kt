@@ -15,6 +15,8 @@ import dev.sayed.uns.presentation.screens.album_detail.mapper.toAlbumDetailTrack
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailTrackUiState
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiEffect
 import dev.sayed.uns.presentation.screens.album_detail.model.AlbumDetailUiState
+import dev.sayed.uns.exception.DownloadException
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.presentation.utils.paging.createPagingFlow
 import dev.sayed.uns.repository.AlbumRepository
 import dev.sayed.uns.repository.DownloadRepository
@@ -55,7 +57,21 @@ class AlbumDetailViewModel(
         downloadRepository.getDownloadedTracks()
             .onEach { downloadsList ->
                 val map = downloadsList.associateBy { it.trackId }
-                updateState { it.copy(downloadedTracksMap = map) }
+                val currentAlbumId = screenState.value.albumId
+                val albumDownloads = downloadsList.filter { it.albumId == currentAlbumId }
+                val activeAlbumDownloadsCount = albumDownloads.count {
+                    it.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING ||
+                            it.status == dev.sayed.uns.entity.DownloadStatus.QUEUED
+                }
+
+                val currentIsAlbumDownloading = screenState.value.isAlbumDownloading
+                val updatedIsAlbumDownloading = when {
+                    activeAlbumDownloadsCount == 0 -> false
+                    activeAlbumDownloadsCount > 1 -> true
+                    else -> currentIsAlbumDownloading
+                }
+
+                updateState { it.copy(downloadedTracksMap = map, isAlbumDownloading = updatedIsAlbumDownloading) }
             }
             .launchIn(viewModelScope)
     }
@@ -254,36 +270,70 @@ class AlbumDetailViewModel(
     fun onDownloadTrackClick(track: AlbumDetailTrackUiState) {
         viewModelScope.launch {
             try {
-                val albumUi = screenState.value.album
-                val reciterName = albumUi?.reciterName?.takeIf { it.isNotBlank() } ?: track.artist
-                val surahTrack = dev.sayed.uns.entity.SurahTrack(
-                    id = track.id,
-                    albumId = track.albumId,
-                    surahNumber = track.surahNumber,
-                    title = track.title,
-                    audioUrl = track.audioUrl,
-                    durationMs = track.durationMs,
-                    hasVerseTiming = false,
-                    verseTimings = emptyList(),
-                    album = dev.sayed.uns.entity.RecitationAlbum(
-                        id = track.albumId,
-                        reciterId = "",
-                        riwaya = dev.sayed.uns.entity.Riwaya("", ""),
-                        title = albumUi?.title ?: track.albumName ?: "مرتل",
-                        coverImageUrl = albumUi?.imageUrl ?: "",
-                        surahsCount = 114,
-                        type = albumUi?.recitationType ?: "",
-                        externalId = null,
-                        reciter = dev.sayed.uns.entity.Reciter(
-                            id = "",
-                            name = reciterName,
-                            photoUrl = albumUi?.imageUrl ?: "",
-                            bio = null,
-                            country = null
+                val downloadedTrack = screenState.value.downloadedTracksMap[track.id]
+                if (downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.DOWNLOADING ||
+                    downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.QUEUED
+                ) {
+                    downloadRepository.cancelDownload(track.id)
+                } else if (downloadedTrack?.status == dev.sayed.uns.entity.DownloadStatus.COMPLETED) {
+                    downloadRepository.deleteDownload(track.id)
+                } else {
+                    val albumUi = screenState.value.album
+                    val reciterName = albumUi?.reciterName?.takeIf { it.isNotBlank() } ?: track.artist
+                    val surahTrack = dev.sayed.uns.entity.SurahTrack(
+                        id = track.id,
+                        albumId = track.albumId,
+                        surahNumber = track.surahNumber,
+                        title = track.title,
+                        audioUrl = track.audioUrl,
+                        durationMs = track.durationMs,
+                        hasVerseTiming = false,
+                        verseTimings = emptyList(),
+                        album = dev.sayed.uns.entity.RecitationAlbum(
+                            id = track.albumId,
+                            reciterId = "",
+                            riwaya = dev.sayed.uns.entity.Riwaya("", ""),
+                            title = albumUi?.title ?: track.albumName ?: "مرتل",
+                            coverImageUrl = albumUi?.imageUrl ?: "",
+                            surahsCount = 114,
+                            type = albumUi?.recitationType ?: "",
+                            externalId = null,
+                            reciter = dev.sayed.uns.entity.Reciter(
+                                id = "",
+                                name = reciterName,
+                                photoUrl = albumUi?.imageUrl ?: "",
+                                bio = null,
+                                country = null
+                            )
                         )
                     )
-                )
-                downloadRepository.downloadTrack(surahTrack)
+                    val result = downloadRepository.downloadTrack(surahTrack)
+                    result.onFailure { error ->
+                        when (error) {
+                            is DownloadException.FreeLimitReachedException -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                        SubscriptionPaywallReason.DOWNLOAD_LIMIT
+                                    )
+                                )
+                            }
+                            is DownloadException.PlaylistDownloadNotAllowedException -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                        SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                                    )
+                                )
+                            }
+                            else -> {
+                                sendEffect(
+                                    AlbumDetailUiEffect.ShowMessage(
+                                        error.message ?: "Download failed"
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
             } catch (_: Exception) {
                 // Ignore
             }
@@ -293,35 +343,64 @@ class AlbumDetailViewModel(
     fun onDownloadAlbumClick() {
         viewModelScope.launch {
             try {
+                val isDownloading = screenState.value.isAlbumDownloading
+                if (!isDownloading && !downloadRepository.canDownloadPlaylist()) {
+                    sendEffect(
+                        AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                            SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                        )
+                    )
+                    return@launch
+                }
                 val albumUi = screenState.value.album
                 val reciterName = albumUi?.reciterName ?: ""
                 val albumTracks = trackRepository.getTracksByAlbum(screenState.value.albumId, 1, 114).first()
-                albumTracks.forEach { track ->
-                    val trackWithAlbum = if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
-                        track.copy(
-                            album = dev.sayed.uns.entity.RecitationAlbum(
-                                id = track.albumId,
-                                reciterId = "",
-                                riwaya = dev.sayed.uns.entity.Riwaya("", ""),
-                                title = albumUi.title,
-                                coverImageUrl = albumUi.imageUrl,
-                                surahsCount = 114,
-                                type = albumUi.recitationType,
-                                externalId = null,
-                                reciter = dev.sayed.uns.entity.Reciter(
-                                    id = "",
-                                    name = reciterName,
-                                    photoUrl = albumUi.imageUrl,
-                                    bio = null,
-                                    country = null
+                if (isDownloading) {
+                    updateState { it.copy(isAlbumDownloading = false) }
+                    downloadRepository.cancelAllDownloads()
+                } else {
+                    updateState { it.copy(isAlbumDownloading = true) }
+                    val tracksWithAlbum = albumTracks.map { track ->
+                        if (track.album?.reciter?.name.isNullOrBlank() && albumUi != null) {
+                            track.copy(
+                                album = dev.sayed.uns.entity.RecitationAlbum(
+                                    id = track.albumId,
+                                    reciterId = "",
+                                    riwaya = dev.sayed.uns.entity.Riwaya("", ""),
+                                    title = albumUi.title,
+                                    coverImageUrl = albumUi.imageUrl,
+                                    surahsCount = 114,
+                                    type = albumUi.recitationType,
+                                    externalId = null,
+                                    reciter = dev.sayed.uns.entity.Reciter(
+                                        id = "",
+                                        name = reciterName,
+                                        photoUrl = albumUi.imageUrl,
+                                        bio = null,
+                                        country = null
+                                    )
                                 )
                             )
-                        )
-                    } else track
-                    downloadRepository.downloadTrack(trackWithAlbum)
+                        } else track
+                    }
+                    val result = downloadRepository.downloadPlaylist(tracksWithAlbum)
+                    result.onFailure { error ->
+                        updateState { it.copy(isAlbumDownloading = false) }
+                        if (error is DownloadException.PlaylistDownloadNotAllowedException) {
+                            sendEffect(
+                                AlbumDetailUiEffect.OpenSubscriptionPaywall(
+                                    SubscriptionPaywallReason.ALBUM_DOWNLOAD
+                                )
+                            )
+                        } else {
+                            sendEffect(
+                                AlbumDetailUiEffect.ShowMessage(error.message ?: "Download failed")
+                            )
+                        }
+                    }
                 }
             } catch (_: Exception) {
-                // Ignore
+                updateState { it.copy(isAlbumDownloading = false) }
             }
         }
     }

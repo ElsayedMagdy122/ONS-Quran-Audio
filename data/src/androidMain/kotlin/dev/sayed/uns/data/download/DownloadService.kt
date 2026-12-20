@@ -7,6 +7,10 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -31,14 +35,19 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.ConcurrentHashMap
 
 class DownloadService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val downloadedTrackDao: DownloadedTrackDao by inject()
 
-    private val activeDownloadJobs = ConcurrentHashMap<String, Job>()
+    @Volatile
+    private var activeJob: Job? = null
+    @Volatile
+    private var activeTrackId: String? = null
+
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
     private val notificationManager by lazy {
         getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     }
@@ -50,6 +59,8 @@ class DownloadService : Service() {
         const val ACTION_PAUSE_DOWNLOAD = "dev.sayed.uns.download.PAUSE"
         const val ACTION_RESUME_DOWNLOAD = "dev.sayed.uns.download.RESUME"
         const val ACTION_CANCEL_DOWNLOAD = "dev.sayed.uns.download.CANCEL"
+        const val ACTION_CANCEL_ALL = "dev.sayed.uns.download.CANCEL_ALL"
+        const val ACTION_PROCESS_QUEUE = "dev.sayed.uns.download.PROCESS_QUEUE"
 
         const val EXTRA_TRACK_ID = "extra_track_id"
 
@@ -83,38 +94,90 @@ class DownloadService : Service() {
                 putExtra(EXTRA_TRACK_ID, trackId)
             }
         }
+
+        fun cancelAllIntent(context: Context): Intent {
+            return Intent(context, DownloadService::class.java).apply {
+                action = ACTION_CANCEL_ALL
+            }
+        }
+
+        fun processQueueIntent(context: Context): Intent {
+            return Intent(context, DownloadService::class.java).apply {
+                action = ACTION_PROCESS_QUEUE
+            }
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        registerNetworkCallback()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action ?: return START_NOT_STICKY
-        val trackId = intent.getStringExtra(EXTRA_TRACK_ID) ?: return START_NOT_STICKY
+        val trackId = intent.getStringExtra(EXTRA_TRACK_ID)
 
         when (action) {
-            ACTION_START_DOWNLOAD, ACTION_RESUME_DOWNLOAD -> {
-                startOrResumeDownload(trackId)
+            ACTION_START_DOWNLOAD, ACTION_RESUME_DOWNLOAD, ACTION_PROCESS_QUEUE -> {
+                if (trackId != null && action == ACTION_RESUME_DOWNLOAD) {
+                    serviceScope.launch {
+                        downloadedTrackDao.markResumed(trackId)
+                        processQueue()
+                    }
+                } else {
+                    processQueue()
+                }
             }
             ACTION_PAUSE_DOWNLOAD -> {
-                pauseDownload(trackId)
+                if (trackId != null) {
+                    pauseDownload(trackId)
+                }
             }
             ACTION_CANCEL_DOWNLOAD -> {
-                cancelDownload(trackId)
+                if (trackId != null) {
+                    cancelDownload(trackId)
+                }
+            }
+            ACTION_CANCEL_ALL -> {
+                cancelAllDownloads()
             }
         }
 
         return START_NOT_STICKY
     }
 
-    private fun startOrResumeDownload(trackId: String) {
-        if (activeDownloadJobs[trackId]?.isActive == true) return
+    private fun processQueue() {
+        serviceScope.launch {
+            if (activeJob?.isActive == true) {
+                return@launch
+            }
 
+            val nextEntity = downloadedTrackDao.getNextQueuedDownload()
+            if (nextEntity != null) {
+                startDownloadInternal(nextEntity.trackId)
+            } else {
+                val activeList = downloadedTrackDao.getActiveDownloads()
+                val stuckDownloading = activeList.firstOrNull { it.status == DownloadStatus.DOWNLOADING.name }
+                if (stuckDownloading != null) {
+                    startDownloadInternal(stuckDownloading.trackId)
+                } else {
+                    activeTrackId = null
+                    activeJob = null
+                    checkIfShouldStop()
+                }
+            }
+        }
+    }
+
+    private fun startDownloadInternal(trackId: String) {
+        if (activeJob?.isActive == true && activeTrackId == trackId) return
+
+        activeTrackId = trackId
         val notificationId = trackId.hashCode()
+
         val initialNotification = buildForegroundNotification("جاري التحميل...", 0, trackId, notificationId, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(notificationId, initialNotification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -123,7 +186,13 @@ class DownloadService : Service() {
         }
 
         val job = serviceScope.launch {
-            val entity = downloadedTrackDao.getDownloadByTrackIdOnce(trackId) ?: return@launch
+            val entity = downloadedTrackDao.getDownloadByTrackIdOnce(trackId)
+            if (entity == null) {
+                activeTrackId = null
+                processQueue()
+                return@launch
+            }
+
             val targetFile = File(entity.localFilePath)
             val parentDir = targetFile.parentFile
             if (parentDir != null && !parentDir.exists()) {
@@ -134,7 +203,6 @@ class DownloadService : Service() {
 
             downloadedTrackDao.markResumed(trackId)
             updateMemoryState(entity, DownloadStatus.DOWNLOADING, (entity.progressPercent).coerceAtLeast(0))
-
             showInitialNotification(entity, notificationId)
 
             var connection: HttpURLConnection? = null
@@ -189,7 +257,7 @@ class DownloadService : Service() {
                     if (now - lastProgressUpdate > 500 && totalLength > 0) {
                         lastProgressUpdate = now
                         val progress = ((downloadedBytes * 100) / totalLength).toInt().coerceIn(0, 99)
-                        if (progress >= lastSavedProgress + 10) {
+                        if (progress >= lastSavedProgress + 5) {
                             lastSavedProgress = progress
                             downloadedTrackDao.updateProgress(trackId, progress, DownloadStatus.DOWNLOADING.name)
                         }
@@ -208,7 +276,7 @@ class DownloadService : Service() {
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) {
-                    // Intentionally cancelled or paused
+                    // Cancelled or paused intentionally
                 } else {
                     val isNetworkError = e is java.io.IOException ||
                             e is java.net.SocketException ||
@@ -222,7 +290,7 @@ class DownloadService : Service() {
                             (targetFile.length() * 100 / entity.fileSizeBytes).toInt().coerceIn(0, 99)
                         } else 0
                         updateMemoryState(entity, DownloadStatus.PAUSED, lastProgress)
-                        updatePausedNotification(entity.title, lastProgress, trackId, notificationId, "انقطع الاتصال. تم الإيقاف المؤقت.")
+                        updatePausedNotification(entity.title, lastProgress, trackId, notificationId, "انقطع الاتصال. سيتم الاستئناف عند توفر الشبكة...")
                     } else {
                         downloadedTrackDao.markFailed(trackId, e.message ?: "فشل التحميل")
                         updateMemoryState(entity, DownloadStatus.FAILED, 0)
@@ -232,17 +300,21 @@ class DownloadService : Service() {
             } finally {
                 try { randomAccessFile?.close() } catch (_: Exception) {}
                 try { connection?.disconnect() } catch (_: Exception) {}
-                activeDownloadJobs.remove(trackId)
-                checkIfShouldStop()
+                activeJob = null
+                activeTrackId = null
+                processQueue()
             }
         }
 
-        activeDownloadJobs[trackId] = job
+        activeJob = job
     }
 
     private fun pauseDownload(trackId: String) {
-        activeDownloadJobs[trackId]?.cancel()
-        activeDownloadJobs.remove(trackId)
+        if (activeTrackId == trackId) {
+            activeJob?.cancel()
+            activeJob = null
+            activeTrackId = null
+        }
         serviceScope.launch {
             val entity = downloadedTrackDao.getDownloadByTrackIdOnce(trackId)
             if (entity != null) {
@@ -252,13 +324,16 @@ class DownloadService : Service() {
                 updateMemoryState(entity, DownloadStatus.PAUSED, progress)
                 updatePausedNotification(entity.title, progress, trackId, trackId.hashCode(), "متوقف مؤقتاً ($progress%)")
             }
-            checkIfShouldStop()
+            processQueue()
         }
     }
 
     private fun cancelDownload(trackId: String) {
-        activeDownloadJobs[trackId]?.cancel()
-        activeDownloadJobs.remove(trackId)
+        if (activeTrackId == trackId) {
+            activeJob?.cancel()
+            activeJob = null
+            activeTrackId = null
+        }
         serviceScope.launch {
             val entity = downloadedTrackDao.getDownloadByTrackIdOnce(trackId)
             if (entity != null) {
@@ -270,7 +345,66 @@ class DownloadService : Service() {
             downloadedTrackDao.deleteDownload(trackId)
             _currentDownloads.value = _currentDownloads.value - trackId
             notificationManager.cancel(trackId.hashCode())
-            checkIfShouldStop()
+            processQueue()
+        }
+    }
+
+    private fun cancelAllDownloads() {
+        activeJob?.cancel()
+        activeJob = null
+        activeTrackId = null
+
+        serviceScope.launch {
+            val pendingTracks = downloadedTrackDao.getAllPendingDownloads()
+            for (entity in pendingTracks) {
+                val file = File(entity.localFilePath)
+                if (file.exists()) {
+                    file.delete()
+                }
+                notificationManager.cancel(entity.trackId.hashCode())
+            }
+            downloadedTrackDao.deleteAllPendingDownloads()
+            _currentDownloads.value = emptyMap()
+            stopSelf()
+        }
+    }
+
+    private fun registerNetworkCallback() {
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    serviceScope.launch {
+                        val pending = downloadedTrackDao.getAllPendingDownloads()
+                        val pausedTracks = pending.filter { it.status == DownloadStatus.PAUSED.name }
+                        if (pausedTracks.isNotEmpty()) {
+                            for (track in pausedTracks) {
+                                downloadedTrackDao.markResumed(track.trackId)
+                                updateMemoryState(track, DownloadStatus.QUEUED, track.progressPercent)
+                            }
+                            processQueue()
+                        }
+                    }
+                }
+
+                override fun onLost(network: Network) {
+                    // Managed when download fails on socket/IO exception
+                }
+            }
+            networkCallback = callback
+            try {
+                connectivityManager.registerDefaultNetworkCallback(callback)
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun unregisterNetworkCallback() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && networkCallback != null) {
+            val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback!!)
+            } catch (_: Exception) {}
+            networkCallback = null
         }
     }
 
@@ -283,8 +417,11 @@ class DownloadService : Service() {
     }
 
     private fun checkIfShouldStop() {
-        if (activeDownloadJobs.isEmpty()) {
-            stopSelf()
+        serviceScope.launch {
+            val pending = downloadedTrackDao.getAllPendingDownloads()
+            if (pending.isEmpty() && activeJob == null) {
+                stopSelf()
+            }
         }
     }
 
@@ -399,6 +536,7 @@ class DownloadService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterNetworkCallback()
         serviceScope.cancel()
         super.onDestroy()
     }

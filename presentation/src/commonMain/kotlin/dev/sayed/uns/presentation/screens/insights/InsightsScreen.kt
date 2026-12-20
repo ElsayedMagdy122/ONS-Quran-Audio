@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -76,6 +80,7 @@ import uns.presentation.generated.resources.day_wednesday
 import uns.presentation.generated.resources.edit_daily_goal_subtitle
 import uns.presentation.generated.resources.edit_daily_goal_title
 import uns.presentation.generated.resources.edit_goal
+import uns.presentation.generated.resources.ic_lock
 import uns.presentation.generated.resources.insights_empty_reciter
 import uns.presentation.generated.resources.insights_empty_surahs
 import uns.presentation.generated.resources.insights_title
@@ -95,12 +100,23 @@ import uns.presentation.generated.resources.unit_seconds
 import uns.presentation.generated.resources.uns_app_icon
 import uns.presentation.generated.resources.year_overview
 
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionBottomSheet
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionViewModel
+import uns.presentation.generated.resources.insights_upsell_action
+import uns.presentation.generated.resources.insights_upsell_desc
+import uns.presentation.generated.resources.insights_upsell_title
+
 @Composable
 fun InsightsScreen(
     navController: NavController,
-    viewModel: InsightsViewModel = koinViewModel()
+    rootNavController: NavController = navController,
+    viewModel: InsightsViewModel = koinViewModel(),
+    subscriptionViewModel: SubscriptionViewModel = koinViewModel()
 ) {
     val state by viewModel.screenState.collectAsState()
+    val isSubscribed by subscriptionViewModel.isSubscribed.collectAsState()
+    var isSubscriptionSheetOpen by remember { mutableStateOf(false) }
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -108,18 +124,32 @@ fun InsightsScreen(
             is InsightsUiEffect.NavigateToReciterDetail -> {
                 navController.navigate(Route.ReciterDetail(effect.reciterId))
             }
+            InsightsUiEffect.OpenSubscriptionPaywall -> {
+                isSubscriptionSheetOpen = true
+            }
         }
     }
 
     InsightsContent(
         state = state,
+        isSubscribed = isSubscribed,
         onBackClick = viewModel::onBackClick,
         onRefresh = viewModel::refresh,
         onTimeRangeSelected = viewModel::onTimeRangeSelected,
         onTopReciterClick = { reciterId -> viewModel.onTopReciterClick(reciterId) },
         onOpenEditGoal = viewModel::onOpenEditGoalBottomSheet,
         onCloseEditGoal = viewModel::onCloseEditGoalBottomSheet,
-        onSaveDailyGoal = viewModel::onSaveDailyGoal
+        onSaveDailyGoal = viewModel::onSaveDailyGoal,
+        onOpenSubscription = { isSubscriptionSheetOpen = true }
+    )
+
+    SubscriptionBottomSheet(
+        isOpen = isSubscriptionSheetOpen,
+        onDismiss = { isSubscriptionSheetOpen = false },
+        viewModel = subscriptionViewModel,
+        reason = SubscriptionPaywallReason.INSIGHTS,
+        onNavigateToLogin = { rootNavController.navigate(Route.LoginRoute) },
+        onNavigateToSignUp = { rootNavController.navigate(Route.SignUpRoute) }
     )
 }
 
@@ -127,13 +157,15 @@ fun InsightsScreen(
 @Composable
 fun InsightsContent(
     state: InsightsUiState,
+    isSubscribed: Boolean = false,
     onBackClick: () -> Unit,
     onRefresh: () -> Unit,
     onTimeRangeSelected: (String) -> Unit,
     onTopReciterClick: (String) -> Unit,
     onOpenEditGoal: () -> Unit,
     onCloseEditGoal: () -> Unit,
-    onSaveDailyGoal: (Int) -> Unit
+    onSaveDailyGoal: (Int) -> Unit,
+    onOpenSubscription: () -> Unit = {}
 ) {
     var tempGoalMinutes by remember(state.dailyGoalMinutes) { mutableIntStateOf(state.dailyGoalMinutes) }
     val isArabic = state.isArabic
@@ -185,21 +217,39 @@ fun InsightsContent(
                             stringResource(Res.string.range_month),
                             stringResource(Res.string.range_year)
                         )
-                        ranges.forEach { range ->
+                        ranges.forEachIndexed { index, range ->
                             val isSelected = state.selectedTimeRange == range
+                            val isRangeLocked = index > 0 && !isSubscribed
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50.dp))
                                     .background(if (isSelected) Theme.color.brand.primary else Theme.color.surfaces.surfaceContainer)
-                                    .clickable { onTimeRangeSelected(range) }
+                                    .clickable {
+                                        if (isRangeLocked) {
+                                            onOpenSubscription()
+                                        } else {
+                                            onTimeRangeSelected(range)
+                                        }
+                                    }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = range,
-                                    style = Theme.textStyle.title.mediumMedium14,
-                                    color = if (isSelected) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurface
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (isRangeLocked) {
+                                        dev.sayed.uns.designsystem.components.Icon(
+                                            painter = painterResource(Res.drawable.ic_lock),
+                                            contentDescription = "Locked",
+                                            tint = if (isSelected) Theme.color.brand.onPrimary else Theme.color.brand.primary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        text = range,
+                                        style = Theme.textStyle.title.mediumMedium14,
+                                        color = if (isSelected) Theme.color.brand.onPrimary else Theme.color.surfaces.onSurface
+                                    )
+                                }
                             }
                         }
                     }
@@ -533,15 +583,70 @@ fun InsightsContent(
                                 }
                             }
 
-                            // Year Overview Activity Grid
+                            if (!isSubscribed) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(Theme.color.brand.primary.copy(alpha = 0.12f))
+                                        .border(1.dp, Theme.color.brand.primary, RoundedCornerShape(20.dp))
+                                        .clickable { onOpenSubscription() }
+                                        .padding(16.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(
+                                                text = "👑",
+                                                style = Theme.textStyle.display.largeBold18
+                                            )
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Column {
+                                                Text(
+                                                    text = stringResource(Res.string.insights_upsell_title),
+                                                    style = Theme.textStyle.title.largeBold16,
+                                                    color = Theme.color.surfaces.onSurface
+                                                )
+                                                Spacer(modifier = Modifier.height(2.dp))
+                                                Text(
+                                                    text = stringResource(Res.string.insights_upsell_desc),
+                                                    style = Theme.textStyle.body.smallRegular10,
+                                                    color = Theme.color.surfaces.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Button(
+                                            text = stringResource(Res.string.insights_upsell_action),
+                                            onClick = onOpenSubscription
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Year Overview Activity Grid (blurred + locked for free users)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
                                     .background(Theme.color.surfaces.surfaceContainer)
-                                    .padding(16.dp)
+                                    .then(
+                                        if (!isSubscribed) Modifier.clickable { onOpenSubscription() }
+                                        else Modifier
+                                    )
                             ) {
-                                Column {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .then(if (!isSubscribed) Modifier.blur(6.dp) else Modifier)
+                                        .padding(16.dp)
+                                ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -602,6 +707,37 @@ fun InsightsContent(
                                         style = Theme.textStyle.body.smallRegular10,
                                         color = Theme.color.surfaces.onSurfaceVariant
                                     )
+                                }
+
+                                if (!isSubscribed) {
+                                    Box(
+                                        modifier = Modifier
+                                            .matchParentSize()
+                                            .background(Theme.color.surfaces.surfaceContainer.copy(alpha = 0.55f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .background(Theme.color.surfaces.surface)
+                                                .border(1.dp, Theme.color.brand.primary, RoundedCornerShape(50.dp))
+                                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        ) {
+                                            dev.sayed.uns.designsystem.components.Icon(
+                                                painter = painterResource(Res.drawable.ic_lock),
+                                                contentDescription = null,
+                                                tint = Theme.color.brand.primary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = stringResource(Res.string.insights_upsell_action),
+                                                style = Theme.textStyle.label.mediumMedium12,
+                                                color = Theme.color.brand.primary
+                                            )
+                                        }
+                                    }
                                 }
                             }
 

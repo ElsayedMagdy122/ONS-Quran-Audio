@@ -94,6 +94,7 @@
             <button id="tab-albums-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#724CF8] text-white shadow-lg shadow-[#724CF8]/30 transition hover:scale-105 tab-btn" onclick="switchTab('albums-tab', event)">الألبومات والمصاحف</button>
             <button id="tab-playlist-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('playlists-tab', event)">قوائم التشغيل الذكية</button>
             <button id="tab-audio-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('audio-tab', event)">معاينة الصوت والآيات</button>
+            <button id="tab-wallpapers-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#1A162F] text-slate-300 border border-slate-700/50 transition hover:scale-105 tab-btn" onclick="switchTab('wallpapers-tab', event)">مولد خلفيات الشاشة (Wallpapers)</button>
         </div>
 
         <!-- TAB 1: ALBUMS & TIMINGS -->
@@ -213,6 +214,116 @@
                 <!-- Verses Container with Live Highlight -->
                 <div id="versesContainer" class="p-6 rounded-2xl bento-card min-h-[300px] max-h-[500px] overflow-y-auto space-y-4 text-center leading-loose font-serif text-lg bg-[#050817]/60 border border-slate-700/50">
                     <div class="opacity-60 text-sm py-20">قم بتشغيل السورة لعرض الآيات مع المتابعة اللحظية للتلاوة...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: WALLPAPERS GENERATOR -->
+        <section id="wallpapers-tab" class="tab-content tool-section space-y-10">
+            <div class="bento-card p-8 rounded-3xl space-y-8">
+                <div>
+                    <h3 class="text-lg font-bold pb-3 border-b border-slate-700/50 mb-6" id="wallpapers-section-1">إعدادات الرابط الأساسي وإضافة الخلفيات (Wallpapers)</h3>
+                    <div class="space-y-4 mb-6">
+                        <label class="text-xs font-bold opacity-75">رابط مجلد التخزين الأساسي في Supabase (Storage Base URL)</label>
+                        <input type="text" id="wp_base_url" class="w-full px-4 py-3 rounded-xl bento-card text-sm focus:outline-none transition font-mono text-sky-400" value="https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/" oninput="updateWallpaperPreviewUrls()" placeholder="https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/">
+                        <p class="text-[11px] opacity-60">سيتم دمج اسم الملف أو الجزء المستخرج تلقائياً من روابط المعاينة (مثل preview=...) مع هذا الرابط لتوليد الرابط النهائي المكتمل بدون تكرار.</p>
+                    </div>
+
+                    <!-- Single Item Add Form -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 bg-slate-900/40 p-5 rounded-2xl border border-slate-700/40">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">التصنيف بالعربية (category_ar)</label>
+                            <input type="text" id="wp_cat_ar" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="طبيعة" placeholder="طبيعة">
+                            <div class="flex gap-1.5 flex-wrap text-[11px] pt-1">
+                                <button type="button" onclick="setCategory('طبيعة', 'Nature')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌿 طبيعة</button>
+                                <button type="button" onclick="setCategory('مطر', 'Rain')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌧️ مطر</button>
+                                <button type="button" onclick="setCategory('نار', 'Fire')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🔥 نار</button>
+                                <button type="button" onclick="setCategory('مساجد', 'Mosques')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🕌 مساجد</button>
+                                <button type="button" onclick="setCategory('غيوم', 'Clouds')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">☁️ غيوم</button>
+                                <button type="button" onclick="setCategory('أمواج', 'Wave')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌊 أمواج</button>
+                                <button type="button" onclick="setCategory('أنهار', 'River')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🏞️ أنهار</button>
+                                <button type="button" onclick="setCategory('ليل', 'Night')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌙 ليل</button>
+                                <button type="button" onclick="setCategory('رياح', 'Wind')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🍃 رياح</button>
+                                <button type="button" onclick="setCategory('قطار', 'Train')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🚂 قطار</button>
+                                <button type="button" onclick="setCategory('آيات', 'Islamic')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">📖 آيات</button>
+                                <button type="button" onclick="setCategory('فضاء', 'Cosmos')" class="px-2 py-0.5 rounded-md bg-[#724CF8]/20 text-[#724CF8] font-semibold hover:bg-[#724CF8]/40">🌌 فضاء</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">التصنيف بالإنجليزي (category_en)</label>
+                            <input type="text" id="wp_cat_en" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="Nature" placeholder="Nature">
+                        </div>
+
+                        <div class="space-y-2 lg:col-span-2">
+                            <label class="text-xs font-bold opacity-75">اسم/معرف الملف أو رابط المعاينة (File Name / Preview Link)</label>
+                            <input type="text" id="wp_input_url" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition font-mono" placeholder="ضع 325fc18464ec6089a86aa677cf05d6dd.jpg أو storage/files/buckets/backgrounds?preview=325fc184..." oninput="handleWpUrlInput()">
+                            <p class="text-[11px] text-sky-400 font-mono truncate mt-1" id="wp_parsed_url_preview">القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold opacity-75">نسبة الأبعاد (Aspect Ratio)</label>
+                            <input type="number" step="0.01" id="wp_aspect_ratio" class="w-full px-4 py-2.5 rounded-xl bento-card text-sm focus:outline-none transition" value="1.0">
+                        </div>
+
+                        <div class="flex items-center gap-6 pt-2">
+                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" id="wp_is_video" class="w-4 h-4 accent-[#724CF8] rounded">
+                                <span>فيديو (is_video)</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" id="wp_is_free" class="w-4 h-4 accent-[#724CF8] rounded">
+                                <span>مجاني (is_free)</span>
+                            </label>
+                        </div>
+
+                        <div class="lg:col-span-2 flex justify-end">
+                            <button type="button" onclick="addWallpaperToList()" class="gradient-hero text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">إضافة إلى القائمة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulk Import Section -->
+                <div class="space-y-3">
+                    <button type="button" onclick="toggleBulkWpImport()" class="text-xs font-bold text-[#724CF8] hover:underline flex items-center gap-1">
+                        <span>+ إدخال متعدد سريع (Bulk Add)</span>
+                    </button>
+                    <div id="bulkWpContainer" class="space-y-3 hidden bg-slate-900/40 p-4 rounded-2xl border border-slate-700/40">
+                        <label class="text-xs opacity-75 block">أدخل كل خلفية في سطر (القسم عربي، القسم انجليزي، المعرف/اسم الملف أو رابط المعاينة، فيديو[true/false]، مجاني[true/false])</label>
+                        <textarea id="bulkWpText" class="w-full h-32 p-3 rounded-xl bento-card font-mono text-xs focus:outline-none" placeholder="مطر, Rain, rain.mp4, true, true&#10;مساجد, Mosques, 325fc18464ec6089a86aa677cf05d6dd.jpg, false, true"></textarea>
+                        <button type="button" onclick="processBulkWpImport()" class="gradient-hero text-white px-5 py-2 rounded-xl text-xs font-bold hover:scale-105 transition">معالجة وإضافة السطور</button>
+                    </div>
+                </div>
+
+                <!-- Table of Added Wallpapers -->
+                <div class="overflow-x-auto border border-slate-700/50 rounded-2xl">
+                    <table class="w-full text-right border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-800/40 border-b border-slate-700/50 font-bold uppercase tracking-wider">
+                                <th class="p-4">#</th>
+                                <th class="p-4">القسم (AR / EN)</th>
+                                <th class="p-4">معرف/اسم الملف (url)</th>
+                                <th class="p-4">فيديو؟</th>
+                                <th class="p-4">مجاني؟</th>
+                                <th class="p-4">نسبة الأبعاد</th>
+                                <th class="p-4">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wallpapersItemsTable">
+                            <tr><td colspan="7" class="text-center py-8 opacity-60 text-xs">لم يتم إضافة خلفيات بعد</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-wrap gap-4 justify-between items-center pt-4">
+                    <button type="button" onclick="clearWallpapersList()" class="px-5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hover:bg-red-500/10 transition">مسح القائمة</button>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <label class="flex items-center gap-2 text-xs font-bold opacity-80 cursor-pointer">
+                            <input type="checkbox" id="wp_include_schema" class="w-4 h-4 accent-[#724CF8] rounded" checked>
+                            <span>تضمين استعلام إنشاء الجدول والصلاحيات (CREATE TABLE & RLS)</span>
+                        </label>
+                        <button type="button" onclick="generateWallpapersSQL()" class="gradient-hero text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-[#724CF8]/30 hover:scale-105 transition">تصدير استعلام SQL للإضافة (INSERT)</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -797,18 +908,332 @@
             const activeTiming = currentVerseTimings.find(t => currentTimeMs >= t.start_time && currentTimeMs <= t.end_time);
             if (activeTiming) {
                 document.querySelectorAll('[id^="ayah_"]').forEach(el => {
-                    el.classList.remove('bg-[#724CF8]/30', 'text-white', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                    el.classList.remove('bg-[#724CF8]/30', 'text-[#724CF8]', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
                 });
                 const activeEl = document.getElementById(`ayah_${activeTiming.ayah}`);
                 if (activeEl) {
-                    activeEl.classList.add('bg-[#724CF8]/30', 'text-white', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
+                    activeEl.classList.add('bg-[#724CF8]/30', 'text-[#724CF8]', 'shadow-lg', 'border', 'border-[#724CF8]/50', 'scale-[1.02]');
                     activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
         }
 
+        /* WALLPAPERS GENERATOR LOGIC */
+        let wallpapersList = [
+            {
+                category_ar: 'فراشة',
+                category_en: 'Butterfly',
+                raw_url: '08b930426b93c3db12803c164a462966.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'طبيعة',
+                category_en: 'Nature',
+                raw_url: '18432c407c8912e0fc8629666a6abb66.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'مطر',
+                category_en: 'Rain',
+                raw_url: '1b89782750e13ca2f60e4b6c80519d70.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            },
+            {
+                category_ar: 'نار',
+                category_en: 'Fire',
+                raw_url: '325fc18464ec6089a86aa677cf05d6dd.jpg',
+                is_video: false,
+                is_free: false,
+                aspect_ratio: 1.0
+            }
+        ];
+
+        function extractFilenameFromInput(input) {
+            if (!input) return '';
+            let str = input.trim();
+            if (str.includes('preview=')) {
+                const parts = str.split('preview=');
+                str = parts[1].split('&')[0];
+            } else if (str.includes('/backgrounds/')) {
+                const parts = str.split('/backgrounds/');
+                str = parts[1].split('?')[0];
+            } else if (str.startsWith('http://') || str.startsWith('https://')) {
+                const parts = str.split('/');
+                str = parts[parts.length - 1].split('?')[0];
+            }
+            return str.replace(/^\/+/, '');
+        }
+
+        function parseWallpaperFullUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let baseUrl = (document.getElementById('wp_base_url')?.value || 'https://[YOUR_PROJECT].supabase.co/storage/v1/object/public/backgrounds/').trim();
+            if (!baseUrl.endsWith('/')) baseUrl += '/';
+
+            let trimmed = rawUrl.trim();
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                if (trimmed.includes('preview=')) {
+                    const filename = extractFilenameFromInput(trimmed);
+                    return baseUrl + filename;
+                }
+                return trimmed;
+            }
+
+            const filename = extractFilenameFromInput(trimmed);
+            return baseUrl + filename;
+        }
+
+        function isVideoExtension(str) {
+            if (!str) return false;
+            const filename = extractFilenameFromInput(str).toLowerCase();
+            return filename.endsWith('.mp4') || filename.endsWith('.webm') || filename.endsWith('.mov') || filename.endsWith('.mkv') || filename.endsWith('.avi');
+        }
+
+        function handleWpUrlInput() {
+            const inputVal = document.getElementById('wp_input_url').value;
+            const previewEl = document.getElementById('wp_parsed_url_preview');
+            const videoCheckbox = document.getElementById('wp_is_video');
+
+            if (inputVal.trim()) {
+                const fileKey = extractFilenameFromInput(inputVal);
+                const fullUrl = parseWallpaperFullUrl(inputVal);
+                if (previewEl) previewEl.innerText = `القيمة في الداتابيز (url): "${fileKey}" | الرابط المتوقع في الكوتلن: ${fullUrl}`;
+                if (videoCheckbox) {
+                    videoCheckbox.checked = isVideoExtension(inputVal);
+                }
+            } else {
+                if (previewEl) previewEl.innerText = 'القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل';
+            }
+        }
+
+        function setCategory(ar, en) {
+            document.getElementById('wp_cat_ar').value = ar;
+            document.getElementById('wp_cat_en').value = en;
+        }
+
+        function addWallpaperToList() {
+            const catAr = document.getElementById('wp_cat_ar').value.trim() || 'طبيعة';
+            const catEn = document.getElementById('wp_cat_en').value.trim() || 'Nature';
+            const inputUrl = document.getElementById('wp_input_url').value.trim();
+            const isVideo = document.getElementById('wp_is_video').checked;
+            const isFree = document.getElementById('wp_is_free').checked;
+            const aspectRatio = parseFloat(document.getElementById('wp_aspect_ratio').value) || 1.0;
+
+            if (!inputUrl) return alert("يرجى إدخال رابط أو اسم ملف الصورة/الفيديو!");
+
+            wallpapersList.push({
+                category_ar: catAr,
+                category_en: catEn,
+                raw_url: inputUrl,
+                is_video: isVideo,
+                is_free: isFree,
+                aspect_ratio: aspectRatio
+            });
+
+            document.getElementById('wp_input_url').value = '';
+            document.getElementById('wp_parsed_url_preview').innerText = 'القيمة في الداتابيز: (اسم/معرف الملف فقط) | كود الكوتلن سيبني اللينك الكامل في الموبايل';
+
+            renderWallpapersTable();
+        }
+
+        function removeWallpaperItem(idx) {
+            wallpapersList.splice(idx, 1);
+            renderWallpapersTable();
+        }
+
+        function clearWallpapersList() {
+            wallpapersList = [];
+            renderWallpapersTable();
+        }
+
+        function updateWallpaperPreviewUrls() {
+            renderWallpapersTable();
+        }
+
+        function toggleBulkWpImport() {
+            const container = document.getElementById('bulkWpContainer');
+            if (container) container.classList.toggle('hidden');
+        }
+
+        function processBulkWpImport() {
+            const text = document.getElementById('bulkWpText').value.trim();
+            if (!text) return alert("يرجى إدخال السطور أولاً!");
+
+            const categoryMap = {
+                'طبيعة': 'Nature', 'nature': 'Nature',
+                'مطر': 'Rain', 'rain': 'Rain',
+                'نار': 'Fire', 'fire': 'Fire',
+                'مساجد': 'Mosques', 'mosque': 'Mosques', 'mosques': 'Mosques',
+                'غيوم': 'Clouds', 'سحاب': 'Clouds', 'clouds': 'Clouds',
+                'أمواج': 'Wave', 'بحر': 'Wave', 'wave': 'Wave',
+                'أنهار': 'River', 'نهر': 'River', 'river': 'River',
+                'ليل': 'Night', 'نجوم': 'Night', 'night': 'Night',
+                'رياح': 'Wind', 'wind': 'Wind',
+                'قطار': 'Train', 'train': 'Train',
+                'آيات': 'Islamic', 'زخارف': 'Islamic', 'islamic': 'Islamic',
+                'فضاء': 'Cosmos', 'cosmos': 'Cosmos'
+            };
+
+            const lines = text.split('\n');
+            let addedCount = 0;
+            lines.forEach(line => {
+                const parts = line.split(',').map(p => p.trim());
+                if (parts.length >= 2) {
+                    let catAr = parts[0];
+                    let catEn = categoryMap[catAr] || categoryMap[catAr.toLowerCase()] || parts[0];
+                    let rawUrl = parts[1];
+                    let isVideo = isVideoExtension(rawUrl);
+                    let isFree = false;
+                    let aspect = 1.0;
+
+                    if (parts.length >= 3 && (parts[1].toLowerCase() in categoryMap || !parts[2].includes('.'))) {
+                        catEn = parts[1];
+                        rawUrl = parts[2];
+                        if (parts[3]) isVideo = parts[3].toLowerCase() === 'true';
+                        if (parts[4]) isFree = parts[4].toLowerCase() === 'true';
+                        if (parts[5]) aspect = parseFloat(parts[5]) || 1.0;
+                    }
+
+                    wallpapersList.push({
+                        category_ar: catAr,
+                        category_en: catEn,
+                        raw_url: rawUrl,
+                        is_video: isVideo,
+                        is_free: isFree,
+                        aspect_ratio: aspect
+                    });
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                renderWallpapersTable();
+                document.getElementById('bulkWpText').value = '';
+                toggleBulkWpImport();
+                alert(`تمت إضافة ${addedCount} عنصر بنجاح!`);
+            } else {
+                alert("تعذر قراءة السطور. يمكنك إدخال السطور بصيغة مختصرة: الفئة, اسم_الملف (مثال: مطر, 1b89782750e13ca2f60e4b6c80519d70.jpg)");
+            }
+        }
+
+        function renderWallpapersTable() {
+            const tbody = document.getElementById('wallpapersItemsTable');
+            if (!tbody) return;
+            if (wallpapersList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 opacity-60 text-xs">لم يتم إضافة خلفيات بعد</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = wallpapersList.map((item, idx) => {
+                const fileKey = extractFilenameFromInput(item.raw_url);
+                const fullUrl = parseWallpaperFullUrl(item.raw_url);
+                return `
+                <tr class="border-b border-slate-700/40">
+                    <td class="p-3">${idx + 1}</td>
+                    <td class="p-3">
+                        <span class="text-[#724CF8] font-semibold">${item.category_ar}</span> /
+                        <span class="opacity-70">${item.category_en}</span>
+                    </td>
+                    <td class="p-3 font-mono text-[11px] text-sky-400 max-w-[220px] truncate" title="رابط كوتلن المتوقع: ${fullUrl}">${fileKey}</td>
+                    <td class="p-3 font-semibold">${item.is_video ? '<span class="text-emerald-400">نعم (true)</span>' : '<span class="opacity-60">لا (false)</span>'}</td>
+                    <td class="p-3 font-semibold">${item.is_free ? '<span class="text-emerald-400">نعم (true)</span>' : '<span class="text-amber-400">لا (false)</span>'}</td>
+                    <td class="p-3 font-mono">${item.aspect_ratio || 1.0}</td>
+                    <td class="p-3"><button onclick="removeWallpaperItem(${idx})" class="bg-red-500/20 text-red-400 px-3 py-1 rounded-lg text-[11px] font-bold hover:bg-red-500/30 transition">حذف</button></td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function generateWallpapersSQL() {
+            if (wallpapersList.length === 0) return alert("يرجى إضافة خلفية واحدة على الأقل!");
+
+            const includeSchema = document.getElementById('wp_include_schema')?.checked || false;
+
+            let sql = "";
+            if (includeSchema) {
+                sql += `-- ==========================================\n`;
+                sql += `-- 1. إنشاء جدول فئات الخلفيات (public.wallpaper_categories)\n`;
+                sql += `-- ==========================================\n`;
+                sql += `CREATE TABLE IF NOT EXISTS public.wallpaper_categories (\n`;
+                sql += `    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,\n`;
+                sql += `    name_ar TEXT NOT NULL UNIQUE,\n`;
+                sql += `    name_en TEXT NOT NULL UNIQUE,\n`;
+                sql += `    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL\n`;
+                sql += `);\n\n`;
+
+                sql += `ALTER TABLE public.wallpaper_categories ENABLE ROW LEVEL SECURITY;\n`;
+                sql += `DROP POLICY IF EXISTS "Allow public read access to categories" ON public.wallpaper_categories;\n`;
+                sql += `CREATE POLICY "Allow public read access to categories" ON public.wallpaper_categories FOR SELECT USING (true);\n\n`;
+
+                sql += `-- ==========================================\n`;
+                sql += `-- 2. إعادة إنشاء جدول الخلفيات الربطي (public.wallpapers)\n`;
+                sql += `-- ==========================================\n`;
+                sql += `DROP TABLE IF EXISTS public.wallpapers CASCADE;\n\n`;
+                sql += `CREATE TABLE public.wallpapers (\n`;
+                sql += `    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,\n`;
+                sql += `    category_id TEXT NOT NULL REFERENCES public.wallpaper_categories(id) ON DELETE CASCADE,\n`;
+                sql += `    url TEXT NOT NULL,\n`;
+                sql += `    is_video BOOLEAN NOT NULL DEFAULT false,\n`;
+                sql += `    is_free BOOLEAN NOT NULL DEFAULT false,\n`;
+                sql += `    aspect_ratio REAL NOT NULL DEFAULT 1.0,\n`;
+                sql += `    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL\n`;
+                sql += `);\n\n`;
+
+                sql += `ALTER TABLE public.wallpapers ENABLE ROW LEVEL SECURITY;\n`;
+                sql += `DROP POLICY IF EXISTS "Allow public read access to wallpapers" ON public.wallpapers;\n`;
+                sql += `CREATE POLICY "Allow public read access to wallpapers" ON public.wallpapers FOR SELECT USING (true);\n\n`;
+            }
+
+            // Extract unique categories from wallpapersList
+            const uniqueCategoriesMap = {};
+            wallpapersList.forEach(item => {
+                if (item.category_ar && !uniqueCategoriesMap[item.category_ar]) {
+                    uniqueCategoriesMap[item.category_ar] = item.category_en || item.category_ar;
+                }
+            });
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 3. إدراج/تحقق الفئات (إضافة الفئة إن لم تكن موجودة مسبقاً لمنع التكرار)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO public.wallpaper_categories (name_ar, name_en) VALUES\n`;
+            const catRows = Object.keys(uniqueCategoriesMap).map(catAr => {
+                const catEn = uniqueCategoriesMap[catAr];
+                return `('${escapeSql(catAr)}', '${escapeSql(catEn)}')`;
+            });
+            sql += catRows.join(',\n') + `\nON CONFLICT (name_ar) DO NOTHING;\n\n`;
+
+            sql += `-- ==========================================\n`;
+            sql += `-- 4. إدراج بيانات الخلفيات حسب الفئة (INSERT INTO public.wallpapers)\n`;
+            sql += `-- ==========================================\n`;
+            sql += `INSERT INTO public.wallpapers (category_id, url, is_video, is_free, aspect_ratio) VALUES\n`;
+
+            const rows = wallpapersList.map(item => {
+                const fileKey = extractFilenameFromInput(item.raw_url);
+                return `((SELECT id FROM public.wallpaper_categories WHERE name_ar = '${escapeSql(item.category_ar)}' LIMIT 1), '${escapeSql(fileKey)}', ${item.is_video}, ${item.is_free}, ${item.aspect_ratio || 1.0})`;
+            });
+
+            sql += rows.join(',\n') + `;\n`;
+
+            const modalSql = document.getElementById('modalSqlResult');
+            const sqlArea = document.getElementById('sqlResult');
+            const copyBtn = document.getElementById('btnCopyModalSql');
+            if (modalSql) modalSql.value = sql;
+            if (sqlArea) sqlArea.value = sql;
+            if (copyBtn) {
+                copyBtn.disabled = false;
+                copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            document.getElementById('sqlOutputModal').style.display = 'flex';
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             populatePlaylistDropdowns();
+            renderWallpapersTable();
         });
     </script>
 </body>

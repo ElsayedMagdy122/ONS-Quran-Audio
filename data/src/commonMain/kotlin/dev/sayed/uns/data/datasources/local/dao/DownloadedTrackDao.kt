@@ -71,8 +71,13 @@ interface DownloadedTrackDao {
 
     // ─── Delete ───────────────────────────────────────────────────────────────
 
+    /** Delete single download. */
     @Query("DELETE FROM download_tracks WHERE trackId = :trackId")
     suspend fun deleteDownload(trackId: String)
+
+    /** Delete all pending/non-completed downloads (QUEUED, DOWNLOADING, PAUSED). */
+    @Query("DELETE FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun deleteAllPendingDownloads()
 
     // ─── Queries ──────────────────────────────────────────────────────────────
 
@@ -92,10 +97,26 @@ interface DownloadedTrackDao {
     @Query("SELECT * FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING')")
     suspend fun getActiveDownloads(): List<DownloadedTrackEntity>
 
+    /** Returns all pending downloads (QUEUED, DOWNLOADING, PAUSED). */
+    @Query("SELECT * FROM download_tracks WHERE status IN ('QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun getAllPendingDownloads(): List<DownloadedTrackEntity>
+
+    /** Gets the next track waiting in queue (QUEUED status). */
+    @Query("SELECT * FROM download_tracks WHERE status = 'QUEUED' ORDER BY downloadedAt ASC, surahNumber ASC LIMIT 1")
+    suspend fun getNextQueuedDownload(): DownloadedTrackEntity?
+
     /** Check if a track is already downloaded (COMPLETED). */
     @Query(
         "SELECT EXISTS(SELECT 1 FROM download_tracks " +
                 "WHERE trackId = :trackId AND status = 'COMPLETED')"
     )
     suspend fun isDownloaded(trackId: String): Boolean
+
+    /** Count completed downloaded tracks. */
+    @Query("SELECT COUNT(*) FROM download_tracks WHERE status = 'COMPLETED'")
+    suspend fun getCompletedDownloadsCount(): Int
+
+    /** Count all active, paused, queued, and completed tracks toward the free-tier limit. */
+    @Query("SELECT COUNT(*) FROM download_tracks WHERE status IN ('COMPLETED', 'QUEUED', 'DOWNLOADING', 'PAUSED')")
+    suspend fun getUsedDownloadSlotsCount(): Int
 }

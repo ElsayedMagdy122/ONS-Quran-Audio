@@ -12,6 +12,10 @@ open class AppException(
         class EmailAlreadyExistsException : AuthException("Email already exists")
         class WeakPasswordException : AuthException("Password is too weak")
         class UserNotFoundException : AuthException("User not found")
+        class InvalidOtpException : AuthException("Invalid or expired verification code")
+        class TooManyRequestsException : AuthException("Too many requests, please wait")
+        class SamePasswordException : AuthException("New password must be different from old password")
+        class WrongCurrentPasswordException : AuthException("Current password is incorrect")
     }
     
     class ValidationException(message: String) : AppException(message)

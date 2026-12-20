@@ -4,9 +4,12 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.lifecycle.viewModelScope
 import dev.sayed.uns.entity.SurahTrack
 import dev.sayed.uns.presentation.base.BaseViewModel
+import dev.sayed.uns.presentation.screens.subscription.SubscriptionPaywallReason
 import dev.sayed.uns.repository.FavoriteRepository
 import dev.sayed.uns.repository.PlaylistRepository
+import dev.sayed.uns.repository.SubscriptionRepository
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -15,7 +18,8 @@ val LocalTrackOptionsViewModel = compositionLocalOf<TrackOptionsViewModel?> { nu
 
 class TrackOptionsViewModel(
     private val favoriteRepository: FavoriteRepository,
-    private val playlistRepository: PlaylistRepository
+    private val playlistRepository: PlaylistRepository,
+    private val subscriptionRepository: SubscriptionRepository
 ) : BaseViewModel<TrackOptionsUiState, TrackOptionsUiEffect>(TrackOptionsUiState()) {
 
     fun openOptions(track: SurahTrack) {
@@ -65,6 +69,18 @@ class TrackOptionsViewModel(
     fun createNewPlaylist(title: String) {
         if (title.isBlank()) return
         viewModelScope.launch {
+            val isSubscribed = subscriptionRepository.isSubscribed.value
+            val currentCount = playlistRepository.getCustomPlaylists().first().size
+            if (!isSubscribed && currentCount >= FREE_PLAYLIST_LIMIT) {
+                showCreatePlaylistDialog(false)
+                updateState { it.copy(isPlaylistSelectionVisible = false) }
+                sendEffect(
+                    TrackOptionsUiEffect.OpenSubscriptionPaywall(
+                        SubscriptionPaywallReason.PLAYLIST_LIMIT
+                    )
+                )
+                return@launch
+            }
             playlistRepository.createCustomPlaylist(title)
             val track = screenState.value.selectedTrack
             if (track != null) {
@@ -75,7 +91,28 @@ class TrackOptionsViewModel(
     }
 
     fun showCreatePlaylistDialog(show: Boolean) {
-        updateState { it.copy(isCreatePlaylistDialogVisible = show) }
+        if (show) {
+            viewModelScope.launch {
+                val isSubscribed = subscriptionRepository.isSubscribed.value
+                val currentCount = playlistRepository.getCustomPlaylists().first().size
+                if (!isSubscribed && currentCount >= FREE_PLAYLIST_LIMIT) {
+                    updateState { it.copy(isPlaylistSelectionVisible = false, isCreatePlaylistDialogVisible = false) }
+                    sendEffect(
+                        TrackOptionsUiEffect.OpenSubscriptionPaywall(
+                            SubscriptionPaywallReason.PLAYLIST_LIMIT
+                        )
+                    )
+                } else {
+                    updateState { it.copy(isCreatePlaylistDialogVisible = true) }
+                }
+            }
+        } else {
+            updateState { it.copy(isCreatePlaylistDialogVisible = false) }
+        }
+    }
+
+    private companion object {
+        const val FREE_PLAYLIST_LIMIT = 1
     }
 
     private fun observeTrackFavoriteStatus(trackId: String) {

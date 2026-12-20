@@ -20,8 +20,13 @@ suspend fun <T, R> offlineFirstCall(
     fetchRemote: suspend () -> T,
     saveCache: suspend (T) -> Unit = {},
     fetchCache: suspend () -> R,
-    mapRemote: (T) -> R
+    mapRemote: (T) -> R,
+    isCacheEnabled: Boolean = true
 ): R {
+    if (!isCacheEnabled) {
+        val remoteData = fetchRemote()
+        return mapRemote(remoteData)
+    }
     return try {
         val remoteData = fetchRemote()
         try {

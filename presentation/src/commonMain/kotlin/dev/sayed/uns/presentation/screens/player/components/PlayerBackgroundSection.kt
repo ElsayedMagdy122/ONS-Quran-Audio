@@ -39,6 +39,8 @@ fun PlayerBackgroundSection(
     Box(modifier = modifier.fillMaxSize().background(Theme.color.surfaces.surface)) {
         if (!selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original") {
             CustomWallpaperBackground(wallpaperUrl = selectedWallpaperUrl)
+        } else if (!selectedTheme.isNullOrEmpty() && selectedTheme != "none" && (selectedTheme.startsWith("http") || selectedTheme.lowercase().contains(".mp4") || selectedTheme.lowercase().contains("video") || selectedTheme.lowercase().contains("backgrounds/"))) {
+            CustomWallpaperBackground(wallpaperUrl = selectedTheme)
         } else if (selectedTheme == "none") {
             // Design System-based Fluid Ink Background
             DesignSystemFluidBackground()
@@ -50,13 +52,26 @@ fun PlayerBackgroundSection(
 
 @Composable
 private fun CustomWallpaperBackground(wallpaperUrl: String) {
+    val lowerUrl = wallpaperUrl.lowercase()
+    val isVideo = lowerUrl.endsWith(".mp4") || lowerUrl.endsWith(".webm") || lowerUrl.endsWith(".m4v") || lowerUrl.contains("video") || lowerUrl.contains("backgrounds/")
+
     Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            model = wallpaperUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        // Fluid background underneath while video is buffering
+        DesignSystemFluidBackground()
+
+        if (isVideo) {
+            BackgroundVideoPlayer(
+                videoUrl = wallpaperUrl,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Image(
+                model = wallpaperUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         // Dark gradient overlay for optimal contrast and readability of player text and controls
         Box(
             modifier = Modifier
@@ -70,15 +85,6 @@ private fun CustomWallpaperBackground(wallpaperUrl: String) {
                         )
                     )
                 )
-//                .background(
-//                    Brush.verticalGradient(
-//                        colors = listOf(
-//                            Color.Black.copy(alpha = 0.40f),
-//                            Color.Black.copy(alpha = 0.60f),
-//                            Color.Black.copy(alpha = 0.80f)
-//                        )
-//                    )
-//                )
         )
     }
 }

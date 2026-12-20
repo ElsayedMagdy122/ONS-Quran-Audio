@@ -92,6 +92,11 @@ interface DownloadRepository {
     suspend fun cancelDownload(trackId: String)
 
     /**
+     * Cancel and remove all queued and active downloads.
+     */
+    suspend fun cancelAllDownloads()
+
+    /**
      * Delete a completed download. Removes the local file and the DB record.
      * Equivalent to [cancelDownload] for completed downloads.
      */

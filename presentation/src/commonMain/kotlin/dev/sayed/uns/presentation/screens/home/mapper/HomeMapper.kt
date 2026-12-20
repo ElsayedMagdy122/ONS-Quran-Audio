@@ -15,23 +15,20 @@ import dev.sayed.uns.presentation.utils.getCurrentTimeMillis
 
 fun Reciter.toUiState(isArabic: Boolean = true): HomeReciterUiState {
     val twoMonthsInMillis = 60L * 24L * 60L * 60L * 1000L
-    // If createdAt is 0 (from old cache before createdAt was added), default to now so it shows as new
-    val effectiveCreatedAt = if (createdAt <= 0L) getCurrentTimeMillis() else createdAt
-    val isNew = (getCurrentTimeMillis() - effectiveCreatedAt) <= twoMonthsInMillis
-    val badgeText = if (isArabic) "جديد" else "New"
+    val isNew = createdAt > 0L && (getCurrentTimeMillis() - createdAt) <= twoMonthsInMillis
     return HomeReciterUiState(
         id = id,
         name = name,
         imageUrl = photoUrl,
         isNew = isNew,
-        newBadgeText = badgeText
+        newBadgeText = ""
     )
 }
 
 fun Playlist.toUiState(): HomePlaylistUiState = HomePlaylistUiState(
     id = id,
     title = title,
-    description = description?.takeIf { it.isNotBlank() } ?: "قائمة تشغيل القرآن الكريم",
+    description = description?.takeIf { it.isNotBlank() }.orEmpty(),
     imageUrl = coverImageUrl ?: "https://i.pinimg.com/736x/26/c2/04/26c204ae372031e7109f93e210ae7bef.jpg"
 )
 
@@ -53,8 +50,8 @@ fun VerseTiming.toUiState(): HomeVerseTimingUiState = HomeVerseTimingUiState(
 fun SurahTrack.toUiState(): HomeTrackUiState {
     val reciter = album?.reciter
     return toUiState(
-        reciterName = reciter?.name ?: album?.title ?: "قارئ غير معروف",
-        reciterImage = reciter?.photoUrl ?: album?.coverImageUrl ?: ""
+        reciterName = reciter?.name ?: album?.title.orEmpty(),
+        reciterImage = reciter?.photoUrl ?: album?.coverImageUrl.orEmpty()
     )
 }
 

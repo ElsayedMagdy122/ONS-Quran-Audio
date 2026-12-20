@@ -8,7 +8,8 @@ import org.koin.dsl.module
 actual val downloadModule: Module = module {
     single<DownloadRepository> {
         DownloadRepositoryImpl(
-            downloadedTrackDao = get()
+            downloadedTrackDao = get(),
+            preferencesManager = get()
         )
     }
 }

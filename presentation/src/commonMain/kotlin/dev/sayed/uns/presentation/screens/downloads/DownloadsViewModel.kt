@@ -85,6 +85,16 @@ class DownloadsViewModel(
         updateState { it.copy(showDeleteConfirmDialog = false, trackIdPendingDelete = null) }
     }
 
+    fun onCancelAllClick() {
+        viewModelScope.launch {
+            try {
+                downloadRepository.cancelAllDownloads()
+            } catch (e: Exception) {
+                sendEffect(DownloadsUiEffect.ShowSnackbar(e.message ?: "فشل إلغاء التحميلات"))
+            }
+        }
+    }
+
     fun onBackClick() {
         sendEffect(DownloadsUiEffect.NavigateBack)
     }

@@ -19,22 +19,26 @@ class AlbumRepositoryImpl(
     override fun getRecommendedAlbums(page: Int, pageSize: Int): Flow<List<RecitationAlbum>> =
         flow {
             val isArabic = preferencesManager.isArabic()
+            val isSubscribed = preferencesManager.isSubscribedFlow.value
             val albums = offlineFirstCall(
                 fetchRemote = { remoteDataSource.fetchRecommendedAlbums(pageSize) },
                 saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
                 fetchCache = { catalogCacheDao.getCachedAlbums().map { it.toRecitationAlbum() } },
-                mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
+                mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } },
+                isCacheEnabled = isSubscribed
             )
             emit(albums)
         }
 
     override fun getAlbumsByType(type: String, limit: Int): Flow<List<RecitationAlbum>> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumsByType(type, limit) },
             saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
             fetchCache = { catalogCacheDao.getCachedAlbumsByType(type).map { it.toRecitationAlbum() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         emit(albums)
     }
@@ -47,33 +51,39 @@ class AlbumRepositoryImpl(
 
     override fun searchAlbums(query: String, page: Int, pageSize: Int): Flow<List<RecitationAlbum>> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.searchAlbums(query, page, pageSize) },
             saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
             fetchCache = { catalogCacheDao.searchCachedAlbums(query).map { it.toRecitationAlbum() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         emit(albums)
     }
 
     override fun getAlbumsByReciter(reciterId: String, page: Int, pageSize: Int): Flow<List<RecitationAlbum>> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val albums = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumsByReciter(reciterId, page, pageSize) },
             saveCache = { catalogCacheDao.upsertAlbums(it.map { dto -> dto.toAlbumCacheEntity(isArabic) }) },
             fetchCache = { catalogCacheDao.getCachedAlbumsByReciter(reciterId).map { it.toRecitationAlbum() } },
-            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } }
+            mapRemote = { dtos -> dtos.mapNotNull { it.toRecitationAlbum(isArabic) } },
+            isCacheEnabled = isSubscribed
         )
         emit(albums)
     }
 
     override fun getAlbumDetails(albumId: String): Flow<RecitationAlbum?> = flow {
         val isArabic = preferencesManager.isArabic()
+        val isSubscribed = preferencesManager.isSubscribedFlow.value
         val album = offlineFirstCall(
             fetchRemote = { remoteDataSource.fetchAlbumById(albumId) },
             saveCache = { dto -> dto?.let { catalogCacheDao.upsertAlbums(listOf(it.toAlbumCacheEntity(isArabic))) } },
             fetchCache = { catalogCacheDao.getCachedAlbums().find { it.id == albumId }?.toRecitationAlbum() },
-            mapRemote = { dto -> dto?.toRecitationAlbum(isArabic) }
+            mapRemote = { dto -> dto?.toRecitationAlbum(isArabic) },
+            isCacheEnabled = isSubscribed
         )
         emit(album)
     }

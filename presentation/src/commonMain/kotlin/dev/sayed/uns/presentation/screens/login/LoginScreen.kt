@@ -48,7 +48,9 @@ fun LoginScreen(
 
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
-            LoginEffect.NavigateToForgetPassword ->{}
+            LoginEffect.NavigateToForgetPassword -> {
+                navController.navigate(Route.ForgotPasswordRoute(initialEmail = uiState.username))
+            }
 
             LoginEffect.NavigateAfterLoginSuccessfully -> {
                 navController.navigate(Route.AppRoute) {
@@ -76,9 +78,21 @@ fun LoginScreen(
         }
     }
 
+    LaunchedEffect(snackBarMessage) {
+        if (snackBarMessage != null) {
+            kotlinx.coroutines.delay(3000L)
+            snackBarMessage = null
+        }
+    }
+
     Scaffold(
         fullScreen = true,
-        modifier = modifier
+        modifier = modifier,
+        snackbar = {
+            dev.sayed.uns.designsystem.components.Snackbar(
+                message = snackBarMessage
+            )
+        }
     ) {
         LoginScreenContent(
             uiState = uiState,

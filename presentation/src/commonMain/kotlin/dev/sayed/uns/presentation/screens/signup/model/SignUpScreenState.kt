@@ -6,6 +6,7 @@ data class SignUpScreenState(
     val name: String = "",
     val email: String = "",
     val password: String = "",
+    val profileImageBytes: ByteArray? = null,
     val isPasswordVisible: Boolean = false,
     val isLoading: Boolean = false,
     val errors: Map<FormField, ValidationError?> = emptyMap(),

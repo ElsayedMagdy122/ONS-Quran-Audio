@@ -37,7 +37,9 @@ class PlayerViewModel(
     private val favoriteRepository: FavoriteRepository,
     private val historyRepository: HistoryRepository,
     private val wallpaperRepository: dev.sayed.uns.repository.WallpaperRepository,
-    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository
+    private val listeningStatsRepository: dev.sayed.uns.repository.ListeningStatsRepository,
+    private val userRepository: dev.sayed.uns.repository.UserRepository,
+    private val subscriptionRepository: dev.sayed.uns.repository.SubscriptionRepository
 ) : BaseViewModel<PlayerUiState, PlayerUiEffect>(PlayerUiState()), PlayerInteractionListener {
 
     val playerState: StateFlow<AudioPlayerUiState> = audioPlayer.playerState
@@ -47,12 +49,14 @@ class PlayerViewModel(
     private val currentSurah = MutableStateFlow<dev.sayed.uns.entity.Surah?>(null)
     private var lastHistoryTrackId: String? = null
 
+    private var activeTrackId: String? = null
     private var activeTrackTitle: String? = null
     private var activeReciterId: String? = null
     private var activeReciterName: String? = null
     private var activeReciterImageUrl: String? = null
     private var trackingJob: kotlinx.coroutines.Job? = null
     private var sessionElapsedSeconds = 0
+    private var lastFlushedSeconds = 0
     private var currentSessionDbId: Long = 0L
 
     init {
@@ -81,11 +85,13 @@ class PlayerViewModel(
                     val newReciterName = metadata.artist.ifEmpty { "قارئ" }
                     val newReciterId = metadata.reciterId ?: metadata.albumId ?: "1"
                     val newImageUrl = metadata.imageUrl ?: ""
+                    val newTrackId = metadata.id
 
                     if (activeTrackTitle != null && activeTrackTitle != newTitle) {
                         stopTrackingAndFlush()
                     }
 
+                    activeTrackId = newTrackId
                     activeTrackTitle = newTitle
                     activeReciterName = newReciterName
                     activeReciterId = newReciterId
@@ -99,6 +105,10 @@ class PlayerViewModel(
 
                                 if (sessionElapsedSeconds % 5 == 0) {
                                     saveSessionLive()
+                                }
+
+                                if (sessionElapsedSeconds - lastFlushedSeconds >= 30) {
+                                    flushSupabasePlayEvent()
                                 }
                             }
                         }
@@ -139,37 +149,61 @@ class PlayerViewModel(
         }
     }
 
+    private fun flushSupabasePlayEvent() {
+        val delta = sessionElapsedSeconds - lastFlushedSeconds
+        val trackId = activeTrackId
+        if (delta >= 1 && !trackId.isNullOrEmpty()) {
+            println("UNS_DEBUG: FLUSHING PLAY EVENT -> delta=$delta, trackId=$trackId")
+            val secsToLog = delta
+            lastFlushedSeconds = sessionElapsedSeconds
+            viewModelScope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    try {
+                        val res = userRepository.logPlayEvent(trackId, secsToLog)
+                        println("UNS_DEBUG: logPlayEvent Result = $res")
+                    } catch (e: Throwable) {
+                        println("UNS_DEBUG: logPlayEvent Exception = ${e.message}")
+                        e.printStackTrace()
+                    }
+                }
+            }
+        }
+    }
+
     private fun stopTrackingAndFlush() {
         trackingJob?.cancel()
         trackingJob = null
         saveSessionLive()
+        flushSupabasePlayEvent()
         currentSessionDbId = 0L
         sessionElapsedSeconds = 0
+        lastFlushedSeconds = 0
+        activeTrackId = null
+        activeTrackTitle = null
     }
 
     private fun fetchWallpapers() {
-        println("UNS_WALLPAPER_DEBUG: PlayerViewModel.fetchWallpapers() called")
         updateState { it.copy(isWallpapersLoading = true) }
         wallpaperRepository.getWallpapers()
             .onEach { remoteWallpapers ->
-                println("UNS_WALLPAPER_DEBUG: PlayerViewModel received wallpapers count: ${remoteWallpapers.size}")
                 if (remoteWallpapers.isNotEmpty()) {
                     val wallpaperItems = remoteWallpapers.map { w ->
                         dev.sayed.uns.presentation.screens.player.components.WallpaperItem(
                             id = w.id,
+                            title = w.title,
+                            category = w.category,
                             imageUrl = w.url,
+                            isVideo = w.isVideo,
+                            isFree = w.isFree,
                             aspectRatio = w.aspectRatio
                         )
                     }
                     updateState { it.copy(wallpapers = wallpaperItems, isWallpapersLoading = false) }
                 } else {
-                    println("UNS_WALLPAPER_DEBUG: Remote wallpapers list is empty!")
                     updateState { it.copy(isWallpapersLoading = false) }
                 }
             }
-            .catch { e ->
-                println("UNS_WALLPAPER_DEBUG: Flow exception in fetchWallpapers: ${e.message}")
-                e.printStackTrace()
+            .catch { _ ->
                 updateState { it.copy(isWallpapersLoading = false) }
             }
             .launchIn(viewModelScope)
@@ -429,6 +463,15 @@ class PlayerViewModel(
     }
 
     override fun onWallpaperSelect(wallpaperUrl: String?) {
+        if (wallpaperUrl != null) {
+            val matched = screenState.value.wallpapers.firstOrNull {
+                it.imageUrl == wallpaperUrl || it.id == wallpaperUrl
+            }
+            if (matched != null && !matched.isFree && !subscriptionRepository.isSubscribed.value) {
+                sendEffect(PlayerUiEffect.OpenSubscriptionPaywall)
+                return
+            }
+        }
         updateState { it.copy(selectedWallpaperUrl = wallpaperUrl) }
     }
 

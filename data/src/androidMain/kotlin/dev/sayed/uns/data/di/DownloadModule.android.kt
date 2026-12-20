@@ -9,7 +9,8 @@ actual val downloadModule: Module = module {
     single<DownloadRepository> {
         DownloadRepositoryImpl(
             context = get(),
-            downloadedTrackDao = get()
+            downloadedTrackDao = get(),
+            preferencesManager = get()
         )
     }
 }

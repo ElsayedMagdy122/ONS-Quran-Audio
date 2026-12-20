@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
@@ -28,6 +30,7 @@ import uns.presentation.generated.resources.random_reciter
 
 @Composable
 fun RecitersHeaderBar(
+    title: String = stringResource(Res.string.browse_all_reciters),
     onBrowseAllClick: () -> Unit,
     onRandomReciterClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -35,27 +38,32 @@ fun RecitersHeaderBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // "تصفّح كل القرّاء"
         Text(
-            text = stringResource(Res.string.browse_all_reciters),
-            style = Theme.textStyle.title.mediumMedium16,
+            text = title,
+            style = Theme.textStyle.headline.largeBold16,
             color = Theme.color.surfaces.onSurface,
-            modifier = Modifier.clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onBrowseAllClick
-            )
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onBrowseAllClick
+                )
         )
 
         // Pill Button: "قارئ عشوائي" with Shuffle Icon
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(50.dp))
-                .background(Theme.color.surfaces.surfaceVariant.copy(alpha = 0.5f))
+                .background(Theme.color.brand.primaryContainer)
                 .clickable(onClick = onRandomReciterClick)
                 .padding(horizontal = 14.dp, vertical = 8.dp)
         ) {
@@ -66,13 +74,13 @@ fun RecitersHeaderBar(
                 Icon(
                     painter = painterResource(Res.drawable.ic_shuffle_24),
                     contentDescription = null,
-                    tint = Theme.color.surfaces.onSurface,
-                    modifier = Modifier.size(18.dp)
+                    tint = Theme.color.brand.onPrimaryContainer,
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = stringResource(Res.string.random_reciter),
                     style = Theme.textStyle.body.mediumMedium12,
-                    color = Theme.color.surfaces.onSurface
+                    color = Theme.color.brand.onPrimaryContainer
                 )
             }
         }

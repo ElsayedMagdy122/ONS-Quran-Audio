@@ -17,4 +17,7 @@ interface CustomPlaylistDao {
 
     @Query("DELETE FROM custom_playlists WHERE id = :playlistId")
     suspend fun deletePlaylist(playlistId: String)
+
+    @Query("DELETE FROM custom_playlists")
+    suspend fun clearPlaylists()
 }

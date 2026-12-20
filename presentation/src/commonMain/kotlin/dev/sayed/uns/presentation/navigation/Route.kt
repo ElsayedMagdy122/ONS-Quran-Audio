@@ -18,6 +18,15 @@ sealed interface Route {
     data object SignUpRoute : Route
 
     @Serializable
+    data class ForgotPasswordRoute(
+        val initialEmail: String = "",
+        val fromProfile: Boolean = false
+    ) : Route
+
+    @Serializable
+    data object EditProfile : Route
+
+    @Serializable
     data object Home : Route
 
     @Serializable
@@ -68,4 +77,7 @@ sealed interface Route {
 
     @Serializable
     data object Insights : Route
+
+    @Serializable
+    data object Leaderboard : Route
 }

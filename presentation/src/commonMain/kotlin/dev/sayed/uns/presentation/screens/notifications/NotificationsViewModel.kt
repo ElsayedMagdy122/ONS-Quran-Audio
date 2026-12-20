@@ -5,12 +5,13 @@ import dev.sayed.uns.entity.NotificationEntity
 import dev.sayed.uns.entity.NotificationType
 import dev.sayed.uns.presentation.base.BaseViewModel
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationFilter
+import dev.sayed.uns.presentation.screens.notifications.model.NotificationMessage
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiEffect
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationsUiState
 import dev.sayed.uns.repository.NotificationRepository
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class NotificationsViewModel(
@@ -22,24 +23,21 @@ class NotificationsViewModel(
     }
 
     private fun observeNotifications() {
-        viewModelScope.launch {
-            kotlinx.coroutines.delay(150)
-            notificationRepository.getNotifications()
-                .map { list -> list.filter { !it.isEnabled } } // Only push / backend notifications
-                .onEach { pushList ->
-                    val unread = pushList.count { !it.isRead }
-                    updateState { state ->
-                        val filtered = applyFilter(pushList, state.filter)
-                        state.copy(
-                            isLoading = false,
-                            notifications = pushList,
-                            filteredNotifications = filtered,
-                            unreadCount = unread
-                        )
-                    }
+        notificationRepository.getNotifications()
+            .map { list -> list.filter { !it.isEnabled } } // Only push / backend notifications
+            .onEach { pushList ->
+                val unread = pushList.count { !it.isRead }
+                updateState { state ->
+                    val filtered = applyFilter(pushList, state.filter)
+                    state.copy(
+                        isLoading = false,
+                        notifications = pushList,
+                        filteredNotifications = filtered,
+                        unreadCount = unread
+                    )
                 }
-                .launchIn(viewModelScope)
-        }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun applyFilter(
@@ -89,17 +87,16 @@ class NotificationsViewModel(
     fun onMarkAllAsReadClick() {
         viewModelScope.launch {
             notificationRepository.markAllAsRead()
-            sendEffect(NotificationsUiEffect.ShowSnackbar("تم تحديد جميع الإشعارات كمقروءة"))
+            sendEffect(NotificationsUiEffect.ShowMessage(NotificationMessage.MARKED_ALL_READ))
         }
     }
 
     fun onClearAllClick() {
         viewModelScope.launch {
-            // Delete only backend notifications
             screenState.value.notifications.forEach { notif ->
                 notificationRepository.deleteNotification(notif.id)
             }
-            sendEffect(NotificationsUiEffect.ShowSnackbar("تم مسح جميع الإشعارات"))
+            sendEffect(NotificationsUiEffect.ShowMessage(NotificationMessage.CLEARED_ALL))
         }
     }
 
@@ -107,9 +104,9 @@ class NotificationsViewModel(
         viewModelScope.launch {
             try {
                 notificationRepository.deleteNotification(id)
-                sendEffect(NotificationsUiEffect.ShowSnackbar("تم حذف الإشعار"))
-            } catch (e: Exception) {
-                sendEffect(NotificationsUiEffect.ShowSnackbar("فشل حذف الإشعار"))
+                sendEffect(NotificationsUiEffect.ShowMessage(NotificationMessage.DELETED))
+            } catch (_: Exception) {
+                sendEffect(NotificationsUiEffect.ShowMessage(NotificationMessage.DELETE_FAILED))
             }
         }
     }
