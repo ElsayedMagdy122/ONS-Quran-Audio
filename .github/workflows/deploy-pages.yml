@@ -2,7 +2,7 @@ name: Deploy Privacy Policy to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main,develop ]
     paths:
       - 'website/**'
 
