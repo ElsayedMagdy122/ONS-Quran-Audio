@@ -49,6 +49,7 @@ import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Snackbar
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
+import dev.sayed.uns.presentation.components.DestructiveConfirmBottomSheet
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.edit_profile.model.EditProfileEffect
 import dev.sayed.uns.presentation.screens.edit_profile.model.EditProfileUiState
@@ -60,11 +61,16 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.cancel
 import uns.presentation.generated.resources.change_password
 import uns.presentation.generated.resources.change_password_desc
 import uns.presentation.generated.resources.change_photo
 import uns.presentation.generated.resources.confirm_new_password
 import uns.presentation.generated.resources.current_password
+import uns.presentation.generated.resources.delete
+import uns.presentation.generated.resources.delete_account
+import uns.presentation.generated.resources.delete_account_confirm_desc
+import uns.presentation.generated.resources.delete_account_confirm_title
 import uns.presentation.generated.resources.edit_profile
 import uns.presentation.generated.resources.email
 import uns.presentation.generated.resources.forgot_password
@@ -101,6 +107,11 @@ fun EditProfileScreen(
     CollectEffect(viewModel.effect) { effect ->
         when (effect) {
             EditProfileEffect.NavigateBack -> navController.popBackStack()
+            EditProfileEffect.NavigateToLogin -> {
+                rootNavController.navigate(Route.LoginRoute) {
+                    popUpTo(Route.AppRoute) { inclusive = true }
+                }
+            }
             is EditProfileEffect.NavigateToForgotPassword -> {
                 rootNavController.navigate(
                     Route.ForgotPasswordRoute(
@@ -524,7 +535,58 @@ fun EditProfileScreenContent(
                 }
             }
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Delete Account section
+            val destructiveColor = Theme.color.system.onErrorContainer
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Theme.color.surfaces.surfaceContainer)
+                    .border(
+                        width = 1.dp,
+                        color = destructiveColor.copy(alpha = 0.25f),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .clickable { listener.onDeleteAccountClick() }
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_trash),
+                        contentDescription = null,
+                        tint = destructiveColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = stringResource(Res.string.delete_account),
+                        style = Theme.textStyle.title.mediumMedium16,
+                        color = destructiveColor
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
+        }
+
+        // Delete Account confirmation Bottom Sheet
+        if (uiState.showDeleteAccountDialog) {
+            DestructiveConfirmBottomSheet(
+                title = stringResource(Res.string.delete_account_confirm_title),
+                description = stringResource(Res.string.delete_account_confirm_desc),
+                confirmText = stringResource(Res.string.delete),
+                cancelText = stringResource(Res.string.cancel),
+                destructiveColor = Theme.color.system.onErrorContainer,
+                isConfirmLoading = uiState.isDeletingAccount,
+                onConfirm = { listener.onDeleteAccountConfirm() },
+                onDismiss = { listener.onDeleteAccountDismiss() }
+            )
         }
     }
 }
+

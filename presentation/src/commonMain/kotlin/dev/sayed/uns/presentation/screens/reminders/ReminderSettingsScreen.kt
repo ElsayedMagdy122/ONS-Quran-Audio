@@ -46,8 +46,8 @@ import dev.sayed.uns.designsystem.components.Snackbar
 import dev.sayed.uns.designsystem.modifiers.dropShadow
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.ReminderConfig
+import dev.sayed.uns.presentation.components.DestructiveConfirmBottomSheet
 import dev.sayed.uns.presentation.components.StateMessage
-import dev.sayed.uns.presentation.screens.notifications.DestructiveConfirmBottomSheet
 import dev.sayed.uns.presentation.screens.reminders.components.AddReminderBottomSheet
 import dev.sayed.uns.presentation.screens.reminders.components.ReminderItem
 import dev.sayed.uns.presentation.screens.reminders.components.TimePickerDialog

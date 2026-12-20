@@ -24,7 +24,11 @@ data class EditProfileUiState(
     val currentPasswordError: StringResource? = null,
     val newPasswordError: StringResource? = null,
     val confirmPasswordError: StringResource? = null,
-    val isUpdatingPassword: Boolean = false
+    val isUpdatingPassword: Boolean = false,
+
+    // Delete Account
+    val showDeleteAccountDialog: Boolean = false,
+    val isDeletingAccount: Boolean = false
 ) {
     val hasProfileChanges: Boolean
         get() = name.trim() != initialName.trim() ||

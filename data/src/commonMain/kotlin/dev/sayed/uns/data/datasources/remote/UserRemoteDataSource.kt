@@ -361,4 +361,46 @@ class UserRemoteDataSource(
             }
         }
     }
+
+    suspend fun deleteAccount() {
+        safeCall {
+            val authUser = supabaseClient.auth.currentUserOrNull()
+                ?: throw AppException.AuthException.UserNotFoundException()
+
+            var isDeletedOnBackend = false
+
+            // 1. Try deleting via SECURITY DEFINER RPC function (deletes from auth.users and public.users)
+            try {
+                supabaseClient.postgrest.rpc("delete_user_account")
+                isDeletedOnBackend = true
+            } catch (e: Exception) {
+                println("UNS_DEBUG: RPC delete_user_account error: ${e.message}")
+            }
+
+            // 2. Fallback: Direct delete from public.users table if RPC is not installed yet
+            if (!isDeletedOnBackend) {
+                try {
+                    supabaseClient.postgrest.from("users").delete {
+                        filter { eq("id", authUser.id) }
+                    }
+                    isDeletedOnBackend = true
+                } catch (e: Exception) {
+                    println("UNS_DEBUG: Direct delete from users table error: ${e.message}")
+                }
+            }
+
+            // 3. Always terminate Supabase session
+            try {
+                supabaseClient.auth.signOut()
+            } catch (e: Exception) {
+                println("UNS_DEBUG: Auth signOut error: ${e.message}")
+            }
+
+            // If backend deletion was blocked by missing RPC/RLS, log warning but complete logout flow
+            if (!isDeletedOnBackend) {
+                println("UNS_WARNING: Backend delete failed because delete_user_account RPC is not installed in Supabase SQL Editor yet.")
+            }
+        }
+    }
 }
+

@@ -16,6 +16,7 @@ interface UserRepository {
     ): Result<User>
     suspend fun signIn(email: String, password: String): Result<User>
     suspend fun signOut()
+    suspend fun deleteAccount(): Result<Unit>
     suspend fun updateProfile(
         name: String,
         profileImageBytes: ByteArray? = null,

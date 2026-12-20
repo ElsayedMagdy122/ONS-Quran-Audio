@@ -390,4 +390,11 @@
     <string name="random_reciter_choosing">Choosing a reciter for you…</string>
     <string name="random_reciter_empty">No reciters available right now</string>
     <string name="random_reciter_error">Unable to load reciters right now</string>
+
+    <!-- Account Deletion -->
+    <string name="delete_account">Delete Account</string>
+    <string name="delete_account_confirm_title">Confirm Account Deletion</string>
+    <string name="delete_account_confirm_desc">Are you sure you want to permanently delete your account? All your data will be removed and this action cannot be undone.</string>
+    <string name="account_deleted_success">Account deleted successfully</string>
+    <string name="delete_account_failed">Failed to delete account, please try again</string>
 </resources>

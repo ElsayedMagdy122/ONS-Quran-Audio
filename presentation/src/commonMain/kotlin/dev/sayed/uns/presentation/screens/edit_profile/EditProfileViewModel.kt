@@ -8,17 +8,22 @@ import dev.sayed.uns.presentation.screens.edit_profile.model.EditProfileUiState
 import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.ImageCompressor
 import dev.sayed.uns.presentation.utils.toUiMessage
+import dev.sayed.uns.repository.SettingsRepository
 import dev.sayed.uns.repository.UserRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.account_deleted_success
+import uns.presentation.generated.resources.delete_account_failed
 import uns.presentation.generated.resources.password_updated_success
 import uns.presentation.generated.resources.profile_updated_success
 import uns.presentation.generated.resources.validation_empty_password
 import uns.presentation.generated.resources.validation_same_password
 
 class EditProfileViewModel(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val settingsRepository: SettingsRepository
 ) : BaseViewModel<EditProfileUiState, EditProfileEffect>(EditProfileUiState()),
     EditProfileInteractionListener {
 
@@ -231,4 +236,47 @@ class EditProfileViewModel(
             onEnd = { updateState { it.copy(isUpdatingPassword = false) } }
         )
     }
+
+    override fun onDeleteAccountClick() {
+        updateState { it.copy(showDeleteAccountDialog = true) }
+    }
+
+    override fun onDeleteAccountDismiss() {
+        if (screenState.value.isDeletingAccount) return
+        updateState { it.copy(showDeleteAccountDialog = false) }
+    }
+
+    override fun onDeleteAccountConfirm() {
+        val state = screenState.value
+        if (state.isDeletingAccount) return
+
+        tryToCall(
+            block = { userRepository.deleteAccount() },
+            onSuccess = { result ->
+                result.fold(
+                    onSuccess = {
+                        viewModelScope.launch {
+                            try {
+                                settingsRepository.setGuestState(false)
+                            } catch (_: Throwable) {}
+                        }
+                        updateState { it.copy(showDeleteAccountDialog = false) }
+                        sendEffect(EditProfileEffect.ShowSnackbar(Res.string.account_deleted_success))
+                        sendEffect(EditProfileEffect.NavigateToLogin)
+                    },
+                    onFailure = {
+                        updateState { it.copy(showDeleteAccountDialog = false) }
+                        sendEffect(EditProfileEffect.ShowSnackbar(Res.string.delete_account_failed))
+                    }
+                )
+            },
+            onError = {
+                updateState { it.copy(showDeleteAccountDialog = false) }
+                sendEffect(EditProfileEffect.ShowSnackbar(Res.string.delete_account_failed))
+            },
+            onStart = { updateState { it.copy(isDeletingAccount = true) } },
+            onEnd = { updateState { it.copy(isDeletingAccount = false) } }
+        )
+    }
 }
+

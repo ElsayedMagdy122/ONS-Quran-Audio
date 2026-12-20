@@ -391,4 +391,11 @@
     <string name="random_reciter_choosing">جاري اختيار قارئ لك…</string>
     <string name="random_reciter_empty">لا يوجد قارئ متوفر حالياً</string>
     <string name="random_reciter_error">تعذر جلب قائمة القرّاء حالياً</string>
+
+    <!-- Account Deletion -->
+    <string name="delete_account">حذف الحساب</string>
+    <string name="delete_account_confirm_title">تأكيد حذف الحساب</string>
+    <string name="delete_account_confirm_desc">هل أنت متأكد من رغبتك في حذف حسابك نهائياً؟ سيتم مسح جميع بياناتك ولا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="account_deleted_success">تم حذف الحساب بنجاح</string>
+    <string name="delete_account_failed">فشل حذف الحساب، يرجى المحاولة مرة أخرى</string>
 </resources>

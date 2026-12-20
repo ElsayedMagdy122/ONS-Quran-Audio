@@ -1,6 +1,7 @@
 package dev.sayed.uns.data.repository
 
 import dev.sayed.uns.data.datasources.local.PreferencesManager
+import dev.sayed.uns.data.datasources.local.UnsDatabase
 import dev.sayed.uns.data.datasources.remote.UserRemoteDataSource
 import dev.sayed.uns.data.mapper.AVATARS_BUCKET
 import dev.sayed.uns.data.utils.formatStorageUrl
@@ -13,7 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class UserRepositoryImpl(
     private val remoteDataSource: UserRemoteDataSource,
-    private val preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager,
+    private val database: UnsDatabase
 ) : UserRepository {
 
     private val _currentUserFlow = MutableStateFlow<User?>(null)
@@ -75,10 +77,34 @@ class UserRepositoryImpl(
         try {
             remoteDataSource.signOut()
         } finally {
-            preferencesManager.clearCachedUser()
-            preferencesManager.setSubscribed(false)
-            _currentUserFlow.value = null
+            clearUserData()
         }
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> {
+        return try {
+            remoteDataSource.deleteAccount()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        } finally {
+            clearUserData()
+        }
+    }
+
+    private suspend fun clearUserData() {
+        try {
+            database.favoriteTrackDao().clearFavorites()
+            database.historyDao().clearHistory()
+            database.customPlaylistDao().clearPlaylists()
+            database.searchHistoryDao().clearSearchHistory()
+            database.notificationDao().clearAll()
+        } catch (e: Exception) {
+            println("UNS_DEBUG: clearUserData exception: ${e.message}")
+        }
+        preferencesManager.clearCachedUser()
+        preferencesManager.setSubscribed(false)
+        _currentUserFlow.value = null
     }
 
     override suspend fun updateProfile(

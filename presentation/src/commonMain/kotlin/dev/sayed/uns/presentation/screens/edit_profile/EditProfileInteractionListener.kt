@@ -16,4 +16,8 @@ interface EditProfileInteractionListener {
     fun onToggleConfirmPasswordVisibility()
     fun onForgotPasswordClick()
     fun onUpdatePasswordClick()
+
+    fun onDeleteAccountClick()
+    fun onDeleteAccountConfirm()
+    fun onDeleteAccountDismiss()
 }

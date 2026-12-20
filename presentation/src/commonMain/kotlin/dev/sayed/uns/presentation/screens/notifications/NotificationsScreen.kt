@@ -43,17 +43,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
-import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Button
 import dev.sayed.uns.designsystem.components.CircularProgressIndicator
 import dev.sayed.uns.designsystem.components.Icon
-import dev.sayed.uns.designsystem.components.OutlinedButton
 import dev.sayed.uns.designsystem.components.Scaffold
 import dev.sayed.uns.designsystem.components.Snackbar
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.entity.NotificationEntity
 import dev.sayed.uns.entity.NotificationType
+import dev.sayed.uns.presentation.components.DestructiveConfirmBottomSheet
 import dev.sayed.uns.presentation.components.StateMessage
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.presentation.screens.notifications.model.NotificationFilter
@@ -350,63 +349,6 @@ fun NotificationsScreen(
                 },
                 onDismiss = { showClearAllDialog = false }
             )
-        }
-    }
-}
-
-@Composable
-internal fun DestructiveConfirmBottomSheet(
-    title: String,
-    description: String,
-    confirmText: String,
-    cancelText: String,
-    destructiveColor: Color,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    BottomSheet(
-        isVisible = true,
-        onDismiss = onDismiss
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                style = Theme.textStyle.headline.largeBold18,
-                color = Theme.color.surfaces.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                text = description,
-                style = Theme.textStyle.body.mediumMedium14,
-                color = Theme.color.surfaces.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    text = cancelText,
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(
-                    text = confirmText,
-                    onClick = onConfirm,
-                    modifier = Modifier.weight(1f),
-                    containerColor = destructiveColor,
-                    contentColor = Color.White
-                )
-            }
         }
     }
 }
