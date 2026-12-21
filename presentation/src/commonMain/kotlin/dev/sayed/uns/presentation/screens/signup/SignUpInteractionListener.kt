@@ -8,4 +8,8 @@ interface SignUpInteractionListener {
     fun onPasswordVisibilityIconClick()
     fun onSignUpClick()
     fun onLoginClick()
+    fun onOtpCodeChange(code: String)
+    fun onVerifyOtpClick()
+    fun onResendOtpClick()
+    fun onDismissOtpVerification()
 }

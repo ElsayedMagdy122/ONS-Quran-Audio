@@ -12,6 +12,10 @@ data class SignUpScreenState(
     val errors: Map<FormField, ValidationError?> = emptyMap(),
     val error: StringResource? = null,
     val isProcessSuccess: Boolean = false,
+    val isOtpVerificationVisible: Boolean = false,
+    val otpCode: String = "",
+    val isOtpLoading: Boolean = false,
+    val resendCountdown: Int = 0
 ) {
     enum class FormField {
         NAME,

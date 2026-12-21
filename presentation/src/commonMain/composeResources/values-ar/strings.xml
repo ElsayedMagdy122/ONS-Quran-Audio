@@ -451,6 +451,36 @@
     <!-- Profile & Sign Up -->
     <string name="profile_picture_optional">إضافة صورة شخصية (اختياري)</string>
     <string name="click_to_choose_profile">انقر هنا لاختيار صورة للبروفايل</string>
-    <string name="picture_selected_successfully">تم اختيار الصورة بنجاح 🌟</string>
+    <string name="picture_selected_successfully">تم اختيار الصورة بنجاح</string>
     <string name="click_to_change_picture">انقر لتغيير الصورة</string>
+
+    <!-- Feature Suggestion Promos -->
+    <string name="suggestion_wallpapers_title">خلفيات شاشة وفيديو متناغمة</string>
+    <string name="suggestion_wallpapers_desc">افتح عالم الخلفيات والفيديوهات الحية عالية الجودة لمرافقة تلاوتك بأجواء خاشعة وساحرة.</string>
+    <string name="suggestion_downloads_title">استماع بدون إنترنت</string>
+    <string name="suggestion_downloads_desc">حمل المصاحف والتلاوات الكاملة واستمع لها في أي مكان وزمان بدون الحاجة لاتصال بالإنترنت.</string>
+    <string name="suggestion_insights_title">إحصائيات وسلسلة التدبر</string>
+    <string name="suggestion_insights_desc">اكتشف تفاصيل استماعك اليومي وسلسلة الأيام المتواصلة لتساعدك على الالتزام بوردك القرآني.</string>
+    <string name="suggestion_ambient_title">أصوات طبيعية في الخلفية</string>
+    <string name="suggestion_ambient_desc">امزج أصوات المطر والبحار والطبيعة الهادئة في الخلفية مع تلاوتك المفضلة لسكينة أعمق.</string>
+    <string name="suggestion_playlists_title">قوائم تشغيل غير محدودة</string>
+    <string name="suggestion_playlists_desc">أنشئ قوائمك المخصصة ونسّق تلاواتك وأذكارك اليومية بسهولة وبدون أي قيود.</string>
+    <string name="no_synced_lyrics_available">التلاوة غير متوفر لها كلمات متزامنة</string>
+
+    <!-- Listener Levels & Gamification -->
+    <string name="level_1_title">مبتدئ التدبر</string>
+    <string name="level_2_title">مواظب على الورد</string>
+    <string name="level_3_title">مستمع خاشع</string>
+    <string name="level_4_title">حافظ العهد</string>
+    <string name="level_5_title">سفير القرآن</string>
+    <string name="listener_level_badge">المستوى %1$d • %2$s</string>
+    <string name="next_level_remaining">متبقي %1$d دقيقة للوصول للمستوى %2$d (%3$s)</string>
+    <string name="max_level_reached">أعلى مستوى في الاستماع والتدبر!</string>
+    <!-- Specific Deletion Strings for Library Categories -->
+    <string name="delete_favorite_title">إزالة من المفضلة</string>
+    <string name="delete_favorite_desc">هل أنت متأكد من رغبتك في إزالة هذا العنصر من قائمة المفضلة؟</string>
+    <string name="delete_history_title">مسح من سجل الاستماع</string>
+    <string name="delete_history_desc">هل أنت متأكد من رغبتك في إزالة هذه التلاوة من سجل الاستماع؟</string>
+    <string name="delete_playlist_title">حذف قائمة التشغيل</string>
+    <string name="delete_playlist_desc">هل أنت متأكد من رغبتك في حذف هذه القائمة نهائياً؟</string>
 </resources>

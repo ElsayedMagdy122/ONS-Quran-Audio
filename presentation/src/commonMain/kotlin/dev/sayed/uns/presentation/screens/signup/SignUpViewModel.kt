@@ -6,9 +6,12 @@ import dev.sayed.uns.presentation.screens.signup.model.SignUpEffect
 import dev.sayed.uns.presentation.screens.signup.model.SignUpScreenState
 import dev.sayed.uns.presentation.utils.AuthValidator
 import dev.sayed.uns.presentation.utils.toUiMessage
-import dev.sayed.uns.repository.UserRepository
 import dev.sayed.uns.repository.SettingsRepository
+import dev.sayed.uns.repository.UserRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.otp_sent_success
 
 class SignUpViewModel(
     private val userRepository: UserRepository,
@@ -56,11 +59,15 @@ class SignUpViewModel(
             onSuccess = { result ->
                 result.fold(
                     onSuccess = {
-                        viewModelScope.launch {
-                            settingsRepository.setGuestState(false)
+                        updateState {
+                            it.copy(
+                                error = null,
+                                isOtpVerificationVisible = true,
+                                resendCountdown = 60
+                            )
                         }
-                        updateState { it.copy(error = null) }
-                        sendEffect(SignUpEffect.NavigateAfterSignUpSuccessfully)
+                        startResendTimer()
+                        sendEffect(SignUpEffect.ShowSnackbar(Res.string.otp_sent_success))
                     },
                     onFailure = { error ->
                         handleError(error)
@@ -75,8 +82,81 @@ class SignUpViewModel(
         )
     }
 
+    override fun onOtpCodeChange(code: String) {
+        updateState { it.copy(otpCode = code) }
+    }
+
+    override fun onVerifyOtpClick() {
+        val state = screenState.value
+        if (state.otpCode.length != 6) return
+
+        tryToCall(
+            block = {
+                userRepository.verifySignUpOtp(state.email, state.otpCode)
+            },
+            onSuccess = { result ->
+                result.fold(
+                    onSuccess = {
+                        viewModelScope.launch {
+                            settingsRepository.setGuestState(false)
+                        }
+                        updateState { it.copy(isOtpVerificationVisible = false, error = null) }
+                        sendEffect(SignUpEffect.NavigateAfterSignUpSuccessfully)
+                    },
+                    onFailure = { error ->
+                        handleError(error)
+                    }
+                )
+            },
+            onError = { throwable ->
+                handleError(throwable)
+            },
+            onStart = { updateState { it.copy(isOtpLoading = true) } },
+            onEnd = { updateState { it.copy(isOtpLoading = false) } }
+        )
+    }
+
+    override fun onResendOtpClick() {
+        if (screenState.value.resendCountdown > 0) return
+
+        val email = screenState.value.email
+        tryToCall(
+            block = {
+                userRepository.resendSignUpOtp(email)
+            },
+            onSuccess = { result ->
+                result.fold(
+                    onSuccess = {
+                        updateState { it.copy(resendCountdown = 60) }
+                        startResendTimer()
+                        sendEffect(SignUpEffect.ShowSnackbar(Res.string.otp_sent_success))
+                    },
+                    onFailure = { error ->
+                        handleError(error)
+                    }
+                )
+            },
+            onError = { throwable ->
+                handleError(throwable)
+            }
+        )
+    }
+
+    override fun onDismissOtpVerification() {
+        updateState { it.copy(isOtpVerificationVisible = false) }
+    }
+
     override fun onLoginClick() {
         sendEffect(SignUpEffect.NavigateToLogin)
+    }
+
+    private fun startResendTimer() {
+        viewModelScope.launch {
+            while (screenState.value.resendCountdown > 0) {
+                delay(1000L)
+                updateState { it.copy(resendCountdown = (it.resendCountdown - 1).coerceAtLeast(0)) }
+            }
+        }
     }
 
     private fun handleError(throwable: Throwable) {

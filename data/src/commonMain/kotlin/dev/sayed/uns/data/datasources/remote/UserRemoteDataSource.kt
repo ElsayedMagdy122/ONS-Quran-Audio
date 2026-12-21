@@ -321,6 +321,29 @@ class UserRemoteDataSource(
         }
     }
 
+    suspend fun verifySignUpOtp(email: String, otp: String): User {
+        return safeCall {
+            val result = supabaseClient.auth.verifyEmailOtp(
+                type = OtpType.Email.SIGNUP,
+                email = email.trim(),
+                token = otp.trim()
+            )
+            if (result !is OtpVerifyResult.Authenticated) {
+                throw AppException.AuthException.InvalidOtpException()
+            }
+            getCurrentUser() ?: throw AppException.AuthException.UserNotFoundException()
+        }
+    }
+
+    suspend fun resendSignUpOtp(email: String) {
+        safeCall<Unit> {
+            supabaseClient.auth.resendEmail(
+                type = OtpType.Email.SIGNUP,
+                email = email.trim()
+            )
+        }
+    }
+
     suspend fun verifyPasswordResetOtp(email: String, otp: String) {
         safeCall {
             val result = supabaseClient.auth.verifyEmailOtp(

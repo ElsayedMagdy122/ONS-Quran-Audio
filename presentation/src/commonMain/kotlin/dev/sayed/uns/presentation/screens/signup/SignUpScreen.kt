@@ -96,6 +96,18 @@ fun SignUpScreen(
             uiState = uiState,
             interactionListener = viewModel
         )
+
+        dev.sayed.uns.presentation.screens.signup.components.OtpVerificationBottomSheet(
+            isVisible = uiState.isOtpVerificationVisible,
+            email = uiState.email,
+            otpCode = uiState.otpCode,
+            isLoading = uiState.isOtpLoading,
+            resendCountdown = uiState.resendCountdown,
+            onOtpCodeChange = { viewModel.onOtpCodeChange(it) },
+            onVerifyClick = { viewModel.onVerifyOtpClick() },
+            onResendClick = { viewModel.onResendOtpClick() },
+            onDismiss = { viewModel.onDismissOtpVerification() }
+        )
     }
 }
 

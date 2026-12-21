@@ -58,6 +58,27 @@ class UserRepositoryImpl(
         }
     }
 
+    override suspend fun verifySignUpOtp(email: String, otp: String): Result<User> {
+        return try {
+            val user = remoteDataSource.verifySignUpOtp(email, otp)
+            preferencesManager.saveCachedUser(user)
+            preferencesManager.setSubscribed(user.isSubscribed)
+            _currentUserFlow.value = user
+            Result.success(user)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
+    override suspend fun resendSignUpOtp(email: String): Result<Unit> {
+        return try {
+            remoteDataSource.resendSignUpOtp(email)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e.toAppException())
+        }
+    }
+
     override suspend fun signIn(email: String, password: String): Result<User> {
         return try {
             val user = remoteDataSource.signIn(email, password)

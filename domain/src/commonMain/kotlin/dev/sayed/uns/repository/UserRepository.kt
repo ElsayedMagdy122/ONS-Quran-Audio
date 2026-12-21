@@ -14,6 +14,8 @@ interface UserRepository {
         profilePictureUrl: String?,
         profileImageBytes: ByteArray? = null
     ): Result<User>
+    suspend fun verifySignUpOtp(email: String, otp: String): Result<User>
+    suspend fun resendSignUpOtp(email: String): Result<Unit>
     suspend fun signIn(email: String, password: String): Result<User>
     suspend fun signOut()
     suspend fun deleteAccount(): Result<Unit>
