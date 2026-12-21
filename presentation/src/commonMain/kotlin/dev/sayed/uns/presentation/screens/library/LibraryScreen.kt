@@ -164,65 +164,15 @@ fun LibraryScreenContent(
         )
 
         if (screenState.showDeleteConfirmDialog) {
-            BottomSheet(
-                isVisible = true,
+            dev.sayed.uns.presentation.components.DestructiveConfirmBottomSheet(
+                title = stringResource(Res.string.delete_download),
+                description = stringResource(Res.string.confirm_delete_download),
+                confirmText = stringResource(Res.string.delete),
+                cancelText = stringResource(Res.string.cancel),
+                destructiveColor = Theme.color.system.onErrorContainer,
+                onConfirm = listener::onDeleteConfirm,
                 onDismiss = listener::onDeleteDismiss
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.delete_download),
-                        style = Theme.textStyle.headline.largeBold18,
-                        color = Theme.color.surfaces.onSurface
-                    )
-                    Text(
-                        text = stringResource(Res.string.confirm_delete_download),
-                        style = Theme.textStyle.body.mediumMedium14,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.surfaces.surfaceContainer)
-                                .noRippleClickable(listener::onDeleteDismiss),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "إلغاء",
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.system.error)
-                                .noRippleClickable(listener::onDeleteConfirm),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "حذف",
-                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
     }
 }

@@ -366,6 +366,57 @@ fun HomeScreenShimmer(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun ReciterListItemShimmer(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Theme.color.surfaces.surfaceContainer)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(28.dp)
+                .height(16.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .shimmer(shape = RoundedCornerShape(4.dp))
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .shimmer(shape = CircleShape)
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(140.dp)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmer(shape = RoundedCornerShape(4.dp))
+            )
+            Box(
+                modifier = Modifier
+                    .width(100.dp)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .shimmer(shape = RoundedCornerShape(4.dp))
+            )
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun HomeScreenShimmerPreview() {

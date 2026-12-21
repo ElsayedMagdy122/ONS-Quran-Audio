@@ -29,7 +29,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.sayed.uns.presentation.navigation.Route
 import dev.sayed.uns.designsystem.components.Scaffold
+import org.jetbrains.compose.resources.getString
+import uns.presentation.generated.resources.Res
+import uns.presentation.generated.resources.no_synced_lyrics_available
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.designsystem.theme.UNSTheme
 import dev.sayed.uns.player.AudioPlayerStatus
@@ -130,12 +135,21 @@ fun PlayerScreenContent(
 ) {
     val currentTrack = state.currentTrack ?: return
     val lazyListState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var snackBarMessage by remember { mutableStateOf<String?>(null) }
 
     var isSpeedSheetOpen by remember { mutableStateOf(false) }
     var isSleepTimerSheetOpen by remember { mutableStateOf(false) }
     var isTextsVisible by remember { mutableStateOf(true) }
     var isBackgroundThemeSheetOpen by remember { mutableStateOf(false) }
     var isWallpaperSheetOpen by remember { mutableStateOf(false) }
+
+    LaunchedEffect(snackBarMessage) {
+        if (snackBarMessage != null) {
+            kotlinx.coroutines.delay(3000L)
+            snackBarMessage = null
+        }
+    }
 
     val selectedWallpaperUrl = screenState.selectedWallpaperUrl
     val hasCustomBackground = !selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original" && selectedWallpaperUrl != "none"
@@ -399,7 +413,16 @@ fun PlayerScreenContent(
                             ) {
                                 PlayerSecondaryControlsRow(
                                     onQueueClick = { listener.onOpenVerseSelection() },
-                                    onToggleTextsClick = { isTextsVisible = !isTextsVisible },
+                                    onToggleTextsClick = {
+                                        val hasText = screenState.currentSurah != null && screenState.currentSurah.verses.isNotEmpty()
+                                        if (hasText) {
+                                            isTextsVisible = !isTextsVisible
+                                        } else {
+                                            scope.launch {
+                                                snackBarMessage = getString(Res.string.no_synced_lyrics_available)
+                                            }
+                                        }
+                                    },
                                     onSleepTimerClick = { isSleepTimerSheetOpen = true },
                                     onBackgroundThemeClick = { isBackgroundThemeSheetOpen = true },
                                     onWallpaperClick = { isWallpaperSheetOpen = true },

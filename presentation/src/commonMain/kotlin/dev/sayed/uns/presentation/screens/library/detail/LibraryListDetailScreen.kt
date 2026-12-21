@@ -85,6 +85,7 @@ data class LibraryListDetailUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val title: String = "Watchlist",
+    val categoryType: String = "",
     val showAddBottomSheet: Boolean = false,
     val newItemName: String = "",
     val items: List<LibraryDetailItemUiState> = emptyList(),
@@ -134,7 +135,7 @@ class LibraryListDetailViewModel(
         }
         routeTitle = route?.title ?: "Watchlist"
         val displayInitTitle = if (routeTitle.startsWith("Custom:")) routeTitle.substringAfterLast(":") else routeTitle
-        updateState { it.copy(title = displayInitTitle, isLoading = true) }
+        updateState { it.copy(title = displayInitTitle, categoryType = routeTitle, isLoading = true) }
 
         loadData()
         observePlayerState()
@@ -574,65 +575,34 @@ fun LibraryListDetailContent(
         }
 
         if (state.showDeleteConfirmDialog) {
-            BottomSheet(
-                isVisible = true,
-                onDismiss = listener::onDeleteDismiss
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.delete_download),
-                        style = Theme.textStyle.headline.largeBold18,
-                        color = Theme.color.surfaces.onSurface
-                    )
-                    Text(
-                        text = stringResource(Res.string.confirm_delete_download),
-                        style = Theme.textStyle.body.mediumMedium14,
-                        color = Theme.color.surfaces.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.surfaces.surfaceContainer)
-                                .noRippleClickable(listener::onDeleteDismiss),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "إلغاء",
-                                style = Theme.textStyle.title.mediumMedium14,
-                                color = Theme.color.surfaces.onSurface
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Theme.color.system.error)
-                                .noRippleClickable(listener::onDeleteConfirm),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "حذف",
-                                style = Theme.textStyle.title.mediumMedium14.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
+            val (deleteTitle, deleteDesc) = when {
+                state.categoryType == "Favorites" -> Pair(
+                    stringResource(Res.string.delete_favorite_title),
+                    stringResource(Res.string.delete_favorite_desc)
+                )
+                state.categoryType == "History" -> Pair(
+                    stringResource(Res.string.delete_history_title),
+                    stringResource(Res.string.delete_history_desc)
+                )
+                state.categoryType.startsWith("Custom:") || state.categoryType == "CustomPlaylists" || state.categoryType == "Watchlist" -> Pair(
+                    stringResource(Res.string.delete_playlist_title),
+                    stringResource(Res.string.delete_playlist_desc)
+                )
+                else -> Pair(
+                    stringResource(Res.string.delete_download),
+                    stringResource(Res.string.confirm_delete_download)
+                )
             }
+
+            dev.sayed.uns.presentation.components.DestructiveConfirmBottomSheet(
+                title = deleteTitle,
+                description = deleteDesc,
+                confirmText = stringResource(Res.string.delete),
+                cancelText = stringResource(Res.string.cancel),
+                destructiveColor = Theme.color.system.onErrorContainer,
+                onConfirm = listener::onDeleteConfirm,
+                onDismiss = listener::onDeleteDismiss
+            )
         }
     }
 }

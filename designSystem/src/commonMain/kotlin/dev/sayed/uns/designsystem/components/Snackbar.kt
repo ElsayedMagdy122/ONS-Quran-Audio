@@ -27,6 +27,48 @@ import org.jetbrains.compose.resources.painterResource
 import uns.designsystem.generated.resources.Res
 import uns.designsystem.generated.resources.ic_saved_successfully
 
+enum class SnackbarStyle {
+    SUCCESS,
+    ERROR,
+    WARNING,
+    INFO,
+    UNDO
+}
+
+@Composable
+fun Snackbar(
+    message: String?,
+    style: SnackbarStyle,
+    modifier: Modifier = Modifier,
+    actionText: String? = if (style == SnackbarStyle.UNDO) "تراجع" else null,
+    onActionClick: (() -> Unit)? = null
+) {
+    val bgColor = when (style) {
+        SnackbarStyle.ERROR -> Theme.color.system.errorContainer
+        SnackbarStyle.WARNING -> Theme.color.warning.warning.copy(alpha = 0.2f)
+        else -> Theme.color.surfaces.surfaceContainer
+    }
+    val contentColor = when (style) {
+        SnackbarStyle.ERROR -> Theme.color.system.onErrorContainer
+        else -> Theme.color.surfaces.onSurface
+    }
+    val iconTint = when (style) {
+        SnackbarStyle.ERROR -> listOf(Theme.color.system.onErrorContainer, Theme.color.system.onErrorContainer)
+        SnackbarStyle.WARNING -> listOf(Theme.color.warning.warning, Theme.color.warning.warning)
+        else -> Theme.color.gradients.primary
+    }
+
+    Snackbar(
+        message = message,
+        modifier = modifier,
+        backgroundColor = bgColor,
+        contentColor = contentColor,
+        iconTint = iconTint,
+        actionText = actionText,
+        onActionClick = onActionClick
+    )
+}
+
 @Composable
 fun Snackbar(
     message: String?,
@@ -101,7 +143,7 @@ fun Snackbar(
                     Text(
                         text = actionText,
                         style = Theme.textStyle.title.mediumMedium14,
-                        color = Theme.color.brand.primary,
+                        color = if (styleForContent(backgroundColor) == SnackbarStyle.ERROR) Theme.color.system.onErrorContainer else Theme.color.brand.primary,
                         modifier = Modifier
                             .clickable(onClick = onActionClick)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -110,6 +152,10 @@ fun Snackbar(
             }
         }
     }
+}
+
+private fun styleForContent(bgColor: Color): SnackbarStyle {
+    return if (bgColor == Color.Red) SnackbarStyle.ERROR else SnackbarStyle.INFO
 }
 
 @Preview

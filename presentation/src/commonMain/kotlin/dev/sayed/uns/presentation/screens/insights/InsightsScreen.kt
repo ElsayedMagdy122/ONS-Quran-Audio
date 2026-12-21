@@ -254,6 +254,12 @@ fun InsightsContent(
                         }
                     }
 
+                    // Listener Level & Gamification Card
+                    val listenerLevel = dev.sayed.uns.model.calculateListenerLevel(state.totalListeningMinutes)
+                    dev.sayed.uns.presentation.components.ListenerLevelCard(
+                        listenerLevel = listenerLevel
+                    )
+
                     // Animated Content for Insights Cards Transition
                     AnimatedContent(
                         targetState = state.selectedTimeRange,

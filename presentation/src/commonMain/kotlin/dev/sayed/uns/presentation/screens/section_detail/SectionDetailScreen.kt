@@ -111,15 +111,30 @@ fun SectionDetailContent(
                     .fillMaxSize()
             ) {
                 if (state.isLoading && state.albums.isEmpty() && state.reciters.isEmpty() && state.playlists.isEmpty()) {
-                    LazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Adaptive(102.dp),
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalItemSpacing = 8.dp
-                    ) {
-                        items(12) {
-                            QuranAlbumCardShimmer()
+                    val isRecitersSection = state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS
+                    if (isRecitersSection) {
+                        LazyVerticalStaggeredGrid(
+                            columns = StaggeredGridCells.Adaptive(minSize = 280.dp),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalItemSpacing = 12.dp
+                        ) {
+                            items(10) {
+                                dev.sayed.uns.presentation.screens.home.components.ReciterListItemShimmer()
+                            }
+                        }
+                    } else {
+                        LazyVerticalStaggeredGrid(
+                            columns = StaggeredGridCells.Adaptive(102.dp),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalItemSpacing = 8.dp
+                        ) {
+                            items(12) {
+                                QuranAlbumCardShimmer()
+                            }
                         }
                     }
                 } else {
