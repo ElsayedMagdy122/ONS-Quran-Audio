@@ -29,6 +29,18 @@ import uns.presentation.generated.resources.uns_app_icon
 import kotlin.math.cos
 import kotlin.math.sin
 
+private fun isVideoUrl(url: String): Boolean {
+    val cleanUrl = url.lowercase().substringBefore("?")
+    return cleanUrl.endsWith(".mp4") ||
+            cleanUrl.endsWith(".webm") ||
+            cleanUrl.endsWith(".m4v") ||
+            cleanUrl.endsWith(".mov") ||
+            cleanUrl.endsWith(".mkv") ||
+            cleanUrl.contains("/videos/") ||
+            cleanUrl.contains("video=") ||
+            cleanUrl.contains("type=video")
+}
+
 @Composable
 fun PlayerBackgroundSection(
     imageUrl: String,
@@ -39,21 +51,20 @@ fun PlayerBackgroundSection(
     Box(modifier = modifier.fillMaxSize().background(Theme.color.surfaces.surface)) {
         if (!selectedWallpaperUrl.isNullOrEmpty() && selectedWallpaperUrl != "original") {
             CustomWallpaperBackground(wallpaperUrl = selectedWallpaperUrl)
-        } else if (!selectedTheme.isNullOrEmpty() && selectedTheme != "none" && (selectedTheme.startsWith("http") || selectedTheme.lowercase().contains(".mp4") || selectedTheme.lowercase().contains("video") || selectedTheme.lowercase().contains("backgrounds/"))) {
+        } else if (!selectedTheme.isNullOrEmpty() && selectedTheme != "none" && (selectedTheme.startsWith("http") || isVideoUrl(selectedTheme))) {
             CustomWallpaperBackground(wallpaperUrl = selectedTheme)
         } else if (selectedTheme == "none") {
             // Design System-based Fluid Ink Background
             DesignSystemFluidBackground()
         } else {
-            AmbientThemeBackground( imageUrl = imageUrl)
+            AmbientThemeBackground(imageUrl = imageUrl)
         }
     }
 }
 
 @Composable
 private fun CustomWallpaperBackground(wallpaperUrl: String) {
-    val lowerUrl = wallpaperUrl.lowercase()
-    val isVideo = lowerUrl.endsWith(".mp4") || lowerUrl.endsWith(".webm") || lowerUrl.endsWith(".m4v") || lowerUrl.contains("video") || lowerUrl.contains("backgrounds/")
+    val isVideo = isVideoUrl(wallpaperUrl)
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Fluid background underneath while video is buffering
