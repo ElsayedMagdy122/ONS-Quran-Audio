@@ -55,9 +55,6 @@ fun PlayerControlsRow(
     modifier: Modifier = Modifier,
     hasCustomBackground: Boolean = false
 ) {
-    val layoutDirection = LocalLayoutDirection.current
-    val isRtl = layoutDirection == LayoutDirection.Rtl
-
     val repeatScale = remember { Animatable(1f) }
     LaunchedEffect(repeatMode) {
         repeatScale.snapTo(0.75f)
@@ -89,89 +86,88 @@ fun PlayerControlsRow(
     val repeatTint by animateColorAsState(targetValue = repeatTargetColor, animationSpec = tween(300), label = "repeat_tint")
     val shuffleTint by animateColorAsState(targetValue = shuffleTargetColor, animationSpec = tween(300), label = "shuffle_tint")
 
-    val previousIcon = if (isRtl) Res.drawable.ic_next_24 else Res.drawable.ic_previous_24
-    val nextIcon = if (isRtl) Res.drawable.ic_previous_24 else Res.drawable.ic_next_24
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Shuffle Button (24dp)
-        Icon(
-            painter = painterResource(Res.drawable.ic_shuffle_24),
-            contentDescription = "Shuffle",
-            tint = shuffleTint,
-            modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    scaleX = shuffleScale.value
-                    scaleY = shuffleScale.value
-                }
-                .clickable { onShuffleClick() }
-        )
-
-        // Previous Track Button (24dp)
-        Icon(
-            painter = painterResource(previousIcon),
-            contentDescription = "Previous",
-            tint = defaultTint,
-            modifier = Modifier
-                .size(24.dp)
-                .clickable { onPreviousClick() }
-        )
-
-        // Large Brand Gradient Play/Pause Button (56dp container)
-        val isPlaying = status == AudioPlayerStatus.PLAYING
-        val isLoading = status == AudioPlayerStatus.BUFFERING
-
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Brush.linearGradient(Theme.color.gradients.primary))
-                .clickable { onPlayPauseClick() },
-            contentAlignment = Alignment.Center
+    androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = Theme.color.brand.onPrimary,
-                    strokeWidth = 2.5.dp
-                )
-            } else {
-                Icon(
-                    painter = painterResource(if (isPlaying) Res.drawable.ic_pause_24 else Res.drawable.ic_play_24),
-                    contentDescription = if (isPlaying) "Pause" else "Play",
-                    tint = Theme.color.brand.onPrimary,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-        }
+            // Shuffle Button (24dp)
+            Icon(
+                painter = painterResource(Res.drawable.ic_shuffle_24),
+                contentDescription = "Shuffle",
+                tint = shuffleTint,
+                modifier = Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = shuffleScale.value
+                        scaleY = shuffleScale.value
+                    }
+                    .clickable { onShuffleClick() }
+            )
 
-        // Next Track Button (24dp)
-        Icon(
-            painter = painterResource(nextIcon),
-            contentDescription = "Next",
-            tint = defaultTint,
-            modifier = Modifier
-                .size(24.dp)
-                .clickable { onNextClick() }
-        )
+            // Previous Track Button (24dp)
+            Icon(
+                painter = painterResource(Res.drawable.ic_previous_24),
+                contentDescription = "Previous",
+                tint = defaultTint,
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable { onPreviousClick() }
+            )
 
-        // Repeat Button (24dp)
-        Icon(
-            painter = painterResource(Res.drawable.ic_repeat_24),
-            contentDescription = "Repeat",
-            tint = repeatTint,
-            modifier = Modifier
-                .size(24.dp)
-                .graphicsLayer {
-                    scaleX = repeatScale.value
-                    scaleY = repeatScale.value
+            // Large Brand Gradient Play/Pause Button (56dp container)
+            val isPlaying = status == AudioPlayerStatus.PLAYING
+            val isLoading = status == AudioPlayerStatus.BUFFERING
+
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(Theme.color.gradients.primary))
+                    .clickable { onPlayPauseClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = Theme.color.brand.onPrimary,
+                        strokeWidth = 2.5.dp
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(if (isPlaying) Res.drawable.ic_pause_24 else Res.drawable.ic_play_24),
+                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        tint = Theme.color.brand.onPrimary,
+                        modifier = Modifier.size(26.dp)
+                    )
                 }
-                .clickable { onRepeatClick() }
-        )
+            }
+
+            // Next Track Button (24dp)
+            Icon(
+                painter = painterResource(Res.drawable.ic_next_24),
+                contentDescription = "Next",
+                tint = defaultTint,
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable { onNextClick() }
+            )
+
+            // Repeat Button (24dp)
+            Icon(
+                painter = painterResource(Res.drawable.ic_repeat_24),
+                contentDescription = "Repeat",
+                tint = repeatTint,
+                modifier = Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = repeatScale.value
+                        scaleY = repeatScale.value
+                    }
+                    .clickable { onRepeatClick() }
+            )
+        }
     }
 }
 
