@@ -40,6 +40,7 @@ class PreferencesManager(
         val IS_SUBSCRIBED_KEY = booleanPreferencesKey("is_subscribed")
         val SUBSCRIPTION_EXPIRY_KEY = longPreferencesKey("subscription_expiry")
         val USER_IS_BANNED_KEY = booleanPreferencesKey("cached_user_is_banned")
+        val SELECTED_WALLPAPER_KEY = stringPreferencesKey("selected_wallpaper_url")
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
@@ -109,6 +110,11 @@ class PreferencesManager(
             preferences[PreferencesKeys.APP_LAUNCH_COUNT_KEY] ?: 0
         }
 
+    val selectedWallpaperFlow: Flow<String?> = dataStore.data
+        .map { preferences ->
+            preferences[PreferencesKeys.SELECTED_WALLPAPER_KEY]
+        }
+
     val isArabicFlow: Flow<Boolean> = languageFlow.map { it == "ar" }
 
     val dailyGoalMinutesFlow: Flow<Int> = dataStore.data
@@ -119,6 +125,16 @@ class PreferencesManager(
     suspend fun setDailyGoalMinutes(minutes: Int) {
         dataStore.edit { preferences ->
             preferences[intPreferencesKey("daily_goal_minutes")] = minutes
+        }
+    }
+
+    suspend fun setSelectedWallpaper(wallpaperUrl: String?) {
+        dataStore.edit { preferences ->
+            if (wallpaperUrl.isNullOrEmpty() || wallpaperUrl == "original") {
+                preferences.remove(PreferencesKeys.SELECTED_WALLPAPER_KEY)
+            } else {
+                preferences[PreferencesKeys.SELECTED_WALLPAPER_KEY] = wallpaperUrl
+            }
         }
     }
 

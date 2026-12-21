@@ -64,6 +64,7 @@ class PlayerViewModel(
         observeActiveVerse()
         fetchWallpapers()
         observePlaybackForInsights()
+        observeSelectedWallpaper()
     }
 
     override fun onCleared() {
@@ -205,6 +206,14 @@ class PlayerViewModel(
             }
             .catch { _ ->
                 updateState { it.copy(isWallpapersLoading = false) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun observeSelectedWallpaper() {
+        wallpaperRepository.getSelectedWallpaper()
+            .onEach { wallpaperUrl ->
+                updateState { it.copy(selectedWallpaperUrl = wallpaperUrl) }
             }
             .launchIn(viewModelScope)
     }
@@ -472,7 +481,9 @@ class PlayerViewModel(
                 return
             }
         }
-        updateState { it.copy(selectedWallpaperUrl = wallpaperUrl) }
+        viewModelScope.launch {
+            wallpaperRepository.saveSelectedWallpaper(wallpaperUrl)
+        }
     }
 
     override fun onDismissWallpaperSheet() {

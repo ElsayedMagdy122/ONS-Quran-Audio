@@ -16,4 +16,10 @@ class WallpaperRepositoryImpl(
         val wallpapers = remoteDataSource.getWallpapers(isArabic)
         emit(wallpapers)
     }
+
+    override fun getSelectedWallpaper(): Flow<String?> = preferencesManager.selectedWallpaperFlow
+
+    override suspend fun saveSelectedWallpaper(wallpaperUrl: String?) {
+        preferencesManager.setSelectedWallpaper(wallpaperUrl)
+    }
 }
