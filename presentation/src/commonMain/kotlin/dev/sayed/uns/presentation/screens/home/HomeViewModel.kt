@@ -138,11 +138,30 @@ class HomeViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            updateState { it.copy(isRefreshing = true, error = null) }
+            updateState {
+                it.copy(
+                    isRefreshing = true,
+                    error = null,
+                    isPlaylistsLoading = true,
+                    isRecommendedRecitersLoading = true,
+                    isRecommendedAlbumsLoading = true,
+                    isMurattalLoading = true,
+                    isMujawwadLoading = true
+                )
+            }
             try {
                 fetchAllSections()
             } finally {
-                updateState { it.copy(isRefreshing = false) }
+                updateState {
+                    it.copy(
+                        isRefreshing = false,
+                        isPlaylistsLoading = false,
+                        isRecommendedRecitersLoading = false,
+                        isRecommendedAlbumsLoading = false,
+                        isMurattalLoading = false,
+                        isMujawwadLoading = false
+                    )
+                }
             }
         }
     }

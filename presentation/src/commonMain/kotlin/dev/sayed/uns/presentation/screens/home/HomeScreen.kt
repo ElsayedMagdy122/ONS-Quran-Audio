@@ -146,14 +146,15 @@ fun HomeScreenContent(
                         tracks = state.recentTracks,
                         currentPlayingTrackId = state.currentPlayingTrackId,
                         isAudioPlaying = state.isAudioPlaying,
-                        onTrackClick = onRecentTrackClick
+                        onTrackClick = onRecentTrackClick,
+                        isLoading = state.isRefreshing
                     )
 
                     // 3. Featured Curated Playlists Carousel
                     featuredPlaylistsSection(
                         pagerState = pagerState,
                         playlists = state.playlists,
-                        isLoading = state.isPlaylistsLoading,
+                        isLoading = state.isPlaylistsLoading || state.isRefreshing,
                         onPlaylistSelected = onPlaylistClick,
                         onViewAllClick = onViewAllClick
                     )
@@ -161,7 +162,7 @@ fun HomeScreenContent(
                     // 4. Discover Reciters + Random Reciter Pill
                     recitersSection(
                         reciters = state.recommendedReciters,
-                        isLoading = state.isRecommendedRecitersLoading,
+                        isLoading = state.isRecommendedRecitersLoading || state.isRefreshing,
                         onReciterClick = onReciterClick,
                         onViewAllClick = onViewAllClick,
                         onRandomReciterClick = onRandomReciterClick
@@ -170,7 +171,7 @@ fun HomeScreenContent(
                     // 5. Murattal Recitations (primary daily style)
                     murattalAlbumsSection(
                         albums = state.murattalAlbums,
-                        isLoading = state.isMurattalLoading,
+                        isLoading = state.isMurattalLoading || state.isRefreshing,
                         onAlbumClick = onAlbumClick,
                         onViewAllClick = onViewAllClick
                     )
@@ -178,7 +179,7 @@ fun HomeScreenContent(
                     // 6. Recommended Albums (deduplicated)
                     recommendedAlbumsSection(
                         albums = state.recommendedAlbums,
-                        isLoading = state.isRecommendedAlbumsLoading,
+                        isLoading = state.isRecommendedAlbumsLoading || state.isRefreshing,
                         onAlbumClick = onAlbumClick,
                         onViewAllClick = onViewAllClick
                     )
@@ -186,7 +187,7 @@ fun HomeScreenContent(
                     // 7. Mujawwad Recitations
                     mujawwadAlbumsSection(
                         albums = state.mujawwadAlbums,
-                        isLoading = state.isMujawwadLoading,
+                        isLoading = state.isMujawwadLoading || state.isRefreshing,
                         onAlbumClick = onAlbumClick,
                         onViewAllClick = onViewAllClick
                     )

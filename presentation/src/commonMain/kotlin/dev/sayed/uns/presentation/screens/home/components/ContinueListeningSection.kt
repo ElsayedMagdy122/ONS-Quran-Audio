@@ -40,13 +40,20 @@ import uns.presentation.generated.resources.continue_listening
 import uns.presentation.generated.resources.unknown_reciter
 import uns.presentation.generated.resources.uns_app_icon
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+
 fun LazyStaggeredGridScope.continueListeningSection(
     tracks: List<HomeTrackUiState>,
     currentPlayingTrackId: String?,
     isAudioPlaying: Boolean,
-    onTrackClick: (HomeTrackUiState) -> Unit
+    onTrackClick: (HomeTrackUiState) -> Unit,
+    isLoading: Boolean = false
 ) {
-    if (tracks.isEmpty()) return
+    if (!isLoading && tracks.isEmpty()) return
 
     item(
         key = "continue_listening_section",
@@ -57,25 +64,50 @@ fun LazyStaggeredGridScope.continueListeningSection(
                 .fillMaxWidth()
                 .padding(top = 16.dp)
         ) {
-            SectionTitle(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                title = stringResource(Res.string.continue_listening)
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = tracks,
-                    key = { it.id }
-                ) { track ->
-                    val isThisPlaying = isAudioPlaying && currentPlayingTrackId == track.id
-                    ContinueListeningCard(
-                        track = track,
-                        isPlaying = isThisPlaying,
-                        onClick = { onTrackClick(track) }
-                    )
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    fadeIn(tween(350)) togetherWith fadeOut(tween(350))
+                },
+                label = "ContinueListeningSectionTransition"
+            ) { loading ->
+                if (loading) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitleShimmer(hasSeeAll = false)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(3) {
+                                ContinueListeningCardShimmer()
+                            }
+                        }
+                    }
+                } else {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionTitle(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            title = stringResource(Res.string.continue_listening)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = tracks,
+                                key = { it.id }
+                            ) { track ->
+                                val isThisPlaying = isAudioPlaying && currentPlayingTrackId == track.id
+                                ContinueListeningCard(
+                                    track = track,
+                                    isPlaying = isThisPlaying,
+                                    onClick = { onTrackClick(track) }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
