@@ -37,9 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import dev.sayed.uns.designsystem.components.AppBar
 import dev.sayed.uns.designsystem.components.Icon
@@ -130,6 +130,7 @@ fun LeaderboardScreenContent(
 
     Scaffold(
         fullScreen = true,
+        backgroundColor = Theme.color.surfaces.surface,
         topBar = {
             AppBar(
                 title = stringResource(Res.string.leaderboard_title),
@@ -193,7 +194,7 @@ fun LeaderboardScreenContent(
                                 top = 8.dp,
                                 bottom = navBarBottom + 24.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             item(key = "community_summary") {
                                 CommunitySummaryCard(
@@ -253,8 +254,8 @@ private fun SectionHeaderLabel(
 ) {
     Text(
         text = text,
-        style = Theme.textStyle.label.mediumMedium12,
-        color = Theme.color.surfaces.onSurfaceVariant,
+        style = Theme.textStyle.title.largeBold14,
+        color = Theme.color.surfaces.onSurface,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
@@ -271,12 +272,12 @@ private fun CommunitySummaryCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(Theme.color.surfaces.surfaceContainer)
             .border(
                 width = 1.dp,
                 color = Theme.color.surfaces.onSurfaceAt3,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(20.dp)
             )
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -287,21 +288,21 @@ private fun CommunitySummaryCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(Theme.color.surfaces.onSurfaceAt5),
+                    .background(Theme.color.brand.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_activity),
                     contentDescription = null,
                     tint = Theme.color.brand.primary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
             Text(
                 text = stringResource(Res.string.leaderboard_community_label),
-                style = Theme.textStyle.title.largeBold14,
+                style = Theme.textStyle.title.mediumMedium16,
                 color = Theme.color.surfaces.onSurface
             )
         }
@@ -367,7 +368,7 @@ private fun SummaryStatItem(
         )
         Text(
             text = label,
-            style = Theme.textStyle.body.smallRegular10,
+            style = Theme.textStyle.label.smallRegular12,
             color = Theme.color.surfaces.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -381,7 +382,7 @@ private fun SummaryStatDivider() {
     Box(
         modifier = Modifier
             .width(1.dp)
-            .height(28.dp)
+            .height(32.dp)
             .background(Theme.color.surfaces.onSurfaceAt3)
     )
 }
@@ -410,12 +411,12 @@ private fun LeaderboardPodiumSection(
                 isTopRank = false,
                 ringBrush = Brush.linearGradient(
                     listOf(
-                        Theme.color.surfaces.onSurfaceContainer,
-                        Theme.color.surfaces.onSurfaceContainer
+                        Theme.color.surfaces.onSurfaceVariant,
+                        Theme.color.surfaces.onSurfaceVariant
                     )
                 ),
-                badgeBackgroundColor = Theme.color.surfaces.onSurfaceContainer,
-                badgeContentColor = Theme.color.surfaces.surface,
+                badgeBackgroundColor = Theme.color.surfaces.surfaceVariant,
+                badgeContentColor = Theme.color.surfaces.onSurface,
                 modifier = Modifier.weight(1f)
             )
         } else {
@@ -442,13 +443,13 @@ private fun LeaderboardPodiumSection(
                 user = rank3,
                 rank = 3,
                 avatarSize = 44.dp,
-                cardHeight = 152.dp,
+                cardHeight = 154.dp,
                 isArabic = isArabic,
                 isTopRank = false,
                 ringBrush = Brush.linearGradient(
                     listOf(
-                        Theme.color.surfaces.onSurfaceVariant,
-                        Theme.color.surfaces.onSurfaceVariant
+                        Theme.color.brand.primary.copy(alpha = 0.5f),
+                        Theme.color.brand.primary.copy(alpha = 0.5f)
                     )
                 ),
                 badgeBackgroundColor = Theme.color.surfaces.surfaceVariant,
@@ -474,11 +475,7 @@ private fun PodiumCard(
     badgeContentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val cardBackground = if (isTopRank || user.isCurrentUser) {
-        Theme.color.surfaces.onSurfaceAt5
-    } else {
-        Theme.color.surfaces.surfaceContainer
-    }
+    val cardBackground = Theme.color.surfaces.surfaceContainer
     val cardBorderBrush = if (isTopRank || user.isCurrentUser) {
         Brush.linearGradient(Theme.color.gradients.primary)
     } else {
@@ -493,12 +490,12 @@ private fun PodiumCard(
     Box(
         modifier = modifier
             .height(cardHeight)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(cardBackground)
             .border(
                 width = if (isTopRank || user.isCurrentUser) 1.5.dp else 1.dp,
                 brush = cardBorderBrush,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(20.dp)
             )
             .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
@@ -512,14 +509,14 @@ private fun PodiumCard(
                     painter = painterResource(Res.drawable.ic_crown_24),
                     contentDescription = null,
                     tint = Theme.color.warning.warning,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
             }
 
             Box(
                 contentAlignment = Alignment.BottomCenter,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 6.dp)
             ) {
                 LeaderboardAvatar(
                     name = user.name,
@@ -540,7 +537,7 @@ private fun PodiumCard(
                 ) {
                     Text(
                         text = rank.toLocalizedNumber(isArabic),
-                        style = Theme.textStyle.body.smallRegular10,
+                        style = Theme.textStyle.label.mediumMedium12,
                         color = badgeContentColor
                     )
                 }
@@ -564,7 +561,7 @@ private fun PodiumCard(
             Text(
                 text = "${user.totalListenMinutes.toLocalizedNumber(isArabic)} ${stringResource(Res.string.unit_minutes)}",
                 style = Theme.textStyle.label.mediumMedium12,
-                color = if (isTopRank) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceContainer,
+                color = if (isTopRank) Theme.color.brand.primary else Theme.color.surfaces.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
@@ -583,11 +580,7 @@ private fun LeaderboardUserRow(
     user: UserLeaderboardItemUiState,
     isArabic: Boolean
 ) {
-    val cardBackground = if (user.isCurrentUser) {
-        Theme.color.surfaces.onSurfaceAt5
-    } else {
-        Theme.color.surfaces.surfaceContainer
-    }
+    val cardBackground = Theme.color.surfaces.surfaceContainer
     val cardBorderBrush = if (user.isCurrentUser) {
         Brush.linearGradient(Theme.color.gradients.primary)
     } else {
@@ -625,16 +618,16 @@ private fun LeaderboardUserRow(
         ) {
             Text(
                 text = user.rank.toLocalizedNumber(isArabic),
-                style = Theme.textStyle.label.mediumMedium12,
+                style = Theme.textStyle.title.mediumMedium14,
                 color = if (user.isCurrentUser) Theme.color.brand.onPrimary
-                else Theme.color.surfaces.onSurfaceContainer
+                else Theme.color.surfaces.onSurface
             )
         }
 
         LeaderboardAvatar(
             name = user.name,
             profilePictureUrl = user.profilePictureUrl,
-            size = 42.dp,
+            size = 44.dp,
             ringBrush = if (user.isCurrentUser) {
                 Brush.linearGradient(Theme.color.gradients.primary)
             } else {
@@ -669,17 +662,7 @@ private fun LeaderboardUserRow(
                 }
             }
 
-            Text(
-                text = user.tier.toLabel(),
-                style = Theme.textStyle.label.smallRegular12,
-                color = if (user.isCurrentUser) {
-                    Theme.color.brand.primary
-                } else {
-                    Theme.color.surfaces.onSurfaceVariant
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            TierBadge(tier = user.tier)
         }
 
         Column(
@@ -697,10 +680,56 @@ private fun LeaderboardUserRow(
             )
             Text(
                 text = stringResource(Res.string.unit_minutes),
-                style = Theme.textStyle.body.smallRegular10,
+                style = Theme.textStyle.label.smallRegular12,
                 color = Theme.color.surfaces.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+private fun TierBadge(tier: ListenerTier) {
+    val (bgColor, textColor, textRes) = when (tier) {
+        ListenerTier.GOLD -> Triple(
+            Theme.color.warning.warning.copy(alpha = 0.14f),
+            Theme.color.warning.warning,
+            Res.string.tier_gold
+        )
+        ListenerTier.SILVER -> Triple(
+            Theme.color.surfaces.onSurfaceVariant.copy(alpha = 0.14f),
+            Theme.color.surfaces.onSurfaceVariant,
+            Res.string.tier_silver
+        )
+        ListenerTier.BRONZE -> Triple(
+            Theme.color.brand.primary.copy(alpha = 0.14f),
+            Theme.color.brand.primary,
+            Res.string.tier_bronze
+        )
+        ListenerTier.REGULAR -> Triple(
+            Theme.color.surfaces.surfaceVariant,
+            Theme.color.surfaces.onSurfaceVariant,
+            Res.string.tier_regular
+        )
+        ListenerTier.BEGINNER -> Triple(
+            Theme.color.surfaces.surfaceVariant,
+            Theme.color.surfaces.onSurfaceVariant,
+            Res.string.tier_beginner
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(bgColor)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = stringResource(textRes),
+            style = Theme.textStyle.label.smallRegular12,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -742,7 +771,7 @@ private fun LeaderboardAvatar(
                 modifier = Modifier
                     .size(innerSize)
                     .clip(CircleShape)
-                    .background(Theme.color.surfaces.onSurfaceAt5),
+                    .background(Theme.color.brand.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -772,28 +801,19 @@ private fun CurrentUserBadge() {
 }
 
 @Composable
-private fun ListenerTier.toLabel(): String = when (this) {
-    ListenerTier.GOLD -> stringResource(Res.string.tier_gold)
-    ListenerTier.SILVER -> stringResource(Res.string.tier_silver)
-    ListenerTier.BRONZE -> stringResource(Res.string.tier_bronze)
-    ListenerTier.REGULAR -> stringResource(Res.string.tier_regular)
-    ListenerTier.BEGINNER -> stringResource(Res.string.tier_beginner)
-}
-
-@Composable
 private fun LeaderboardShimmer(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(110.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .shimmer(shape = RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
+                .shimmer(shape = RoundedCornerShape(20.dp))
         )
 
         Box(
@@ -813,22 +833,22 @@ private fun LeaderboardShimmer(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .weight(1f)
                     .height(166.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .shimmer(shape = RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .shimmer(shape = RoundedCornerShape(20.dp))
             )
             Box(
                 modifier = Modifier
                     .weight(1.12f)
                     .height(200.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .shimmer(shape = RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .shimmer(shape = RoundedCornerShape(20.dp))
             )
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(152.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .shimmer(shape = RoundedCornerShape(16.dp))
+                    .height(154.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .shimmer(shape = RoundedCornerShape(20.dp))
             )
         }
 

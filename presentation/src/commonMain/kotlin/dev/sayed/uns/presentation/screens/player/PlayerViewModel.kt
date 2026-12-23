@@ -490,6 +490,10 @@ class PlayerViewModel(
         updateState { it.copy(isWallpaperSheetOpen = false) }
     }
 
+    override fun onRetryWallpapers() {
+        fetchWallpapers()
+    }
+
     override fun onQueueClick() {
         onOpenVerseSelection()
     }

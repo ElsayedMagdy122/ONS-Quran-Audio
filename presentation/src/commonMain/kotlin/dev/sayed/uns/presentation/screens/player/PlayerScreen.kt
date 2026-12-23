@@ -235,23 +235,23 @@ fun PlayerScreenContent(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
+                            PlayerTopBar(
+                                title = "القرآن الكريم",
+                                swipeFraction = 0f,
+                                isFavorite = isFavorite,
+                                isDataLoaded = state.durationMs > 0,
+                                onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
+                                onBackClick = onBackClick,
+                                hasCustomBackground = hasCustomBackground
+                            )
+
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(12.dp),
+                                    .padding(horizontal = 12.dp, vertical = 4.dp),
                                 verticalArrangement = Arrangement.SpaceBetween,
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                PlayerTopBar(
-                                    title = "القرآن الكريم",
-                                    swipeFraction = 0f,
-                                    isFavorite = isFavorite,
-                                    isDataLoaded = state.durationMs > 0,
-                                    onFavoriteClick = { listener.onFavoriteClick(currentTrack.id) },
-                                    onBackClick = onBackClick,
-                                    hasCustomBackground = hasCustomBackground
-                                )
-
                                 Spacer(modifier = Modifier.height(4.dp))
 
                                 PlayerTrackInfo(
@@ -322,7 +322,7 @@ fun PlayerScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -341,6 +341,7 @@ fun PlayerScreenContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f)
+                                .padding(horizontal = 16.dp)
                                 .verticalScroll(rememberScrollState())
                                 .graphicsLayer {
                                     alpha = versesAlpha
@@ -360,7 +361,9 @@ fun PlayerScreenContent(
 
                         // Lower Section: Track Info, WaveformProgress, Controls, Bottom Toolbar
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Track Info
@@ -449,7 +452,8 @@ fun PlayerScreenContent(
                 onOpenSubscription = {
                     isBackgroundThemeSheetOpen = false
                     onOpenSubscription()
-                }
+                },
+                onRetry = { listener.onRetryWallpapers() }
             )
 
             WallpaperSelectionBottomSheet(
@@ -469,7 +473,8 @@ fun PlayerScreenContent(
                     isWallpaperSheetOpen = false
                     listener.onDismissWallpaperSheet()
                     onOpenSubscription()
-                }
+                },
+                onRetry = { listener.onRetryWallpapers() }
             )
 
             VerseSelectionBottomSheet(
@@ -545,6 +550,7 @@ private fun PreviewPlayerScreen() {
                 override fun onWallpaperClick() {}
                 override fun onWallpaperSelect(wallpaperUrl: String?) {}
                 override fun onDismissWallpaperSheet() {}
+                override fun onRetryWallpapers() {}
                 override fun onQueueClick() {}
                 override fun onShareClick() {}
                 override fun onOpenVerseSelection() {}

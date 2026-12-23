@@ -613,7 +613,7 @@ fun InsightsContent(
                                                 style = Theme.textStyle.display.largeBold18
                                             )
                                             Spacer(modifier = Modifier.width(12.dp))
-                                            Column {
+                                            Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = stringResource(Res.string.insights_upsell_title),
                                                     style = Theme.textStyle.title.largeBold16,
@@ -627,11 +627,32 @@ fun InsightsContent(
                                                 )
                                             }
                                         }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Button(
-                                            text = stringResource(Res.string.insights_upsell_action),
-                                            onClick = onOpenSubscription
-                                        )
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .background(Theme.color.brand.primary)
+                                                .clickable { onOpenSubscription() }
+                                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                dev.sayed.uns.designsystem.components.Icon(
+                                                    painter = painterResource(Res.drawable.ic_lock),
+                                                    contentDescription = "Lock",
+                                                    tint = Theme.color.brand.onPrimary,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                                Text(
+                                                    text = stringResource(Res.string.insights_upsell_action),
+                                                    style = Theme.textStyle.label.mediumMedium12,
+                                                    color = Theme.color.brand.onPrimary
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }

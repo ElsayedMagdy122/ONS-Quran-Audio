@@ -18,7 +18,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -63,7 +62,7 @@ fun Button(
     )
     val interactionSource = remember { MutableInteractionSource() }
     Row(
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
+        modifier = modifier.sizeIn(minHeight = 48.dp).clip(shape = shape)
             .background(
                 if (isEnabled) containerColor else containerColor.copy(alpha = 0.5f)
             )
@@ -122,7 +121,7 @@ fun OutlinedButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Row(
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clip(shape = shape)
+        modifier = modifier.sizeIn(minHeight = 48.dp).clip(shape = shape)
             .border(width = 1.dp, color = borderColor, shape = shape)
             .background(Color.Transparent)
             .clickable(

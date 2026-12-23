@@ -43,11 +43,11 @@ import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
-import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
 import dev.sayed.uns.presentation.components.StateMessage
+import dev.sayed.uns.designsystem.components.OutlinedButton
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import uns.presentation.generated.resources.Res
@@ -59,7 +59,7 @@ import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.no_wallpapers
 import uns.presentation.generated.resources.no_wallpapers_description
-import uns.presentation.generated.resources.search_placeholder
+import uns.presentation.generated.resources.retry
 import uns.presentation.generated.resources.wallpaper_label
 import uns.presentation.generated.resources.wallpaper_subtitle
 import kotlin.math.cos
@@ -86,10 +86,10 @@ fun WallpaperSelectionBottomSheet(
     wallpapers: List<WallpaperItem> = emptyList(),
     isLoading: Boolean = false,
     isSubscribed: Boolean = false,
-    onOpenSubscription: () -> Unit = {}
+    onOpenSubscription: () -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf("الكل") }
-    var searchQuery by remember { mutableStateOf("") }
 
     val imageWallpapers = remember(wallpapers) {
         wallpapers.filter { !it.isVideo }
@@ -104,15 +104,9 @@ fun WallpaperSelectionBottomSheet(
         }
     }
 
-    val filteredWallpapers = remember(imageWallpapers, selectedCategory, searchQuery) {
-        val categoryFiltered = if (selectedCategory == "الكل") imageWallpapers
+    val filteredWallpapers = remember(imageWallpapers, selectedCategory) {
+        if (selectedCategory == "الكل") imageWallpapers
         else imageWallpapers.filter { it.category == selectedCategory }
-
-        if (searchQuery.isBlank()) categoryFiltered
-        else categoryFiltered.filter {
-            it.title.contains(searchQuery, ignoreCase = true) ||
-                    it.category.contains(searchQuery, ignoreCase = true)
-        }
     }
 
     BottomSheet(
@@ -163,16 +157,6 @@ fun WallpaperSelectionBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-
-            // Search Input Field
-            InputField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = stringResource(Res.string.search_placeholder),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             // Category Filter Chips
             LazyRow(
@@ -236,14 +220,28 @@ fun WallpaperSelectionBottomSheet(
                             Res.drawable.img_search_no_result_light
                         }
 
-                        StateMessage(
-                            imageDrawable = illustration,
-                            title = stringResource(Res.string.no_wallpapers),
-                            description = stringResource(Res.string.no_wallpapers_description),
-                            width = 160.dp,
-                            height = 130.dp,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            StateMessage(
+                                imageDrawable = illustration,
+                                title = stringResource(Res.string.no_wallpapers),
+                                description = stringResource(Res.string.no_wallpapers_description),
+                                width = 160.dp,
+                                height = 130.dp
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            OutlinedButton(
+                                text = stringResource(Res.string.retry),
+                                onClick = onRetry,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
+                        }
                     }
                 } else {
                     items(filteredWallpapers) { item ->

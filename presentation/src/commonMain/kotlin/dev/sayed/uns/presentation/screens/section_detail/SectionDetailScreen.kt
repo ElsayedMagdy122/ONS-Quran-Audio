@@ -1,5 +1,10 @@
 package dev.sayed.uns.presentation.screens.section_detail
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -110,76 +115,89 @@ fun SectionDetailContent(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                if (state.isLoading && state.albums.isEmpty() && state.reciters.isEmpty() && state.playlists.isEmpty()) {
-                    val isRecitersSection = state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS
-                    if (isRecitersSection) {
-                        LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Adaptive(minSize = 280.dp),
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalItemSpacing = 12.dp
-                        ) {
-                            items(10) {
-                                dev.sayed.uns.presentation.screens.home.components.ReciterListItemShimmer()
-                            }
-                        }
-                    } else {
-                        LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Adaptive(102.dp),
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalItemSpacing = 8.dp
-                        ) {
-                            items(12) {
-                                QuranAlbumCardShimmer()
-                            }
-                        }
-                    }
-                } else {
-                    if (state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS) {
-                        TrendingRecitersContent(
-                            reciters = state.reciters,
-                            onReciterClick = onReciterClick
-                        )
-                    } else {
-                        val adaptiveSize = 102.dp
+                val isShowShimmer = state.isLoading && state.albums.isEmpty() && state.reciters.isEmpty() && state.playlists.isEmpty()
 
-                        LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Adaptive(adaptiveSize),
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalItemSpacing = 8.dp
-                        ) {
-                            when (state.sectionType) {
-                                Route.SectionType.PLAYLISTS -> {
-                                    items(state.playlists, key = { it.id }) { playlist ->
-                                        QuranAlbumCard(
-                                            albumTitle = playlist.title,
-                                            reciterName = playlist.title,
-                                            imageUrl = playlist.imageUrl,
-                                            riwayaName = playlist.description,
-                                            cardWidth = 102.dp,
-                                            imageHeight = 136.dp,
-                                            onClick = { onPlaylistClick(playlist) }
-                                        )
-                                    }
+                AnimatedContent(
+                    targetState = isShowShimmer,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(350)) togetherWith fadeOut(animationSpec = tween(350))
+                    },
+                    label = "SectionDetailTransition"
+                ) { isLoading ->
+                    if (isLoading) {
+                        val isRecitersSection = state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS
+                        if (isRecitersSection) {
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Adaptive(minSize = 280.dp),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalItemSpacing = 12.dp
+                            ) {
+                                items(10) {
+                                    dev.sayed.uns.presentation.screens.home.components.ReciterListItemShimmer()
                                 }
+                            }
+                        } else {
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Adaptive(102.dp),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalItemSpacing = 8.dp
+                            ) {
+                                items(12) {
+                                    QuranAlbumCardShimmer(
+                                        cardWidth = 102.dp,
+                                        imageHeight = 136.dp
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        if (state.sectionType == Route.SectionType.TRENDING_RECITERS || state.sectionType == Route.SectionType.MUJAWWAD_RECITERS) {
+                            TrendingRecitersContent(
+                                reciters = state.reciters,
+                                onReciterClick = onReciterClick
+                            )
+                        } else {
+                            val adaptiveSize = 102.dp
 
-                                else -> {
-                                    items(state.albums, key = { it.id }) { album ->
-                                        QuranAlbumCard(
-                                            albumTitle = album.title,
-                                            reciterName = album.reciterName,
-                                            imageUrl = album.imageUrl,
-                                            riwayaName = album.riwayaName,
-                                            recitationType = album.recitationType,
-                                            cardWidth = 102.dp,
-                                            imageHeight = 136.dp,
-                                            onClick = { onAlbumClick(album) }
-                                        )
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Adaptive(adaptiveSize),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalItemSpacing = 8.dp
+                            ) {
+                                when (state.sectionType) {
+                                    Route.SectionType.PLAYLISTS -> {
+                                        items(state.playlists, key = { it.id }) { playlist ->
+                                            QuranAlbumCard(
+                                                albumTitle = playlist.title,
+                                                reciterName = playlist.title,
+                                                imageUrl = playlist.imageUrl,
+                                                riwayaName = playlist.description,
+                                                cardWidth = 102.dp,
+                                                imageHeight = 136.dp,
+                                                onClick = { onPlaylistClick(playlist) }
+                                            )
+                                        }
+                                    }
+
+                                    else -> {
+                                        items(state.albums, key = { it.id }) { album ->
+                                            QuranAlbumCard(
+                                                albumTitle = album.title,
+                                                reciterName = album.reciterName,
+                                                imageUrl = album.imageUrl,
+                                                riwayaName = album.riwayaName,
+                                                recitationType = album.recitationType,
+                                                cardWidth = 102.dp,
+                                                imageHeight = 136.dp,
+                                                onClick = { onAlbumClick(album) }
+                                            )
+                                        }
                                     }
                                 }
                             }

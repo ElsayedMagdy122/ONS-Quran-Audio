@@ -224,7 +224,8 @@ fun ReciterCardShimmer(
 @Composable
 fun QuranAlbumCardShimmer(
     modifier: Modifier = Modifier,
-    cardWidth: Dp? = 124.dp
+    cardWidth: Dp? = 124.dp,
+    imageHeight: Dp = 150.dp
 ) {
     Column(
         modifier = modifier.let { m -> if (cardWidth != null) m.width(cardWidth) else m },
@@ -233,7 +234,7 @@ fun QuranAlbumCardShimmer(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(150.dp)
+                .height(imageHeight)
                 .clip(RoundedCornerShape(12.dp))
                 .shimmer(shape = RoundedCornerShape(12.dp))
         )
@@ -241,7 +242,7 @@ fun QuranAlbumCardShimmer(
         Box(
             modifier = Modifier
                 .padding(horizontal = 2.dp)
-                .width(100.dp)
+                .fillMaxWidth(0.85f)
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .shimmer(shape = RoundedCornerShape(4.dp))
@@ -250,7 +251,7 @@ fun QuranAlbumCardShimmer(
         Box(
             modifier = Modifier
                 .padding(horizontal = 2.dp)
-                .width(72.dp)
+                .fillMaxWidth(0.6f)
                 .height(12.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .shimmer(shape = RoundedCornerShape(4.dp))

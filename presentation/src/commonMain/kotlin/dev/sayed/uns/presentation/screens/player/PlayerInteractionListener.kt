@@ -22,6 +22,7 @@ interface PlayerInteractionListener {
     fun onWallpaperClick()
     fun onWallpaperSelect(wallpaperUrl: String?)
     fun onDismissWallpaperSheet()
+    fun onRetryWallpapers()
     fun onQueueClick()
     fun onShareClick()
     fun onOpenVerseSelection()

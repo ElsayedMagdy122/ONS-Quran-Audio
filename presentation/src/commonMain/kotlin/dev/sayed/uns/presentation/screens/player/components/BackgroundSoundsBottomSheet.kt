@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import dev.sayed.uns.designsystem.components.BottomSheet
 import dev.sayed.uns.designsystem.components.Icon
 import dev.sayed.uns.designsystem.components.Image
-import dev.sayed.uns.designsystem.components.InputField
 import dev.sayed.uns.designsystem.components.Text
 import dev.sayed.uns.designsystem.modifiers.shimmer
 import dev.sayed.uns.designsystem.theme.Theme
@@ -59,7 +58,9 @@ import uns.presentation.generated.resources.img_search_no_result_dark
 import uns.presentation.generated.resources.img_search_no_result_light
 import uns.presentation.generated.resources.no_wallpapers
 import uns.presentation.generated.resources.no_wallpapers_description
-import uns.presentation.generated.resources.search_placeholder
+
+import dev.sayed.uns.designsystem.components.OutlinedButton
+import uns.presentation.generated.resources.retry
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,10 +72,10 @@ fun BackgroundSoundsBottomSheet(
     wallpapers: List<WallpaperItem> = emptyList(),
     isLoading: Boolean = false,
     isSubscribed: Boolean = false,
-    onOpenSubscription: () -> Unit = {}
+    onOpenSubscription: () -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
     var selectedCategory by remember { mutableStateOf("الكل") }
-    var searchQuery by remember { mutableStateOf("") }
 
     val videoAtmospheres = remember(wallpapers) {
         wallpapers.filter { it.isVideo }
@@ -89,15 +90,9 @@ fun BackgroundSoundsBottomSheet(
         }
     }
 
-    val filteredAtmospheres = remember(videoAtmospheres, selectedCategory, searchQuery) {
-        val categoryFiltered = if (selectedCategory == "الكل") videoAtmospheres
+    val filteredAtmospheres = remember(videoAtmospheres, selectedCategory) {
+        if (selectedCategory == "الكل") videoAtmospheres
         else videoAtmospheres.filter { it.category == selectedCategory }
-
-        if (searchQuery.isBlank()) categoryFiltered
-        else categoryFiltered.filter {
-            it.title.contains(searchQuery, ignoreCase = true) ||
-                    it.category.contains(searchQuery, ignoreCase = true)
-        }
     }
 
     BottomSheet(
@@ -138,16 +133,6 @@ fun BackgroundSoundsBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-
-            // Search Input Field
-            InputField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = stringResource(Res.string.search_placeholder),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             // Category Filter Chips
             LazyRow(
@@ -209,14 +194,28 @@ fun BackgroundSoundsBottomSheet(
                             Res.drawable.img_search_no_result_light
                         }
 
-                        StateMessage(
-                            imageDrawable = illustration,
-                            title = stringResource(Res.string.no_wallpapers),
-                            description = stringResource(Res.string.no_wallpapers_description),
-                            width = 160.dp,
-                            height = 130.dp,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            StateMessage(
+                                imageDrawable = illustration,
+                                title = stringResource(Res.string.no_wallpapers),
+                                description = stringResource(Res.string.no_wallpapers_description),
+                                width = 160.dp,
+                                height = 130.dp
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            OutlinedButton(
+                                text = stringResource(Res.string.retry),
+                                onClick = onRetry,
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            )
+                        }
                     }
                 } else {
                     items(filteredAtmospheres) { item ->

@@ -25,3 +25,8 @@ node_modules/
 /designSystem/README.md
 /supabase/
 
+# AI Agent instructions
+.ai/
+AGENTS.md
+**/AGENTS.md
+

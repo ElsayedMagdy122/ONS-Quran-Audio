@@ -58,7 +58,7 @@ class UserRemoteDataSource(
     ): User {
         return safeCall {
             val initialAvatarPath = extractStorageFileName(profilePictureUrl, AVATARS_BUCKET)
-            supabaseClient.auth.signUpWith(Email) {
+            val registeredUser = supabaseClient.auth.signUpWith(Email) {
                 this.email = email
                 this.password = password
                 this.data = buildJsonObject {
@@ -69,14 +69,24 @@ class UserRemoteDataSource(
                 }
             }
 
-            val authUser = supabaseClient.auth.currentUserOrNull()
-                ?: throw AppException.AuthException("Sign up failed or requires email confirmation")
+            val authUserId = supabaseClient.auth.currentUserOrNull()?.id ?: registeredUser?.id
+            if (authUserId == null) {
+                // If no user ID returned, return dummy user for OTP verification step
+                return@safeCall User(
+                    id = "",
+                    name = name,
+                    email = email,
+                    profilePictureUrl = profilePictureUrl,
+                    createdAt = 0L,
+                    isSubscribed = false
+                )
+            }
 
             var finalAvatarPath = initialAvatarPath
 
             if (profileImageBytes != null && profileImageBytes.isNotEmpty()) {
                 try {
-                    val fileName = "${authUser.id}_${getCurrentTimeMillis()}.webp"
+                    val fileName = "${authUserId}_${getCurrentTimeMillis()}.webp"
                     supabaseClient.storage.from(AVATARS_BUCKET).upload(fileName, profileImageBytes) {
                         upsert = true
                     }
@@ -88,12 +98,12 @@ class UserRemoteDataSource(
             }
 
             val fallbackAvatarPath = extractStorageFileName(
-                authUser.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
+                registeredUser?.userMetadata?.get("avatar_url")?.toString()?.removeSurrounding("\""),
                 AVATARS_BUCKET
             )
 
             val userDto = UserDto(
-                id = authUser.id,
+                id = authUserId,
                 name = name,
                 profilePictureUrl = finalAvatarPath ?: fallbackAvatarPath,
                 createdAt = 0L
@@ -119,7 +129,7 @@ class UserRemoteDataSource(
                 }
             }
 
-            userDto.toUser(email = authUser.email ?: email)
+            userDto.toUser(email = registeredUser?.email ?: email)
         }
     }
 
